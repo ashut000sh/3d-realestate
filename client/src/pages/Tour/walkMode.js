@@ -1,0 +1,534 @@
+// First-person "Walk" mode for the tour: look around inside like a visitor.
+// Plain three.js, no React. TourViewer creates one WalkController after the model loads.
+//
+//   const walk = new WalkController({ camera, domElement, model, onChange });
+//   walk.spawns            // [{ key: "outside" | "ground" | "upstairs", label }] found in the model
+//   walk.enter("ground");  walk.teleport("upstairs");  walk.exit();
+//   walk.setMoveInput(x, y)   // on-screen joystick, -1..1 (y = forward)
+//   walk.update(dt)           // every frame while walking
+//
+// Start points: empty nodes Spawn_Outside / Spawn_Level_1 / Spawn_Level_2 in the .glb (their
+// position = the feet on the floor, their rotation = the facing direction, -Z = forward). A model
+// without them starts in the middle of its lowest floor.
+//
+// Desktop: click to look with the mouse (pointer lock, Esc releases it), W A S D or the arrows to
+// walk, Shift to run. Touch: on-screen joystick to walk, drag anywhere else to look.
+//
+// Collision is raycasting against the solid triangles, cached once in a grid (TriangleGrid):
+//   - walls: short horizontal rays in the move direction at a few heights; if blocked, slide
+//     along the wall by trying the X and Z parts of the move on their own
+//   - thin things between those rays (table tops, seats, the bed): a short ray down from head
+//     height at the front of the body; anything above step height there blocks the move
+//   - floors: a ray down from STEP_UP_M above the feet; a floor up to that high is a step
+//     (stairs), lower means a fall with simple gravity. Nothing higher can be climbed
+// Glass is not solid on purpose, so visitors can walk out through sliding doors.
+import * as THREE from "three";
+import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
+
+const EYE_HEIGHT_M = 1.6;
+const WALK_SPEED = 1.4; // m/s
+const RUN_SPEED = 2.8;
+const BODY_RADIUS_M = 0.35; // how far ahead the wall rays look
+// Wall ray heights above the feet. 1.0 m catches balustrade top rails (their glass is not solid),
+// so visitors can't walk off a balcony or the landing.
+const WALL_RAY_HEIGHTS = [0.3, 1.0, 1.2];
+const STEP_UP_M = 0.4; // stair risers are ~0.18 m
+const HEAD_M = 1.75; // the body is solid from step height up to here
+const OBSTACLE_PROBE_M = 2.0; // looking down on something in the way: is it a step or a sofa?
+const GRAVITY = 9.8;
+const MAX_PITCH = THREE.MathUtils.degToRad(80);
+const TOUCH_LOOK_SPEED = 0.005; // radians per pixel dragged
+const EYE_SMOOTHING = 14; // per second: steps up feel smooth, not jerky
+
+const SPAWNS = [
+  { key: "outside", node: "Spawn_Outside", label: "Outside" },
+  { key: "ground", node: "Spawn_Level_1", label: "Ground floor" },
+  { key: "upstairs", node: "Spawn_Level_2", label: "Upstairs" },
+];
+
+// Material names that are never solid (see the eco villa generator). Any transparent material is
+// skipped too.
+const NOT_SOLID = new Set([
+  "glass",
+  "glass_dark",
+  "curtain",
+  "light",
+  "globe",
+  "led_gold",
+  "ev_led",
+  "tv",
+  "leaf",
+  "leaf_light",
+  "leaf_dark",
+  "flower_white",
+  "flower_yellow",
+  "rug",
+]);
+
+const MOVE_KEYS = {
+  KeyW: "forward",
+  ArrowUp: "forward",
+  KeyS: "back",
+  ArrowDown: "back",
+  KeyA: "left",
+  ArrowLeft: "left",
+  KeyD: "right",
+  ArrowRight: "right",
+};
+
+function isSolid(mesh) {
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  return materials.every((m) => m && !m.transparent && !NOT_SOLID.has(m.name));
+}
+
+// All solid triangles in world space, bucketed by an XZ grid of CELL_M cells once at load. A ray
+// only tests the triangles in the cells its segment crosses, instead of every triangle of the big
+// merged meshes (THREE.Raycaster took ~20 ms per frame here).
+const CELL_M = 0.5;
+
+class TriangleGrid {
+  constructor(meshes, box) {
+    const v = new THREE.Vector3();
+    let count = 0;
+    for (const mesh of meshes) {
+      const g = mesh.geometry;
+      count += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    }
+    this.tri = new Float32Array(count * 9);
+    this.minY = new Float32Array(count);
+    this.maxY = new Float32Array(count);
+    this.owner = new Uint16Array(count);
+    this.meshes = meshes;
+    let t = 0;
+    meshes.forEach((mesh, m) => {
+      const g = mesh.geometry;
+      const pos = g.attributes.position;
+      const index = g.index;
+      const n = index ? index.count : pos.count;
+      for (let i = 0; i < n; i += 3, t++) {
+        let lo = Infinity;
+        let hi = -Infinity;
+        for (let k = 0; k < 3; k++) {
+          v.fromBufferAttribute(pos, index ? index.getX(i + k) : i + k).applyMatrix4(
+            mesh.matrixWorld,
+          );
+          this.tri.set([v.x, v.y, v.z], t * 9 + k * 3);
+          lo = Math.min(lo, v.y);
+          hi = Math.max(hi, v.y);
+        }
+        this.minY[t] = lo;
+        this.maxY[t] = hi;
+        this.owner[t] = m;
+      }
+    });
+    this.count = t;
+
+    this.x0 = box.min.x;
+    this.z0 = box.min.z;
+    this.nx = Math.max(1, Math.ceil((box.max.x - box.min.x) / CELL_M) + 1);
+    this.nz = Math.max(1, Math.ceil((box.max.z - box.min.z) / CELL_M) + 1);
+    // Two passes: count per cell, then fill (one flat list, offsets per cell)
+    const cells = this.nx * this.nz;
+    const counts = new Uint32Array(cells + 1);
+    this.forEachCell((cell) => counts[cell]++);
+    this.start = new Uint32Array(cells + 1);
+    for (let c = 0; c < cells; c++) this.start[c + 1] = this.start[c] + counts[c];
+    this.items = new Uint32Array(this.start[cells]);
+    const fill = this.start.slice(0, cells);
+    this.forEachCell((cell, tri) => (this.items[fill[cell]++] = tri));
+    this.stamp = new Uint32Array(this.count);
+    this.query = 0;
+  }
+
+  forEachCell(callback) {
+    const tri = this.tri;
+    for (let t = 0; t < this.count; t++) {
+      const o = t * 9;
+      const [i0, i1] = this.cellRange(
+        Math.min(tri[o], tri[o + 3], tri[o + 6]),
+        Math.max(tri[o], tri[o + 3], tri[o + 6]),
+        this.x0,
+        this.nx,
+      );
+      const [k0, k1] = this.cellRange(
+        Math.min(tri[o + 2], tri[o + 5], tri[o + 8]),
+        Math.max(tri[o + 2], tri[o + 5], tri[o + 8]),
+        this.z0,
+        this.nz,
+      );
+      for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) callback(k * this.nx + i, t);
+    }
+  }
+
+  cellRange(lo, hi, origin, n) {
+    const clamp = (c) => Math.min(n - 1, Math.max(0, c));
+    return [clamp(Math.floor((lo - origin) / CELL_M)), clamp(Math.floor((hi - origin) / CELL_M))];
+  }
+
+  // Nearest hit of the segment origin + direction * [0, far], both faces: { distance, point, normalY, object }
+  raycast(origin, direction, far) {
+    const ox = origin.x,
+      oy = origin.y,
+      oz = origin.z;
+    const dx = direction.x,
+      dy = direction.y,
+      dz = direction.z;
+    const ex = ox + dx * far;
+    const ey = oy + dy * far;
+    const ez = oz + dz * far;
+    const yLo = Math.min(oy, ey);
+    const yHi = Math.max(oy, ey);
+    const [i0, i1] = this.cellRange(Math.min(ox, ex), Math.max(ox, ex), this.x0, this.nx);
+    const [k0, k1] = this.cellRange(Math.min(oz, ez), Math.max(oz, ez), this.z0, this.nz);
+    const query = ++this.query;
+    const tri = this.tri;
+    let best = far;
+    let bestTri = -1;
+    for (let k = k0; k <= k1; k++) {
+      for (let i = i0; i <= i1; i++) {
+        const cell = k * this.nx + i;
+        for (let j = this.start[cell]; j < this.start[cell + 1]; j++) {
+          const t = this.items[j];
+          if (this.stamp[t] === query) continue;
+          this.stamp[t] = query;
+          if (this.maxY[t] < yLo || this.minY[t] > yHi) continue;
+          // Moller-Trumbore, double-sided
+          const o = t * 9;
+          const ax = tri[o],
+            ay = tri[o + 1],
+            az = tri[o + 2];
+          const e1x = tri[o + 3] - ax,
+            e1y = tri[o + 4] - ay,
+            e1z = tri[o + 5] - az;
+          const e2x = tri[o + 6] - ax,
+            e2y = tri[o + 7] - ay,
+            e2z = tri[o + 8] - az;
+          const px = dy * e2z - dz * e2y,
+            py = dz * e2x - dx * e2z,
+            pz = dx * e2y - dy * e2x;
+          const det = e1x * px + e1y * py + e1z * pz;
+          if (Math.abs(det) < 1e-12) continue;
+          const inv = 1 / det;
+          const sx = ox - ax,
+            sy = oy - ay,
+            sz = oz - az;
+          const u = (sx * px + sy * py + sz * pz) * inv;
+          if (u < 0 || u > 1) continue;
+          const qx = sy * e1z - sz * e1y,
+            qy = sz * e1x - sx * e1z,
+            qz = sx * e1y - sy * e1x;
+          const w = (dx * qx + dy * qy + dz * qz) * inv;
+          if (w < 0 || u + w > 1) continue;
+          const dist = (e2x * qx + e2y * qy + e2z * qz) * inv;
+          if (dist < 0 || dist >= best) continue;
+          best = dist;
+          bestTri = t;
+        }
+      }
+    }
+    if (bestTri < 0) return null;
+    const o = bestTri * 9;
+    const n = new THREE.Vector3(
+      tri[o + 3] - tri[o],
+      tri[o + 4] - tri[o + 1],
+      tri[o + 5] - tri[o + 2],
+    ).cross(
+      new THREE.Vector3(tri[o + 6] - tri[o], tri[o + 7] - tri[o + 1], tri[o + 8] - tri[o + 2]),
+    );
+    return {
+      distance: best,
+      point: new THREE.Vector3(ox + dx * best, oy + dy * best, oz + dz * best),
+      normalY: n.normalize().y,
+      object: this.meshes[this.owner[bestTri]],
+    };
+  }
+}
+
+export class WalkController {
+  constructor({ camera, domElement, model, onChange }) {
+    this.camera = camera;
+    this.domElement = domElement;
+    this.onChange = onChange;
+    this.walking = false;
+    this.locked = false;
+
+    // Solid meshes, collected once
+    model.updateMatrixWorld(true);
+    this.colliders = [];
+    model.traverse((object) => {
+      if (object.isMesh && isSolid(object)) this.colliders.push(object);
+    });
+    this.box = new THREE.Box3().setFromObject(model);
+    this.grid = new TriangleGrid(this.colliders, this.box);
+
+    // Start points found in the model
+    this.spawnPoints = {};
+    for (const spawn of SPAWNS) {
+      const node = model.getObjectByName(spawn.node);
+      if (!node) continue;
+      const position = node.getWorldPosition(new THREE.Vector3());
+      const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(
+        node.getWorldQuaternion(new THREE.Quaternion()),
+      );
+      this.spawnPoints[spawn.key] = { position, yaw: Math.atan2(-forward.x, -forward.z) };
+    }
+    this.spawns = SPAWNS.filter((s) => this.spawnPoints[s.key]).map(({ key, label }) => ({
+      key,
+      label,
+    }));
+
+    this.down = new THREE.Vector3(0, -1, 0);
+    this.rayOrigin = new THREE.Vector3();
+    this.feet = new THREE.Vector3();
+    this.eyeY = 0;
+    this.fallSpeed = 0;
+    this.pressed = new Set();
+    this.run = false;
+    this.joystick = new THREE.Vector2();
+    this.drag = null;
+    this.euler = new THREE.Euler(0, 0, 0, "YXZ");
+
+    this.look = new PointerLockControls(camera, domElement);
+    this.look.minPolarAngle = Math.PI / 2 - MAX_PITCH;
+    this.look.maxPolarAngle = Math.PI / 2 + MAX_PITCH;
+    this.look.addEventListener("lock", () => this.setLocked(true));
+    this.look.addEventListener("unlock", () => this.setLocked(false));
+
+    this.handleKeyDown = this.handleKeyDown.bind(this);
+    this.handleKeyUp = this.handleKeyUp.bind(this);
+    this.handleBlur = () => this.pressed.clear();
+    this.handlePointerDown = this.handlePointerDown.bind(this);
+    this.handlePointerMove = this.handlePointerMove.bind(this);
+    this.handlePointerUp = this.handlePointerUp.bind(this);
+  }
+
+  // ----- enter / leave -----
+
+  enter(key) {
+    if (this.walking) return;
+    this.walking = true;
+    window.addEventListener("keydown", this.handleKeyDown);
+    window.addEventListener("keyup", this.handleKeyUp);
+    window.addEventListener("blur", this.handleBlur);
+    this.domElement.addEventListener("pointerdown", this.handlePointerDown);
+    this.domElement.addEventListener("pointermove", this.handlePointerMove);
+    this.domElement.addEventListener("pointerup", this.handlePointerUp);
+    this.domElement.addEventListener("pointercancel", this.handlePointerUp);
+    this.domElement.style.cursor = "grab";
+    this.teleport(key ?? (this.spawnPoints.ground ? "ground" : "outside"));
+    this.emit();
+  }
+
+  exit() {
+    if (!this.walking) return;
+    this.walking = false;
+    window.removeEventListener("keydown", this.handleKeyDown);
+    window.removeEventListener("keyup", this.handleKeyUp);
+    window.removeEventListener("blur", this.handleBlur);
+    this.domElement.removeEventListener("pointerdown", this.handlePointerDown);
+    this.domElement.removeEventListener("pointermove", this.handlePointerMove);
+    this.domElement.removeEventListener("pointerup", this.handlePointerUp);
+    this.domElement.removeEventListener("pointercancel", this.handlePointerUp);
+    this.domElement.style.cursor = "";
+    if (this.locked) this.look.unlock();
+    this.pressed.clear();
+    this.joystick.set(0, 0);
+    this.drag = null;
+    this.emit();
+  }
+
+  // Jump to a start point ("outside" | "ground" | "upstairs"), or the middle of the lowest floor
+  teleport(key) {
+    const spawn = this.spawnPoints[key] ?? this.fallbackSpawn();
+    this.feet.copy(spawn.position);
+    this.fallSpeed = 0;
+    this.eyeY = this.feet.y + EYE_HEIGHT_M;
+    this.euler.set(0, spawn.yaw, 0);
+    this.camera.quaternion.setFromEuler(this.euler);
+    this.camera.position.set(this.feet.x, this.eyeY, this.feet.z);
+  }
+
+  // Models without Spawn_* nodes: the bounding-box centre, standing on the lowest floor below it
+  fallbackSpawn() {
+    const center = this.box.getCenter(new THREE.Vector3());
+    const origin = new THREE.Vector3(center.x, this.box.max.y + 1, center.z);
+    let y = this.box.min.y;
+    // Walk down through every surface; the last upward-facing one is the lowest floor
+    for (let hit; (hit = this.grid.raycast(origin, this.down, origin.y - this.box.min.y + 1));) {
+      if (hit.normalY > 0.5) y = hit.point.y;
+      origin.y = hit.point.y - 0.001;
+    }
+    return { position: new THREE.Vector3(center.x, y, center.z), yaw: 0 };
+  }
+
+  setMoveInput(x, y) {
+    this.joystick.set(x, y);
+  }
+
+  setLocked(locked) {
+    this.locked = locked;
+    this.domElement.style.cursor = locked || !this.walking ? "" : "grab";
+    this.emit();
+  }
+
+  emit() {
+    this.onChange?.({ walking: this.walking, locked: this.locked });
+  }
+
+  // ----- input -----
+
+  handleKeyDown(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    if (event.key === "Shift") this.run = true;
+    const move = MOVE_KEYS[event.code];
+    if (!move) return;
+    event.preventDefault(); // arrows must not scroll anything
+    this.pressed.add(move);
+  }
+
+  handleKeyUp(event) {
+    if (event.key === "Shift") this.run = false;
+    const move = MOVE_KEYS[event.code];
+    if (move) this.pressed.delete(move);
+  }
+
+  // Mouse: a click locks the pointer (mouse look). Touch (and a mouse if locking fails): drag to look.
+  handlePointerDown(event) {
+    if (event.pointerType === "mouse" && !this.locked && event.button === 0) {
+      // requestPointerLock returns a promise in newer browsers; a refusal must not be an error
+      this.domElement.requestPointerLock?.()?.catch?.(() => {});
+    }
+    this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+
+  handlePointerMove(event) {
+    if (!this.drag || this.drag.id !== event.pointerId || this.locked) return;
+    const dx = event.clientX - this.drag.x;
+    const dy = event.clientY - this.drag.y;
+    this.drag.x = event.clientX;
+    this.drag.y = event.clientY;
+    this.euler.setFromQuaternion(this.camera.quaternion, "YXZ");
+    this.euler.y -= dx * TOUCH_LOOK_SPEED;
+    this.euler.x = THREE.MathUtils.clamp(
+      this.euler.x - dy * TOUCH_LOOK_SPEED,
+      -MAX_PITCH,
+      MAX_PITCH,
+    );
+    this.euler.z = 0;
+    this.camera.quaternion.setFromEuler(this.euler);
+  }
+
+  handlePointerUp(event) {
+    if (this.drag?.id === event.pointerId) this.drag = null;
+  }
+
+  // ----- every frame -----
+
+  update(dt) {
+    if (!this.walking) return;
+    dt = Math.min(dt, 0.05); // a slow frame must not tunnel through walls
+
+    // Wanted move, in the horizontal plane
+    let forward = this.joystick.y;
+    let right = this.joystick.x;
+    if (this.pressed.has("forward")) forward += 1;
+    if (this.pressed.has("back")) forward -= 1;
+    if (this.pressed.has("right")) right += 1;
+    if (this.pressed.has("left")) right -= 1;
+    const amount = Math.hypot(forward, right);
+    if (amount > 0.01) {
+      const scale = Math.min(1, amount) / amount;
+      const yaw = this.euler.setFromQuaternion(this.camera.quaternion, "YXZ").y;
+      const speed = (this.run ? RUN_SPEED : WALK_SPEED) * dt;
+      const sin = Math.sin(yaw);
+      const cos = Math.cos(yaw);
+      const move = new THREE.Vector3(
+        (-sin * forward + cos * right) * scale * speed,
+        0,
+        (-cos * forward - sin * right) * scale * speed,
+      );
+      this.tryMove(move);
+    }
+
+    this.settleOnFloor(dt);
+    // The eye follows the feet: smoothly up a step, straight down when falling
+    const eyeTarget = this.feet.y + EYE_HEIGHT_M;
+    this.eyeY =
+      eyeTarget > this.eyeY
+        ? this.eyeY + (eyeTarget - this.eyeY) * Math.min(1, dt * EYE_SMOOTHING)
+        : eyeTarget;
+    this.camera.position.set(this.feet.x, this.eyeY, this.feet.z);
+  }
+
+  // Move, or slide along the wall (X and Z parts on their own) if the full move is blocked
+  tryMove(move) {
+    if (!this.blocked(move)) {
+      this.feet.add(move);
+      return;
+    }
+    const alongX = new THREE.Vector3(move.x, 0, 0);
+    if (Math.abs(move.x) > 1e-5 && !this.blocked(alongX)) {
+      this.feet.add(alongX);
+      return;
+    }
+    const alongZ = new THREE.Vector3(0, 0, move.z);
+    if (Math.abs(move.z) > 1e-5 && !this.blocked(alongZ)) this.feet.add(alongZ);
+  }
+
+  blocked(move) {
+    const distance = move.length();
+    if (distance < 1e-6) return false;
+    const direction = move.clone().divideScalar(distance);
+    for (const height of WALL_RAY_HEIGHTS) {
+      this.rayOrigin.set(this.feet.x, this.feet.y + height, this.feet.z);
+      const hit = this.grid.raycast(this.rayOrigin, direction, BODY_RADIUS_M + distance);
+      if (!hit) continue;
+      // Something low in the way may be a step (the next stair tread): look down on it
+      if (height < STEP_UP_M + 0.1 && this.isStep(hit.point, direction)) continue;
+      return true;
+    }
+    // Table tops, seats, the bed: look down just in front of the body
+    const reach = BODY_RADIUS_M * 0.8 + distance;
+    this.rayOrigin.set(
+      this.feet.x + direction.x * reach,
+      this.feet.y + HEAD_M,
+      this.feet.z + direction.z * reach,
+    );
+    return Boolean(this.grid.raycast(this.rayOrigin, this.down, HEAD_M - STEP_UP_M - 0.02));
+  }
+
+  isStep(point, direction) {
+    const x = point.x + direction.x * 0.05;
+    const z = point.z + direction.z * 0.05;
+    this.rayOrigin.set(x, this.feet.y + OBSTACLE_PROBE_M, z);
+    const top = this.grid.raycast(this.rayOrigin, this.down, OBSTACLE_PROBE_M);
+    return Boolean(top) && top.point.y - this.feet.y <= STEP_UP_M;
+  }
+
+  // Step up onto a floor a little higher, or fall to a lower one
+  settleOnFloor(dt) {
+    this.rayOrigin.set(this.feet.x, this.feet.y + STEP_UP_M, this.feet.z);
+    const hit = this.grid.raycast(
+      this.rayOrigin,
+      this.down,
+      STEP_UP_M + this.feet.y - this.box.min.y + 1,
+    );
+    const floorY = Math.max(hit ? hit.point.y : this.box.min.y, this.box.min.y);
+
+    if (floorY >= this.feet.y - 0.001) {
+      // On the floor, or a step up (the ray starts STEP_UP_M up, so nothing higher is climbed)
+      this.feet.y = floorY;
+      this.fallSpeed = 0;
+      return;
+    }
+    this.fallSpeed += GRAVITY * dt;
+    this.feet.y = Math.max(floorY, this.feet.y - this.fallSpeed * dt);
+    if (this.feet.y === floorY) this.fallSpeed = 0;
+  }
+
+  dispose() {
+    this.exit();
+    this.look.dispose();
+  }
+}

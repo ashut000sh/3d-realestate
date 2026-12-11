@@ -13,6 +13,8 @@ import { env } from "../../config/env.js";
 const DEFAULT_OVERPASS_URLS = [
   "https://overpass-api.de/api/interpreter",
   "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
 ];
 const OVERPASS_URLS = env.OVERPASS_URLS
   ? env.OVERPASS_URLS.split(",")
@@ -110,6 +112,28 @@ export function toPlaces(elements, lat, lng) {
   );
 }
 
+// Overpass often answers "200 OK" when it failed, so the status alone can't be trusted:
+//   {"error": "Your queries are permanently banned ..."}        (JSON, no elements)
+//   <html>... runtime error: ... </html>                         (HTML error page)
+//   {"elements": [...partial...], "remark": "runtime error: Query timed out ..."}
+// Each of these is a failure (try the next server), never "no places nearby".
+export function parseOverpass(text) {
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    const error = /runtime error[^<]*/i.exec(text)?.[0] ?? "not JSON";
+    throw new Error(`Overpass ${error.trim().slice(0, 120)}`);
+  }
+  if (typeof json.remark === "string" && /error/i.test(json.remark)) {
+    throw new Error(`Overpass ${json.remark.slice(0, 120)}`);
+  }
+  if (!Array.isArray(json.elements)) {
+    throw new Error(`Overpass ${String(json.error ?? "answer without elements").slice(0, 120)}`);
+  }
+  return json.elements;
+}
+
 // Asks each Overpass server in turn until one answers, all inside one time budget.
 async function fetchOverpass(lat, lng) {
   const deadline = Date.now() + NEARBY.TIMEOUT_MS;
@@ -126,8 +150,7 @@ async function fetchOverpass(lat, lng) {
         signal: AbortSignal.timeout(remaining),
       });
       if (!res.ok) throw new Error(`Overpass ${res.status}`);
-      const json = await res.json();
-      return json.elements ?? [];
+      return parseOverpass(await res.text());
     } catch (err) {
       lastError = err;
     }
