@@ -40,6 +40,10 @@ Scene
   `{ "summary": "2 bedrooms · bath" }`. Without it, the label says "Ground floor", "1st floor", …
 - Single-storey homes: no naming needed. The Floors button only appears when there are
   2 or more levels.
+- **Roof:** if the top named level rises less than 2.2 m (`LEVEL_GAP_M`) above the top of the
+  level below (roof slab, solar panels, parapet), it is labelled **Roof** instead of "2nd floor".
+- Any other top-level node (e.g. `Site` for the garden and street) is not a level: it is never
+  lifted or faded.
 
 ### If the levels aren't named
 
@@ -78,3 +82,14 @@ demo (they are git-ignored):
 | `house.glb`, `apartment.glb`, `room.glb`, `office.glb` | most listings | single storey: no Floors button |
 | `house-two-storey.glb` | 3BHK house in Budhanilkantha | levels **named** `Level_1` / `Level_2`, with `summary` extras |
 | `townhouse.glb` | Newari house in Patan | 3 storeys, **unnamed**: levels are auto-detected |
+
+One more sample is **not** made by `npm run tours`:
+
+| File | Used by (seed data) | Shows |
+|---|---|---|
+| `aawas-eco-villa.glb` (5.8 MB) | Eco Villa (sample tour) | a detailed procedural two-storey house with textures, glass and a garden: nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**); about 39 × 34 m with the street |
+
+It is built procedurally in code (not a scan, not a real property). Put the file in
+`client/public/tours/` yourself; without it, that listing's tour shows "We couldn't open this tour".
+Its three listing photos (`server/db/seed-assets/listings/eco-villa-sample-tour/`) are renders of
+the model taken in the tour viewer.

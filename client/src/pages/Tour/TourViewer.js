@@ -68,6 +68,9 @@ export class TourViewer {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.autoRotateSpeed = 0.6;
+    // Scroll zooms towards the pointer, so you can zoom through a window into a room
+    // (the orbit centre of a big model can sit inside a wall)
+    this.controls.zoomToCursor = true;
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3a34, 1.4));
     const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
@@ -168,6 +171,10 @@ export class TourViewer {
       bottom: -shadowSize,
       far: radius * 6,
     });
+    // One shadow map is stretched over the whole model: on big sites (garden + street) each
+    // texel covers several cm, so flat ground shows banding ("shadow acne") without a bias.
+    this.sun.shadow.bias = -0.0005;
+    this.sun.shadow.normalBias = radius * 0.002;
     this.sun.shadow.camera.updateProjectionMatrix();
     this.scene.fog.near = distance * 2;
     this.scene.fog.far = distance * 6;
@@ -210,7 +217,12 @@ export class TourViewer {
     const heights = this.levels.map((l) => l.height).sort((x, y) => x - y);
     this.gap = EXPLODE_GAP * (heights[Math.floor(heights.length / 2)] ?? 3);
     this.callbacks.onLevels?.(
-      this.levels.map(({ number, summary }) => ({ number, summary, name: floorName(number) })),
+      this.levels.map(({ number, summary, isRoof }) => ({
+        number,
+        summary,
+        isRoof,
+        name: isRoof ? "Roof" : floorName(number),
+      })),
     );
   }
 
@@ -229,10 +241,10 @@ export class TourViewer {
     const title = document.createElement("span");
     title.style.cssText =
       "display:block;font-size:10px;font-weight:700;letter-spacing:.18em;color:#c39a4b";
-    title.textContent = `LEVEL ${level.number}`;
+    title.textContent = level.isRoof ? "ROOF" : `LEVEL ${level.number}`;
     const sub = document.createElement("span");
     sub.style.cssText = "display:block;font-size:13px;font-weight:600;color:#fff";
-    sub.textContent = level.summary || floorName(level.number);
+    sub.textContent = level.summary || (level.isRoof ? "Roof" : floorName(level.number));
     text.append(title, sub);
     el.append(line, text);
     this.labelLayer.appendChild(el);

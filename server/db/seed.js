@@ -48,6 +48,9 @@ const TOUR_BY_KIND = {
   // Multi-storey, for the tour's "Floors" view (npm run tours makes them):
   twoStorey: "/tours/house-two-storey.glb", // levels named Level_1 / Level_2
   townhouse: "/tours/townhouse.glb", // 3 storeys, unnamed: levels are auto-detected
+  // Procedural two-storey eco house (nodes Site, Level_1, Level_2, Level_3 = roof). Not made by
+  // `npm run tours`: copy aawas-eco-villa.glb into client/public/tours/ (docs/3D-PIPELINE.md).
+  ecoVilla: "/tours/aawas-eco-villa.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -66,6 +69,7 @@ const TOUR_KIND = {
   "Cottage near Sarangkot": "house",
   "Jungle lodge in Sauraha": "room",
   "Farm house in Bharatpur": "house",
+  "Eco Villa (sample tour)": "ecoVilla",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -268,6 +272,29 @@ const LISTINGS = [
     floors: 2,
     scan: null,
   },
+  {
+    seller: "ram",
+    type: SALE,
+    district: "Lalitpur",
+    title: "Eco Villa (sample tour)",
+    address: "Sample tour, not a real address",
+    price: 85000000,
+    bedrooms: 3,
+    bathrooms: 3,
+    areaSqft: 3100,
+    floors: 2,
+    // No scan request: nobody scanned it, so it must not get the "verified tour" badge.
+    // Live listings still get their tour (see tour_url below).
+    scan: null,
+    // Its photos are renders of the 3D model itself, not photos of a real house
+    description:
+      "Sample 3D tour built procedurally in code; not a real property. " +
+      "A two-storey modern tropical eco house with 3 bedrooms and 3 bathrooms " +
+      "(incl. a ground-floor powder room), a double-height living room and a family lounge " +
+      "on the landing. Eco features: rooftop solar PV, rainwater harvesting into a 5,000 L tank, " +
+      "a green roof on the carport, an EV charger, a permeable grass-paver driveway, " +
+      "vegetable beds with compost, induction cooking and deep overhangs for shade.",
+  },
 ];
 
 // Bookings: listing index (0-based in LISTINGS), who booked, what.
@@ -445,7 +472,8 @@ async function seed(client) {
       [
         userId[listing.seller],
         listing.title,
-        `${listing.title}. Sample listing for testing. ${listing.bedrooms} bedrooms, ${listing.areaSqft} sq ft.`,
+        listing.description ??
+          `${listing.title}. Sample listing for testing. ${listing.bedrooms} bedrooms, ${listing.areaSqft} sq ft.`,
         listing.type,
         listingStatusFor(listing.scan),
         listing.price,

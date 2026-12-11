@@ -26,6 +26,9 @@ const lines = [
   `The files are stored in \`server/db/seed-assets/listings/\`. Photo 1 of each listing is its cover.`,
   `${photographers.size} photographers in total.`,
   "",
+  "The photos of **Eco Villa (sample tour)** are not listed here: they are renders of its",
+  "procedural 3D model (`client/public/tours/aawas-eco-villa.glb`), made in this project.",
+  "",
 ];
 for (const [listing, credits] of byListing) {
   lines.push(

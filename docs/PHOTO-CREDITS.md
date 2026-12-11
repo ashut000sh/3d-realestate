@@ -10,6 +10,9 @@ with no attribution required. We credit every photographer anyway.
 The files are stored in `server/db/seed-assets/listings/`. Photo 1 of each listing is its cover.
 31 photographers in total.
 
+The photos of **Eco Villa (sample tour)** are not listed here: they are renders of its
+procedural 3D model (`client/public/tours/aawas-eco-villa.glb`), made in this project.
+
 ## 3BHK house in Budhanilkantha
 
 | Photo | Photographer | Source | Licence |
