@@ -29,6 +29,8 @@ import TrustBadges, { VerifiedBadge } from "../../components/TrustBadges.jsx";
 import ShareButton from "../../components/ShareButton.jsx";
 import { shareLink, shareText } from "../../utils/shareLink.js";
 import AreaCard from "./AreaCard.jsx";
+import ReportDialog from "./ReportDialog.jsx";
+import { useToast } from "../../hooks/useToast.jsx";
 
 export default function Listing() {
   const { user } = useAuth();
@@ -42,6 +44,9 @@ export default function Listing() {
   const [chatBusy, setChatBusy] = useState(false);
   const [notice, setNotice] = useState(""); // messages from the chat / compare buttons
   const [inCompare, setInCompare] = useState(false);
+  const [reporting, setReporting] = useState(false); // "Report this listing" pop-up open
+  const [reportedId, setReportedId] = useState(null); // listing reported in this visit
+  const toast = useToast();
 
   useEffect(() => {
     let cancelled = false;
@@ -89,6 +94,14 @@ export default function Listing() {
     } finally {
       setChatBusy(false);
     }
+  }
+
+  function handleReport() {
+    if (!tokenStore.get()) {
+      navigate(ROUTES.LOGIN); // must be logged in to report
+      return;
+    }
+    setReporting(true);
   }
 
   function handleCompare() {
@@ -383,8 +396,37 @@ export default function Listing() {
                 </div>
               </div>
             )}
+
+            {/* Report: buyers flag wrong or fake listings for the admin team */}
+            {!isOwner &&
+              listing.status === LISTING_STATUS.LIVE &&
+              (reportedId === listing.id ? (
+                <p className="flex items-center justify-center gap-1.5 text-xs text-muted">
+                  <Icon name="check" className="h-3.5 w-3.5" /> Reported. Thanks, our team will
+                  check it.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleReport}
+                  className="mx-auto flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-danger"
+                >
+                  <Icon name="flag" className="h-3.5 w-3.5" /> Report this listing
+                </button>
+              ))}
           </div>
         </aside>
+        {reporting && (
+          <ReportDialog
+            listing={listing}
+            onClose={() => setReporting(false)}
+            onSent={() => {
+              setReporting(false);
+              setReportedId(listing.id);
+              toast("Report sent. Thanks for helping keep Aawas safe");
+            }}
+          />
+        )}
       </div>
     </main>
   );

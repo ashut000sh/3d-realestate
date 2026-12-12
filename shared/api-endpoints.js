@@ -49,6 +49,11 @@ export const API = {
     ADD: "/api/saved",
     REMOVE: "/api/saved/:listingId",
   },
+  REPORTS: {
+    CREATE: "/api/listings/:id/report", // logged in
+    LIST: "/api/admin/reports", // admin, ?status=open|resolved
+    RESOLVE: "/api/admin/reports/:id", // admin
+  },
   NOTIFICATIONS: {
     LIST: "/api/notifications", // -> { notifications, unread }
     READ_ALL: "/api/notifications/read-all",

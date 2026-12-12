@@ -2,7 +2,7 @@
 // URL:       ROUTES.ADMIN  ("/admin")
 // Owner:     M1  (see docs/TEAM.md)
 // Wireframe: 12 Admin Dashboard
-// Job:       Stats, scan-request queue, upload finished 3D tours. Admin only.
+// Job:       Stats, scan-request queue, upload finished 3D tours, listing reports. Admin only.
 //            (App.jsx wraps this page in <RequireAuth role="admin">.)
 import { useEffect, useState } from "react";
 import { ROLES, SCAN_STATUS } from "@realestate/shared";
@@ -16,6 +16,7 @@ import { useAuth } from "../../hooks/useAuth.jsx";
 import { getScanQueue, getStats, getUsers } from "../../services/admin.service.js";
 import AllBookings from "./AllBookings.jsx";
 import Insights from "./Insights.jsx";
+import Reports from "./Reports.jsx";
 import VerifySellerDialog from "./VerifySellerDialog.jsx";
 import ScanQueue, { STATUS_META } from "./ScanQueue.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
@@ -203,6 +204,17 @@ export default function AdminDashboard() {
             <ScanQueue requests={queue.data} onChanged={handleChanged} />
           )}
         </div>
+      </section>
+
+      {/* Listing reports from buyers */}
+      <section className="space-y-5">
+        <div>
+          <h2 className="display text-2xl text-ink">Reports</h2>
+          <p className="text-sm text-muted">
+            Listings buyers flagged as wrong, unavailable or fake. Check them, then dismiss or hide.
+          </p>
+        </div>
+        <Reports onChanged={() => setStatsVersion((v) => v + 1)} />
       </section>
 
       {/* Bookings across the platform */}

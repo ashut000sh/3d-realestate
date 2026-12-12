@@ -229,10 +229,41 @@ Who gets what:
 | Scan scheduled (or moved), scanned, cancelled | `scan_scheduled`, `scan_scanned`, `scan_cancelled` | seller |
 | 3D tour uploaded | `tour_published` | seller |
 | Seller verified (first time only) | `seller_verified` | seller |
+| Admin hid a reported listing | `listing_hidden` | seller |
+| Admin handled a report (dismissed or hid) | `report_resolved` | person who reported |
 
 - **Email:** each notification is also emailed if the user has `emailNotifications` on (the default). Without SMTP set up, development prints `[NOTIFY email] <email> -> <title>` instead.
 - **Chat messages** are not in the bell (Messages has its own badge). They are emailed only when the person doesn't have the Chat page open, it's the first unread message from that sender, and they haven't read the chat in the last `NOTIFICATIONS.MESSAGE_EMAIL_IDLE_MINUTES` (15).
 - Notifying never fails the action that caused it: errors are logged and the booking/scan change still goes through.
+
+## REPORTS  ·  `server/src/modules/reports/`
+
+"Report this listing" on the Listing page, and the Reports section of the admin dashboard.
+
+```js
+Report = {
+  id: 4,
+  reason: "fake",                 // REPORT_REASON (labels: REPORT_REASON_LABEL)
+  details: "Asked for a deposit before any viewing",   // or null
+  status: "open",                 // REPORT_STATUS: open | dismissed | actioned
+  createdAt: "2026-12-12T09:00:00.000Z",
+  resolvedAt: null,
+  resolvedBy: null,               // admin's name once handled
+  listing: { id: 12, title: "...", status: "live", sellerId: 3, sellerFullName: "Ram Thapa" },
+  reporter: { id: 7, fullName: "Gita Rai", email: "gita@example.com" },
+  openReportsOnListing: 2         // open reports on the same listing (this one included)
+}
+```
+
+| Constant | Method + URL | Who | Send | Get back |
+|---|---|---|---|---|
+| `API.REPORTS.CREATE` | `POST /api/listings/:id/report` | logged in | `{ reason, details? }` (details required for `other`, max `REPORTS.DETAILS_MAX_LENGTH` = 1000) | `201 { report }` · `400` own listing or bad input · `404` not live · `409` you already have an open report on it · `429` more than `REPORTS.PER_DAY` (10) in 24 h |
+| `API.REPORTS.LIST` | `GET /api/admin/reports?status=open\|resolved` | admin | `-` | `200 { items: Report[] }` open: oldest first · resolved: newest first (max 200) |
+| `API.REPORTS.RESOLVE` | `PATCH /api/admin/reports/:id` | admin | `{ action: "dismiss" \| "hide" }` | `200 { report, closed }` · `400` already handled |
+
+- **dismiss:** only this report is closed; the listing stays up.
+- **hide:** the listing becomes `archived` and **every** open report on it is closed as `actioned` (`closed` says how many). The seller gets `listing_hidden`.
+- Each person whose report is closed gets `report_resolved`. The seller never sees who reported.
 
 ## NEARBY  ·  `server/src/modules/nearby/`
 
@@ -341,3 +372,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-11-27 | M1 | `areaSqft` on ListingSummary, `floors` on Listing (create/update too), `?minArea` search filter. Area units (ropani-aana, bigha-kattha-dhur) are worked out from sq ft with `shared/area.js`; the API stays in sq ft |
 | 2026-12-12 | M1 | Forgot password (`API.AUTH.FORGOT_PASSWORD`, `RESET_PASSWORD`), account settings (`PATCH API.AUTH.ME`, `API.AUTH.CHANGE_PASSWORD`). Changing or resetting a password logs out other devices |
 | 2026-12-12 | M1 | Notifications (`API.NOTIFICATIONS.*`, `Notification` shape), `emailNotifications` on `User`; `PATCH API.AUTH.ME` now takes any of its fields |
+| 2026-12-12 | M1 | Listing reports (`API.REPORTS.*`, `Report` shape) and the `listing_hidden` / `report_resolved` notifications |
