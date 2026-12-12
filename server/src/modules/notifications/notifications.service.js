@@ -173,12 +173,39 @@ const BOOKING_ANSWER = {
   declined: [NOTIFICATION_KIND.BOOKING_DECLINED, "declined"],
 };
 
-// The owner confirmed or declined: tell the person who booked
+const rupees = (amount) => `Rs. ${Number(amount).toLocaleString("en-IN")}`;
+
+// The owner confirmed or declined: tell the person who booked.
+// A confirmed stay still has to be paid, so say so.
 export function onBookingAnswered(booking) {
   const [kind, word] = BOOKING_ANSWER[booking.status];
+  const payNow =
+    booking.status === "confirmed" && booking.paymentStatus === "unpaid"
+      ? ` Pay ${rupees(booking.totalPrice)} with Khalti or eSewa to lock in your stay.`
+      : "";
   return notify(booking.userId, kind, {
     title: `Booking ${word}: ${booking.listing.title}`,
-    body: `The owner ${word} your request for ${bookingWhen(booking)}.`,
+    body: `The owner ${word} your request for ${bookingWhen(booking)}.${payNow}`,
+    link: PATHS.myBookings,
+  });
+}
+
+const PROVIDER_NAME = { khalti: "Khalti", esewa: "eSewa" };
+
+// The guest paid for a stay: tell the host
+export function onBookingPaid(sellerId, booking, provider) {
+  return notify(sellerId, NOTIFICATION_KIND.BOOKING_PAID, {
+    title: `Stay paid: ${booking.listing.title}`,
+    body: `${booking.userFullName} paid ${rupees(booking.totalPrice)} with ${PROVIDER_NAME[provider]} for ${bookingWhen(booking)}.`,
+    link: PATHS.sellerDesk,
+  });
+}
+
+// Admin sent the money back for a cancelled stay: tell the guest
+export function onRefundSent(booking) {
+  return notify(booking.userId, NOTIFICATION_KIND.REFUND_SENT, {
+    title: `Refund sent: ${booking.listing.title}`,
+    body: `We sent back ${rupees(booking.totalPrice)} for your cancelled stay. It can take a few days to show in your wallet.`,
     link: PATHS.myBookings,
   });
 }

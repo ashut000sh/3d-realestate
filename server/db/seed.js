@@ -528,8 +528,12 @@ async function seed(client) {
 
   for (const booking of BOOKINGS) {
     await client.query(
-      `INSERT INTO bookings (listing_id, user_id, kind, date, check_out, message, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      // Stays: priced like the API does (nights x nightly price) and not paid yet
+      `INSERT INTO bookings (listing_id, user_id, kind, date, check_out, message, status,
+                            total_price, payment_status)
+       VALUES ($1, $2, $3, $4::date, $5::date, $6, $7,
+               ($5::date - $4::date) * (SELECT price FROM listings WHERE id = $1),
+               CASE WHEN $3 = 'stay' THEN 'unpaid' END)`,
       [
         listingIds[booking.listing],
         userId[booking.user],

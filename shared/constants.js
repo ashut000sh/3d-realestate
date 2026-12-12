@@ -41,6 +41,20 @@ export const BOOKING_STATUS = {
   CANCELLED: "cancelled",
 };
 
+// Paying for a short stay (bookings.payment_status; viewings are free and have none).
+// unpaid -> paid after Khalti/eSewa; a paid stay that is cancelled -> refund_due -> refunded.
+export const PAYMENT_STATUS = {
+  UNPAID: "unpaid",
+  PAID: "paid",
+  REFUND_DUE: "refund_due",
+  REFUNDED: "refunded",
+};
+
+export const PAYMENT_PROVIDER = {
+  KHALTI: "khalti",
+  ESEWA: "esewa",
+};
+
 // What a notification is about (notifications.kind). The text is made by the server.
 export const NOTIFICATION_KIND = {
   BOOKING_REQUESTED: "booking_requested", // to the seller
@@ -54,6 +68,8 @@ export const NOTIFICATION_KIND = {
   SELLER_VERIFIED: "seller_verified",
   LISTING_HIDDEN: "listing_hidden", // to the seller, after reports
   REPORT_RESOLVED: "report_resolved", // to the person who reported
+  BOOKING_PAID: "booking_paid", // to the host
+  REFUND_SENT: "refund_sent", // to the guest
 };
 
 export const NOTIFICATIONS = {

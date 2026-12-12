@@ -29,6 +29,7 @@ const Saved = lazy(() => import("./pages/Saved/Saved.jsx"));
 const MyBookings = lazy(() => import("./pages/MyBookings/MyBookings.jsx"));
 const MyListings = lazy(() => import("./pages/MyListings/MyListings.jsx"));
 const ScanRequest = lazy(() => import("./pages/ScanRequest/ScanRequest.jsx"));
+const PaymentReturn = lazy(() => import("./pages/PaymentReturn/PaymentReturn.jsx"));
 const Account = lazy(() => import("./pages/Account/Account.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.jsx"));
 
@@ -60,6 +61,14 @@ export default function App() {
               element={
                 <RequireAuth>
                   <Chat />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path={ROUTES.PAYMENT_RETURN}
+              element={
+                <RequireAuth>
+                  <PaymentReturn />
                 </RequireAuth>
               }
             />

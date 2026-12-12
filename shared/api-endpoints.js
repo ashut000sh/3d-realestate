@@ -49,6 +49,11 @@ export const API = {
     ADD: "/api/saved",
     REMOVE: "/api/saved/:listingId",
   },
+  PAYMENTS: {
+    START: "/api/bookings/:id/pay", // guest: { provider } -> where to send the browser
+    VERIFY: "/api/payments/verify", // guest, back from Khalti/eSewa
+    MARK_REFUNDED: "/api/admin/bookings/:id/refunded", // admin, after refunding by hand
+  },
   REPORTS: {
     CREATE: "/api/listings/:id/report", // logged in
     LIST: "/api/admin/reports", // admin, ?status=open|resolved

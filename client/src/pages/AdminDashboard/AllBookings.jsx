@@ -1,7 +1,12 @@
 // Every booking on the platform, for the admin dashboard (GET /api/admin/bookings). Owner: M1.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BOOKING_KIND, BOOKING_STATUS } from "@realestate/shared";
+import { BOOKING_KIND, BOOKING_STATUS, PAYMENT_STATUS } from "@realestate/shared";
+import Button from "../../components/Button.jsx";
+import PaymentBadge from "../../components/PaymentBadge.jsx";
+import { useToast } from "../../hooks/useToast.jsx";
+import { markRefunded } from "../../services/payments.service.js";
+import { formatPrice } from "../../utils/formatPrice.js";
 import Badge from "../../components/Badge.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
@@ -43,6 +48,27 @@ export default function AllBookings() {
   }, [tab]);
 
   const fresh = state.tab === tab;
+  const [busyId, setBusyId] = useState(null);
+  const toast = useToast();
+
+  // A cancelled stay was paid: the admin sends the money back in Khalti/eSewa, then marks it here
+  async function handleRefunded(booking) {
+    const amount = formatPrice(booking.totalPrice);
+    if (!window.confirm(`Mark ${amount} as refunded to ${booking.userFullName}?`)) return;
+    setBusyId(booking.id);
+    try {
+      const updated = await markRefunded(booking.id);
+      setState((s) => ({
+        ...s,
+        items: s.items.map((b) => (b.id === booking.id ? { ...b, ...updated } : b)),
+      }));
+      toast(`Marked as refunded. ${booking.userFullName} has been told`);
+    } catch (err) {
+      toast(err.message, { tone: "error" });
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <div className="card overflow-hidden p-0">
@@ -82,7 +108,7 @@ export default function AllBookings() {
         <p className="px-5 py-10 text-center text-sm text-muted">No bookings here.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[860px] text-left text-sm">
             <thead className="bg-sand/50 text-xs tracking-wide text-muted uppercase">
               <tr>
                 <th className="px-5 py-3 font-semibold">Home</th>
@@ -90,6 +116,7 @@ export default function AllBookings() {
                 <th className="px-5 py-3 font-semibold">Seller</th>
                 <th className="px-5 py-3 font-semibold">When</th>
                 <th className="px-5 py-3 font-semibold">Status</th>
+                <th className="px-5 py-3 font-semibold">Payment</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -115,6 +142,28 @@ export default function AllBookings() {
                     <Badge tone={STATUS_TONE[b.status]} dot className="capitalize">
                       {b.status}
                     </Badge>
+                  </td>
+                  <td className="px-5 py-3">
+                    {typeof b.totalPrice === "number" ? (
+                      <div className="flex flex-col items-start gap-1">
+                        <span className="font-medium whitespace-nowrap text-ink">
+                          {formatPrice(b.totalPrice)}
+                        </span>
+                        <PaymentBadge booking={b} forHost />
+                        {b.paymentStatus === PAYMENT_STATUS.REFUND_DUE && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => handleRefunded(b)}
+                            loading={busyId === b.id}
+                          >
+                            Mark refunded
+                          </Button>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-muted">Free</span>
+                    )}
                   </td>
                 </tr>
               ))}

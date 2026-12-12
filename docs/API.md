@@ -77,6 +77,9 @@ Booking = {
   message: "Can I come after 4pm?",
   status: "requested",          // BOOKING_STATUS
   createdAt: "...",
+  totalPrice: null,             // stays: nights x nightly price, fixed when booked; viewings: null
+  paymentStatus: null,          // stays: PAYMENT_STATUS (unpaid | paid | refund_due | refunded)
+  paidAt: null,
   listing: { id, title, type, district, price, coverImageUrl },  // so screens never show bare ids
   userFullName,  // who booked (for the seller)
 }
@@ -231,10 +234,40 @@ Who gets what:
 | Seller verified (first time only) | `seller_verified` | seller |
 | Admin hid a reported listing | `listing_hidden` | seller |
 | Admin handled a report (dismissed or hid) | `report_resolved` | person who reported |
+| Guest paid for a stay | `booking_paid` | host |
+| Admin marked a cancelled stay refunded | `refund_sent` | guest |
 
 - **Email:** each notification is also emailed if the user has `emailNotifications` on (the default). Without SMTP set up, development prints `[NOTIFY email] <email> -> <title>` instead.
 - **Chat messages** are not in the bell (Messages has its own badge). They are emailed only when the person doesn't have the Chat page open, it's the first unread message from that sender, and they haven't read the chat in the last `NOTIFICATIONS.MESSAGE_EMAIL_IDLE_MINUTES` (15).
 - Notifying never fails the action that caused it: errors are logged and the booking/scan change still goes through.
+
+## PAYMENTS (Khalti, eSewa)  ·  `server/src/modules/payments/`
+
+Short stays are paid **after** the host confirms, so a declined request never needs a refund.
+Viewings are free.
+
+**Flow:** guest books a stay (`paymentStatus: "unpaid"`) → host confirms → guest presses Pay on
+My bookings → `START` → the browser goes to Khalti / eSewa → the gateway sends it back to
+`/payment/khalti` or `/payment/esewa` (website page `ROUTES.PAYMENT_RETURN`) → that page calls
+`VERIFY` → the server asks the gateway itself and marks the stay `paid`.
+
+| Constant | Method + URL | Who | Send | Get back |
+|---|---|---|---|---|
+| `API.PAYMENTS.START` | `POST /api/bookings/:id/pay` | the guest | `{ provider: "khalti" \| "esewa" }` | Khalti: `200 { provider, amount, redirectUrl }` (send the browser there) · eSewa: `200 { provider, amount, form: { action, fields } }` (POST these fields to `action`) · `400` not a confirmed stay / viewing · `403` not yours · `409` already paid · `503` gateway not set up |
+| `API.PAYMENTS.VERIFY` | `POST /api/payments/verify` | the guest | Khalti: `{ provider, pidx }` (from the return URL) · eSewa: `{ provider, data }` (its `?data=`) | `200 { result: "paid" \| "pending" \| "failed", booking }` · `400` eSewa data not signed by eSewa · `403` not your payment · `404` unknown · `502` gateway didn't answer |
+| `API.PAYMENTS.MARK_REFUNDED` | `POST /api/admin/bookings/:id/refunded` | admin | `-` | `200 { booking }` · `400` no refund waiting |
+
+- **Trust:** only the gateway's own answer marks a stay paid. Khalti: `epayment/lookup` must say
+  `Completed` with exactly our amount (in paisa). eSewa: the `?data=` signature must check out
+  (HMAC-SHA256 with the merchant secret) **and** the status API must say `COMPLETE` for our amount.
+- `VERIFY` is safe to repeat (refresh, two tabs). A booking can have only one completed payment;
+  if a guest somehow pays twice, the server logs `... was already paid: refund it`.
+- **Cancel a paid stay** (`BOOKINGS.UPDATE_STATUS` → `cancelled`): `paymentStatus` becomes
+  `refund_due`. The admin sends the money back in the Khalti / eSewa merchant dashboard, then
+  presses "Mark refunded" (`MARK_REFUNDED`), which tells the guest.
+- **Keys:** `server/.env` (`KHALTI_SECRET_KEY`, `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, …, see
+  `.env.example`). Not set → outside production the public **sandbox** merchants are used (no
+  real money); in production that gateway answers `503` until keys are set.
 
 ## REPORTS  ·  `server/src/modules/reports/`
 
@@ -373,3 +406,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-12 | M1 | Forgot password (`API.AUTH.FORGOT_PASSWORD`, `RESET_PASSWORD`), account settings (`PATCH API.AUTH.ME`, `API.AUTH.CHANGE_PASSWORD`). Changing or resetting a password logs out other devices |
 | 2026-12-12 | M1 | Notifications (`API.NOTIFICATIONS.*`, `Notification` shape), `emailNotifications` on `User`; `PATCH API.AUTH.ME` now takes any of its fields |
 | 2026-12-12 | M1 | Listing reports (`API.REPORTS.*`, `Report` shape) and the `listing_hidden` / `report_resolved` notifications |
+| 2026-12-12 | M1 | Khalti / eSewa payments for short stays (`API.PAYMENTS.*`), `totalPrice` / `paymentStatus` / `paidAt` on `Booking`, `booking_paid` / `refund_sent` notifications |

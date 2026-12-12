@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { BOOKING_KIND, BOOKING_STATUS, SCAN_STATUS } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import Badge from "../../components/Badge.jsx";
+import PaymentBadge from "../../components/PaymentBadge.jsx";
+import { formatPrice } from "../../utils/formatPrice.js";
 import Icon from "../../components/Icon.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
@@ -165,9 +167,17 @@ export default function MyProperties({ refreshKey }) {
                           ? `Stay · ${booking.date} → ${booking.checkOut}`
                           : `Viewing · ${booking.date}`}
                         {booking.userFullName && ` · ${booking.userFullName}`}
+                        {typeof booking.totalPrice === "number" &&
+                          ` · ${formatPrice(booking.totalPrice)}`}
                       </p>
                     </div>
-                    <StatusBadge badge={BOOKING_BADGE[booking.status]} fallback={booking.status} />
+                    <div className="flex flex-col items-end gap-1">
+                      <StatusBadge
+                        badge={BOOKING_BADGE[booking.status]}
+                        fallback={booking.status}
+                      />
+                      <PaymentBadge booking={booking} forHost />
+                    </div>
                   </div>
                   {booking.message && (
                     <p className="rounded-xl bg-sand/60 px-3 py-2 text-sm text-text">
