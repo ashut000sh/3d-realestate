@@ -29,6 +29,7 @@ function accountLinks(role) {
     role === ROLES.SELLER && { to: ROUTES.SCAN_REQUEST, label: "List a property", icon: "plus" },
     { to: ROUTES.MY_BOOKINGS, label: "My bookings", icon: "calendar" },
     { to: ROUTES.SAVED, label: "Saved homes", icon: "heart", count: "saved" },
+    { to: ROUTES.ACCOUNT, label: "Account settings", icon: "user" },
   ].filter(Boolean);
 }
 

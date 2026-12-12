@@ -5,6 +5,7 @@
 // Job:       Email + password. Calls AUTH.LOGIN, stores token, goes to Home.
 //
 // Not verified yet (403)? We send a fresh code and go to the OTP screen.
+// Forgot the password? The link goes to ROUTES.FORGOT_PASSWORD with the email typed so far.
 // Came here from a protected page? We go back there after logging in.
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -12,6 +13,7 @@ import { ROLES } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import Input from "../../components/Input.jsx";
+import PasswordInput from "../../components/PasswordInput.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.jsx";
 import AuthLayout from "../../layouts/AuthLayout.jsx";
@@ -35,7 +37,6 @@ export default function Login() {
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
@@ -103,26 +104,20 @@ export default function Login() {
           value={form.email}
           onChange={set("email")}
         />
-        <Input
-          label="Password"
-          name="password"
-          type={showPassword ? "text" : "password"}
-          icon="lock"
-          autoComplete="current-password"
-          placeholder="Your password"
-          value={form.password}
-          onChange={set("password")}
-          right={
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-sand hover:text-ink"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              <Icon name={showPassword ? "eyeOff" : "eye"} className="h-[18px] w-[18px]" />
-            </button>
-          }
-        />
+        <div>
+          <PasswordInput
+            label="Password"
+            name="password"
+            placeholder="Your password"
+            value={form.password}
+            onChange={set("password")}
+          />
+          <p className="mt-2 text-right text-sm">
+            <Link to={ROUTES.FORGOT_PASSWORD} state={{ email: form.email.trim() }} className="link">
+              Forgot password?
+            </Link>
+          </p>
+        </div>
 
         {error && (
           <p

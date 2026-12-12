@@ -1,6 +1,6 @@
 // Who is logged in, for every page. Owner: M2.
 //
-//   const { user, ready, login, logout, finishSignup } = useAuth();
+//   const { user, ready, login, logout, finishSignup, finishReset, updateUser } = useAuth();
 //
 // user  = the User object (docs/API.md) or null when logged out
 // ready = false only while we check a saved token on first load (show a loader then)
@@ -46,14 +46,24 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
+  // Forgot password: the code and the new password log the user in
+  const finishReset = useCallback(async (email, otp, password) => {
+    const me = await authService.resetPassword(email, otp, password);
+    setUser(me);
+    return me;
+  }, []);
+
+  // After the profile or password changes on the Account page
+  const updateUser = useCallback((me) => setUser(me), []);
+
   const logout = useCallback(() => {
     authService.logout();
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, ready, login, logout, finishSignup }),
-    [user, ready, login, logout, finishSignup],
+    () => ({ user, ready, login, logout, finishSignup, finishReset, updateUser }),
+    [user, ready, login, logout, finishSignup, finishReset, updateUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

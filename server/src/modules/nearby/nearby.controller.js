@@ -1,5 +1,5 @@
 // NEARBY controllers: read the request, call the service, send the response.
-import { verifyToken } from "../../middleware/auth.js";
+import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import { getVisibleListing } from "../listings/listings.service.js";
 import * as nearbyService from "./nearby.service.js";
@@ -15,8 +15,7 @@ export async function nearby(req, res) {
   if (!Number.isInteger(id) || id <= 0) throw httpError(400, "id must be a positive number");
 
   // Public route: the token is optional (lets a seller see nearby places on their own draft)
-  const header = req.headers.authorization ?? "";
-  const viewer = header.startsWith("Bearer ") ? verifyToken(header.slice(7)) : null;
+  const viewer = await readViewer(req);
   const { listing } = await getVisibleListing(id, viewer);
 
   res.json(await nearbyService.getNearby(listing));

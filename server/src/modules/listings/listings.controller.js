@@ -1,7 +1,7 @@
 // LISTINGS controllers: read the request, call the service, send the response.
 // No SQL in here. Database work belongs in listings.service.js.
 import { DISTRICTS, FLOORS, LIMITS, LISTING_TYPE } from "@realestate/shared";
-import { verifyToken } from "../../middleware/auth.js";
+import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as listingsService from "./listings.service.js";
 import { listingFileUrl, receiveImages, removeFiles } from "./listings.upload.js";
@@ -71,8 +71,7 @@ export async function mine(req, res) {
 // Drafts are only shown to their seller and admins (see getVisibleListing).
 // The route is public, so the token is optional here: read it if there is one.
 export async function one(req, res) {
-  const header = req.headers.authorization ?? "";
-  const viewer = header.startsWith("Bearer ") ? verifyToken(header.slice(7)) : null;
+  const viewer = await readViewer(req);
   res.json(await listingsService.getVisibleListing(readId(req.params.id, "id"), viewer));
 }
 

@@ -1,7 +1,7 @@
 // BOOKINGS controllers: read the request, call the service, send the response.
 // No SQL in here. Database work belongs in bookings.service.js.
 import { AVAILABILITY, BOOKING_KIND, BOOKING_STATUS } from "@realestate/shared";
-import { verifyToken } from "../../middleware/auth.js";
+import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as bookingsService from "./bookings.service.js";
 
@@ -59,8 +59,7 @@ export async function availability(req, res) {
   }
 
   // Public route: the token is optional (lets a seller see the calendar of their own draft)
-  const header = req.headers.authorization ?? "";
-  const viewer = header.startsWith("Bearer ") ? verifyToken(header.slice(7)) : null;
+  const viewer = await readViewer(req);
   res.json(await bookingsService.getAvailability(id, from, to, viewer));
 }
 

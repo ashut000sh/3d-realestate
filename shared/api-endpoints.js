@@ -8,7 +8,10 @@ export const API = {
     VERIFY_OTP: "/api/auth/verify-otp",
     RESEND_OTP: "/api/auth/resend-otp",
     LOGIN: "/api/auth/login",
-    ME: "/api/auth/me",
+    ME: "/api/auth/me", // GET who am I · PATCH update my profile
+    FORGOT_PASSWORD: "/api/auth/forgot-password",
+    RESET_PASSWORD: "/api/auth/reset-password",
+    CHANGE_PASSWORD: "/api/auth/change-password",
   },
   LISTINGS: {
     LIST: "/api/listings",
