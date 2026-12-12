@@ -1,0 +1,274 @@
+// NOTIFICATIONS service: the bell in the navbar, plus an email copy of each notification.
+// Other modules call the "on..." helpers at the bottom after their own work is saved.
+// Notifying NEVER fails the action that caused it: errors are logged and swallowed.
+import { BOOKING_KIND, NOTIFICATION_KIND, NOTIFICATIONS } from "@realestate/shared";
+import { query } from "../../config/db.js";
+import { env } from "../../config/env.js";
+import { httpError } from "../../middleware/errorHandler.js";
+import { emailLayout, escapeHtml, sendMail } from "../../utils/mailer.js";
+
+// Website paths the notifications open. Must match client/src/constants/routes.js.
+const PATHS = {
+  myBookings: "/bookings", // ROUTES.MY_BOOKINGS: what I booked
+  sellerDesk: "/sell/scan-request", // ROUTES.SCAN_REQUEST: my scan requests + bookings on my homes
+  myListings: "/sell/listings", // ROUTES.MY_LISTINGS
+  listing: (id) => `/listings/${id}`, // ROUTES.LISTING
+  chat: (id) => `/chat?c=${id}`, // ROUTES.CHAT, opened on one conversation
+  account: "/account", // ROUTES.ACCOUNT (where emails are switched off)
+};
+
+const COLUMNS = "id, kind, title, body, link, read_at, created_at";
+
+function toNotification(row) {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    body: row.body,
+    link: row.link,
+    read: row.read_at !== null,
+    createdAt: row.created_at,
+  };
+}
+
+// ---- What the API serves -----------------------------------------------------------------
+
+// Newest first, plus how many are unread in total (the red number on the bell).
+export async function listNotifications(userId) {
+  const [list, unread] = await Promise.all([
+    query(
+      `SELECT ${COLUMNS} FROM notifications WHERE user_id = $1
+        ORDER BY created_at DESC, id DESC LIMIT $2`,
+      [userId, NOTIFICATIONS.LIST_SIZE],
+    ),
+    query("SELECT count(*)::int AS n FROM notifications WHERE user_id = $1 AND read_at IS NULL", [
+      userId,
+    ]),
+  ]);
+  return { notifications: list.rows.map(toNotification), unread: unread.rows[0].n };
+}
+
+export async function markRead(userId, id) {
+  const { rows } = await query(
+    `UPDATE notifications SET read_at = COALESCE(read_at, now())
+      WHERE id = $1 AND user_id = $2 RETURNING ${COLUMNS}`,
+    [id, userId],
+  );
+  if (rows.length === 0) throw httpError(404, "Notification not found");
+  return { notification: toNotification(rows[0]) };
+}
+
+export async function markAllRead(userId) {
+  await query("UPDATE notifications SET read_at = now() WHERE user_id = $1 AND read_at IS NULL", [
+    userId,
+  ]);
+  return { unread: 0 };
+}
+
+// ---- Sending -----------------------------------------------------------------------------
+
+function emailHtml({ title, body, link, button }) {
+  const url = escapeHtml(env.CLIENT_URL + link);
+  return emailLayout(`          <p style="margin:0 0 8px;font-size:17px;font-weight:bold">${escapeHtml(title)}</p>
+          <p style="margin:0 0 20px;font-size:15px;line-height:1.5;white-space:pre-line">${escapeHtml(body)}</p>
+          <p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;padding:12px 20px;background:#1d5b4c;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:15px">${escapeHtml(button)}</a></p>
+          <p style="margin:0;font-size:12px;color:#6c7470">You get these emails because email notifications are on. <a href="${escapeHtml(env.CLIENT_URL + PATHS.account)}" style="color:#6c7470">Turn them off in Account settings</a>.</p>`);
+}
+
+function emailText({ title, body, link }) {
+  return [
+    title,
+    "",
+    body,
+    "",
+    `Open: ${env.CLIENT_URL}${link}`,
+    "",
+    `Turn these emails off in Account settings: ${env.CLIENT_URL}${PATHS.account}`,
+  ].join("\n");
+}
+
+// Emails the user if they have email notifications on. Never awaited by callers.
+async function emailUser(userId, content) {
+  const { rows } = await query("SELECT email, email_notifications FROM users WHERE id = $1", [
+    userId,
+  ]);
+  const user = rows[0];
+  if (!user?.email_notifications) return;
+  if (env.NODE_ENV !== "production")
+    console.log(`[NOTIFY email] ${user.email} -> ${content.title}`);
+  await sendMail({
+    to: user.email,
+    subject: content.title,
+    text: emailText(content),
+    html: emailHtml({ button: "Open Aawas", ...content }),
+  });
+}
+
+function emailInBackground(userId, content) {
+  emailUser(userId, content).catch((err) => console.warn("notification email:", err.message));
+}
+
+// Saves a bell notification and emails a copy. Never throws.
+export async function notify(userId, kind, { title, body, link }) {
+  try {
+    await query(
+      "INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, $2, $3, $4, $5)",
+      [userId, kind, title, body, link],
+    );
+    emailInBackground(userId, { title, body, link });
+  } catch (err) {
+    console.error("notify failed:", err);
+  }
+}
+
+// ---- One helper per event ----------------------------------------------------------------
+
+// "12 Jan 2027" from a "2027-01-12" date. Dates only, so the server's time zone can't matter.
+function day(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+// "12 Jan 2027, 10:00 am" for a moment in time, shown in Nepal time (the app is for Nepal)
+function dateTime(value) {
+  return new Date(value).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kathmandu",
+  });
+}
+
+function bookingWhen(booking) {
+  return booking.kind === BOOKING_KIND.STAY
+    ? `a stay from ${day(booking.date)} to ${day(booking.checkOut)}`
+    : `a viewing on ${day(booking.date)}`;
+}
+
+// booking: the Booking returned by the bookings service
+export function onBookingRequested(sellerId, booking) {
+  return notify(sellerId, NOTIFICATION_KIND.BOOKING_REQUESTED, {
+    title: `New booking request: ${booking.listing.title}`,
+    body: `${booking.userFullName} asked for ${bookingWhen(booking)}. Confirm or decline it.`,
+    link: PATHS.sellerDesk,
+  });
+}
+
+const BOOKING_ANSWER = {
+  confirmed: [NOTIFICATION_KIND.BOOKING_CONFIRMED, "confirmed"],
+  declined: [NOTIFICATION_KIND.BOOKING_DECLINED, "declined"],
+};
+
+// The owner confirmed or declined: tell the person who booked
+export function onBookingAnswered(booking) {
+  const [kind, word] = BOOKING_ANSWER[booking.status];
+  return notify(booking.userId, kind, {
+    title: `Booking ${word}: ${booking.listing.title}`,
+    body: `The owner ${word} your request for ${bookingWhen(booking)}.`,
+    link: PATHS.myBookings,
+  });
+}
+
+// The person who booked cancelled: tell the owner
+export function onBookingCancelled(sellerId, booking) {
+  return notify(sellerId, NOTIFICATION_KIND.BOOKING_CANCELLED, {
+    title: `Booking cancelled: ${booking.listing.title}`,
+    body: `${booking.userFullName} cancelled ${bookingWhen(booking)}.`,
+    link: PATHS.sellerDesk,
+  });
+}
+
+// scanRequest: the ScanRequest returned by the scans service, after the change
+export function onScanStatusChanged(scanRequest, { rescheduled = false } = {}) {
+  const t = scanRequest.listingTitle;
+  const content = {
+    scheduled: {
+      kind: NOTIFICATION_KIND.SCAN_SCHEDULED,
+      title: rescheduled ? `3D scan moved: ${t}` : `3D scan booked: ${t}`,
+      body: `Our team will come to scan your home on ${dateTime(scanRequest.scheduledFor)}.`,
+    },
+    scanned: {
+      kind: NOTIFICATION_KIND.SCAN_SCANNED,
+      title: `Your home was scanned: ${t}`,
+      body: "We're building the 3D tour now. Your listing goes live as soon as it's ready.",
+    },
+    cancelled: {
+      kind: NOTIFICATION_KIND.SCAN_CANCELLED,
+      title: `3D scan cancelled: ${t}`,
+      body: "The scan request was cancelled. You can ask for a new scan any time.",
+    },
+  }[scanRequest.status];
+  if (!content) return Promise.resolve();
+  return notify(scanRequest.sellerId, content.kind, {
+    title: content.title,
+    body: content.body,
+    link: PATHS.sellerDesk,
+  });
+}
+
+export function onTourPublished(scanRequest) {
+  return notify(scanRequest.sellerId, NOTIFICATION_KIND.TOUR_PUBLISHED, {
+    title: `Your 3D tour is live: ${scanRequest.listingTitle}`,
+    body: "Your listing is now live with its 3D tour. Buyers can walk through it today.",
+    link: PATHS.listing(scanRequest.listingId),
+  });
+}
+
+export function onSellerVerified(sellerId) {
+  return notify(sellerId, NOTIFICATION_KIND.SELLER_VERIFIED, {
+    title: "You're a verified seller",
+    body: "Your listings now show the Verified seller badge, so buyers can trust them more.",
+    link: PATHS.myListings,
+  });
+}
+
+// ---- Chat messages: email only (the Messages link already has its own unread badge) -------
+//
+// Emails the other person about a new message, but only when:
+//   - they don't have the Chat page open (recipientInChat: the Chat page joins the socket room
+//     of every conversation, so they'd see it there), and
+//   - it is the first message they haven't read from this sender (one email per batch), and
+//   - they haven't read this chat in the last MESSAGE_EMAIL_IDLE_MINUTES.
+// message: the saved Message. Never throws.
+export async function onChatMessage(message, recipientId, recipientInChat) {
+  if (recipientInChat) return;
+  try {
+    const { rows } = await query(
+      `SELECT
+         (SELECT full_name FROM users WHERE id = $2) AS sender_name,
+         (SELECT l.title FROM conversations c JOIN listings l ON l.id = c.listing_id
+           WHERE c.id = $1) AS listing_title,
+         EXISTS (SELECT 1 FROM messages m
+                  WHERE m.conversation_id = $1 AND m.sender_id = $2 AND m.read_at IS NULL
+                    AND m.id < $3) AS already_waiting,
+         EXISTS (SELECT 1 FROM messages m
+                  WHERE m.conversation_id = $1 AND m.sender_id <> $4
+                    AND m.read_at > now() - make_interval(mins => $5)) AS read_recently`,
+      [
+        message.conversationId,
+        message.senderId,
+        message.id,
+        recipientId,
+        NOTIFICATIONS.MESSAGE_EMAIL_IDLE_MINUTES,
+      ],
+    );
+    const info = rows[0];
+    if (info.already_waiting || info.read_recently) return;
+    const preview = message.body.length > 300 ? `${message.body.slice(0, 300)}…` : message.body;
+    emailInBackground(recipientId, {
+      title: `New message from ${info.sender_name} about ${info.listing_title}`,
+      body: preview,
+      link: PATHS.chat(message.conversationId),
+    });
+  } catch (err) {
+    console.error("chat email failed:", err);
+  }
+}

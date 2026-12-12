@@ -22,6 +22,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `006_seller_verification.sql` | `users.seller_verified_at` and `seller_verified_by` ("Verified seller" badge) |
 | `007_listing_floors.sql` | `listings.floors` (1 to 10, default 1) for the area card |
 | `008_password_reset.sql` | `otp_codes.purpose` (`verify` or `reset`) and `users.password_changed_at` (logs out other devices) |
+| `009_notifications.sql` | `notifications` (the bell) and `users.email_notifications` (email switch) |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -47,10 +48,11 @@ erDiagram
     listings ||--o{ saved_listings : "is saved"
     listings ||--o{ listing_views : "is viewed"
     users |o--o{ listing_views : "views"
+    users ||--o{ notifications : "gets"
 ```
 
 Deleting a listing also deletes its photos, scan requests, bookings and conversations
-(`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes.
+(`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes, saved homes and notifications.
 
 ## Tables
 
@@ -69,6 +71,7 @@ Deleting a listing also deletes its photos, scan requests, bookings and conversa
 | seller_verified_at | TIMESTAMPTZ | sellers only: when an admin checked their documents in person ("Verified seller" badge). `NULL` = not verified |
 | seller_verified_by | INT → users | the admin who verified them; `NULL` if not verified (or that admin was deleted) |
 | password_changed_at | TIMESTAMPTZ | last password change or reset (migration 008). Login tokens made before it are refused. `NULL` = never changed |
+| email_notifications | BOOLEAN | `true` (default) = also email notifications and chat messages while away (migration 009) |
 
 "Verified tour" has no column: a listing has it when one of its `scan_requests` is `published`.
 
@@ -193,6 +196,20 @@ and never for the listing's owner. Only `server/src/modules/stats/` writes this 
 | body | TEXT | up to 2000 characters |
 | created_at | TIMESTAMPTZ | |
 | read_at | TIMESTAMPTZ | when the other person read it; `NULL` = unread (migration 002) |
+
+### notifications
+
+| Column | Type | Notes |
+|---|---|---|
+| id | SERIAL | primary key |
+| user_id | INT → users | who it is for; deleted with the user |
+| kind | TEXT | `NOTIFICATION_KIND` in `shared/constants.js` |
+| title, body | TEXT | ready-made text, written by the server |
+| link | TEXT | website path to open, e.g. `/bookings`; may be `NULL` |
+| read_at | TIMESTAMPTZ | `NULL` = unread |
+| created_at | TIMESTAMPTZ | |
+
+Index `(user_id, created_at DESC)` for the bell. Written only by `server/src/modules/notifications/`.
 
 ## Status flows
 

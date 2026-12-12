@@ -9,6 +9,7 @@
 // Problems come back as SOCKET_EVENTS.ERROR { error }.
 import { SOCKET_EVENTS } from "@realestate/shared";
 import { verifySession } from "../../middleware/auth.js";
+import * as notifications from "../notifications/notifications.service.js";
 import * as chatService from "./chat.service.js";
 
 const room = (conversationId) => `conversation:${conversationId}`;
@@ -70,9 +71,18 @@ export function registerChatSocket(io) {
         }
 
         // saveMessage checks the sender is in the conversation (403 otherwise)
-        const message = await chatService.saveMessage(conversationId, userId, body);
+        const { message, recipientId } = await chatService.saveMessage(
+          conversationId,
+          userId,
+          body,
+        );
         socket.join(room(conversationId)); // in case they sent without joining first
         io.to(room(conversationId)).emit(SOCKET_EVENTS.NEW_MESSAGE, message);
+
+        // Email the other person if they're away (no Chat page open). Not awaited.
+        const inRoom = await io.in(room(conversationId)).fetchSockets();
+        const recipientInChat = inRoom.some((s) => s.data.user?.id === recipientId);
+        notifications.onChatMessage(message, recipientId, recipientInChat);
       } catch (err) {
         sendError(socket, err);
       }

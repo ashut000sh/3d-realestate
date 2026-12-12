@@ -3,6 +3,7 @@
 // Job:       The logged-in user's own details. Edit name and phone (AUTH.ME, PATCH), change the
 //            password (AUTH.CHANGE_PASSWORD; logs out every other device).
 //            The email is shown but can't be changed: it is the login and was verified.
+//            Email notifications on/off (AUTH.ME, PATCH { emailNotifications }).
 import { useState } from "react";
 import { LIMITS } from "@realestate/shared";
 import Avatar from "../../components/Avatar.jsx";
@@ -200,6 +201,59 @@ function PasswordForm({ onChanged }) {
   );
 }
 
+// On/off switch that saves straight away. Off = only the bell in the app, no emails.
+function EmailSwitch({ user, onSaved }) {
+  const on = user.emailNotifications !== false; // on by default (older saved logins lack it)
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function toggle() {
+    setSaving(true);
+    setError("");
+    try {
+      onSaved(await updateProfile({ emailNotifications: !on }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-start justify-between gap-4 rounded-xl border border-border p-4">
+        <div>
+          <p id="email-notifications-label" className="font-medium">
+            Email me about updates
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            Booking requests and answers, 3D scan dates, your tour going live, and new messages
+            while you're away. They always show under the bell too.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="email-notifications-label"
+          onClick={toggle}
+          disabled={saving}
+          className={`relative mt-1 inline-flex h-7 w-12 shrink-0 items-center rounded-full transition disabled:opacity-60 ${
+            on ? "bg-primary" : "bg-border"
+          }`}
+        >
+          <span
+            className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${
+              on ? "translate-x-6" : "translate-x-1"
+            }`}
+          />
+        </button>
+      </div>
+      {error && <ErrorNote>{error}</ErrorNote>}
+    </div>
+  );
+}
+
 export default function Account() {
   const { user, updateUser } = useAuth();
   const toast = useToast();
@@ -241,6 +295,20 @@ export default function Account() {
           onSaved={(me) => {
             updateUser(me);
             toast("Profile saved");
+          }}
+        />
+      </Section>
+
+      <Section
+        icon="bell"
+        title="Notifications"
+        text="Updates always show under the bell at the top. Choose if you also want emails."
+      >
+        <EmailSwitch
+          user={user}
+          onSaved={(me) => {
+            updateUser(me);
+            toast(me.emailNotifications ? "Email notifications on" : "Email notifications off");
           }}
         />
       </Section>

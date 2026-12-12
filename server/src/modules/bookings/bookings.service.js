@@ -9,6 +9,7 @@ import {
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
+import * as notifications from "../notifications/notifications.service.js";
 import { getVisibleListing } from "../listings/listings.service.js";
 
 // Columns for a Booking (docs/API.md). DATE columns go out as "YYYY-MM-DD" text,
@@ -106,7 +107,9 @@ export async function createBooking(userId, { listingId, kind, date, checkOut, m
       BOOKING_STATUS.REQUESTED,
     ],
   );
-  return { booking: await getBooking(inserted.rows[0].id) };
+  const booking = await getBooking(inserted.rows[0].id);
+  await notifications.onBookingRequested(listing.seller_id, booking);
+  return { booking };
 }
 
 // Blocked nights of a short-stay listing between from and to ("YYYY-MM-DD", to exclusive).
@@ -196,5 +199,11 @@ export async function updateBookingStatus(bookingId, userId, status) {
   }
 
   await query("UPDATE bookings SET status = $2 WHERE id = $1", [bookingId, status]);
-  return { booking: await getBooking(bookingId) };
+  const updated = await getBooking(bookingId);
+  if (status === BOOKING_STATUS.CANCELLED) {
+    await notifications.onBookingCancelled(booking.seller_id, updated);
+  } else {
+    await notifications.onBookingAnswered(updated);
+  }
+  return { booking: updated };
 }

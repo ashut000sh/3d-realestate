@@ -11,6 +11,7 @@ import {
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
+import * as notifications from "../notifications/notifications.service.js";
 
 // Numbers for the four cards at the top of the admin dashboard
 export async function getStats() {
@@ -91,7 +92,9 @@ export async function listUsers(role) {
 // "Verified seller" badge on (verified = true) or off. Only users with role seller.
 // Stores who did it and when; verifying again keeps the first date.
 export async function setSellerVerified(userId, adminId, verified) {
-  const { rows } = await query("SELECT role FROM users WHERE id = $1", [userId]);
+  const { rows } = await query("SELECT role, seller_verified_at FROM users WHERE id = $1", [
+    userId,
+  ]);
   if (rows.length === 0) throw httpError(404, "User not found");
   if (rows[0].role !== ROLES.SELLER) throw httpError(400, "Only sellers can be verified");
 
@@ -108,6 +111,8 @@ export async function setSellerVerified(userId, adminId, verified) {
     verified ? [userId, adminId] : [userId],
   );
   const row = updated.rows[0];
+  // Only when the badge is newly given (verifying again keeps the first date, see above)
+  if (verified && !rows[0].seller_verified_at) await notifications.onSellerVerified(userId);
   return {
     userId: row.id,
     sellerVerified: row.seller_verified_at !== null,

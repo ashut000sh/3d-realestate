@@ -41,6 +41,26 @@ export const BOOKING_STATUS = {
   CANCELLED: "cancelled",
 };
 
+// What a notification is about (notifications.kind). The text is made by the server.
+export const NOTIFICATION_KIND = {
+  BOOKING_REQUESTED: "booking_requested", // to the seller
+  BOOKING_CONFIRMED: "booking_confirmed", // to the person who booked
+  BOOKING_DECLINED: "booking_declined", // to the person who booked
+  BOOKING_CANCELLED: "booking_cancelled", // to the seller
+  SCAN_SCHEDULED: "scan_scheduled", // to the seller
+  SCAN_SCANNED: "scan_scanned",
+  SCAN_CANCELLED: "scan_cancelled",
+  TOUR_PUBLISHED: "tour_published",
+  SELLER_VERIFIED: "seller_verified",
+};
+
+export const NOTIFICATIONS = {
+  LIST_SIZE: 30, // newest first in the bell
+  POLL_SECONDS: 30, // the bell asks for new ones this often (and on focus / page change)
+  // A new chat message is emailed only if the person hasn't been in that chat for this long
+  MESSAGE_EMAIL_IDLE_MINUTES: 15,
+};
+
 export const DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur", "Kaski", "Chitwan"];
 
 // How land is measured, by district (shared/area.js does the maths).

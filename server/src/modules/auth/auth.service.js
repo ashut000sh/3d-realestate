@@ -73,7 +73,8 @@ export async function signup({ fullName, email, phone, password, role }) {
 // Wrong guesses allowed per code. After that the code is used up: press "Resend" for a new one.
 export const MAX_OTP_ATTEMPTS = 5;
 
-const USER_COLUMNS = "id, full_name, email, phone, role, is_verified, created_at";
+const USER_COLUMNS =
+  "id, full_name, email, phone, role, is_verified, email_notifications, created_at";
 
 // Compared against when the email doesn't exist, so a wrong email takes as long as a
 // wrong password and nobody can probe which emails are registered by timing.
@@ -211,10 +212,19 @@ export async function resetPassword({ email, otp, password }) {
 
 // ----- Account settings (logged in) -----
 
-export async function updateProfile(userId, { fullName, phone }) {
+// changes: any of { fullName, phone, emailNotifications } (already checked by the controller)
+const PROFILE_COLUMNS = {
+  fullName: "full_name",
+  phone: "phone",
+  emailNotifications: "email_notifications",
+};
+
+export async function updateProfile(userId, changes) {
+  const fields = Object.keys(PROFILE_COLUMNS).filter((key) => changes[key] !== undefined);
+  const sets = fields.map((key, i) => `${PROFILE_COLUMNS[key]} = $${i + 2}`);
   const { rows } = await query(
-    `UPDATE users SET full_name = $2, phone = $3 WHERE id = $1 RETURNING ${USER_COLUMNS}`,
-    [userId, fullName, phone],
+    `UPDATE users SET ${sets.join(", ")} WHERE id = $1 RETURNING ${USER_COLUMNS}`,
+    [userId, ...fields.map((key) => changes[key])],
   );
   if (!rows[0]) throw httpError(401, "Account not found, please log in again");
   return { user: toCamel(rows[0]) };
