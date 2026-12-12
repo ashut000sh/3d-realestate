@@ -16,6 +16,8 @@ const KIND_ICON = {
   [NOTIFICATION_KIND.SCAN_CANCELLED]: "x",
   [NOTIFICATION_KIND.TOUR_PUBLISHED]: "cube",
   [NOTIFICATION_KIND.SELLER_VERIFIED]: "shield",
+  [NOTIFICATION_KIND.LISTING_HIDDEN]: "alert",
+  [NOTIFICATION_KIND.REPORT_RESOLVED]: "flag",
 };
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", then the date

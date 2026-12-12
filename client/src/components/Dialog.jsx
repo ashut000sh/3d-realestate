@@ -1,5 +1,6 @@
 // Centred pop-up window with a dark backdrop. Closes with Esc, the X or a click outside.
 // <Dialog title="Edit listing" onClose={close}>...form...</Dialog>
+// Layers: navbar 1000 < dialog 1100 < toasts 1200 < full-screen photo viewer 2000.
 import { useEffect } from "react";
 import Icon from "./Icon.jsx";
 
@@ -17,7 +18,7 @@ export default function Dialog({ title, onClose, children, wide = false }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 backdrop-blur-sm animate-fade-in sm:items-center sm:p-6"
+      className="fixed inset-0 z-[1100] flex items-end justify-center bg-ink/50 p-0 backdrop-blur-sm animate-fade-in sm:items-center sm:p-6"
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div

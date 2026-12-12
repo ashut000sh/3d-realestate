@@ -52,6 +52,8 @@ export const NOTIFICATION_KIND = {
   SCAN_CANCELLED: "scan_cancelled",
   TOUR_PUBLISHED: "tour_published",
   SELLER_VERIFIED: "seller_verified",
+  LISTING_HIDDEN: "listing_hidden", // to the seller, after reports
+  REPORT_RESOLVED: "report_resolved", // to the person who reported
 };
 
 export const NOTIFICATIONS = {
@@ -59,6 +61,36 @@ export const NOTIFICATIONS = {
   POLL_SECONDS: 30, // the bell asks for new ones this often (and on focus / page change)
   // A new chat message is emailed only if the person hasn't been in that chat for this long
   MESSAGE_EMAIL_IDLE_MINUTES: 15,
+};
+
+// "Report this listing" (listing_reports.reason; CHECK constraint in 010_listing_reports.sql)
+export const REPORT_REASON = {
+  WRONG_INFO: "wrong_info",
+  NOT_AVAILABLE: "not_available",
+  FAKE: "fake",
+  PHOTOS_MISMATCH: "photos_mismatch",
+  OFFENSIVE: "offensive",
+  OTHER: "other", // details required
+};
+
+export const REPORT_REASON_LABEL = {
+  wrong_info: "Wrong price or details",
+  not_available: "No longer available",
+  fake: "Fake listing or scam",
+  photos_mismatch: "Photos or 3D tour don't match the home",
+  offensive: "Offensive or inappropriate",
+  other: "Something else",
+};
+
+export const REPORT_STATUS = {
+  OPEN: "open", // waiting for an admin
+  DISMISSED: "dismissed", // checked, nothing wrong
+  ACTIONED: "actioned", // the listing was hidden
+};
+
+export const REPORTS = {
+  DETAILS_MAX_LENGTH: 1000,
+  PER_DAY: 10, // reports one person can send in 24 hours
 };
 
 export const DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur", "Kaski", "Chitwan"];

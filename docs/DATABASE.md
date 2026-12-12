@@ -23,6 +23,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `007_listing_floors.sql` | `listings.floors` (1 to 10, default 1) for the area card |
 | `008_password_reset.sql` | `otp_codes.purpose` (`verify` or `reset`) and `users.password_changed_at` (logs out other devices) |
 | `009_notifications.sql` | `notifications` (the bell) and `users.email_notifications` (email switch) |
+| `010_listing_reports.sql` | `listing_reports`: "Report this listing" and the admin's decision |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -49,10 +50,13 @@ erDiagram
     listings ||--o{ listing_views : "is viewed"
     users |o--o{ listing_views : "views"
     users ||--o{ notifications : "gets"
+    listings ||--o{ listing_reports : "is reported"
+    users ||--o{ listing_reports : "reports"
 ```
 
 Deleting a listing also deletes its photos, scan requests, bookings and conversations
-(`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes, saved homes and notifications.
+(`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes, saved homes, notifications and the reports they sent.
+Deleting a listing also deletes its reports.
 
 ## Tables
 
@@ -210,6 +214,24 @@ and never for the listing's owner. Only `server/src/modules/stats/` writes this 
 | created_at | TIMESTAMPTZ | |
 
 Index `(user_id, created_at DESC)` for the bell. Written only by `server/src/modules/notifications/`.
+
+### listing_reports
+
+| Column | Type | Notes |
+|---|---|---|
+| id | SERIAL | primary key |
+| listing_id | INT → listings | deleted with the listing |
+| reporter_id | INT → users | who reported; deleted with the user |
+| reason | TEXT | `REPORT_REASON`: `wrong_info`, `not_available`, `fake`, `photos_mismatch`, `offensive`, `other` |
+| details | TEXT | optional (required for `other` by the API), up to 1000 characters |
+| status | TEXT | `open`, `dismissed` (nothing wrong) or `actioned` (listing hidden) |
+| resolved_at | TIMESTAMPTZ | when an admin handled it |
+| resolved_by | INT → users | that admin; `NULL` if open (or the admin was deleted) |
+| created_at | TIMESTAMPTZ | |
+
+Partial unique index `(listing_id, reporter_id) WHERE status = 'open'`: one open report per
+person per listing (they can report again after it's handled). Index `(status, created_at)` for
+the admin list. Written only by `server/src/modules/reports/`.
 
 ## Status flows
 

@@ -15,6 +15,7 @@ import statsRoutes from "./modules/stats/stats.routes.js";
 import shareRoutes from "./modules/share/share.routes.js";
 import walkingRoutes from "./modules/walking/walking.routes.js";
 import notificationsRoutes from "./modules/notifications/notifications.routes.js";
+import reportsRoutes from "./modules/reports/reports.routes.js";
 
 export const app = express();
 
@@ -39,6 +40,7 @@ app.use(statsRoutes);
 app.use(shareRoutes); // /share/... link-preview pages (HTML)
 app.use(walkingRoutes);
 app.use(notificationsRoutes);
+app.use(reportsRoutes);
 
 app.use((req, res) => res.status(404).json({ error: `No route: ${req.method} ${req.path}` }));
 app.use(errorHandler);

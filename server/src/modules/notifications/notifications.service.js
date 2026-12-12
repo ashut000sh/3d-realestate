@@ -1,7 +1,12 @@
 // NOTIFICATIONS service: the bell in the navbar, plus an email copy of each notification.
 // Other modules call the "on..." helpers at the bottom after their own work is saved.
 // Notifying NEVER fails the action that caused it: errors are logged and swallowed.
-import { BOOKING_KIND, NOTIFICATION_KIND, NOTIFICATIONS } from "@realestate/shared";
+import {
+  BOOKING_KIND,
+  NOTIFICATION_KIND,
+  NOTIFICATIONS,
+  REPORT_REASON_LABEL,
+} from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { env } from "../../config/env.js";
 import { httpError } from "../../middleware/errorHandler.js";
@@ -67,8 +72,9 @@ export async function markAllRead(userId) {
 
 // ---- Sending -----------------------------------------------------------------------------
 
+// link may be null: the email button then opens the home page
 function emailHtml({ title, body, link, button }) {
-  const url = escapeHtml(env.CLIENT_URL + link);
+  const url = escapeHtml(env.CLIENT_URL + (link ?? "/"));
   return emailLayout(`          <p style="margin:0 0 8px;font-size:17px;font-weight:bold">${escapeHtml(title)}</p>
           <p style="margin:0 0 20px;font-size:15px;line-height:1.5;white-space:pre-line">${escapeHtml(body)}</p>
           <p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;padding:12px 20px;background:#1d5b4c;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:15px">${escapeHtml(button)}</a></p>
@@ -81,7 +87,7 @@ function emailText({ title, body, link }) {
     "",
     body,
     "",
-    `Open: ${env.CLIENT_URL}${link}`,
+    `Open: ${env.CLIENT_URL}${link ?? "/"}`,
     "",
     `Turn these emails off in Account settings: ${env.CLIENT_URL}${PATHS.account}`,
   ].join("\n");
@@ -227,6 +233,26 @@ export function onSellerVerified(sellerId) {
     title: "You're a verified seller",
     body: "Your listings now show the Verified seller badge, so buyers can trust them more.",
     link: PATHS.myListings,
+  });
+}
+
+// An admin hid a listing after reports. listing: { id, title, sellerId }
+export function onListingHidden(listing, reason) {
+  return notify(listing.sellerId, NOTIFICATION_KIND.LISTING_HIDDEN, {
+    title: `Listing hidden: ${listing.title}`,
+    body: `Our team hid this listing after buyers reported it (${REPORT_REASON_LABEL[reason]}). Buyers can't see it now. If you think this is a mistake, contact the Aawas team.`,
+    link: PATHS.myListings,
+  });
+}
+
+// Tells the person who reported what happened. hidden: true if the listing was taken down.
+export function onReportResolved(reporterId, listing, hidden) {
+  return notify(reporterId, NOTIFICATION_KIND.REPORT_RESOLVED, {
+    title: `Thanks for your report: ${listing.title}`,
+    body: hidden
+      ? "We checked it and hid the listing. Thank you for keeping Aawas safe."
+      : "We checked it and it follows our rules, so it stays up. Thank you for letting us know.",
+    link: hidden ? null : PATHS.listing(listing.id),
   });
 }
 
