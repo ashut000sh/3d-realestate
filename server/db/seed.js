@@ -50,7 +50,7 @@ const TOUR_BY_KIND = {
   twoStorey: "/tours/house-two-storey.glb", // levels named Level_1 / Level_2
   townhouse: "/tours/townhouse.glb", // 3 storeys, unnamed: levels are auto-detected
   // Procedural two-storey eco house (nodes Site, Level_1, Level_2, Level_3 = roof). Not made by
-  // Not made by `npm run tours`: committed in client/public/tours/ (docs/3D-PIPELINE.md).
+  // `npm run tours`: committed in client/public/tours/ (docs/3D-PIPELINE.md).
   ecoVilla: "/tours/aawas-eco-villa.glb",
 };
 // Listing title -> kind of tour
