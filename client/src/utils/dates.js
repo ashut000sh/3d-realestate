@@ -60,3 +60,13 @@ export const shortDate = (iso, withYear = false) =>
     ...(withYear ? { year: "numeric" } : {}),
     timeZone: "UTC",
   });
+
+// "2027-08-10" -> "10 Aug 2027" (no time zone shift: built from the parts)
+export function prettyDay(iso) {
+  return parse(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

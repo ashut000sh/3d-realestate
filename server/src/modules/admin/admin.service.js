@@ -242,7 +242,7 @@ export async function listAllBookings(status) {
     `SELECT b.id, b.listing_id, b.user_id, b.kind,
             to_char(b.date, 'YYYY-MM-DD') AS date,
             to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
-            b.message, b.status, b.created_at,
+            b.message, b.status, b.created_at, b.total_price, b.payment_status, b.paid_at,
             l.title AS listing_title, l.type AS listing_type, l.district AS listing_district,
             u.full_name AS user_full_name, s.full_name AS seller_full_name
        FROM bookings b
@@ -265,6 +265,9 @@ export async function listAllBookings(status) {
       message: row.message,
       status: row.status,
       createdAt: row.created_at,
+      totalPrice: row.total_price === null ? null : Number(row.total_price),
+      paymentStatus: row.payment_status,
+      paidAt: row.paid_at,
       listing: {
         id: row.listing_id,
         title: row.listing_title,

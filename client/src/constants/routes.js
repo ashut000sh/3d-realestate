@@ -17,6 +17,9 @@ export const ROUTES = {
   CHAT: "/chat",
   SAVED: "/saved",
   MY_BOOKINGS: "/bookings",
+  // Khalti / eSewa send guests back here. The server builds these URLs too
+  // (payments.service.js returnUrl): keep them the same.
+  PAYMENT_RETURN: "/payment/:provider",
   SCAN_REQUEST: "/sell/scan-request",
   MY_LISTINGS: "/sell/listings",
   ADMIN: "/admin",

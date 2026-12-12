@@ -339,8 +339,10 @@ export default function Booking() {
               {submitting ? "Sending..." : isStay ? "Request booking" : "Send request"}
             </Button>
             <p className="flex items-center justify-center gap-2 text-center text-xs text-muted">
-              <Icon name="shield" className="h-4 w-4" /> Nothing is paid now. The seller confirms or
-              declines your request.
+              <Icon name="shield" className="h-4 w-4" />{" "}
+              {isStay
+                ? "Nothing is paid now. Once the host confirms, you pay with Khalti or eSewa."
+                : "Nothing is paid now. The seller confirms or declines your request."}
             </p>
           </form>
         </div>

@@ -1,10 +1,11 @@
 // Screen:    MyBookings
 // URL:       ROUTES.MY_BOOKINGS  ("/bookings")
 // Job:       The viewings and stays I booked: upcoming and past, with status, and cancel.
+//            Confirmed stays are paid here (Khalti / eSewa, see PayDialog).
 //            Logged-in users only.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { BOOKING_KIND, BOOKING_STATUS } from "@realestate/shared";
+import { BOOKING_KIND, BOOKING_STATUS, PAYMENT_STATUS } from "@realestate/shared";
 import Badge from "../../components/Badge.jsx";
 import Button from "../../components/Button.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
@@ -12,13 +13,15 @@ import Icon from "../../components/Icon.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { getMyBookings, updateBookingStatus } from "../../services/bookings.service.js";
-import { LISTING_TYPE_LABEL } from "../../utils/formatPrice.js";
+import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
+import PaymentBadge from "../../components/PaymentBadge.jsx";
+import PayDialog from "./PayDialog.jsx";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import Photo from "../../components/Photo.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 
 const STATUS_META = {
-  [BOOKING_STATUS.REQUESTED]: { label: "Waiting for the seller", tone: "warning" },
+  [BOOKING_STATUS.REQUESTED]: { label: "Waiting for the host", tone: "warning" },
   [BOOKING_STATUS.CONFIRMED]: { label: "Confirmed", tone: "success" },
   [BOOKING_STATUS.DECLINED]: { label: "Declined", tone: "danger" },
   [BOOKING_STATUS.CANCELLED]: { label: "Cancelled", tone: "neutral" },
@@ -54,7 +57,11 @@ function isUpcoming(booking) {
   return OPEN.includes(booking.status) && lastDay >= today();
 }
 
-function BookingRow({ booking, onCancel, busy }) {
+// A confirmed stay that still has to be paid
+const needsPayment = (booking) =>
+  booking.status === BOOKING_STATUS.CONFIRMED && booking.paymentStatus === PAYMENT_STATUS.UNPAID;
+
+function BookingRow({ booking, onCancel, onPay, busy }) {
   const meta = STATUS_META[booking.status] ?? { label: booking.status, tone: "neutral" };
   const isStay = booking.kind === BOOKING_KIND.STAY;
   const cover = mediaUrl(booking.listing?.coverImageUrl);
@@ -80,6 +87,7 @@ function BookingRow({ booking, onCancel, busy }) {
           <Badge tone={meta.tone} dot>
             {meta.label}
           </Badge>
+          <PaymentBadge booking={booking} />
           <span className="text-xs font-medium tracking-wide text-muted uppercase">
             {isStay ? "Stay" : "Viewing"}
             {booking.listing?.type && ` · ${LISTING_TYPE_LABEL[booking.listing.type]}`}
@@ -91,7 +99,7 @@ function BookingRow({ booking, onCancel, busy }) {
         <p className="flex items-center gap-1.5 text-sm text-muted">
           <Icon name="calendar" className="h-4 w-4" />
           {isStay
-            ? `${formatDay(booking.date)} → ${formatDay(booking.checkOut)} · ${nights(booking.date, booking.checkOut)} nights`
+            ? `${formatDay(booking.date)} → ${formatDay(booking.checkOut)} · ${nights(booking.date, booking.checkOut)} ${nights(booking.date, booking.checkOut) === 1 ? "night" : "nights"}`
             : formatDay(booking.date)}
           {booking.listing?.district && (
             <>
@@ -99,22 +107,26 @@ function BookingRow({ booking, onCancel, busy }) {
             </>
           )}
         </p>
+        {typeof booking.totalPrice === "number" && (
+          <p className="text-sm font-semibold text-ink">{formatPrice(booking.totalPrice)}</p>
+        )}
         {booking.message && (
           <p className="line-clamp-1 text-sm text-muted italic">"{booking.message}"</p>
         )}
       </div>
 
-      {OPEN.includes(booking.status) && (
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => onCancel(booking)}
-          loading={busy}
-          className="self-start sm:self-center"
-        >
-          Cancel
-        </Button>
-      )}
+      <div className="flex gap-2 self-start sm:flex-col sm:self-center">
+        {needsPayment(booking) && (
+          <Button size="sm" onClick={() => onPay(booking)} disabled={busy}>
+            Pay {formatPrice(booking.totalPrice)}
+          </Button>
+        )}
+        {OPEN.includes(booking.status) && (
+          <Button variant="secondary" size="sm" onClick={() => onCancel(booking)} loading={busy}>
+            Cancel
+          </Button>
+        )}
+      </div>
     </li>
   );
 }
@@ -124,6 +136,7 @@ export default function MyBookings() {
   const [result, setResult] = useState({ items: null, error: "" });
   const [busyId, setBusyId] = useState(null);
   const [notice, setNotice] = useState("");
+  const [paying, setPaying] = useState(null); // booking in the pay dialog
 
   useEffect(() => {
     let cancelled = false;
@@ -137,7 +150,11 @@ export default function MyBookings() {
 
   async function handleCancel(booking) {
     const what = booking.kind === BOOKING_KIND.STAY ? "stay" : "viewing";
-    if (!window.confirm(`Cancel this ${what}? The seller will see it as cancelled.`)) return;
+    const refund =
+      booking.paymentStatus === PAYMENT_STATUS.PAID
+        ? ` You paid ${formatPrice(booking.totalPrice)}: we'll send it back to you.`
+        : "";
+    if (!window.confirm(`Cancel this ${what}? The host will see it as cancelled.${refund}`)) return;
     setBusyId(booking.id);
     setNotice("");
     try {
@@ -241,11 +258,13 @@ export default function MyBookings() {
               key={booking.id}
               booking={booking}
               onCancel={handleCancel}
+              onPay={setPaying}
               busy={busyId === booking.id}
             />
           ))}
         </ul>
       )}
+      {paying && <PayDialog booking={paying} onClose={() => setPaying(null)} />}
     </main>
   );
 }

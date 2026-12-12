@@ -6,6 +6,7 @@ import {
   BOOKING_STATUS,
   LISTING_STATUS,
   LISTING_TYPE,
+  PAYMENT_STATUS,
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
@@ -20,6 +21,7 @@ const BOOKING_COLUMNS = `
   to_char(b.date, 'YYYY-MM-DD') AS date,
   to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
   b.message, b.status, b.created_at,
+  b.total_price, b.payment_status, b.paid_at,
   l.title AS listing_title, l.type AS listing_type, l.district AS listing_district,
   l.price AS listing_price,
   (SELECT url FROM listing_images li WHERE li.listing_id = l.id
@@ -42,6 +44,10 @@ function toBooking(row) {
     message: row.message,
     status: row.status,
     createdAt: row.created_at,
+    // Stays only (viewings are free): price fixed at booking time, and where payment is at
+    totalPrice: row.total_price === null ? null : Number(row.total_price),
+    paymentStatus: row.payment_status,
+    paidAt: row.paid_at,
     listing: {
       id: row.listing_id,
       title: row.listing_title,
@@ -54,7 +60,7 @@ function toBooking(row) {
   };
 }
 
-async function getBooking(id) {
+export async function getBooking(id) {
   const { rows } = await query(`SELECT ${BOOKING_COLUMNS} FROM ${BOOKING_FROM} WHERE b.id = $1`, [
     id,
   ]);
@@ -78,9 +84,10 @@ async function assertNoOverlappingStay(listingId, date, checkOut, ignoreBookingI
 
 // fields: { listingId, kind, date, checkOut, message } (format already checked by the controller)
 export async function createBooking(userId, { listingId, kind, date, checkOut, message }) {
-  const { rows } = await query("SELECT seller_id, type, status FROM listings WHERE id = $1", [
-    listingId,
-  ]);
+  const { rows } = await query(
+    "SELECT seller_id, type, status, price FROM listings WHERE id = $1",
+    [listingId],
+  );
   const listing = rows[0];
   if (!listing || listing.status !== LISTING_STATUS.LIVE) {
     throw httpError(404, "Listing not found");
@@ -95,8 +102,12 @@ export async function createBooking(userId, { listingId, kind, date, checkOut, m
   }
 
   const inserted = await query(
-    `INSERT INTO bookings (listing_id, user_id, kind, date, check_out, message, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+    // A stay's price is fixed now: nights x nightly price. It is paid after the host confirms.
+    `INSERT INTO bookings (listing_id, user_id, kind, date, check_out, message, status,
+                          total_price, payment_status)
+     VALUES ($1, $2, $3, $4::date, $5::date, $6, $7,
+             ($5::date - $4::date) * $8::numeric, $9)
+     RETURNING id`,
     [
       listingId,
       userId,
@@ -105,6 +116,8 @@ export async function createBooking(userId, { listingId, kind, date, checkOut, m
       kind === BOOKING_KIND.STAY ? checkOut : null,
       message,
       BOOKING_STATUS.REQUESTED,
+      listing.price,
+      kind === BOOKING_KIND.STAY ? PAYMENT_STATUS.UNPAID : null,
     ],
   );
   const booking = await getBooking(inserted.rows[0].id);
@@ -164,7 +177,7 @@ export async function listMyBookings(userId, asSeller) {
 //   anyone else: 403
 export async function updateBookingStatus(bookingId, userId, status) {
   const { rows } = await query(
-    `SELECT b.user_id, b.listing_id, b.kind, b.status,
+    `SELECT b.user_id, b.listing_id, b.kind, b.status, b.payment_status,
             to_char(b.date, 'YYYY-MM-DD') AS date, to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
             l.seller_id
        FROM bookings b JOIN listings l ON l.id = b.listing_id
@@ -198,7 +211,15 @@ export async function updateBookingStatus(bookingId, userId, status) {
     throw httpError(400, "status must be confirmed, declined or cancelled");
   }
 
-  await query("UPDATE bookings SET status = $2 WHERE id = $1", [bookingId, status]);
+  // Cancelling a paid stay: the money goes back by hand (admin marks it refunded)
+  const refundDue =
+    status === BOOKING_STATUS.CANCELLED && booking.payment_status === PAYMENT_STATUS.PAID;
+  await query(
+    `UPDATE bookings SET status = $2,
+            payment_status = CASE WHEN $3 THEN $4 ELSE payment_status END
+      WHERE id = $1`,
+    [bookingId, status, refundDue, PAYMENT_STATUS.REFUND_DUE],
+  );
   const updated = await getBooking(bookingId);
   if (status === BOOKING_STATUS.CANCELLED) {
     await notifications.onBookingCancelled(booking.seller_id, updated);

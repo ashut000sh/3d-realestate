@@ -24,6 +24,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `008_password_reset.sql` | `otp_codes.purpose` (`verify` or `reset`) and `users.password_changed_at` (logs out other devices) |
 | `009_notifications.sql` | `notifications` (the bell) and `users.email_notifications` (email switch) |
 | `010_listing_reports.sql` | `listing_reports`: "Report this listing" and the admin's decision |
+| `011_payments.sql` | `bookings.total_price`, `payment_status`, `paid_at` and the `payments` table (Khalti / eSewa for stays) |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -52,6 +53,7 @@ erDiagram
     users ||--o{ notifications : "gets"
     listings ||--o{ listing_reports : "is reported"
     users ||--o{ listing_reports : "reports"
+    bookings ||--o{ payments : "is paid by"
 ```
 
 Deleting a listing also deletes its photos, scan requests, bookings and conversations
@@ -149,6 +151,9 @@ Only `live` listings appear in search and compare, and only their seller and adm
 | message | TEXT | optional, up to 1000 characters |
 | status | TEXT | `requested`, `confirmed`, `declined`, `cancelled` (`BOOKING_STATUS`) |
 | created_at | TIMESTAMPTZ | |
+| total_price | NUMERIC(14,2) | stays only: nights × nightly price, fixed when booked (migration 011). `NULL` for viewings |
+| payment_status | TEXT | stays only: `unpaid` → `paid`; a paid stay that is cancelled → `refund_due` → `refunded` (`PAYMENT_STATUS`). `NULL` for viewings |
+| paid_at | TIMESTAMPTZ | when the payment was confirmed by the gateway |
 
 Two confirmed stays on the same listing can't overlap (checked when booking and when confirming).
 
@@ -232,6 +237,25 @@ Index `(user_id, created_at DESC)` for the bell. Written only by `server/src/mod
 Partial unique index `(listing_id, reporter_id) WHERE status = 'open'`: one open report per
 person per listing (they can report again after it's handled). Index `(status, created_at)` for
 the admin list. Written only by `server/src/modules/reports/`.
+
+### payments
+
+Every attempt to pay for a stay (a closed tab or a failed card leaves an attempt behind).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | SERIAL | primary key |
+| booking_id | INT → bookings | deleted with the booking |
+| user_id | INT → users | the guest who paid |
+| provider | TEXT | `khalti` or `esewa` (`PAYMENT_PROVIDER`) |
+| amount | NUMERIC(14,2) | rupees (Khalti gets it ×100 in paisa) |
+| status | TEXT | `initiated`, `completed` or `failed` |
+| reference | TEXT | unique: Khalti `pidx` / our eSewa `transaction_uuid` |
+| provider_transaction_id | TEXT | Khalti `transaction_id` / eSewa `ref_id`, once completed |
+| created_at, completed_at | TIMESTAMPTZ | |
+
+Partial unique index `(booking_id) WHERE status = 'completed'`: a booking can be paid only once.
+Written only by `server/src/modules/payments/`.
 
 ## Status flows
 

@@ -27,6 +27,30 @@ export const env = {
   OVERPASS_URLS: process.env.OVERPASS_URLS ?? "",
 };
 
+// Payments for short stays. The defaults are Khalti's and eSewa's PUBLIC sandbox (test) merchants
+// from their developer docs: no real money moves. They are used only outside production.
+// A real deployment sets its own merchant keys in server/.env (see .env.example).
+const IS_PRODUCTION = env.NODE_ENV === "production";
+const sandbox = (value) => (IS_PRODUCTION ? "" : value);
+env.KHALTI_SECRET_KEY =
+  process.env.KHALTI_SECRET_KEY ?? sandbox("live_secret_key_68791341fdd94846a146f0457ff7b455");
+env.KHALTI_API_URL = trimSlash(
+  process.env.KHALTI_API_URL ??
+    (IS_PRODUCTION ? "https://khalti.com/api/v2" : "https://dev.khalti.com/api/v2"),
+);
+env.ESEWA_PRODUCT_CODE = process.env.ESEWA_PRODUCT_CODE ?? sandbox("EPAYTEST");
+env.ESEWA_SECRET_KEY = process.env.ESEWA_SECRET_KEY ?? sandbox("8gBm/:&EnhH.1/q");
+env.ESEWA_FORM_URL =
+  process.env.ESEWA_FORM_URL ??
+  (IS_PRODUCTION
+    ? "https://epay.esewa.com.np/api/epay/main/v2/form"
+    : "https://rc-epay.esewa.com.np/api/epay/main/v2/form");
+env.ESEWA_STATUS_URL =
+  process.env.ESEWA_STATUS_URL ??
+  (IS_PRODUCTION
+    ? "https://epay.esewa.com.np/api/epay/transaction/status/"
+    : "https://rc.esewa.com.np/api/epay/transaction/status/");
+
 // Anyone who knows the secret can make login tokens for any account, including admin.
 // The built-in one is public (it's in this file), so a real deployment must set its own.
 if (
