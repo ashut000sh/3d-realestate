@@ -37,7 +37,7 @@ function ToolButton({ active, onClick, icon, label, ariaLabel, disabled, hint })
       aria-label={ariaLabel ?? label}
       disabled={disabled}
       title={hint}
-      className={`flex flex-col items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-20 sm:px-3 ${
+      className={`flex flex-col items-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-35 md:min-w-20 md:px-3 ${
         active
           ? "bg-accent text-ink"
           : "text-white/80 enabled:hover:bg-white/10 enabled:hover:text-white"
@@ -46,6 +46,53 @@ function ToolButton({ active, onClick, icon, label, ariaLabel, disabled, hint })
       <Icon name={icon} className="h-5 w-5" />
       {label}
     </button>
+  );
+}
+
+// On-screen joystick for walking on touch screens. onMove(x, y): -1..1, y = forward.
+const JOYSTICK_RADIUS = 44; // px the knob can travel
+
+function Joystick({ onMove }) {
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+
+  function follow(event) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    let dx = event.clientX - (rect.left + rect.width / 2);
+    let dy = event.clientY - (rect.top + rect.height / 2);
+    const length = Math.hypot(dx, dy);
+    if (length > JOYSTICK_RADIUS) {
+      dx *= JOYSTICK_RADIUS / length;
+      dy *= JOYSTICK_RADIUS / length;
+    }
+    setKnob({ x: dx, y: dy });
+    onMove(dx / JOYSTICK_RADIUS, -dy / JOYSTICK_RADIUS);
+  }
+
+  function stop() {
+    setKnob({ x: 0, y: 0 });
+    onMove(0, 0);
+  }
+
+  return (
+    <div
+      role="img"
+      aria-label="Joystick: drag to walk"
+      className="absolute bottom-32 left-4 z-20 flex h-32 w-32 touch-none items-center justify-center rounded-full border border-white/30 bg-ink/40 select-none sm:bottom-36"
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        follow(event);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) follow(event);
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+    >
+      <span
+        className="h-14 w-14 rounded-full bg-white/85 shadow-lg"
+        style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
+      />
+    </div>
   );
 }
 
@@ -69,6 +116,10 @@ export default function Tour() {
   const [levels, setLevels] = useState([]);
   const [floors, setFloors] = useState({ exploded: false, focusedLevel: null });
   const hasFloors = levels.length > 1;
+  // Walk view: first person inside the model
+  const [walk, setWalk] = useState({ walking: false, locked: false });
+  const [spawns, setSpawns] = useState([]); // quick-jump start points found in the model
+  const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
   // Seller stats: count this tour open (the server ignores repeats within the hour and the owner)
   useEffect(() => {
@@ -107,6 +158,8 @@ export default function Tour() {
       },
       onLevels: setLevels,
       onFloorsChange: setFloors,
+      onWalkChange: setWalk,
+      onWalkSpawns: setSpawns,
     });
     viewer.load(tourFileUrl(tourUrl));
     viewerRef.current = viewer;
@@ -143,13 +196,29 @@ export default function Tour() {
     viewer.setExploded(!floors.exploded);
   }
 
-  // Keyboard: F toggles the floors, Escape puts them back together
+  // Walk in / out. Going in puts the floors together and stops measuring and rotating.
+  function toggleWalk() {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    if (walk.walking) {
+      viewer.exitWalk();
+      return;
+    }
+    setMeasuring(false);
+    setAutoRotate(false);
+    viewer.enterWalk();
+  }
+
+  // Keyboard: P toggles walking, F toggles the floors, Escape puts them back together
   useEffect(() => {
-    if (!hasFloors) return undefined;
+    if (modelState !== "ready") return undefined;
     const onKey = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
-      if (event.key === "f" || event.key === "F") {
+      if (event.key === "p" || event.key === "P") {
+        event.preventDefault();
+        toggleWalk();
+      } else if ((event.key === "f" || event.key === "F") && hasFloors && !walk.walking) {
         event.preventDefault();
         toggleFloors();
       } else if (event.key === "Escape" && floors.exploded) {
@@ -192,7 +261,7 @@ export default function Tour() {
   }
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-[#0e1714] text-white">
+    <main className="tour-ui fixed inset-0 overflow-hidden bg-[#0e1714] text-white">
       <div ref={containerRef} className="absolute inset-0" />
 
       {/* Loading / error overlay */}
@@ -262,8 +331,25 @@ export default function Tour() {
         </header>
       )}
 
+      {/* Walking: how to move, and the joystick on touch screens */}
+      {modelState === "ready" && walk.walking && (
+        <p
+          role="status"
+          className={`glass absolute top-24 left-1/2 z-20 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-fade-up rounded-full px-4 py-2 text-center text-xs font-semibold transition-opacity sm:text-sm ${
+            walk.locked ? "opacity-60" : ""
+          }`}
+        >
+          {touchScreen
+            ? "Drag to look around · Joystick to walk"
+            : "Click to look around · WASD to walk · Shift to run · Esc to stop"}
+        </p>
+      )}
+      {modelState === "ready" && walk.walking && touchScreen && (
+        <Joystick onMove={(x, y) => viewerRef.current?.walk?.setMoveInput(x, y)} />
+      )}
+
       {/* Help card */}
-      {modelState === "ready" && showHelp && (
+      {modelState === "ready" && showHelp && !walk.walking && (
         <div className="glass absolute top-24 left-3 z-20 max-w-xs animate-fade-up rounded-2xl p-4 text-sm sm:left-5">
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold">Look around</p>
@@ -280,6 +366,7 @@ export default function Tour() {
             <li>Scroll or pinch to zoom</li>
             <li>Use Measure, then click two points</li>
             {hasFloors && <li>Floors (or F) shows each storey on its own</li>}
+            <li>Walk (or P) to look around inside</li>
           </ul>
         </div>
       )}
@@ -335,7 +422,7 @@ export default function Tour() {
       {modelState === "ready" && (
         <nav
           aria-label="Tour tools"
-          className="glass absolute bottom-4 left-1/2 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-fade-up flex-col items-center gap-1 rounded-2xl p-1.5 sm:bottom-6"
+          className="glass absolute bottom-4 left-1/2 z-20 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-fade-up flex-col items-center gap-1 rounded-2xl p-1.5 sm:bottom-6"
         >
           {/* Level chips, while the floors are apart */}
           {hasFloors && floors.exploded && (
@@ -373,23 +460,50 @@ export default function Tour() {
               })}
             </div>
           )}
-          <div className="flex items-center gap-1">
+          {/* Quick jumps while walking (only the start points this model has) */}
+          {walk.walking && spawns.length > 0 && (
+            <div
+              role="group"
+              aria-label="Jump to"
+              className="flex max-w-full animate-fade-up gap-1 overflow-x-auto px-1 pt-0.5 pb-1"
+            >
+              {spawns.map((spawn) => (
+                <button
+                  key={spawn.key}
+                  type="button"
+                  onClick={() => viewerRef.current?.walkTo(spawn.key)}
+                  className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/85 transition hover:bg-white/20"
+                >
+                  {spawn.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {/* Tight on phones: seven tools and Book fit in 360 px (scrolls on narrower screens) */}
+          <div className="flex max-w-full items-center gap-0.5 overflow-x-auto sm:gap-1">
             <ToolButton
               icon="ruler"
               label="Measure"
               active={measuring}
               onClick={toggleMeasure}
-              disabled={floors.exploded}
+              disabled={floors.exploded || walk.walking}
               hint={floors.exploded ? "Collapse floors to measure" : undefined}
               ariaLabel={floors.exploded ? "Measure (collapse floors to measure)" : "Measure"}
             />
-            <ToolButton icon="rotate" label="Rotate" active={autoRotate} onClick={toggleRotate} />
+            <ToolButton
+              icon="rotate"
+              label="Rotate"
+              active={autoRotate}
+              onClick={toggleRotate}
+              disabled={walk.walking}
+            />
             {hasFloors && (
               <ToolButton
                 icon="floors"
                 label="Floors"
                 active={floors.exploded}
                 onClick={toggleFloors}
+                disabled={walk.walking}
                 ariaLabel={
                   floors.exploded ? "Put the floors back together (F)" : "Separate the floors (F)"
                 }
@@ -397,9 +511,17 @@ export default function Tour() {
               />
             )}
             <ToolButton
+              icon="walk"
+              label="Walk"
+              active={walk.walking}
+              onClick={toggleWalk}
+              ariaLabel={walk.walking ? "Stop walking (P)" : "Walk around inside (P)"}
+              hint="Walk around inside (P)"
+            />
+            <ToolButton
               icon="scan"
               label="Reset"
-              ariaLabel="Reset the view"
+              ariaLabel={walk.walking ? "Stop walking and reset the view" : "Reset the view"}
               onClick={() => viewerRef.current?.resetView()}
             />
             <ToolButton
@@ -408,10 +530,10 @@ export default function Tour() {
               ariaLabel="Full screen"
               onClick={toggleFullscreen}
             />
-            <span className="mx-1 h-8 w-px bg-white/15" />
+            <span className="mx-0.5 h-8 w-px bg-white/15 sm:mx-1" />
             <Link
               to={buildRoute(ROUTES.BOOKING, { id })}
-              className="flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-ink transition hover:bg-white"
+              className="flex shrink-0 items-center gap-2 rounded-xl bg-accent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink transition hover:bg-white sm:px-4"
             >
               <Icon name="calendar" className="h-4 w-4" />
               <span className="hidden sm:inline">Book a visit</span>

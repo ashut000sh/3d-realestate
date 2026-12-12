@@ -5,6 +5,7 @@
 //                                                     onLevels, onFloorsChange });
 //   viewer.load(url);  viewer.setMeasuring(true);  viewer.resetView();  viewer.destroy();
 //   viewer.setExploded(true);  viewer.focusLevel(1);  viewer.focusLevel(null)   // "Floors" view
+//   viewer.enterWalk();  viewer.walkTo("upstairs");  viewer.exitWalk()          // "Walk" view
 //
 // Measuring: click two points on the model and the distance appears between them.
 // LiDAR scans are saved in metres, so 1 unit in the scene = 1 metre.
@@ -12,16 +13,25 @@
 // Floors: multi-storey models can be pulled apart, each level lifted by (index x gap) so you can
 // look into every storey. Levels come from tourLevels.js (named nodes, or found by height).
 // Measuring is switched off while the floors are apart (Tour.jsx), so distances stay true.
+// Picking one level hides the levels above it and fades the ones below.
+//
+// Walk: first-person view inside the model (walkMode.js). The orbit camera is remembered on the
+// way in and put back exactly on the way out.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { findLevels } from "./tourLevels.js";
+import { WalkController } from "./walkMode.js";
 
 const GOLD = 0xc39a4b;
 const CLICK_TOLERANCE_PX = 5; // a drag shorter than this still counts as a click
 const EXPLODE_MS = 600;
 const EXPLODE_GAP = 0.6; // gap between lifted levels, as a share of a level's height
-const FADED_OPACITY = 0.15; // other levels while one level is in focus
+const FADED_OPACITY = 0.15; // levels below the one in focus
+const SKY = 0xdfe9f3; // light sky background (and fog, so the far edge melts into it)
+const MIN_ZOOM_M = 0.5; // closest the orbit camera gets to its target
+const PUSH_THROUGH_M = 0.35; // per wheel notch once at MIN_ZOOM_M: keep going (through a roof)
 
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,8 +55,8 @@ export class TourViewer {
     this.nextId = 1;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0e1714);
-    this.scene.fog = new THREE.Fog(0x0e1714, 30, 90);
+    this.scene.background = new THREE.Color(SKY);
+    this.scene.fog = new THREE.Fog(SKY, 30, 90);
 
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.05, 500);
     this.camera.position.set(6, 5, 8);
@@ -55,9 +65,16 @@ export class TourViewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     container.appendChild(this.renderer.domElement);
+
+    // Soft studio-like reflections and fill light for PBR materials (glass, metal, marble)
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    this.scene.environment = this.environment;
+    this.scene.environmentIntensity = 0.6;
 
     // Labels for measurements are plain HTML on top of the canvas
     this.labelLayer = document.createElement("div");
@@ -71,9 +88,10 @@ export class TourViewer {
     // Scroll zooms towards the pointer, so you can zoom through a window into a room
     // (the orbit centre of a big model can sit inside a wall)
     this.controls.zoomToCursor = true;
+    this.controls.maxPolarAngle = 0.49 * Math.PI; // stay above the ground
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3a34, 1.4));
-    const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a8f, 1.2));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 2.0);
     sun.position.set(8, 14, 6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -94,14 +112,21 @@ export class TourViewer {
     this.ownMaterials = []; // per-level material copies made for fading (disposed in destroy)
     this.measurementsHidden = false;
 
+    // Walk view (created once the model is loaded)
+    this.walk = null;
+    this.orbitBeforeWalk = null; // { position, target } to restore on the way out
+    this.lastFrame = performance.now();
+
     this.handleResize = this.handleResize.bind(this);
     this.handlePointerDown = this.handlePointerDown.bind(this);
     this.handlePointerUp = this.handlePointerUp.bind(this);
     this.handleKey = this.handleKey.bind(this);
+    this.handleWheel = this.handleWheel.bind(this);
     window.addEventListener("resize", this.handleResize);
     window.addEventListener("keydown", this.handleKey);
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointerDown);
     this.renderer.domElement.addEventListener("pointerup", this.handlePointerUp);
+    this.renderer.domElement.addEventListener("wheel", this.handleWheel, { passive: true });
     this.handleResize();
 
     this.renderer.setAnimationLoop(() => this.render());
@@ -123,6 +148,13 @@ export class TourViewer {
         this.addGround();
         this.fitCamera();
         this.setupLevels();
+        this.walk = new WalkController({
+          camera: this.camera,
+          domElement: this.renderer.domElement,
+          model: this.model,
+          onChange: (state) => this.callbacks.onWalkChange?.(state),
+        });
+        this.callbacks.onWalkSpawns?.(this.walk.spawns);
         this.callbacks.onLoaded?.();
       },
       (event) => {
@@ -160,7 +192,7 @@ export class TourViewer {
       target: center.clone(),
     };
     this.controls.maxDistance = distance * 3;
-    this.controls.minDistance = Math.max(0.3, radius * 0.05);
+    this.controls.minDistance = Math.min(MIN_ZOOM_M, Math.max(0.3, radius * 0.05));
     this.sun.position.copy(center).add(new THREE.Vector3(radius, radius * 2, radius * 0.8));
     this.sun.target.position.copy(center);
     const shadowSize = radius * 1.5;
@@ -182,8 +214,13 @@ export class TourViewer {
   }
 
   // Back to the default camera, with the floors together and every level showing
+  // While walking, Reset leaves the walk and puts the orbit camera back where it was.
   resetView() {
     if (!this.home) return;
+    if (this.walk?.walking) {
+      this.exitWalk();
+      return;
+    }
     this.tween = null;
     this.controls.enabled = true;
     if (this.levels.length) {
@@ -204,6 +241,7 @@ export class TourViewer {
     this.levels = findLevels(this.model).map((level) => ({
       ...level,
       dimmed: false,
+      hidden: false,
       parts: level.objects.map((object) => {
         // A 1 m world-space lift, expressed in the parent's space (scans can have scaled or
         // rotated parent nodes)
@@ -299,14 +337,17 @@ export class TourViewer {
     this.startTween({ explodeTo: on ? 1 : 0, camera });
   }
 
-  // Fade the other levels to 15% and frame this one. index null = all levels again.
+  // Show one level: hide the levels above it (so its rooms are clear), fade the ones below to 15%,
+  // and frame it. index null = all levels again.
   focusLevel(index, { moveCamera = true } = {}) {
     if (!this.levels.length) return;
     if (index !== null) this.ensureOwnMaterials();
     this.focusedLevel = index;
     this.levels.forEach((level, i) => {
-      level.dimmed = index !== null && i !== index;
+      level.hidden = index !== null && i > index;
+      level.dimmed = index !== null && i < index;
       for (const part of level.parts) {
+        part.object.visible = !level.hidden;
         part.object.traverse((child) => {
           const original = child.userData.levelMaterial;
           if (!child.isMesh || !original) return;
@@ -385,7 +426,7 @@ export class TourViewer {
     const show = this.explode > 0.5;
     this.levels.forEach((level, index) => {
       const { el } = level.label;
-      if (!show) {
+      if (!show || level.hidden) {
         el.style.display = "none";
         return;
       }
@@ -410,6 +451,63 @@ export class TourViewer {
       el.style.right = flip ? `${rect.width - x}px` : "auto";
       el.style.top = `${Math.min(rect.height - 40, Math.max(40, y))}px`;
     });
+  }
+
+  // ----- walk view -----
+
+  // Floors back together with every level showing, measuring off (Tour.jsx), the orbit camera
+  // remembered, then first person at the ground-floor start point.
+  enterWalk(key) {
+    if (!this.walk || this.walk.walking) return;
+    this.tween = null;
+    if (this.levels.length) {
+      this.focusLevel(null, { moveCamera: false });
+      this.applyExplode(0);
+      this.setFloorsState(false);
+    }
+    this.clearPending();
+    this.setMeasuring(false);
+    this.controls.autoRotate = false;
+    this.orbitBeforeWalk = {
+      position: this.camera.position.clone(),
+      quaternion: this.camera.quaternion.clone(),
+      target: this.controls.target.clone(),
+    };
+    this.controls.enabled = false;
+    this.walk.enter(key);
+  }
+
+  walkTo(key) {
+    if (this.walk?.walking) this.walk.teleport(key);
+  }
+
+  exitWalk() {
+    if (!this.walk?.walking) return;
+    this.walk.exit();
+    const saved = this.orbitBeforeWalk;
+    if (saved) {
+      this.camera.position.copy(saved.position);
+      this.camera.quaternion.copy(saved.quaternion);
+      this.controls.target.copy(saved.target);
+    }
+    this.controls.enabled = true;
+    this.controls.update();
+  }
+
+  // Once the orbit camera is as close as it goes, more scrolling in moves camera and target
+  // forward together, towards the pointer: you can zoom through a roof or a wall into the rooms.
+  handleWheel(event) {
+    if (this.walk?.walking || !this.controls.enabled || event.deltaY >= 0) return;
+    if (this.controls.getDistance() > this.controls.minDistance + 0.01) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    const step = this.raycaster.ray.direction.multiplyScalar(PUSH_THROUGH_M);
+    this.camera.position.add(step);
+    this.controls.target.add(step);
   }
 
   setAutoRotate(on) {
@@ -535,8 +633,15 @@ export class TourViewer {
   // ----- frame loop & housekeeping -----
 
   render() {
-    this.stepTween(performance.now());
-    this.controls.update();
+    const now = performance.now();
+    const dt = (now - this.lastFrame) / 1000;
+    this.lastFrame = now;
+    if (this.walk?.walking) {
+      this.walk.update(dt);
+    } else {
+      this.stepTween(now);
+      this.controls.update();
+    }
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -573,7 +678,11 @@ export class TourViewer {
     this.renderer.setAnimationLoop(null);
     window.removeEventListener("resize", this.handleResize);
     window.removeEventListener("keydown", this.handleKey);
+    this.renderer.domElement.removeEventListener("wheel", this.handleWheel);
+    this.walk?.dispose();
+    this.walk = null;
     this.controls.dispose();
+    this.environment.dispose();
     this.scene.traverse((object) => {
       object.geometry?.dispose();
       const materials = Array.isArray(object.material) ? object.material : [object.material];

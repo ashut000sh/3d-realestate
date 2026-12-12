@@ -44,7 +44,14 @@ function boxOf(objects) {
   return box;
 }
 
-// Rule 1: top-level nodes with level names. glTF files often wrap everything in one root node,
+// Empty marker nodes (e.g. Spawn_Level_1, a Walk start point) are never levels
+function hasMesh(node) {
+  let found = false;
+  node.traverse((child) => (found ||= Boolean(child.isMesh)));
+  return found;
+}
+
+// Rule 1: top-level nodes with level names (only nodes with geometry in them). glTF files often wrap everything in one root node,
 // so we also look one step down when the scene has a single child.
 function namedLevels(model) {
   const candidates =
@@ -54,7 +61,7 @@ function namedLevels(model) {
   const byNumber = new Map();
   for (const node of candidates) {
     const number = levelNumberFromName(node.name);
-    if (number !== null && !byNumber.has(number)) byNumber.set(number, node);
+    if (number !== null && !byNumber.has(number) && hasMesh(node)) byNumber.set(number, node);
   }
   return [...byNumber.entries()]
     .sort(([a], [b]) => a - b)

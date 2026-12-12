@@ -50,7 +50,7 @@ const TOUR_BY_KIND = {
   twoStorey: "/tours/house-two-storey.glb", // levels named Level_1 / Level_2
   townhouse: "/tours/townhouse.glb", // 3 storeys, unnamed: levels are auto-detected
   // Procedural two-storey eco house (nodes Site, Level_1, Level_2, Level_3 = roof). Not made by
-  // Not made by `npm run tours`: committed in client/public/tours/ (docs/3D-PIPELINE.md).
+  // `npm run tours`: committed in client/public/tours/ (docs/3D-PIPELINE.md).
   ecoVilla: "/tours/aawas-eco-villa.glb",
 };
 // Listing title -> kind of tour
@@ -279,6 +279,9 @@ const LISTINGS = [
     district: "Lalitpur",
     title: "Eco Villa (sample tour)",
     address: "Sample tour, not a real address",
+    // A real map point (Jhamsikhel / Pulchowk, central Lalitpur) so "What's nearby" has places
+    lat: 27.678,
+    lng: 85.311,
     price: 85000000,
     bedrooms: 3,
     bathrooms: 3,
@@ -462,7 +465,10 @@ async function seed(client) {
     if (!DISTRICTS.includes(listing.district))
       throw new Error(`Unknown district ${listing.district}`);
     districtCount[listing.district] = (districtCount[listing.district] ?? 0) + 1;
-    const [lat, lng] = nearby(DISTRICT_CENTRE[listing.district], districtCount[listing.district]);
+    const [lat, lng] =
+      listing.lat !== undefined
+        ? [listing.lat, listing.lng]
+        : nearby(DISTRICT_CENTRE[listing.district], districtCount[listing.district]);
 
     const { rows } = await client.query(
       `INSERT INTO listings (seller_id, title, description, type, status, price, district, address,

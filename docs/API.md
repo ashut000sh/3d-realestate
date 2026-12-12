@@ -196,7 +196,11 @@ NearbyPlace = {          // from OpenStreetMap, within NEARBY.RADIUS_METERS (100
 | `API.LISTINGS.NEARBY` | `GET /api/listings/:id/nearby` | anyone (same visibility as `GET /api/listings/:id`: live, or the seller's own / admin) | `-` | `200 { items: NearbyPlace[], message: string \| null }` nearest first, at most `NEARBY.MAX_PER_CATEGORY` (10) per category · `404` if the listing can't be seen |
 
 - The **server** asks the OpenStreetMap Overpass API (never the browser). Servers in `OVERPASS_URLS`
-  (optional env, comma-separated) are tried one after another within `NEARBY.TIMEOUT_MS` (8 s) in total.
+  (optional env, comma-separated) are tried one after another within `NEARBY.TIMEOUT_MS` (20 s) in total.
+  Default list: overpass-api.de, the mail.ru mirror, overpass.kumi.systems, overpass.private.coffee.
+- Overpass often answers `200 OK` when it actually failed (a JSON `error` such as a rate-limit ban, an
+  HTML "runtime error" page, or a `remark` with a runtime error). Those count as a **failure** and the
+  next server is tried. Only a JSON answer with an `elements` list counts as a result.
 - Results are cached in server memory per listing (and location) for `NEARBY.CACHE_HOURS` (24 h).
   A failed lookup is cached for `NEARBY.FAILED_CACHE_MINUTES` (10 min) so a slow Overpass isn't hammered.
 - Overpass down or slow is **not** an error: `200 { items: [], message: "Nearby places are unavailable right now..." }`.

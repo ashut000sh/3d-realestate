@@ -88,7 +88,7 @@ export const NEARBY = {
   MAX_PER_CATEGORY: 10,
   CACHE_HOURS: 24,
   FAILED_CACHE_MINUTES: 10, // after Overpass fails, wait this long before asking again
-  TIMEOUT_MS: 8000,
+  TIMEOUT_MS: 20000, // total for all servers; a healthy mirror can take 10-17 s, a broken one fails in ~1 s
   WALK_METERS_PER_MINUTE: 80,
 };
 
