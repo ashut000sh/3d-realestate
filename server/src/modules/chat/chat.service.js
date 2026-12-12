@@ -98,7 +98,8 @@ export async function startConversation(userId, listingId) {
   return { conversation: await getConversation(found.rows[0].id, userId) };
 }
 
-// 404 if the conversation doesn't exist, 403 if this user isn't in it
+// 404 if the conversation doesn't exist, 403 if this user isn't in it.
+// Returns the id of the OTHER person in the conversation.
 export async function assertParticipant(conversationId, userId) {
   const { rows } = await query("SELECT buyer_id, seller_id FROM conversations WHERE id = $1", [
     conversationId,
@@ -107,6 +108,7 @@ export async function assertParticipant(conversationId, userId) {
   if (rows[0].buyer_id !== userId && rows[0].seller_id !== userId) {
     throw httpError(403, "You are not part of this conversation");
   }
+  return rows[0].buyer_id === userId ? rows[0].seller_id : rows[0].buyer_id;
 }
 
 // One page of messages, oldest first inside the page (ready to show top to bottom).
@@ -135,13 +137,14 @@ export async function markRead(conversationId, userId) {
   );
 }
 
-// Saves a message (used by the socket) and returns it as a Message
+// Saves a message (used by the socket). Returns { message, recipientId }:
+// the saved Message and the id of the person it is for.
 export async function saveMessage(conversationId, senderId, body) {
-  await assertParticipant(conversationId, senderId);
+  const recipientId = await assertParticipant(conversationId, senderId);
   const { rows } = await query(
     `INSERT INTO messages (conversation_id, sender_id, body) VALUES ($1, $2, $3)
      RETURNING id, conversation_id, sender_id, body, created_at`,
     [conversationId, senderId, body],
   );
-  return toMessage(rows[0]);
+  return { message: toMessage(rows[0]), recipientId };
 }

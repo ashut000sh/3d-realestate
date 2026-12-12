@@ -3,6 +3,7 @@
 import { LISTING_STATUS, SCAN_STATUS } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
+import * as notifications from "../notifications/notifications.service.js";
 
 // Columns for a ScanRequest (docs/API.md). "s" = scan_requests, "l" = listings.
 // preferred_date is a DATE: send it as "YYYY-MM-DD" text, so time zones can't shift it a day.
@@ -131,7 +132,11 @@ export async function updateScanStatus(id, { status, scheduledFor }) {
   } else {
     await query("UPDATE scan_requests SET status = $2 WHERE id = $1", [id, status]);
   }
-  return { scanRequest: await getScanRequest(id) };
+  const scanRequest = await getScanRequest(id);
+  await notifications.onScanStatusChanged(scanRequest, {
+    rescheduled: current.status === SCAN_STATUS.SCHEDULED,
+  });
+  return { scanRequest };
 }
 
 // Checks a tour can be uploaded for this request and returns it. Used BEFORE the file is saved.
@@ -153,5 +158,6 @@ export async function publishTour(requestId, listingId, tourUrl) {
      UPDATE listings SET tour_url = $4, status = $5 WHERE id = $3`,
     [requestId, SCAN_STATUS.PUBLISHED, listingId, tourUrl, LISTING_STATUS.LIVE],
   );
+  await notifications.onTourPublished(await getScanRequest(requestId));
   return { tourUrl };
 }

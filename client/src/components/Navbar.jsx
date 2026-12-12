@@ -12,6 +12,7 @@ import Avatar from "./Avatar.jsx";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 import Logo from "./Logo.jsx";
+import NotificationBell from "./NotificationBell.jsx";
 
 const LINKS = [
   { to: ROUTES.HOME, label: "Home", icon: "home" },
@@ -184,9 +185,7 @@ export default function Navbar() {
 
         <div className="ml-auto hidden items-center gap-3 md:flex">
           {sellCta}
-          {user ? (
-            <UserMenu user={user} onLogout={handleLogout} unread={unread} />
-          ) : (
+          {!user && (
             <>
               <Link
                 to={ROUTES.LOGIN}
@@ -201,8 +200,19 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* One bell for laptop and phone (on phones it stays outside the menu, always visible) */}
+        {user && (
+          <div className="ml-auto flex items-center gap-3 md:ml-3">
+            <NotificationBell />
+            <div className="hidden md:block">
+              <UserMenu user={user} onLogout={handleLogout} unread={unread} />
+            </div>
+          </div>
+        )}
         <button
-          className="ml-auto flex h-10 w-10 items-center justify-center rounded-xl hover:bg-sand md:hidden"
+          className={`flex h-10 w-10 items-center justify-center rounded-xl hover:bg-sand md:hidden ${
+            user ? "" : "ml-auto"
+          }`}
           onClick={() => setMobileOpen((v) => !v)}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}

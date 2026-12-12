@@ -78,23 +78,33 @@ export async function me(req, res) {
 }
 
 // PATCH /api/auth/me   (logged in)
-// in:  { fullName, phone }   (phone: 10 digits, or "" / null to remove it)
+// in:  any of { fullName, phone, emailNotifications }   (leave a field out to keep it)
+//      phone: 10 digits, or "" / null to remove it · emailNotifications: true / false
 // out: 200 { user: User }
 // The email can't be changed here (it is the login and was verified with a code).
 export async function updateMe(req, res) {
-  const { fullName, phone } = req.body ?? {};
-  if (typeof fullName !== "string" || fullName.trim().length < 2) {
-    throw httpError(400, "Full name is required");
+  const { fullName, phone, emailNotifications } = req.body ?? {};
+  const changes = {};
+  if (fullName !== undefined) {
+    if (typeof fullName !== "string" || fullName.trim().length < 2) {
+      throw httpError(400, "Full name is required");
+    }
+    changes.fullName = fullName.trim();
   }
-  if (phone !== undefined && phone !== null && phone !== "" && !PHONE_PATTERN.test(phone)) {
-    throw httpError(400, "Phone must be 10 digits");
+  if (phone !== undefined) {
+    if (phone !== null && phone !== "" && !PHONE_PATTERN.test(phone)) {
+      throw httpError(400, "Phone must be 10 digits");
+    }
+    changes.phone = phone || null;
   }
-  res.json(
-    await authService.updateProfile(req.user.id, {
-      fullName: fullName.trim(),
-      phone: phone || null,
-    }),
-  );
+  if (emailNotifications !== undefined) {
+    if (typeof emailNotifications !== "boolean") {
+      throw httpError(400, "emailNotifications must be true or false");
+    }
+    changes.emailNotifications = emailNotifications;
+  }
+  if (Object.keys(changes).length === 0) throw httpError(400, "Nothing to change");
+  res.json(await authService.updateProfile(req.user.id, changes));
 }
 
 // POST /api/auth/change-password   (logged in)

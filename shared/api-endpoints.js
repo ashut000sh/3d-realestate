@@ -49,6 +49,11 @@ export const API = {
     ADD: "/api/saved",
     REMOVE: "/api/saved/:listingId",
   },
+  NOTIFICATIONS: {
+    LIST: "/api/notifications", // -> { notifications, unread }
+    READ_ALL: "/api/notifications/read-all",
+    READ_ONE: "/api/notifications/:id/read",
+  },
   ADMIN: {
     STATS: "/api/admin/stats",
     SCAN_QUEUE: "/api/admin/scan-requests",

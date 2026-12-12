@@ -23,6 +23,7 @@ User = {
   phone: "98XXXXXXXX",
   role: "buyer",                // ROLES
   isVerified: true,             // "Email verified" badge: finished the OTP step
+  emailNotifications: true,     // also email notifications (switch in Account settings)
   createdAt: "2026-10-11T05:00:00.000Z"
 }
 // GET /api/admin/users also returns sellerVerifiedAt (date or null) and sellerVerifiedBy (admin's name or null)
@@ -119,7 +120,7 @@ NearbyPlace = {          // from OpenStreetMap, within NEARBY.RADIUS_METERS (100
 | `API.AUTH.RESEND_OTP` | `POST /api/auth/resend-otp` | public | `{ userId }` | `200 { otpSentTo }` |
 | `API.AUTH.LOGIN` | `POST /api/auth/login` | public | `{ email, password }` | `200 { token, user: User }` · `401` wrong email or password · `403 { error, userId }` email not verified |
 | `API.AUTH.ME` | `GET /api/auth/me` | logged in | `-` | `200 { user: User }` |
-| `API.AUTH.ME` | `PATCH /api/auth/me` | logged in | `{ fullName, phone }` (phone 10 digits, or `""` / `null` to remove it; email and role can't be changed) | `200 { user: User }` |
+| `API.AUTH.ME` | `PATCH /api/auth/me` | logged in | any of `{ fullName, phone, emailNotifications }`; a field left out stays the same (phone 10 digits, or `""` / `null` to remove it; `emailNotifications` true/false; email and role can't be changed) | `200 { user: User }` · `400` if nothing to change |
 | `API.AUTH.CHANGE_PASSWORD` | `POST /api/auth/change-password` | logged in | `{ currentPassword, newPassword }` | `200 { token, user: User }` · `400` wrong current password. Every other device is logged out: keep the new token |
 | `API.AUTH.FORGOT_PASSWORD` | `POST /api/auth/forgot-password` | public | `{ email }` | `200 { message }` always the same, whether or not the email has an account. Emails a reset code (at most one a minute) |
 | `API.AUTH.RESET_PASSWORD` | `POST /api/auth/reset-password` | public | `{ email, otp, password }` | `200 { token, user: User }` logged in, email marked verified, every other device logged out · wrong code `400` / `429` like `VERIFY_OTP` |
@@ -195,6 +196,43 @@ account's last password change answers `401` everywhere, including the chat sock
 | `API.SAVED.IDS` | `GET /api/saved/ids` | logged in | `-` | `200 { ids: number[] }` (to fill the hearts) |
 | `API.SAVED.ADD` | `POST /api/saved` | logged in | `{ listingId }` | `201 { listingId }` · live listings only (else `404`) · saving twice is fine |
 | `API.SAVED.REMOVE` | `DELETE /api/saved/:listingId` | logged in | `-` | `200 { listingId }` |
+
+## NOTIFICATIONS  ·  `server/src/modules/notifications/`
+
+The bell in the navbar. The server makes them; nobody can create one through the API.
+
+```js
+Notification = {
+  id: 31,
+  kind: "booking_requested",     // NOTIFICATION_KIND
+  title: "New booking request: Sunny Flat in Baneshwor",
+  body: "Hari Buyer asked for a viewing on 1 Mar 2027. Confirm or decline it.",
+  link: "/sell/scan-request",    // website path to open, or null
+  read: false,
+  createdAt: "2026-12-12T09:00:00.000Z"
+}
+```
+
+| Constant | Method + URL | Who | Send | Get back |
+|---|---|---|---|---|
+| `API.NOTIFICATIONS.LIST` | `GET /api/notifications` | logged in | `-` | `200 { notifications: Notification[], unread }` newest first, at most `NOTIFICATIONS.LIST_SIZE` (30); `unread` counts all of them |
+| `API.NOTIFICATIONS.READ_ONE` | `POST /api/notifications/:id/read` | logged in | `-` | `200 { notification }` · `404` if it isn't yours |
+| `API.NOTIFICATIONS.READ_ALL` | `POST /api/notifications/read-all` | logged in | `-` | `200 { unread: 0 }` |
+
+Who gets what:
+
+| Event | Kind | To |
+|---|---|---|
+| Booking made | `booking_requested` | listing owner |
+| Booking confirmed / declined | `booking_confirmed` / `booking_declined` | person who booked |
+| Booking cancelled | `booking_cancelled` | listing owner |
+| Scan scheduled (or moved), scanned, cancelled | `scan_scheduled`, `scan_scanned`, `scan_cancelled` | seller |
+| 3D tour uploaded | `tour_published` | seller |
+| Seller verified (first time only) | `seller_verified` | seller |
+
+- **Email:** each notification is also emailed if the user has `emailNotifications` on (the default). Without SMTP set up, development prints `[NOTIFY email] <email> -> <title>` instead.
+- **Chat messages** are not in the bell (Messages has its own badge). They are emailed only when the person doesn't have the Chat page open, it's the first unread message from that sender, and they haven't read the chat in the last `NOTIFICATIONS.MESSAGE_EMAIL_IDLE_MINUTES` (15).
+- Notifying never fails the action that caused it: errors are logged and the booking/scan change still goes through.
 
 ## NEARBY  ·  `server/src/modules/nearby/`
 
@@ -302,3 +340,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-11-26 | M1 | Added `SHARE.LISTING` (`GET /share/listings/:id`, HTML link-preview page) and the `PUBLIC_SERVER_URL` env setting |
 | 2026-11-27 | M1 | `areaSqft` on ListingSummary, `floors` on Listing (create/update too), `?minArea` search filter. Area units (ropani-aana, bigha-kattha-dhur) are worked out from sq ft with `shared/area.js`; the API stays in sq ft |
 | 2026-12-12 | M1 | Forgot password (`API.AUTH.FORGOT_PASSWORD`, `RESET_PASSWORD`), account settings (`PATCH API.AUTH.ME`, `API.AUTH.CHANGE_PASSWORD`). Changing or resetting a password logs out other devices |
+| 2026-12-12 | M1 | Notifications (`API.NOTIFICATIONS.*`, `Notification` shape), `emailNotifications` on `User`; `PATCH API.AUTH.ME` now takes any of its fields |
