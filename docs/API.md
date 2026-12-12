@@ -200,6 +200,33 @@ account's last password change answers `401` everywhere, including the chat sock
 | `API.SAVED.ADD` | `POST /api/saved` | logged in | `{ listingId }` | `201 { listingId }` · live listings only (else `404`) · saving twice is fine |
 | `API.SAVED.REMOVE` | `DELETE /api/saved/:listingId` | logged in | `-` | `200 { listingId }` |
 
+## SAVED SEARCHES  ·  `server/src/modules/saved-searches/`
+
+"Save search" on the Search page. When a new home goes live (its 3D tour is published) and matches, the person gets a `saved_search_match` notification, if alerts are on for that search.
+
+```js
+SavedSearch = {
+  id: 4,
+  name: "Pokhara flats",
+  filters: { type: "rent", district: "Kaski", maxPrice: 30000 },  // only the filters that are set
+  alerts: true,       // notify me about new homes
+  matches: 3,         // live homes that match right now
+  createdAt: "..."
+}
+```
+
+`filters` are read exactly like the `GET /api/listings` query (`readSearchFilters` in `shared/search-filters.js`): `q, type, district, minPrice, maxPrice, minArea, verifiedSeller`. Empty values are dropped, numbers may be sent as text, `verifiedSeller: false` means "any". Open one with `/search?` + `searchFiltersToQuery(filters)`.
+
+| Constant | Method + URL | Who | Send | Get back |
+|---|---|---|---|---|
+| `API.SAVED_SEARCHES.LIST` | `GET /api/saved-searches` | logged in | `-` | `200 { items: SavedSearch[] }` newest first |
+| `API.SAVED_SEARCHES.CREATE` | `POST /api/saved-searches` | logged in | `{ name, filters, alerts? = true }` | `201 { savedSearch }` · `400` with no filter set, a bad filter, an empty or too long name (`SAVED_SEARCHES.NAME_MAX_LENGTH` 60) or after `SAVED_SEARCHES.MAX_PER_USER` (20) · `409` if the same filters are already saved |
+| `API.SAVED_SEARCHES.UPDATE` | `PATCH /api/saved-searches/:id` | owner | `{ name?, alerts? }` (filters can't change) | `200 { savedSearch }` · `404` if it isn't yours |
+| `API.SAVED_SEARCHES.REMOVE` | `DELETE /api/saved-searches/:id` | owner | `-` | `200 { id }` · `404` if it isn't yours |
+
+- One alert per person per new home, even if several of their searches match, and never again for the same home (`saved_search_alerts`). Sellers aren't alerted about their own homes.
+- The keywords filter `q` is at most `SAVED_SEARCHES.QUERY_MAX_LENGTH` (100) characters, for normal searches too.
+
 ## NOTIFICATIONS  ·  `server/src/modules/notifications/`
 
 The bell in the navbar. The server makes them; nobody can create one through the API.
@@ -236,6 +263,7 @@ Who gets what:
 | Admin handled a report (dismissed or hid) | `report_resolved` | person who reported |
 | Guest paid for a stay | `booking_paid` | host |
 | Admin marked a cancelled stay refunded | `refund_sent` | guest |
+| A new home went live that matches a saved search (alerts on) | `saved_search_match` | person who saved the search |
 
 - **Email:** each notification is also emailed if the user has `emailNotifications` on (the default). Without SMTP set up, development prints `[NOTIFY email] <email> -> <title>` instead.
 - **Chat messages** are not in the bell (Messages has its own badge). They are emailed only when the person doesn't have the Chat page open, it's the first unread message from that sender, and they haven't read the chat in the last `NOTIFICATIONS.MESSAGE_EMAIL_IDLE_MINUTES` (15).
@@ -407,3 +435,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-12 | M1 | Notifications (`API.NOTIFICATIONS.*`, `Notification` shape), `emailNotifications` on `User`; `PATCH API.AUTH.ME` now takes any of its fields |
 | 2026-12-12 | M1 | Listing reports (`API.REPORTS.*`, `Report` shape) and the `listing_hidden` / `report_resolved` notifications |
 | 2026-12-12 | M1 | Khalti / eSewa payments for short stays (`API.PAYMENTS.*`), `totalPrice` / `paymentStatus` / `paidAt` on `Booking`, `booking_paid` / `refund_sent` notifications |
+| 2026-12-12 | M1 | Saved searches (`API.SAVED_SEARCHES.*`, `SavedSearch` shape), the `saved_search_match` notification; `GET /api/listings` limits `q` to 100 characters |

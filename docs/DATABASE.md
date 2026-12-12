@@ -25,6 +25,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `009_notifications.sql` | `notifications` (the bell) and `users.email_notifications` (email switch) |
 | `010_listing_reports.sql` | `listing_reports`: "Report this listing" and the admin's decision |
 | `011_payments.sql` | `bookings.total_price`, `payment_status`, `paid_at` and the `payments` table (Khalti / eSewa for stays) |
+| `012_saved_searches.sql` | `saved_searches` and `saved_search_alerts` (new-home alerts for saved searches) |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -54,10 +55,13 @@ erDiagram
     listings ||--o{ listing_reports : "is reported"
     users ||--o{ listing_reports : "reports"
     bookings ||--o{ payments : "is paid by"
+    users ||--o{ saved_searches : "saves"
+    users ||--o{ saved_search_alerts : "was told about"
+    listings ||--o{ saved_search_alerts : "was announced"
 ```
 
 Deleting a listing also deletes its photos, scan requests, bookings and conversations
-(`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes, saved homes, notifications and the reports they sent.
+(`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes, saved homes, saved searches, notifications and the reports they sent.
 Deleting a listing also deletes its reports.
 
 ## Tables
@@ -256,6 +260,33 @@ Every attempt to pay for a stay (a closed tab or a failed card leaves an attempt
 
 Partial unique index `(booking_id) WHERE status = 'completed'`: a booking can be paid only once.
 Written only by `server/src/modules/payments/`.
+
+### saved_searches
+
+"Save search" on the Search page.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | SERIAL | primary key |
+| user_id | INT → users | deleted with the user |
+| name | TEXT | the user's name for it (at most 60 characters) |
+| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minArea, verifiedSeller` (as `shared/search-filters.js` reads them) |
+| alerts | BOOLEAN | notify about new matching homes (default `true`) |
+| created_at | TIMESTAMPTZ | newest first on the Saved page |
+
+Unique index `(user_id, filters)`: the same search can't be saved twice (JSONB ignores key order).
+
+### saved_search_alerts
+
+Which new homes each person was already told about, so a listing that goes live again doesn't alert twice.
+
+| Column | Type | Notes |
+|---|---|---|
+| user_id | INT → users | part of the primary key |
+| listing_id | INT → listings | part of the primary key |
+| created_at | TIMESTAMPTZ | when the alert was sent |
+
+Both tables are written only by `server/src/modules/saved-searches/`.
 
 ## Status flows
 

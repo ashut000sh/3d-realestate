@@ -74,17 +74,43 @@ function toListing(row) {
 }
 
 // Search. Only live listings are shown to buyers.
-// filters: { q, type, district, minPrice, maxPrice, minArea, verifiedSeller, page } (checked by the controller)
-export async function listListings({
-  q,
-  type,
-  district,
-  minPrice,
-  maxPrice,
-  minArea,
-  verifiedSeller,
-  page,
-}) {
+// filters: { q, type, district, minPrice, maxPrice, minArea, verifiedSeller, page }
+// (read by readSearchFilters in shared/search-filters.js; unset filters are left out)
+export async function listListings({ page, ...filters }) {
+  const { where, params } = searchConditions(filters);
+
+  const countResult = await query(
+    `SELECT count(*)::int AS total FROM listings l WHERE ${where}`,
+    params,
+  );
+
+  const offset = (page - 1) * LIMITS.PAGE_SIZE;
+  const { rows } = await query(
+    `SELECT ${SUMMARY_COLUMNS}
+       FROM listings l
+      WHERE ${where}
+      ORDER BY l.created_at DESC, l.id DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, LIMITS.PAGE_SIZE, offset],
+  );
+
+  return { items: rows.map(toSummary), page, total: countResult.rows[0].total };
+}
+
+// How many live homes match these filters (the number on a saved search)
+export async function countSearch(filters) {
+  const { where, params } = searchConditions(filters);
+  const { rows } = await query(
+    `SELECT count(*)::int AS total FROM listings l WHERE ${where}`,
+    params,
+  );
+  return rows[0].total;
+}
+
+// The WHERE text of a home search plus its parameters. Live listings only.
+// Keep in step with MATCHES_NEW_LISTING in saved-searches.service.js, which asks
+// the same questions of one new listing for every saved search at once.
+function searchConditions({ q, type, district, minPrice, maxPrice, minArea, verifiedSeller }) {
   // Build "WHERE ... AND ..." with $1, $2 parameters. User input never goes into the SQL text.
   const conditions = ["l.status = $1"];
   const params = [LISTING_STATUS.LIVE];
@@ -106,24 +132,7 @@ export async function listListings({
     );
   }
 
-  const where = conditions.join(" AND ");
-
-  const countResult = await query(
-    `SELECT count(*)::int AS total FROM listings l WHERE ${where}`,
-    params,
-  );
-
-  const offset = (page - 1) * LIMITS.PAGE_SIZE;
-  const { rows } = await query(
-    `SELECT ${SUMMARY_COLUMNS}
-       FROM listings l
-      WHERE ${where}
-      ORDER BY l.created_at DESC, l.id DESC
-      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-    [...params, LIMITS.PAGE_SIZE, offset],
-  );
-
-  return { items: rows.map(toSummary), page, total: countResult.rows[0].total };
+  return { where: conditions.join(" AND "), params };
 }
 
 // The seller's own listings in every status, newest first, with what the

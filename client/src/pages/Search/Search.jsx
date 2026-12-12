@@ -16,6 +16,7 @@ import Icon from "../../components/Icon.jsx";
 import { searchListings } from "../../services/listings.service.js";
 import FilterPanel from "./FilterPanel.jsx";
 import ResultsMap from "./ResultsMap.jsx";
+import SaveSearchButton from "./SaveSearchButton.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 
 const FILTER_KEYS = ["q", "type", "district", "minPrice", "maxPrice", "minArea", "verifiedSeller"];
@@ -86,12 +87,15 @@ export default function Search() {
             {filters.district ? `Homes in ${filters.district}` : "Find your place in Nepal"}
           </h1>
         </div>
-        {!loading && !error && (
-          <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-muted ring-1 ring-border">
-            <span className="font-semibold text-ink">{result.total}</span>{" "}
-            {result.total === 1 ? "home" : "homes"} found
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {!loading && !error && (
+            <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-muted ring-1 ring-border">
+              <span className="font-semibold text-ink">{result.total}</span>{" "}
+              {result.total === 1 ? "home" : "homes"} found
+            </p>
+          )}
+          <SaveSearchButton filters={filters} />
+        </div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[280px_1fr] xl:grid-cols-[280px_1fr_minmax(320px,34%)]">
