@@ -1,7 +1,9 @@
 // Finds the storeys (levels) of a 3D tour model, for the "Floors" view. Pure three.js, no DOM.
 //
 //   const levels = findLevels(gltf.scene);
-//   // [{ number: 1, objects: [Object3D...], box: Box3, height, summary, source }]
+//   // [{ number: 1, objects: [Object3D...], box: Box3, height, summary, source, isRoof }]
+//
+// Nodes that are not levels (e.g. "Site": garden, street) are never lifted or faded.
 //
 // How (in this order, see docs/3D-PIPELINE.md):
 //   1. Named nodes: top-level nodes called Level_1, Level_2 / Floor_1 / L1 ... (any case).
@@ -15,6 +17,8 @@
 //      - a "level" with nothing rising MIN_LEVEL_CONTENT_M above its start (only a ceiling or a
 //        roof slab) is folded into the level below: single-storey homes stay single-storey
 //   3. Fewer than 2 levels: [] (the Floors button is hidden).
+//   4. Named levels only: the top one is the roof (isRoof) if it rises less than LEVEL_GAP_M
+//      above the top of the level below.
 import * as THREE from "three";
 
 // A storey is ~2.8-3 m: two floor slabs closer than this belong to the same level start
@@ -127,5 +131,12 @@ export function findLevels(model) {
       ? Math.max(0.5, next.box.min.y - level.box.min.y)
       : Math.max(0.5, level.box.max.y - level.box.min.y);
   });
+
+  // A top named level that rises less than a storey above the level below is the roof
+  // (solar panels, roof slabs, parapets), so it is labelled "Roof", not "2nd floor".
+  const top = levels[levels.length - 1];
+  const below = levels[levels.length - 2];
+  levels.forEach((level) => (level.isRoof = false));
+  if (top.source === "named" && top.box.max.y - below.box.max.y < LEVEL_GAP_M) top.isRoof = true;
   return levels;
 }

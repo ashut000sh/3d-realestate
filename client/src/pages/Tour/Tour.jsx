@@ -346,7 +346,7 @@ export default function Tour() {
             >
               {[
                 { number: null, label: "All" },
-                ...levels.map((l) => ({ ...l, label: `L${l.number}` })),
+                ...levels.map((l) => ({ ...l, label: l.isRoof ? "Roof" : `L${l.number}` })),
               ].map((level, i) => {
                 const index = level.number === null ? null : i - 1;
                 const on = floors.focusedLevel === index;
@@ -358,7 +358,9 @@ export default function Tour() {
                     aria-label={
                       level.number === null
                         ? "Show all levels"
-                        : `Show only level ${level.number}, ${level.name}`
+                        : level.isRoof
+                          ? "Show only the roof"
+                          : `Show only level ${level.number}, ${level.name}`
                     }
                     onClick={() => viewerRef.current?.focusLevel(index)}
                     className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${

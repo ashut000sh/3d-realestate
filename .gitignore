@@ -6,6 +6,8 @@ dist/
 .DS_Store
 # 3D scan exports are big: keep them out of git (upload to storage instead)
 *.glb
+# ...except the Eco Villa sample tour, which `npm run tours` can't build
+!client/public/tours/aawas-eco-villa.glb
 *.obj
 *.usdz
 *.ply
