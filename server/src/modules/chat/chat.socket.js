@@ -8,7 +8,7 @@
 // Everyone in the conversation (the sender too) receives SOCKET_EVENTS.NEW_MESSAGE with the saved Message.
 // Problems come back as SOCKET_EVENTS.ERROR { error }.
 import { SOCKET_EVENTS } from "@realestate/shared";
-import { verifyToken } from "../../middleware/auth.js";
+import { verifySession } from "../../middleware/auth.js";
 import * as chatService from "./chat.service.js";
 
 const room = (conversationId) => `conversation:${conversationId}`;
@@ -28,11 +28,15 @@ function sendError(socket, err) {
 
 export function registerChatSocket(io) {
   // Every connection must carry a valid token, or it is refused.
-  io.use((socket, next) => {
-    const user = verifyToken(socket.handshake.auth?.token ?? "");
-    if (!user) return next(new Error("Not logged in"));
-    socket.data.user = user; // { id, role }
-    next();
+  io.use(async (socket, next) => {
+    try {
+      const user = await verifySession(socket.handshake.auth?.token ?? "");
+      if (!user) return next(new Error("Not logged in"));
+      socket.data.user = user; // { id, role }
+      next();
+    } catch {
+      next(new Error("Something went wrong"));
+    }
   });
 
   io.on("connection", (socket) => {

@@ -96,6 +96,11 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Edge adds its own "show password" eye; ours (PasswordInput) is the only one */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
   body {
     @apply bg-background text-text font-sans antialiased;
     font-feature-settings: "cv11", "ss01";

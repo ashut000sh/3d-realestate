@@ -21,6 +21,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `005_listing_views.sql` | `listing_views`: listing page views and 3D tour opens (seller stats) |
 | `006_seller_verification.sql` | `users.seller_verified_at` and `seller_verified_by` ("Verified seller" badge) |
 | `007_listing_floors.sql` | `listings.floors` (1 to 10, default 1) for the area card |
+| `008_password_reset.sql` | `otp_codes.purpose` (`verify` or `reset`) and `users.password_changed_at` (logs out other devices) |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -67,6 +68,7 @@ Deleting a listing also deletes its photos, scan requests, bookings and conversa
 | created_at | TIMESTAMPTZ | |
 | seller_verified_at | TIMESTAMPTZ | sellers only: when an admin checked their documents in person ("Verified seller" badge). `NULL` = not verified |
 | seller_verified_by | INT → users | the admin who verified them; `NULL` if not verified (or that admin was deleted) |
+| password_changed_at | TIMESTAMPTZ | last password change or reset (migration 008). Login tokens made before it are refused. `NULL` = never changed |
 
 "Verified tour" has no column: a listing has it when one of its `scan_requests` is `published`.
 
@@ -80,6 +82,7 @@ Deleting a listing also deletes its photos, scan requests, bookings and conversa
 | expires_at | TIMESTAMPTZ | 10 minutes after it is made (`LIMITS.OTP_EXPIRY_MINUTES`) |
 | used_at | TIMESTAMPTZ | set when the code is accepted, or after 5 wrong tries |
 | attempts | INT | wrong guesses so far (migration 003) |
+| purpose | TEXT | `verify` (signup email) or `reset` (forgot password), migration 008. A code only works for its own purpose |
 
 Only the newest unused, unexpired code counts, so "Resend" makes older codes useless.
 

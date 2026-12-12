@@ -6,6 +6,8 @@ export const ROUTES = {
   SIGNUP: "/signup",
   LOGIN: "/login",
   OTP: "/verify",
+  FORGOT_PASSWORD: "/forgot-password",
+  ACCOUNT: "/account",
   HOME: "/home",
   SEARCH: "/search",
   LISTING: "/listings/:id",

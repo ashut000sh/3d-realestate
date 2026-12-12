@@ -1,6 +1,6 @@
 // STATS controllers: read the request, call the service, send the response.
 import { STATS, VIEW_KIND } from "@realestate/shared";
-import { verifyToken } from "../../middleware/auth.js";
+import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as statsService from "./stats.service.js";
 
@@ -18,8 +18,7 @@ export async function recordView(req, res) {
   if (!KINDS.includes(kind)) throw httpError(400, `kind must be one of: ${KINDS.join(", ")}`);
 
   // Public route: the token is optional. Logged-in viewers are counted by user id.
-  const header = req.headers.authorization ?? "";
-  const viewer = header.startsWith("Bearer ") ? verifyToken(header.slice(7)) : null;
+  const viewer = await readViewer(req);
   if (!viewer && (typeof sessionKey !== "string" || !SESSION_KEY_PATTERN.test(sessionKey))) {
     throw httpError(
       400,

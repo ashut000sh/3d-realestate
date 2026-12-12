@@ -15,6 +15,7 @@ import Onboarding from "./pages/Onboarding/Onboarding.jsx";
 import Signup from "./pages/Signup/Signup.jsx";
 import Login from "./pages/Login/Login.jsx";
 import Otp from "./pages/Otp/Otp.jsx";
+import ForgotPassword from "./pages/ForgotPassword/ForgotPassword.jsx";
 import Home from "./pages/Home/Home.jsx";
 import NotFound from "./pages/NotFound/NotFound.jsx";
 
@@ -28,6 +29,7 @@ const Saved = lazy(() => import("./pages/Saved/Saved.jsx"));
 const MyBookings = lazy(() => import("./pages/MyBookings/MyBookings.jsx"));
 const MyListings = lazy(() => import("./pages/MyListings/MyListings.jsx"));
 const ScanRequest = lazy(() => import("./pages/ScanRequest/ScanRequest.jsx"));
+const Account = lazy(() => import("./pages/Account/Account.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.jsx"));
 
 export default function App() {
@@ -43,6 +45,7 @@ export default function App() {
           <Route path={ROUTES.SIGNUP} element={<Signup />} />
           <Route path={ROUTES.LOGIN} element={<Login />} />
           <Route path={ROUTES.OTP} element={<Otp />} />
+          <Route path={ROUTES.FORGOT_PASSWORD} element={<ForgotPassword />} />
           <Route path={ROUTES.TOUR} element={<Tour />} />
 
           {/* Pages that show the navbar */}
@@ -73,6 +76,14 @@ export default function App() {
               element={
                 <RequireAuth>
                   <Saved />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path={ROUTES.ACCOUNT}
+              element={
+                <RequireAuth>
+                  <Account />
                 </RequireAuth>
               }
             />

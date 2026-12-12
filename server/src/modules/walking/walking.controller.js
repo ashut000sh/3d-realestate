@@ -1,6 +1,6 @@
 // WALKING controllers: read the request, call the service, send the response.
 import { WALKING_ROUTE } from "@realestate/shared";
-import { verifyToken } from "../../middleware/auth.js";
+import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import { getVisibleListing } from "../listings/listings.service.js";
 import * as walkingService from "./walking.service.js";
@@ -32,8 +32,7 @@ export async function route(req, res) {
   };
 
   // Public route: the token is optional (a seller can try routes on their own draft)
-  const header = req.headers.authorization ?? "";
-  const viewer = header.startsWith("Bearer ") ? verifyToken(header.slice(7)) : null;
+  const viewer = await readViewer(req);
   const { listing } = await getVisibleListing(id, viewer);
 
   if (typeof listing.lat !== "number" || typeof listing.lng !== "number") {

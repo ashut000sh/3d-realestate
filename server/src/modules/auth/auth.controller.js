@@ -22,9 +22,7 @@ export async function signup(req, res) {
   if (phone && !PHONE_PATTERN.test(phone)) {
     throw httpError(400, "Phone must be 10 digits");
   }
-  if (typeof password !== "string" || password.length < 8) {
-    throw httpError(400, "Password must be at least 8 characters");
-  }
+  readNewPassword(password);
   // Nobody can sign up as admin
   if (role !== ROLES.BUYER && role !== ROLES.SELLER) {
     throw httpError(400, "Role must be buyer or seller");
@@ -77,6 +75,75 @@ export async function login(req, res) {
 // out: 200 { user: User }
 export async function me(req, res) {
   res.json(await authService.getMe(req.user.id));
+}
+
+// PATCH /api/auth/me   (logged in)
+// in:  { fullName, phone }   (phone: 10 digits, or "" / null to remove it)
+// out: 200 { user: User }
+// The email can't be changed here (it is the login and was verified with a code).
+export async function updateMe(req, res) {
+  const { fullName, phone } = req.body ?? {};
+  if (typeof fullName !== "string" || fullName.trim().length < 2) {
+    throw httpError(400, "Full name is required");
+  }
+  if (phone !== undefined && phone !== null && phone !== "" && !PHONE_PATTERN.test(phone)) {
+    throw httpError(400, "Phone must be 10 digits");
+  }
+  res.json(
+    await authService.updateProfile(req.user.id, {
+      fullName: fullName.trim(),
+      phone: phone || null,
+    }),
+  );
+}
+
+// POST /api/auth/change-password   (logged in)
+// in:  { currentPassword, newPassword }
+// out: 200 { token, user: User }  · 400 wrong current password
+// Other devices are logged out; use the returned token on this one.
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body ?? {};
+  if (typeof currentPassword !== "string" || !currentPassword) {
+    throw httpError(400, "Enter your current password");
+  }
+  readNewPassword(newPassword);
+  res.json(await authService.changePassword(req.user.id, { currentPassword, newPassword }));
+}
+
+// POST /api/auth/forgot-password   (public)
+// in:  { email }
+// out: 200 { message }  (the same whether or not the email has an account)
+export async function forgotPassword(req, res) {
+  const email = readEmail(req.body?.email);
+  await authService.forgotPassword({ email });
+  res.json({ message: "If an account uses this email, we sent it a code" });
+}
+
+// POST /api/auth/reset-password   (public)
+// in:  { email, otp, password }
+// out: 200 { token, user: User }  (logged in; other devices are logged out)
+export async function resetPassword(req, res) {
+  const { otp, password } = req.body ?? {};
+  const email = readEmail(req.body?.email);
+  const otpPattern = new RegExp(`^\\d{${LIMITS.OTP_LENGTH}}$`);
+  if (typeof otp !== "string" || !otpPattern.test(otp)) {
+    throw httpError(400, `The code must be ${LIMITS.OTP_LENGTH} digits`);
+  }
+  readNewPassword(password);
+  res.json(await authService.resetPassword({ email, otp, password }));
+}
+
+function readEmail(value) {
+  if (typeof value !== "string" || !EMAIL_PATTERN.test(value.trim())) {
+    throw httpError(400, "A valid email is required");
+  }
+  return value.trim().toLowerCase();
+}
+
+function readNewPassword(value) {
+  if (typeof value !== "string" || value.length < LIMITS.PASSWORD_MIN_LENGTH) {
+    throw httpError(400, `Password must be at least ${LIMITS.PASSWORD_MIN_LENGTH} characters`);
+  }
 }
 
 // userId may arrive as 7 or "7"

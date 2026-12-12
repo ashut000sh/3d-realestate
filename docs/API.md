@@ -119,6 +119,13 @@ NearbyPlace = {          // from OpenStreetMap, within NEARBY.RADIUS_METERS (100
 | `API.AUTH.RESEND_OTP` | `POST /api/auth/resend-otp` | public | `{ userId }` | `200 { otpSentTo }` |
 | `API.AUTH.LOGIN` | `POST /api/auth/login` | public | `{ email, password }` | `200 { token, user: User }` · `401` wrong email or password · `403 { error, userId }` email not verified |
 | `API.AUTH.ME` | `GET /api/auth/me` | logged in | `-` | `200 { user: User }` |
+| `API.AUTH.ME` | `PATCH /api/auth/me` | logged in | `{ fullName, phone }` (phone 10 digits, or `""` / `null` to remove it; email and role can't be changed) | `200 { user: User }` |
+| `API.AUTH.CHANGE_PASSWORD` | `POST /api/auth/change-password` | logged in | `{ currentPassword, newPassword }` | `200 { token, user: User }` · `400` wrong current password. Every other device is logged out: keep the new token |
+| `API.AUTH.FORGOT_PASSWORD` | `POST /api/auth/forgot-password` | public | `{ email }` | `200 { message }` always the same, whether or not the email has an account. Emails a reset code (at most one a minute) |
+| `API.AUTH.RESET_PASSWORD` | `POST /api/auth/reset-password` | public | `{ email, otp, password }` | `200 { token, user: User }` logged in, email marked verified, every other device logged out · wrong code `400` / `429` like `VERIFY_OTP` |
+
+Passwords need at least `LIMITS.PASSWORD_MIN_LENGTH` (8) characters. A token made before the
+account's last password change answers `401` everywhere, including the chat socket.
 
 ## LISTINGS  ·  owner M4  ·  `server/src/modules/listings/`
 
@@ -294,3 +301,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-11-26 | M1 | Trust badges: `tourVerified` / `sellerVerified` on listings and conversations, `?verifiedSeller` search filter, `API.ADMIN.VERIFY_SELLER` / `UNVERIFY_SELLER` |
 | 2026-11-26 | M1 | Added `SHARE.LISTING` (`GET /share/listings/:id`, HTML link-preview page) and the `PUBLIC_SERVER_URL` env setting |
 | 2026-11-27 | M1 | `areaSqft` on ListingSummary, `floors` on Listing (create/update too), `?minArea` search filter. Area units (ropani-aana, bigha-kattha-dhur) are worked out from sq ft with `shared/area.js`; the API stays in sq ft |
+| 2026-12-12 | M1 | Forgot password (`API.AUTH.FORGOT_PASSWORD`, `RESET_PASSWORD`), account settings (`PATCH API.AUTH.ME`, `API.AUTH.CHANGE_PASSWORD`). Changing or resetting a password logs out other devices |
