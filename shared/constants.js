@@ -70,6 +70,7 @@ export const NOTIFICATION_KIND = {
   REPORT_RESOLVED: "report_resolved", // to the person who reported
   BOOKING_PAID: "booking_paid", // to the host
   REFUND_SENT: "refund_sent", // to the guest
+  SAVED_SEARCH_MATCH: "saved_search_match", // a new home matches a saved search
 };
 
 export const NOTIFICATIONS = {
@@ -107,6 +108,13 @@ export const REPORT_STATUS = {
 export const REPORTS = {
   DETAILS_MAX_LENGTH: 1000,
   PER_DAY: 10, // reports one person can send in 24 hours
+};
+
+// "Save this search" on the Search page, with an alert when a new home matches
+export const SAVED_SEARCHES = {
+  MAX_PER_USER: 20,
+  NAME_MAX_LENGTH: 60,
+  QUERY_MAX_LENGTH: 100, // the keywords box (also for normal searches)
 };
 
 export const DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur", "Kaski", "Chitwan"];
