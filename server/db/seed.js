@@ -39,7 +39,8 @@ const DISTRICT_CENTRE = {
 };
 
 // Sample 3D tours. Every live listing gets one, matched to its kind of property.
-// The .glb files are made by `npm run tours` into client/public/tours/ (git-ignored).
+// The .glb files are made by `npm run tours` into client/public/tours/ (git-ignored), except the
+// Eco Villa, which is committed.
 const TOUR_BY_KIND = {
   house: "/tours/house.glb",
   apartment: "/tours/apartment.glb",
@@ -49,7 +50,7 @@ const TOUR_BY_KIND = {
   twoStorey: "/tours/house-two-storey.glb", // levels named Level_1 / Level_2
   townhouse: "/tours/townhouse.glb", // 3 storeys, unnamed: levels are auto-detected
   // Procedural two-storey eco house (nodes Site, Level_1, Level_2, Level_3 = roof). Not made by
-  // `npm run tours`: copy aawas-eco-villa.glb into client/public/tours/ (docs/3D-PIPELINE.md).
+  // Not made by `npm run tours`: committed in client/public/tours/ (docs/3D-PIPELINE.md).
   ecoVilla: "/tours/aawas-eco-villa.glb",
 };
 // Listing title -> kind of tour

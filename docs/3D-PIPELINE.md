@@ -112,7 +112,7 @@ One more sample is **not** made by `npm run tours`:
 |---|---|---|
 | `aawas-eco-villa.glb` (5.5 MB) | Eco Villa (sample tour) | a detailed procedural two-storey house with textures, glass and a garden: nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`; about 39 × 34 m with the street |
 
-It is built procedurally in code (not a scan, not a real property). Put the file in
-`client/public/tours/` yourself; without it, that listing's tour shows "We couldn't open this tour".
+It is built procedurally in code (not a scan, not a real property). It is **committed to git**
+(an exception in `.gitignore`), so it works straight after a clone.
 Its three listing photos (`server/db/seed-assets/listings/eco-villa-sample-tour/`) are renders of
 the model taken in the tour viewer.
