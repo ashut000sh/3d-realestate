@@ -3,6 +3,7 @@
 // Notifying NEVER fails the action that caused it: errors are logged and swallowed.
 import {
   BOOKING_KIND,
+  LISTING_TYPE,
   NOTIFICATION_KIND,
   NOTIFICATIONS,
   REPORT_REASON_LABEL,
@@ -280,6 +281,17 @@ export function onReportResolved(reporterId, listing, hidden) {
       ? "We checked it and hid the listing. Thank you for keeping Aawas safe."
       : "We checked it and it follows our rules, so it stays up. Thank you for letting us know.",
     link: hidden ? null : PATHS.listing(listing.id),
+  });
+}
+
+// A new home went live that matches one of the person's saved searches.
+// listing: { id, title, type, price, district }
+export function onSavedSearchMatch(userId, searchName, listing) {
+  const per = { [LISTING_TYPE.RENT]: " a month", [LISTING_TYPE.SHORT_STAY]: " a night" };
+  return notify(userId, NOTIFICATION_KIND.SAVED_SEARCH_MATCH, {
+    title: `New home for "${searchName}": ${listing.title}`,
+    body: `${listing.title} in ${listing.district}, ${rupees(listing.price)}${per[listing.type] ?? ""}, just went live and matches your saved search. Turn these alerts off on your Saved page.`,
+    link: PATHS.listing(listing.id),
   });
 }
 

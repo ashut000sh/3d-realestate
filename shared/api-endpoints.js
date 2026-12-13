@@ -49,6 +49,12 @@ export const API = {
     ADD: "/api/saved",
     REMOVE: "/api/saved/:listingId",
   },
+  SAVED_SEARCHES: {
+    LIST: "/api/saved-searches",
+    CREATE: "/api/saved-searches",
+    UPDATE: "/api/saved-searches/:id", // rename, alerts on/off
+    REMOVE: "/api/saved-searches/:id",
+  },
   PAYMENTS: {
     START: "/api/bookings/:id/pay", // guest: { provider } -> where to send the browser
     VERIFY: "/api/payments/verify", // guest, back from Khalti/eSewa

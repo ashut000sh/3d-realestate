@@ -4,6 +4,7 @@ import { LISTING_STATUS, SCAN_STATUS } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as notifications from "../notifications/notifications.service.js";
+import { alertNewListing } from "../saved-searches/saved-searches.service.js";
 
 // Columns for a ScanRequest (docs/API.md). "s" = scan_requests, "l" = listings.
 // preferred_date is a DATE: send it as "YYYY-MM-DD" text, so time zones can't shift it a day.
@@ -159,5 +160,8 @@ export async function publishTour(requestId, listingId, tourUrl) {
     [requestId, SCAN_STATUS.PUBLISHED, listingId, tourUrl, LISTING_STATUS.LIVE],
   );
   await notifications.onTourPublished(await getScanRequest(requestId));
+  // Buyers with a matching saved search hear about it. In the background: there may be many,
+  // and the admin uploading the tour shouldn't wait for their emails. It never throws.
+  alertNewListing(listingId);
   return { tourUrl };
 }

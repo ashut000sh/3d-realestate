@@ -1,6 +1,7 @@
 // Screen:    Saved
 // URL:       ROUTES.SAVED  ("/saved")
-// Job:       The homes the user saved with the heart button. Logged-in users only.
+// Job:       The homes the user saved with the heart button, and their saved searches
+//            (SavedSearches.jsx). Logged-in users only.
 import { useEffect, useState } from "react";
 import Button from "../../components/Button.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
@@ -10,6 +11,7 @@ import { ROUTES } from "../../constants/routes.js";
 import { useSaved } from "../../hooks/useSaved.js";
 import { getSaved } from "../../services/saved.service.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
+import SavedSearches from "./SavedSearches.jsx";
 
 export default function Saved() {
   const { ids } = useSaved();
@@ -75,6 +77,8 @@ export default function Saved() {
           ))}
         </div>
       )}
+
+      <SavedSearches />
     </main>
   );
 }

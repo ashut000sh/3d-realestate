@@ -18,6 +18,7 @@ const KIND_ICON = {
   [NOTIFICATION_KIND.SELLER_VERIFIED]: "shield",
   [NOTIFICATION_KIND.LISTING_HIDDEN]: "alert",
   [NOTIFICATION_KIND.REPORT_RESOLVED]: "flag",
+  [NOTIFICATION_KIND.SAVED_SEARCH_MATCH]: "search",
 };
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", then the date

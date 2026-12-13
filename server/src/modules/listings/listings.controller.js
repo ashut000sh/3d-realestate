@@ -1,6 +1,6 @@
 // LISTINGS controllers: read the request, call the service, send the response.
 // No SQL in here. Database work belongs in listings.service.js.
-import { DISTRICTS, FLOORS, LIMITS, LISTING_TYPE } from "@realestate/shared";
+import { DISTRICTS, FLOORS, LIMITS, LISTING_TYPE, readSearchFilters } from "@realestate/shared";
 import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as listingsService from "./listings.service.js";
@@ -12,36 +12,16 @@ const LISTING_TYPES = Object.values(LISTING_TYPE);
 // in:  query: ?q, type, minPrice, maxPrice, district, minArea (sq ft), verifiedSeller (true = verified sellers only), page
 // out: 200 { items: ListingSummary[], page, total }
 export async function list(req, res) {
-  const { q, type, district, minPrice, maxPrice, minArea, verifiedSeller, page } = req.query;
-  if (verifiedSeller !== undefined && !["true", "false", ""].includes(verifiedSeller)) {
-    throw httpError(400, "verifiedSeller must be true or false");
-  }
-
-  if (type && !LISTING_TYPES.includes(type)) {
-    throw httpError(400, `type must be one of: ${LISTING_TYPES.join(", ")}`);
-  }
-  if (district && !DISTRICTS.includes(district)) {
-    throw httpError(400, `district must be one of: ${DISTRICTS.join(", ")}`);
-  }
-  const filters = {
-    q: typeof q === "string" ? q.trim() : "",
-    type: type || undefined,
-    district: district || undefined,
-    minPrice: readOptionalNumber(minPrice, "minPrice"),
-    maxPrice: readOptionalNumber(maxPrice, "maxPrice"),
-    minArea: readOptionalNumber(minArea, "minArea"),
-    verifiedSeller: verifiedSeller === "true",
-    page: page === undefined || page === "" ? 1 : readId(page, "page"),
-  };
-  if (
-    filters.minPrice !== undefined &&
-    filters.maxPrice !== undefined &&
-    filters.minPrice > filters.maxPrice
-  ) {
-    throw httpError(400, "minPrice cannot be more than maxPrice");
-  }
-
-  res.json(await listingsService.listListings(filters));
+  // The filters are read the same way for saved searches (shared/search-filters.js)
+  const { filters, error } = readSearchFilters(req.query);
+  if (error) throw httpError(400, error);
+  const { page } = req.query;
+  res.json(
+    await listingsService.listListings({
+      ...filters,
+      page: page === undefined || page === "" ? 1 : readId(page, "page"),
+    }),
+  );
 }
 
 // GET /api/listings/compare   (public)
@@ -209,14 +189,6 @@ function readId(value, name) {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) throw httpError(400, `${name} must be a positive number`);
   return id;
-}
-
-// Query string number that may be left out: "" or missing -> undefined.
-function readOptionalNumber(value, name) {
-  if (value === undefined || value === "") return undefined;
-  const number = Number(value);
-  if (!Number.isFinite(number) || number < 0) throw httpError(400, `${name} must be a number`);
-  return number;
 }
 
 // Body number that may be null (to clear it), within min..max.
