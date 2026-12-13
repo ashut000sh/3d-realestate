@@ -23,6 +23,7 @@ const Search = lazy(() => import("./pages/Search/Search.jsx"));
 const Listing = lazy(() => import("./pages/Listing/Listing.jsx"));
 const Tour = lazy(() => import("./pages/Tour/Tour.jsx"));
 const Compare = lazy(() => import("./pages/Compare/Compare.jsx"));
+const Mortgage = lazy(() => import("./pages/Mortgage/Mortgage.jsx"));
 const Booking = lazy(() => import("./pages/Booking/Booking.jsx"));
 const Chat = lazy(() => import("./pages/Chat/Chat.jsx"));
 const Saved = lazy(() => import("./pages/Saved/Saved.jsx"));
@@ -55,6 +56,7 @@ export default function App() {
             <Route path={ROUTES.SEARCH} element={<Search />} />
             <Route path={ROUTES.LISTING} element={<Listing />} />
             <Route path={ROUTES.COMPARE} element={<Compare />} />
+            <Route path={ROUTES.MORTGAGE} element={<Mortgage />} />
             <Route path={ROUTES.BOOKING} element={<Booking />} />
             <Route
               path={ROUTES.CHAT}

@@ -13,6 +13,7 @@ export const ROUTES = {
   LISTING: "/listings/:id",
   TOUR: "/listings/:id/tour",
   COMPARE: "/compare",
+  MORTGAGE: "/mortgage", // home loan calculator, optional ?price=
   BOOKING: "/listings/:id/book",
   CHAT: "/chat",
   SAVED: "/saved",

@@ -32,6 +32,11 @@ export default function Footer() {
                 Short stays
               </Link>
             </li>
+            <li>
+              <Link to={ROUTES.MORTGAGE} className="hover:text-white">
+                Home loan calculator
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
