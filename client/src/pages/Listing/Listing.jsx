@@ -5,7 +5,8 @@
 // Job:       Photos, price, details, 'Open 3D tour', 'Book viewing', 'Chat with seller'.
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { LISTING_STATUS, LISTING_TYPE } from "@realestate/shared";
+import { LISTING_STATUS, LISTING_TYPE, MORTGAGE, loanSummary } from "@realestate/shared";
+import MortgageCalculator from "../../components/MortgageCalculator.jsx";
 import Avatar from "../../components/Avatar.jsx";
 import Badge from "../../components/Badge.jsx";
 import Button from "../../components/Button.jsx";
@@ -144,6 +145,14 @@ export default function Listing() {
   }
 
   const isStay = listing.type === LISTING_TYPE.SHORT_STAY;
+  const isSale = listing.type === LISTING_TYPE.SALE;
+  // "About Rs. X / month" under the price: the calculator's starting numbers
+  const typicalEmi = loanSummary({
+    price: listing.price,
+    downPaymentPct: MORTGAGE.DEFAULT_DOWN_PAYMENT_PCT,
+    ratePct: MORTGAGE.DEFAULT_RATE,
+    years: MORTGAGE.DEFAULT_YEARS,
+  }).emi;
   // The seller looking at their own listing manages it instead of booking or chatting
   const isOwner = Boolean(user && listing.seller && user.id === listing.seller.id);
   const hasLocation = typeof listing.lat === "number" && typeof listing.lng === "number";
@@ -259,6 +268,11 @@ export default function Listing() {
             </Link>
           )}
 
+          {isSale && (
+            // Own key: NearbySection next to it already uses key={listing.id}
+            <MortgageCalculator key={`loan-${listing.id}`} initialPrice={listing.price} />
+          )}
+
           {hasLocation && (
             <NearbySection
               key={listing.id}
@@ -282,6 +296,15 @@ export default function Listing() {
                     : "Asking price"}
               </p>
               <p className="display mt-1 text-3xl text-ink">{formatPrice(listing.price)}</p>
+              {isSale && (
+                <a
+                  href="#home-loan"
+                  className="mt-1.5 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                >
+                  About {formatPrice(typicalEmi)} / month with a home loan
+                  <Icon name="chevronDown" className="h-4 w-4" />
+                </a>
+              )}
             </div>
 
             <div className="space-y-2.5">

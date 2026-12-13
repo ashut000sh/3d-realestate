@@ -117,6 +117,16 @@ export const SAVED_SEARCHES = {
   QUERY_MAX_LENGTH: 100, // the keywords box (also for normal searches)
 };
 
+// Home loan calculator on for-sale listings and its own page. The defaults are only a
+// starting point that the buyer changes: every bank sets its own rate and limits.
+export const MORTGAGE = {
+  DEFAULT_RATE: 9, // % a year
+  DEFAULT_YEARS: 20,
+  DEFAULT_DOWN_PAYMENT_PCT: 30, // banks lend only part of the price
+  MAX_RATE: 20,
+  MAX_YEARS: 30,
+};
+
 export const DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur", "Kaski", "Chitwan"];
 
 // How land is measured, by district (shared/area.js does the maths).
