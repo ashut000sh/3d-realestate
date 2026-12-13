@@ -173,7 +173,7 @@ export default function Navbar() {
           <Logo />
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => (
             <NavLink key={link.to} to={link.to} className={navClass} end={link.to === ROUTES.HOME}>
               {link.label}
@@ -183,7 +183,7 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="ml-auto hidden items-center gap-3 md:flex">
+        <div className="ml-auto hidden items-center gap-3 lg:flex">
           {sellCta}
           {!user && (
             <>
@@ -202,15 +202,15 @@ export default function Navbar() {
 
         {/* One bell for laptop and phone (on phones it stays outside the menu, always visible) */}
         {user && (
-          <div className="ml-auto flex items-center gap-3 md:ml-3">
+          <div className="ml-auto flex items-center gap-3 lg:ml-3">
             <NotificationBell />
-            <div className="hidden md:block">
+            <div className="hidden lg:block">
               <UserMenu user={user} onLogout={handleLogout} unread={unread} />
             </div>
           </div>
         )}
         <button
-          className={`flex h-10 w-10 items-center justify-center rounded-xl hover:bg-sand md:hidden ${
+          className={`flex h-11 w-11 items-center justify-center rounded-xl hover:bg-sand lg:hidden ${
             user ? "" : "ml-auto"
           }`}
           onClick={() => setMobileOpen((v) => !v)}
@@ -223,7 +223,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="animate-fade-in border-t border-border bg-background px-4 pt-3 pb-6 md:hidden">
+        <div className="animate-fade-in border-t border-border bg-background px-4 pt-3 pb-6 lg:hidden">
           {user && (
             <div className="mb-3 flex items-center gap-3 rounded-2xl bg-surface p-3">
               <Avatar name={user.fullName} />

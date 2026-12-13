@@ -59,7 +59,7 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
       aria-pressed={saved}
       aria-label={label}
       title={error || label}
-      className={`flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-ink shadow-sm backdrop-blur transition hover:scale-110 active:scale-95 ${className}`}
+      className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-ink shadow-sm backdrop-blur transition hover:scale-110 active:scale-95 ${className}`}
     >
       {heart}
     </button>

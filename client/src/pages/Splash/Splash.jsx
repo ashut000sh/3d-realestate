@@ -36,15 +36,22 @@ export default function Splash() {
   usePageTitle(null);
 
   return (
-    <main className="grain relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-ink text-white">
+    <main
+      aria-busy="true"
+      className="grain relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-ink text-white"
+    >
       <div className="absolute top-1/2 left-1/2 h-[36rem] w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/40 blur-3xl" />
       <div className="relative flex animate-scale-in flex-col items-center">
         <Logo markOnly size={84} tone="light" />
         <h1 className="display mt-6 text-5xl">Aawas</h1>
-        <p className="mt-2 text-sm tracking-[0.3em] text-accent uppercase">3D homes · Nepal</p>
+        <p className="mt-2 text-sm tracking-[0.3em] text-accent uppercase">3D home tours · Nepal</p>
       </div>
-      <div className="relative mt-14 h-1 w-40 overflow-hidden rounded-full bg-white/10">
-        <div className="h-full w-1/3 animate-[splash-bar_1.1s_ease-in-out_infinite] rounded-full bg-accent" />
+      <div
+        role="progressbar"
+        aria-label="Opening Aawas"
+        className="relative mt-14 h-1 w-40 overflow-hidden rounded-full bg-white/10"
+      >
+        <div className="h-full w-1/3 animate-[splash-bar_1.1s_ease-in-out_infinite] rounded-full bg-accent motion-reduce:w-full motion-reduce:animate-none" />
       </div>
       <style>{`@keyframes splash-bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}`}</style>
     </main>
