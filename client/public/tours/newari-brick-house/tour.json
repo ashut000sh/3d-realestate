@@ -1,708 +1,708 @@
 {
- "title": "Newari brick house",
- "start": "08_01",
- "rooms": [
-  "Outside",
-  "Entrance",
-  "Living room",
-  "Dining & kitchen",
-  "Stairs and upper floor",
-  "Around the house"
- ],
- "views": [
-  {
-   "id": "08_01",
-   "name": "Gate and front",
-   "room": "Outside",
-   "image": "08_01.jpg",
-   "depth": "08_01_d.png",
-   "thumb": "08_01_t.jpg",
-   "links": [
+  "title": "Newari brick house",
+  "start": "08_01",
+  "rooms": [
+    "Outside",
+    "Entrance",
+    "Living room",
+    "Dining & kitchen",
+    "Stairs and upper floor",
+    "Around the house"
+  ],
+  "views": [
     {
-     "to": "10_01",
-     "u": 0.43,
-     "v": 0.56,
-     "label": "Front door"
+      "id": "08_01",
+      "name": "Gate and front",
+      "room": "Outside",
+      "image": "08_01.jpg",
+      "depth": "08_01_d.png",
+      "thumb": "08_01_t.jpg",
+      "links": [
+        {
+          "to": "10_01",
+          "u": 0.43,
+          "v": 0.56,
+          "label": "Front door"
+        },
+        {
+          "to": "06_01",
+          "u": 0.52,
+          "v": 0.37,
+          "label": "Carved balconies"
+        },
+        {
+          "to": "04_01",
+          "edge": "left",
+          "label": "Walk around"
+        },
+        {
+          "to": "04_02",
+          "edge": "right",
+          "label": "Walk around"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.14,
+          "v": 0.66,
+          "title": "Brickwork",
+          "text": "Fired clay brick laid in a traditional Newari pattern, left exposed inside and out.",
+          "image": "detail-brick.jpg"
+        },
+        {
+          "u": 0.3,
+          "v": 0.24,
+          "title": "Jhingati roof tiles",
+          "text": "Overlapping clay jhingati tiles on the sloping eaves, as on old Kathmandu Valley houses.",
+          "image": "detail-roof-tiles.jpg"
+        },
+        {
+          "u": 0.74,
+          "v": 0.8,
+          "title": "Stone paving",
+          "text": "Stone slabs and steps in the courtyard and at the front door.",
+          "image": "detail-stone.jpg"
+        }
+      ]
     },
     {
-     "to": "06_01",
-     "u": 0.52,
-     "v": 0.37,
-     "label": "Carved balconies"
+      "id": "10_01",
+      "name": "Front door",
+      "room": "Entrance",
+      "image": "10_01.jpg",
+      "depth": "10_01_d.png",
+      "thumb": "10_01_t.jpg",
+      "links": [
+        {
+          "to": "11_01",
+          "u": 0.5,
+          "v": 0.6,
+          "label": "Living room"
+        },
+        {
+          "to": "08_01",
+          "edge": "left",
+          "label": "Outside"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.67,
+          "v": 0.3,
+          "title": "Carved woodwork",
+          "text": "Hand-carved timber lattice windows, balcony panels and pillars.",
+          "image": "detail-woodwork.jpg"
+        }
+      ]
     },
     {
-     "to": "04_01",
-     "edge": "left",
-     "label": "Walk around"
+      "id": "11_01",
+      "name": "Window corner",
+      "room": "Living room",
+      "image": "11_01.jpg",
+      "depth": "11_01_d.png",
+      "thumb": "11_01_t.jpg",
+      "links": [
+        {
+          "to": "10_03",
+          "u": 0.87,
+          "v": 0.56,
+          "label": "Dining & kitchen"
+        },
+        {
+          "to": "11_03",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "11_02",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": []
     },
     {
-     "to": "04_02",
-     "edge": "right",
-     "label": "Walk around"
+      "id": "11_02",
+      "name": "Brick wall",
+      "room": "Living room",
+      "image": "11_02.jpg",
+      "depth": "11_02_d.png",
+      "thumb": "11_02_t.jpg",
+      "links": [
+        {
+          "to": "10_03",
+          "u": 0.53,
+          "v": 0.47,
+          "label": "Kitchen"
+        },
+        {
+          "to": "11_01",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "11_04",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.25,
+          "v": 0.25,
+          "title": "Brickwork",
+          "text": "Fired clay brick laid in a traditional Newari pattern, left exposed inside and out.",
+          "image": "detail-brick.jpg"
+        }
+      ]
+    },
+    {
+      "id": "12_02",
+      "name": "Accent wall",
+      "room": "Living room",
+      "image": "12_02.jpg",
+      "depth": "12_02_d.png",
+      "thumb": "12_02_t.jpg",
+      "links": [
+        {
+          "to": "11_02",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "11_04",
+      "name": "Sofa corner",
+      "room": "Living room",
+      "image": "11_04.jpg",
+      "depth": "11_04_d.png",
+      "thumb": "11_04_t.jpg",
+      "links": [
+        {
+          "to": "10_03",
+          "u": 0.9,
+          "v": 0.62,
+          "label": "Dining"
+        },
+        {
+          "to": "11_02",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "11_03",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "12_01",
+      "name": "Front windows",
+      "room": "Living room",
+      "image": "12_01.jpg",
+      "depth": "12_01_d.png",
+      "thumb": "12_01_t.jpg",
+      "links": [
+        {
+          "to": "11_04",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "11_03",
+      "name": "Hallway side",
+      "room": "Living room",
+      "image": "11_03.jpg",
+      "depth": "11_03_d.png",
+      "thumb": "11_03_t.jpg",
+      "links": [
+        {
+          "to": "13_01",
+          "u": 0.3,
+          "v": 0.45,
+          "label": "Hall and stairs"
+        },
+        {
+          "to": "11_04",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "11_01",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.93,
+          "v": 0.4,
+          "title": "Carved woodwork",
+          "text": "Hand-carved timber lattice windows, balcony panels and pillars.",
+          "image": "detail-woodwork.jpg"
+        }
+      ]
+    },
+    {
+      "id": "12_06",
+      "name": "Carved screen",
+      "room": "Living room",
+      "image": "12_06.jpg",
+      "depth": "12_06_d.png",
+      "thumb": "12_06_t.jpg",
+      "links": [
+        {
+          "to": "10_03",
+          "u": 0.7,
+          "v": 0.33,
+          "label": "Dining"
+        },
+        {
+          "to": "11_03",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "10_02",
+      "name": "Towards the dining room",
+      "room": "Living room",
+      "image": "10_02.jpg",
+      "depth": "10_02_d.png",
+      "thumb": "10_02_t.jpg",
+      "links": [
+        {
+          "to": "10_03",
+          "u": 0.72,
+          "v": 0.52,
+          "label": "Dining & kitchen"
+        },
+        {
+          "to": "11_02",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "10_03",
+      "name": "Dining room",
+      "room": "Dining & kitchen",
+      "image": "10_03.jpg",
+      "depth": "10_03_d.png",
+      "thumb": "10_03_t.jpg",
+      "links": [
+        {
+          "to": "10_04",
+          "u": 0.5,
+          "v": 0.55,
+          "label": "Kitchen"
+        },
+        {
+          "to": "13_01",
+          "edge": "left",
+          "label": "Stairs"
+        },
+        {
+          "to": "11_04",
+          "edge": "right",
+          "label": "Living room"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "10_04",
+      "name": "Kitchen",
+      "room": "Dining & kitchen",
+      "image": "10_04.jpg",
+      "depth": "10_04_d.png",
+      "thumb": "10_04_t.jpg",
+      "links": [
+        {
+          "to": "04_04",
+          "u": 0.5,
+          "v": 0.62,
+          "label": "Back courtyard"
+        },
+        {
+          "to": "10_03",
+          "edge": "left",
+          "label": "Dining"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "13_01",
+      "name": "Hall to the stairs",
+      "room": "Stairs and upper floor",
+      "image": "13_01.jpg",
+      "depth": "13_01_d.png",
+      "thumb": "13_01_t.jpg",
+      "links": [
+        {
+          "to": "13_02",
+          "u": 0.58,
+          "v": 0.45,
+          "label": "Upstairs"
+        },
+        {
+          "to": "10_03",
+          "u": 0.84,
+          "v": 0.62,
+          "label": "Dining"
+        },
+        {
+          "to": "11_03",
+          "edge": "left",
+          "label": "Living room"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "13_02",
+      "name": "Up the stairs",
+      "room": "Stairs and upper floor",
+      "image": "13_02.jpg",
+      "depth": "13_02_d.png",
+      "thumb": "13_02_t.jpg",
+      "links": [
+        {
+          "to": "13_03",
+          "u": 0.55,
+          "v": 0.3,
+          "label": "Landing"
+        },
+        {
+          "to": "13_01",
+          "edge": "left",
+          "label": "Back down"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "13_03",
+      "name": "Landing",
+      "room": "Stairs and upper floor",
+      "image": "13_03.jpg",
+      "depth": "13_03_d.png",
+      "thumb": "13_03_t.jpg",
+      "links": [
+        {
+          "to": "13_04",
+          "u": 0.8,
+          "v": 0.3,
+          "label": "Upper floor"
+        },
+        {
+          "to": "13_06",
+          "edge": "left",
+          "label": "Back down"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "13_04",
+      "name": "Upper floor hall",
+      "room": "Stairs and upper floor",
+      "image": "13_04.jpg",
+      "depth": "13_04_d.png",
+      "thumb": "13_04_t.jpg",
+      "links": [
+        {
+          "to": "13_05",
+          "u": 0.28,
+          "v": 0.62,
+          "label": "Stairs down"
+        },
+        {
+          "to": "13_03",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "13_05",
+      "name": "Top of the stairs",
+      "room": "Stairs and upper floor",
+      "image": "13_05.jpg",
+      "depth": "13_05_d.png",
+      "thumb": "13_05_t.jpg",
+      "links": [
+        {
+          "to": "13_06",
+          "u": 0.63,
+          "v": 0.64,
+          "label": "Down"
+        },
+        {
+          "to": "13_04",
+          "edge": "left",
+          "label": "Upper floor"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "13_06",
+      "name": "Back to the ground floor",
+      "room": "Stairs and upper floor",
+      "image": "13_06.jpg",
+      "depth": "13_06_d.png",
+      "thumb": "13_06_t.jpg",
+      "links": [
+        {
+          "to": "11_03",
+          "u": 0.76,
+          "v": 0.47,
+          "label": "Living room"
+        },
+        {
+          "to": "13_04",
+          "edge": "left",
+          "label": "Upstairs"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "04_02",
+      "name": "Front-right corner",
+      "room": "Around the house",
+      "image": "04_02.jpg",
+      "depth": "04_02_d.png",
+      "thumb": "04_02_t.jpg",
+      "links": [
+        {
+          "to": "10_01",
+          "u": 0.45,
+          "v": 0.74,
+          "label": "Front door"
+        },
+        {
+          "to": "08_01",
+          "edge": "left",
+          "label": "Front"
+        },
+        {
+          "to": "03_02",
+          "edge": "right",
+          "label": "Right side"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "03_02",
+      "name": "Right side",
+      "room": "Around the house",
+      "image": "03_02.jpg",
+      "depth": "03_02_d.png",
+      "thumb": "03_02_t.jpg",
+      "links": [
+        {
+          "to": "04_02",
+          "edge": "left",
+          "label": "Front"
+        },
+        {
+          "to": "04_04",
+          "edge": "right",
+          "label": "Back"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.62,
+          "title": "Brickwork",
+          "text": "Fired clay brick laid in a traditional Newari pattern, left exposed inside and out.",
+          "image": "detail-brick.jpg"
+        }
+      ]
+    },
+    {
+      "id": "04_04",
+      "name": "Back and outside stairs",
+      "room": "Around the house",
+      "image": "04_04.jpg",
+      "depth": "04_04_d.png",
+      "thumb": "04_04_t.jpg",
+      "links": [
+        {
+          "to": "10_04",
+          "u": 0.44,
+          "v": 0.72,
+          "label": "Kitchen door"
+        },
+        {
+          "to": "03_02",
+          "edge": "left",
+          "label": "Right side"
+        },
+        {
+          "to": "04_03",
+          "edge": "right",
+          "label": "Back-left"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.4,
+          "v": 0.9,
+          "title": "Stone paving",
+          "text": "Stone slabs and steps in the courtyard and at the front door.",
+          "image": "detail-stone.jpg"
+        }
+      ]
+    },
+    {
+      "id": "04_03",
+      "name": "Back-left corner",
+      "room": "Around the house",
+      "image": "04_03.jpg",
+      "depth": "04_03_d.png",
+      "thumb": "04_03_t.jpg",
+      "links": [
+        {
+          "to": "04_04",
+          "edge": "left",
+          "label": "Back"
+        },
+        {
+          "to": "03_01",
+          "edge": "right",
+          "label": "Left side"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "03_01",
+      "name": "Left side",
+      "room": "Around the house",
+      "image": "03_01.jpg",
+      "depth": "03_01_d.png",
+      "thumb": "03_01_t.jpg",
+      "links": [
+        {
+          "to": "04_03",
+          "edge": "left",
+          "label": "Back"
+        },
+        {
+          "to": "04_01",
+          "edge": "right",
+          "label": "Front-left"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.3,
+          "v": 0.2,
+          "title": "Jhingati roof tiles",
+          "text": "Overlapping clay jhingati tiles on the sloping eaves, as on old Kathmandu Valley houses.",
+          "image": "detail-roof-tiles.jpg"
+        }
+      ]
+    },
+    {
+      "id": "04_01",
+      "name": "Front-left corner",
+      "room": "Around the house",
+      "image": "04_01.jpg",
+      "depth": "04_01_d.png",
+      "thumb": "04_01_t.jpg",
+      "links": [
+        {
+          "to": "10_01",
+          "u": 0.6,
+          "v": 0.77,
+          "label": "Front door"
+        },
+        {
+          "to": "07_01",
+          "u": 0.45,
+          "v": 0.14,
+          "label": "View from above"
+        },
+        {
+          "to": "03_01",
+          "edge": "left",
+          "label": "Left side"
+        },
+        {
+          "to": "08_01",
+          "edge": "right",
+          "label": "Front"
+        }
+      ],
+      "info": []
+    },
+    {
+      "id": "06_01",
+      "name": "Carved balconies",
+      "room": "Around the house",
+      "image": "06_01.jpg",
+      "depth": "06_01_d.png",
+      "thumb": "06_01_t.jpg",
+      "links": [
+        {
+          "to": "08_01",
+          "edge": "left",
+          "label": "Front"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.36,
+          "v": 0.8,
+          "title": "Carved woodwork",
+          "text": "Hand-carved timber lattice windows, balcony panels and pillars.",
+          "image": "detail-woodwork.jpg"
+        }
+      ]
+    },
+    {
+      "id": "07_01",
+      "name": "From above",
+      "room": "Around the house",
+      "image": "07_01.jpg",
+      "depth": "07_01_d.png",
+      "thumb": "07_01_t.jpg",
+      "links": [
+        {
+          "to": "04_01",
+          "edge": "left",
+          "label": "Back down"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.4,
+          "v": 0.62,
+          "title": "Jhingati roof tiles",
+          "text": "Overlapping clay jhingati tiles on the sloping eaves, as on old Kathmandu Valley houses.",
+          "image": "detail-roof-tiles.jpg"
+        }
+      ]
     }
-   ],
-   "info": [
-    {
-     "u": 0.14,
-     "v": 0.66,
-     "title": "Brickwork",
-     "text": "Fired clay brick laid in a traditional Newari pattern, left exposed inside and out.",
-     "image": "detail-brick.jpg"
-    },
-    {
-     "u": 0.3,
-     "v": 0.24,
-     "title": "Jhingati roof tiles",
-     "text": "Overlapping clay jhingati tiles on the sloping eaves, as on old Kathmandu Valley houses.",
-     "image": "detail-roof-tiles.jpg"
-    },
-    {
-     "u": 0.74,
-     "v": 0.8,
-     "title": "Stone paving",
-     "text": "Stone slabs and steps in the courtyard and at the front door.",
-     "image": "detail-stone.jpg"
-    }
-   ]
-  },
-  {
-   "id": "10_01",
-   "name": "Front door",
-   "room": "Entrance",
-   "image": "10_01.jpg",
-   "depth": "10_01_d.png",
-   "thumb": "10_01_t.jpg",
-   "links": [
-    {
-     "to": "11_01",
-     "u": 0.5,
-     "v": 0.6,
-     "label": "Living room"
-    },
-    {
-     "to": "08_01",
-     "edge": "left",
-     "label": "Outside"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.67,
-     "v": 0.3,
-     "title": "Carved woodwork",
-     "text": "Hand-carved timber lattice windows, balcony panels and pillars.",
-     "image": "detail-woodwork.jpg"
-    }
-   ]
-  },
-  {
-   "id": "11_01",
-   "name": "Window corner",
-   "room": "Living room",
-   "image": "11_01.jpg",
-   "depth": "11_01_d.png",
-   "thumb": "11_01_t.jpg",
-   "links": [
-    {
-     "to": "10_03",
-     "u": 0.87,
-     "v": 0.56,
-     "label": "Dining & kitchen"
-    },
-    {
-     "to": "11_03",
-     "edge": "left",
-     "label": "Turn"
-    },
-    {
-     "to": "11_02",
-     "edge": "right",
-     "label": "Turn"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "11_02",
-   "name": "Brick wall",
-   "room": "Living room",
-   "image": "11_02.jpg",
-   "depth": "11_02_d.png",
-   "thumb": "11_02_t.jpg",
-   "links": [
-    {
-     "to": "10_03",
-     "u": 0.53,
-     "v": 0.47,
-     "label": "Kitchen"
-    },
-    {
-     "to": "11_01",
-     "edge": "left",
-     "label": "Turn"
-    },
-    {
-     "to": "11_04",
-     "edge": "right",
-     "label": "Turn"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.25,
-     "v": 0.25,
-     "title": "Brickwork",
-     "text": "Fired clay brick laid in a traditional Newari pattern, left exposed inside and out.",
-     "image": "detail-brick.jpg"
-    }
-   ]
-  },
-  {
-   "id": "12_02",
-   "name": "Accent wall",
-   "room": "Living room",
-   "image": "12_02.jpg",
-   "depth": "12_02_d.png",
-   "thumb": "12_02_t.jpg",
-   "links": [
-    {
-     "to": "11_02",
-     "edge": "left",
-     "label": "Back"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "11_04",
-   "name": "Sofa corner",
-   "room": "Living room",
-   "image": "11_04.jpg",
-   "depth": "11_04_d.png",
-   "thumb": "11_04_t.jpg",
-   "links": [
-    {
-     "to": "10_03",
-     "u": 0.9,
-     "v": 0.62,
-     "label": "Dining"
-    },
-    {
-     "to": "11_02",
-     "edge": "left",
-     "label": "Turn"
-    },
-    {
-     "to": "11_03",
-     "edge": "right",
-     "label": "Turn"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "12_01",
-   "name": "Front windows",
-   "room": "Living room",
-   "image": "12_01.jpg",
-   "depth": "12_01_d.png",
-   "thumb": "12_01_t.jpg",
-   "links": [
-    {
-     "to": "11_04",
-     "edge": "left",
-     "label": "Back"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "11_03",
-   "name": "Hallway side",
-   "room": "Living room",
-   "image": "11_03.jpg",
-   "depth": "11_03_d.png",
-   "thumb": "11_03_t.jpg",
-   "links": [
-    {
-     "to": "13_01",
-     "u": 0.3,
-     "v": 0.45,
-     "label": "Hall and stairs"
-    },
-    {
-     "to": "11_04",
-     "edge": "left",
-     "label": "Turn"
-    },
-    {
-     "to": "11_01",
-     "edge": "right",
-     "label": "Turn"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.93,
-     "v": 0.4,
-     "title": "Carved woodwork",
-     "text": "Hand-carved timber lattice windows, balcony panels and pillars.",
-     "image": "detail-woodwork.jpg"
-    }
-   ]
-  },
-  {
-   "id": "12_06",
-   "name": "Carved screen",
-   "room": "Living room",
-   "image": "12_06.jpg",
-   "depth": "12_06_d.png",
-   "thumb": "12_06_t.jpg",
-   "links": [
-    {
-     "to": "10_03",
-     "u": 0.7,
-     "v": 0.33,
-     "label": "Dining"
-    },
-    {
-     "to": "11_03",
-     "edge": "left",
-     "label": "Back"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "10_02",
-   "name": "Towards the dining room",
-   "room": "Living room",
-   "image": "10_02.jpg",
-   "depth": "10_02_d.png",
-   "thumb": "10_02_t.jpg",
-   "links": [
-    {
-     "to": "10_03",
-     "u": 0.72,
-     "v": 0.52,
-     "label": "Dining & kitchen"
-    },
-    {
-     "to": "11_02",
-     "edge": "left",
-     "label": "Back"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "10_03",
-   "name": "Dining room",
-   "room": "Dining & kitchen",
-   "image": "10_03.jpg",
-   "depth": "10_03_d.png",
-   "thumb": "10_03_t.jpg",
-   "links": [
-    {
-     "to": "10_04",
-     "u": 0.5,
-     "v": 0.55,
-     "label": "Kitchen"
-    },
-    {
-     "to": "13_01",
-     "edge": "left",
-     "label": "Stairs"
-    },
-    {
-     "to": "11_04",
-     "edge": "right",
-     "label": "Living room"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "10_04",
-   "name": "Kitchen",
-   "room": "Dining & kitchen",
-   "image": "10_04.jpg",
-   "depth": "10_04_d.png",
-   "thumb": "10_04_t.jpg",
-   "links": [
-    {
-     "to": "04_04",
-     "u": 0.5,
-     "v": 0.62,
-     "label": "Back courtyard"
-    },
-    {
-     "to": "10_03",
-     "edge": "left",
-     "label": "Dining"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "13_01",
-   "name": "Hall to the stairs",
-   "room": "Stairs and upper floor",
-   "image": "13_01.jpg",
-   "depth": "13_01_d.png",
-   "thumb": "13_01_t.jpg",
-   "links": [
-    {
-     "to": "13_02",
-     "u": 0.58,
-     "v": 0.45,
-     "label": "Upstairs"
-    },
-    {
-     "to": "10_03",
-     "u": 0.84,
-     "v": 0.62,
-     "label": "Dining"
-    },
-    {
-     "to": "11_03",
-     "edge": "left",
-     "label": "Living room"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "13_02",
-   "name": "Up the stairs",
-   "room": "Stairs and upper floor",
-   "image": "13_02.jpg",
-   "depth": "13_02_d.png",
-   "thumb": "13_02_t.jpg",
-   "links": [
-    {
-     "to": "13_03",
-     "u": 0.55,
-     "v": 0.3,
-     "label": "Landing"
-    },
-    {
-     "to": "13_01",
-     "edge": "left",
-     "label": "Back down"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "13_03",
-   "name": "Landing",
-   "room": "Stairs and upper floor",
-   "image": "13_03.jpg",
-   "depth": "13_03_d.png",
-   "thumb": "13_03_t.jpg",
-   "links": [
-    {
-     "to": "13_04",
-     "u": 0.8,
-     "v": 0.3,
-     "label": "Upper floor"
-    },
-    {
-     "to": "13_06",
-     "edge": "left",
-     "label": "Back down"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "13_04",
-   "name": "Upper floor hall",
-   "room": "Stairs and upper floor",
-   "image": "13_04.jpg",
-   "depth": "13_04_d.png",
-   "thumb": "13_04_t.jpg",
-   "links": [
-    {
-     "to": "13_05",
-     "u": 0.28,
-     "v": 0.62,
-     "label": "Stairs down"
-    },
-    {
-     "to": "13_03",
-     "edge": "left",
-     "label": "Back"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "13_05",
-   "name": "Top of the stairs",
-   "room": "Stairs and upper floor",
-   "image": "13_05.jpg",
-   "depth": "13_05_d.png",
-   "thumb": "13_05_t.jpg",
-   "links": [
-    {
-     "to": "13_06",
-     "u": 0.63,
-     "v": 0.64,
-     "label": "Down"
-    },
-    {
-     "to": "13_04",
-     "edge": "left",
-     "label": "Upper floor"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "13_06",
-   "name": "Back to the ground floor",
-   "room": "Stairs and upper floor",
-   "image": "13_06.jpg",
-   "depth": "13_06_d.png",
-   "thumb": "13_06_t.jpg",
-   "links": [
-    {
-     "to": "11_03",
-     "u": 0.76,
-     "v": 0.47,
-     "label": "Living room"
-    },
-    {
-     "to": "13_04",
-     "edge": "left",
-     "label": "Upstairs"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "04_02",
-   "name": "Front-right corner",
-   "room": "Around the house",
-   "image": "04_02.jpg",
-   "depth": "04_02_d.png",
-   "thumb": "04_02_t.jpg",
-   "links": [
-    {
-     "to": "10_01",
-     "u": 0.45,
-     "v": 0.74,
-     "label": "Front door"
-    },
-    {
-     "to": "08_01",
-     "edge": "left",
-     "label": "Front"
-    },
-    {
-     "to": "03_02",
-     "edge": "right",
-     "label": "Right side"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "03_02",
-   "name": "Right side",
-   "room": "Around the house",
-   "image": "03_02.jpg",
-   "depth": "03_02_d.png",
-   "thumb": "03_02_t.jpg",
-   "links": [
-    {
-     "to": "04_02",
-     "edge": "left",
-     "label": "Front"
-    },
-    {
-     "to": "04_04",
-     "edge": "right",
-     "label": "Back"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.5,
-     "v": 0.62,
-     "title": "Brickwork",
-     "text": "Fired clay brick laid in a traditional Newari pattern, left exposed inside and out.",
-     "image": "detail-brick.jpg"
-    }
-   ]
-  },
-  {
-   "id": "04_04",
-   "name": "Back and outside stairs",
-   "room": "Around the house",
-   "image": "04_04.jpg",
-   "depth": "04_04_d.png",
-   "thumb": "04_04_t.jpg",
-   "links": [
-    {
-     "to": "10_04",
-     "u": 0.44,
-     "v": 0.72,
-     "label": "Kitchen door"
-    },
-    {
-     "to": "03_02",
-     "edge": "left",
-     "label": "Right side"
-    },
-    {
-     "to": "04_03",
-     "edge": "right",
-     "label": "Back-left"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.4,
-     "v": 0.9,
-     "title": "Stone paving",
-     "text": "Stone slabs and steps in the courtyard and at the front door.",
-     "image": "detail-stone.jpg"
-    }
-   ]
-  },
-  {
-   "id": "04_03",
-   "name": "Back-left corner",
-   "room": "Around the house",
-   "image": "04_03.jpg",
-   "depth": "04_03_d.png",
-   "thumb": "04_03_t.jpg",
-   "links": [
-    {
-     "to": "04_04",
-     "edge": "left",
-     "label": "Back"
-    },
-    {
-     "to": "03_01",
-     "edge": "right",
-     "label": "Left side"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "03_01",
-   "name": "Left side",
-   "room": "Around the house",
-   "image": "03_01.jpg",
-   "depth": "03_01_d.png",
-   "thumb": "03_01_t.jpg",
-   "links": [
-    {
-     "to": "04_03",
-     "edge": "left",
-     "label": "Back"
-    },
-    {
-     "to": "04_01",
-     "edge": "right",
-     "label": "Front-left"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.3,
-     "v": 0.2,
-     "title": "Jhingati roof tiles",
-     "text": "Overlapping clay jhingati tiles on the sloping eaves, as on old Kathmandu Valley houses.",
-     "image": "detail-roof-tiles.jpg"
-    }
-   ]
-  },
-  {
-   "id": "04_01",
-   "name": "Front-left corner",
-   "room": "Around the house",
-   "image": "04_01.jpg",
-   "depth": "04_01_d.png",
-   "thumb": "04_01_t.jpg",
-   "links": [
-    {
-     "to": "10_01",
-     "u": 0.6,
-     "v": 0.77,
-     "label": "Front door"
-    },
-    {
-     "to": "07_01",
-     "u": 0.45,
-     "v": 0.14,
-     "label": "View from above"
-    },
-    {
-     "to": "03_01",
-     "edge": "left",
-     "label": "Left side"
-    },
-    {
-     "to": "08_01",
-     "edge": "right",
-     "label": "Front"
-    }
-   ],
-   "info": []
-  },
-  {
-   "id": "06_01",
-   "name": "Carved balconies",
-   "room": "Around the house",
-   "image": "06_01.jpg",
-   "depth": "06_01_d.png",
-   "thumb": "06_01_t.jpg",
-   "links": [
-    {
-     "to": "08_01",
-     "edge": "left",
-     "label": "Front"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.36,
-     "v": 0.8,
-     "title": "Carved woodwork",
-     "text": "Hand-carved timber lattice windows, balcony panels and pillars.",
-     "image": "detail-woodwork.jpg"
-    }
-   ]
-  },
-  {
-   "id": "07_01",
-   "name": "From above",
-   "room": "Around the house",
-   "image": "07_01.jpg",
-   "depth": "07_01_d.png",
-   "thumb": "07_01_t.jpg",
-   "links": [
-    {
-     "to": "04_01",
-     "edge": "left",
-     "label": "Back down"
-    }
-   ],
-   "info": [
-    {
-     "u": 0.4,
-     "v": 0.62,
-     "title": "Jhingati roof tiles",
-     "text": "Overlapping clay jhingati tiles on the sloping eaves, as on old Kathmandu Valley houses.",
-     "image": "detail-roof-tiles.jpg"
-    }
-   ]
-  }
- ]
+  ]
 }
