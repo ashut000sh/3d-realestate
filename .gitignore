@@ -8,6 +8,10 @@ dist/
 *.glb
 # ...except the Eco Villa sample tour, which `npm run tours` can't build
 !client/public/tours/aawas-eco-villa.glb
+# ...and the scan-style demo house (made in Blender; docs/3D-PIPELINE.md): under 25 MB, plus its
+# full-detail version for computers (under 50 MB)
+!client/public/tours/aawas-scan-style-house.glb
+!client/public/tours/aawas-scan-style-house-hd.glb
 *.obj
 *.usdz
 *.ply

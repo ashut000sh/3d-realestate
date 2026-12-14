@@ -16,6 +16,7 @@ import { recordView } from "../../services/stats.service.js";
 import { VIEW_KIND } from "@realestate/shared";
 import { formatPrice } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
+import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { TourViewer, formatLength } from "./TourViewer.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import ShareButton from "../../components/ShareButton.jsx";
@@ -117,8 +118,11 @@ export default function Tour() {
   const [floors, setFloors] = useState({ exploded: false, focusedLevel: null });
   const hasFloors = levels.length > 1;
   // Walk view: first person inside the model
-  const [walk, setWalk] = useState({ walking: false, locked: false });
+  const [walk, setWalk] = useState({ walking: false, locked: false, guide: null });
   const [spawns, setSpawns] = useState([]); // quick-jump start points found in the model
+  // Guided walk-through: how many stops the model's path has (0 = the model has none)
+  const [routeStops, setRouteStops] = useState(0);
+  const guide = walk.guide; // while it plays: { playing, room, arrived, number, count }
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
   // Seller stats: count this tour open (the server ignores repeats within the hour and the owner)
@@ -160,8 +164,10 @@ export default function Tour() {
       onFloorsChange: setFloors,
       onWalkChange: setWalk,
       onWalkSpawns: setSpawns,
+      onWalkRoute: setRouteStops,
     });
-    viewer.load(tourFileUrl(tourUrl));
+    // Some sample tours also come in a full-detail version, loaded on computers only
+    viewer.load(tourFileUrl(tourUrl), sampleTourExtras(tourUrl).detailed ?? null);
     viewerRef.current = viewer;
     return () => {
       viewer.destroy();
@@ -200,6 +206,10 @@ export default function Tour() {
   function toggleWalk() {
     const viewer = viewerRef.current;
     if (!viewer) return;
+    if (guide) {
+      viewer.stopGuide(); // during the walk-through: walk on your own from here
+      return;
+    }
     if (walk.walking) {
       viewer.exitWalk();
       return;
@@ -209,7 +219,23 @@ export default function Tour() {
     viewer.enterWalk();
   }
 
-  // Keyboard: P toggles walking, F toggles the floors, Escape puts them back together
+  // Guided walk-through on / off. It walks the visitor through the rooms along the model's path.
+  function toggleGuide() {
+    const viewer = viewerRef.current;
+    if (!viewer || !routeStops) return;
+    if (guide) {
+      viewer.stopGuide();
+      return;
+    }
+    setMeasuring(false);
+    setAutoRotate(false);
+    viewer.startGuide();
+    // Space should pause the walk, not press the button that started it again
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }
+
+  // Keyboard: P toggles walking, G the guided walk-through (Space pauses it), F toggles the
+  // floors, Escape puts them back together
   useEffect(() => {
     if (modelState !== "ready") return undefined;
     const onKey = (event) => {
@@ -218,6 +244,12 @@ export default function Tour() {
       if (event.key === "p" || event.key === "P") {
         event.preventDefault();
         toggleWalk();
+      } else if ((event.key === "g" || event.key === "G") && routeStops) {
+        event.preventDefault();
+        toggleGuide();
+      } else if (event.key === " " && guide && !event.target.closest?.("button, a")) {
+        event.preventDefault();
+        viewerRef.current?.setGuidePaused(guide.playing);
       } else if ((event.key === "f" || event.key === "F") && hasFloors && !walk.walking) {
         event.preventDefault();
         toggleFloors();
@@ -331,8 +363,48 @@ export default function Tour() {
         </header>
       )}
 
+      {/* Guided walk-through: the room, pause / play, end */}
+      {modelState === "ready" && guide && (
+        <div
+          role="status"
+          className="glass absolute top-24 left-1/2 z-20 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-fade-up items-center gap-3 rounded-full py-1.5 pr-1.5 pl-4"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">
+              {!guide.room
+                ? "Guided walk-through"
+                : guide.arrived
+                  ? guide.room
+                  : `Next: ${guide.room}`}
+            </span>
+            <span className="block truncate text-[11px] text-white/60">
+              {guide.room ? `${guide.number} of ${guide.count} · ` : ""}
+              {touchScreen ? "Joystick to walk on your own" : "WASD to walk on your own"}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => viewerRef.current?.setGuidePaused(guide.playing)}
+            aria-label={guide.playing ? "Pause the walk-through" : "Play the walk-through"}
+            title={guide.playing ? "Pause (Space)" : "Play (Space)"}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+          >
+            <Icon name={guide.playing ? "pause" : "play"} className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => viewerRef.current?.stopGuide()}
+            aria-label="End the walk-through"
+            title="End the walk-through (G)"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+          >
+            <Icon name="x" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {/* Walking: how to move, and the joystick on touch screens */}
-      {modelState === "ready" && walk.walking && (
+      {modelState === "ready" && walk.walking && !guide && (
         <p
           role="status"
           className={`glass absolute top-24 left-1/2 z-20 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-fade-up rounded-full px-4 py-2 text-center text-xs font-semibold transition-opacity sm:text-sm ${
@@ -366,6 +438,7 @@ export default function Tour() {
             <li>Scroll or pinch to zoom</li>
             <li>Use Measure, then click two points</li>
             {hasFloors && <li>Floors (or F) shows each storey on its own</li>}
+            {routeStops > 0 && <li>Guided (or G) walks you through every room</li>}
             <li>Walk (or P) to look around inside</li>
           </ul>
         </div>
@@ -510,12 +583,28 @@ export default function Tour() {
                 hint="Separate the floors (F)"
               />
             )}
+            {routeStops > 0 && (
+              <ToolButton
+                icon="play"
+                label="Guided"
+                active={Boolean(guide)}
+                onClick={toggleGuide}
+                ariaLabel={guide ? "End the guided walk-through (G)" : "Guided walk-through (G)"}
+                hint="Guided walk-through of every room (G)"
+              />
+            )}
             <ToolButton
               icon="walk"
               label="Walk"
-              active={walk.walking}
+              active={walk.walking && !guide}
               onClick={toggleWalk}
-              ariaLabel={walk.walking ? "Stop walking (P)" : "Walk around inside (P)"}
+              ariaLabel={
+                guide
+                  ? "Walk on your own from here (P)"
+                  : walk.walking
+                    ? "Stop walking (P)"
+                    : "Walk around inside (P)"
+              }
               hint="Walk around inside (P)"
             />
             <ToolButton

@@ -28,6 +28,9 @@ const lines = [
   "",
   "The photos of **Eco Villa (sample tour)** are not listed here: they are renders of its",
   "procedural 3D model (`client/public/tours/aawas-eco-villa.glb`), made in this project.",
+  "The photos of **Modern eco house in Jhamsikhel** aren't listed either: they are renders of a",
+  "demo house made in Blender for this project, whose scan-style tour is",
+  "`client/public/tours/aawas-scan-style-house.glb`. It is not a real scan or a real property.",
   "",
 ];
 for (const [listing, credits] of byListing) {

@@ -6,10 +6,20 @@
 //   walk.enter("ground");  walk.teleport("upstairs");  walk.exit();
 //   walk.setMoveInput(x, y)   // on-screen joystick, -1..1 (y = forward)
 //   walk.update(dt)           // every frame while walking
+//   walk.route                // the guided walk-through in the model ({ stops }), or null
+//   walk.startGuide();  walk.setGuidePaused(true);  walk.stopGuide();
 //
 // Start points: empty nodes Spawn_Outside / Spawn_Level_1 / Spawn_Level_2 in the .glb (their
 // position = the feet on the floor, their rotation = the facing direction, -Z = forward). A model
 // without them starts in the middle of its lowest floor.
+//
+// Guided walk-through: empty nodes Walk_01, Walk_02_Kitchen, ... in the .glb, taken in number
+// order, are points on a path (the feet on the floor) that the visitor is walked along. A name
+// after the number makes the point a stop: the walk pauses there, looks around the room and shows
+// the name ("Walk_04_Living_room" -> "Living room"; a stop's own rotation, if it has one, is the
+// way to look). The path is a smooth curve through the points and is not checked for walls, so the
+// points must leave room to walk. Looking around pauses the walk-through; walking ends it, and the
+// visitor walks on from there.
 //
 // Desktop: click to look with the mouse (pointer lock, Esc releases it), W A S D or the arrows to
 // walk, Shift to run. Touch: on-screen joystick to walk, drag anywhere else to look.
@@ -39,6 +49,19 @@ const GRAVITY = 9.8;
 const MAX_PITCH = THREE.MathUtils.degToRad(80);
 const TOUCH_LOOK_SPEED = 0.005; // radians per pixel dragged
 const EYE_SMOOTHING = 14; // per second: steps up feel smooth, not jerky
+
+// Guided walk-through
+const ROUTE_NODE = /^Walk_(\d+)(?:_(.+))?$/; // Walk_<number>[_<stop name>]
+const ROUTE_DIVISIONS = 40; // curve samples between two points, for distances along the path
+const GUIDE_SPEED = 0.9; // m/s, a slow stroll
+const GUIDE_EASE_M = 1.2; // slow down into a stop and speed up out of it over this distance
+const GUIDE_MIN_SPEED_SHARE = 0.15;
+const GUIDE_STOP_S = 5; // seconds at each stop
+const GUIDE_LOOK_AROUND = THREE.MathUtils.degToRad(35); // the view turns this far left and right
+const GUIDE_LOOK_AHEAD_M = 1.5; // on the way, look at the path this far ahead
+const GUIDE_PITCH = THREE.MathUtils.degToRad(-6); // eyes a little down, like a visitor
+const GUIDE_TURN_RATE = 2.5; // per second: how quickly the view follows the path
+const GUIDE_FLOOR_BELOW_M = 0.5; // stand on a floor up to this far under the path (or STEP_UP_M above)
 
 const SPAWNS = [
   { key: "outside", node: "Spawn_Outside", label: "Outside" },
@@ -79,6 +102,45 @@ const MOVE_KEYS = {
 function isSolid(mesh) {
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   return materials.every((m) => m && !m.transparent && !NOT_SOLID.has(m.name));
+}
+
+// The shortest turn from one angle to another, in radians (-PI..PI)
+function angleDelta(from, to) {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+// The guided walk-through in the model: a smooth path through the Walk_* nodes, with each stop's
+// distance along it. Null when the model has fewer than two of them.
+function findRoute(model) {
+  const points = [];
+  const forward = new THREE.Vector3();
+  model.traverse((object) => {
+    const match = ROUTE_NODE.exec(object.name);
+    if (!match) return;
+    const quaternion = object.getWorldQuaternion(new THREE.Quaternion());
+    forward.set(0, 0, -1).applyQuaternion(quaternion);
+    points.push({
+      order: Number(match[1]),
+      label: match[2] ? match[2].replace(/_/g, " ") : null,
+      position: object.getWorldPosition(new THREE.Vector3()),
+      // A stop turned on purpose looks that way; an unturned one looks the way it was reached
+      yaw: Math.abs(quaternion.w) < 0.9999 ? Math.atan2(-forward.x, -forward.z) : null,
+    });
+  });
+  if (points.length < 2) return null;
+  points.sort((a, b) => a.order - b.order);
+  const curve = new THREE.CatmullRomCurve3(
+    points.map((p) => p.position),
+    false,
+    "centripetal",
+  );
+  curve.arcLengthDivisions = (points.length - 1) * ROUTE_DIVISIONS;
+  const lengths = curve.getLengths(); // lengths[k]: distance along the path to division k
+  const stops = [];
+  points.forEach((p, i) => {
+    if (p.label) stops.push({ label: p.label, at: lengths[i * ROUTE_DIVISIONS], yaw: p.yaw });
+  });
+  return { curve, length: lengths[lengths.length - 1], stops };
 }
 
 // All solid triangles in world space, bucketed by an XZ grid of CELL_M cells once at load. A ray
@@ -277,6 +339,12 @@ export class WalkController {
       label,
     }));
 
+    // Guided walk-through: the path in the model, and where the visitor is on it while it plays
+    this.route = findRoute(model);
+    this.guide = null; // { at (m along the path), next (stop index), wait (s left there), playing, yaw, pitch, baseYaw }
+    this.guidePoint = new THREE.Vector3();
+    this.guideAhead = new THREE.Vector3();
+
     this.down = new THREE.Vector3(0, -1, 0);
     this.rayOrigin = new THREE.Vector3();
     this.feet = new THREE.Vector3();
@@ -334,11 +402,14 @@ export class WalkController {
     this.pressed.clear();
     this.joystick.set(0, 0);
     this.drag = null;
+    this.guide = null;
     this.emit();
   }
 
-  // Jump to a start point ("outside" | "ground" | "upstairs"), or the middle of the lowest floor
+  // Jump to a start point ("outside" | "ground" | "upstairs"), or the middle of the lowest floor.
+  // Ends the guided walk-through.
   teleport(key) {
+    if (this.guide) this.stopGuide();
     const spawn = this.spawnPoints[key] ?? this.fallbackSpawn();
     this.feet.copy(spawn.position);
     this.fallSpeed = 0;
@@ -372,7 +443,22 @@ export class WalkController {
   }
 
   emit() {
-    this.onChange?.({ walking: this.walking, locked: this.locked });
+    this.onChange?.({ walking: this.walking, locked: this.locked, guide: this.guideState() });
+  }
+
+  // For the screen: null, or { playing, room, arrived, number, count }. room is the stop being
+  // walked to (arrived false) or stood at (arrived true); null after the last one.
+  guideState() {
+    const guide = this.guide;
+    if (!guide) return null;
+    const { stops } = this.route;
+    return {
+      playing: guide.playing,
+      room: stops[guide.next]?.label ?? null,
+      arrived: guide.wait > 0,
+      number: Math.min(guide.next + 1, stops.length),
+      count: stops.length,
+    };
   }
 
   // ----- input -----
@@ -394,7 +480,9 @@ export class WalkController {
   }
 
   // Mouse: a click locks the pointer (mouse look). Touch (and a mouse if locking fails): drag to look.
+  // Looking around yourself pauses the guided walk-through.
   handlePointerDown(event) {
+    if (this.guide?.playing) this.setGuidePaused(true);
     if (event.pointerType === "mouse" && !this.locked && event.button === 0) {
       // requestPointerLock returns a promise in newer browsers; a refusal must not be an error
       this.domElement.requestPointerLock?.()?.catch?.(() => {});
@@ -437,6 +525,13 @@ export class WalkController {
     if (this.pressed.has("right")) right += 1;
     if (this.pressed.has("left")) right -= 1;
     const amount = Math.hypot(forward, right);
+    if (this.guide) {
+      if (amount <= 0.01) {
+        this.updateGuide(dt);
+        return;
+      }
+      this.stopGuide(); // walking yourself ends the walk-through, right where you are
+    }
     if (amount > 0.01) {
       const scale = Math.min(1, amount) / amount;
       const yaw = this.euler.setFromQuaternion(this.camera.quaternion, "YXZ").y;
@@ -525,6 +620,117 @@ export class WalkController {
     this.fallSpeed += GRAVITY * dt;
     this.feet.y = Math.max(floorY, this.feet.y - this.fallSpeed * dt);
     if (this.feet.y === floorY) this.fallSpeed = 0;
+  }
+
+  // ----- guided walk-through -----
+
+  // From the first point of the path (walking must be on: TourViewer.startGuide)
+  startGuide() {
+    if (!this.route || !this.walking) return;
+    const { curve, length, stops } = this.route;
+    const start = curve.getPointAt(0, new THREE.Vector3());
+    const ahead = curve.getPointAt(Math.min(1, GUIDE_LOOK_AHEAD_M / length), this.guideAhead);
+    const yaw = Math.atan2(start.x - ahead.x, start.z - ahead.z);
+    this.guide = { at: 0, next: 0, wait: 0, playing: true, yaw, pitch: GUIDE_PITCH, baseYaw: yaw };
+    if (stops[0]?.at === 0) this.arriveAtStop(stops[0]); // the path starts at a stop
+    if (this.locked) this.look.unlock(); // the walk-through steers the view
+    this.pressed.clear();
+    this.feet.copy(start);
+    this.fallSpeed = 0;
+    this.eyeY = start.y + EYE_HEIGHT_M;
+    this.emit();
+  }
+
+  // Pause to look around (the visitor steers the view), or play on from here
+  setGuidePaused(paused) {
+    const guide = this.guide;
+    if (!guide || guide.playing !== paused) return;
+    guide.playing = !paused;
+    if (!paused) {
+      // Turn back to the path from wherever the visitor was looking
+      this.euler.setFromQuaternion(this.camera.quaternion, "YXZ");
+      guide.yaw = this.euler.y;
+      guide.pitch = this.euler.x;
+      if (this.locked) this.look.unlock();
+    }
+    this.emit();
+  }
+
+  // The visitor walks on from where they are
+  stopGuide() {
+    if (!this.guide) return;
+    this.guide = null;
+    this.fallSpeed = 0;
+    this.emit();
+  }
+
+  arriveAtStop(stop) {
+    const guide = this.guide;
+    guide.at = stop.at;
+    guide.wait = GUIDE_STOP_S;
+    guide.baseYaw = stop.yaw ?? guide.yaw;
+  }
+
+  updateGuide(dt) {
+    const guide = this.guide;
+    const { curve, length, stops } = this.route;
+
+    if (guide.playing) {
+      if (guide.wait > 0) {
+        guide.wait = Math.max(0, guide.wait - dt);
+        if (guide.wait === 0) {
+          guide.next++; // on to the next stop
+          this.emit();
+        }
+      } else {
+        const next = stops[guide.next];
+        const last = stops[guide.next - 1];
+        const toNext = next ? next.at - guide.at : Infinity;
+        const fromLast = last ? guide.at - last.at : Infinity;
+        const ease = Math.sqrt(Math.min(1, Math.min(toNext, fromLast) / GUIDE_EASE_M));
+        guide.at += GUIDE_SPEED * Math.max(GUIDE_MIN_SPEED_SHARE, ease) * dt;
+        if (next && guide.at >= next.at) {
+          this.arriveAtStop(next);
+          this.emit();
+        } else if (!next && guide.at >= length) {
+          guide.at = length;
+          this.stopGuide(); // the end of the path: the visitor walks on from here
+          return;
+        }
+      }
+    }
+
+    // On the path, standing on the floor under it (stairs, uneven ground)
+    const point = curve.getPointAt(Math.min(1, guide.at / length), this.guidePoint);
+    this.rayOrigin.set(point.x, point.y + STEP_UP_M, point.z);
+    const floor = this.grid.raycast(this.rayOrigin, this.down, STEP_UP_M + GUIDE_FLOOR_BELOW_M);
+    this.feet.set(point.x, floor ? floor.point.y : point.y, point.z);
+    this.eyeY += (this.feet.y + EYE_HEIGHT_M - this.eyeY) * Math.min(1, dt * EYE_SMOOTHING);
+    this.camera.position.set(this.feet.x, this.eyeY, this.feet.z);
+    if (!guide.playing) return; // paused: the visitor looks around
+
+    // Which way to look: along the path, or around the room at a stop
+    let yaw = guide.yaw;
+    let pitch = GUIDE_PITCH;
+    if (guide.wait > 0) {
+      const done = 1 - guide.wait / GUIDE_STOP_S;
+      yaw = guide.baseYaw + GUIDE_LOOK_AROUND * Math.sin(done * Math.PI * 2);
+    } else {
+      const ahead = curve.getPointAt(
+        Math.min(1, (guide.at + GUIDE_LOOK_AHEAD_M) / length),
+        this.guideAhead,
+      );
+      const flat = Math.hypot(ahead.x - point.x, ahead.z - point.z);
+      if (flat > 0.05) {
+        yaw = Math.atan2(point.x - ahead.x, point.z - ahead.z);
+        pitch += Math.atan2(ahead.y - point.y, flat) * 0.5; // up or down the stairs
+      }
+    }
+    const turn = 1 - Math.exp(-GUIDE_TURN_RATE * dt);
+    guide.yaw += angleDelta(guide.yaw, yaw) * turn;
+    guide.pitch += (pitch - guide.pitch) * turn;
+    this.euler.set(guide.pitch, guide.yaw, 0, "YXZ");
+    this.camera.quaternion.setFromEuler(this.euler);
   }
 
   dispose() {

@@ -52,6 +52,9 @@ const TOUR_BY_KIND = {
   // Procedural two-storey eco house (nodes Site, Level_1, Level_2, Level_3 = roof). Not made by
   // `npm run tours`: committed in client/public/tours/ (docs/3D-PIPELINE.md).
   ecoVilla: "/tours/aawas-eco-villa.glb",
+  // Demo house made in Blender and baked to look like a LiDAR scan (unlit textures, the same
+  // nodes). Not a real scan. Committed too (docs/3D-PIPELINE.md).
+  scanStyle: "/tours/aawas-scan-style-house.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -71,6 +74,7 @@ const TOUR_KIND = {
   "Jungle lodge in Sauraha": "room",
   "Farm house in Bharatpur": "house",
   "Eco Villa (sample tour)": "ecoVilla",
+  "Modern eco house in Jhamsikhel": "scanStyle",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -298,6 +302,35 @@ const LISTINGS = [
       "on the landing. Eco features: rooftop solar PV, rainwater harvesting into a 5,000 L tank, " +
       "a green roof on the carport, an EV charger, a permeable grass-paver driveway, " +
       "vegetable beds with compost, induction cooking and deep overhangs for shade.",
+  },
+  {
+    seller: "ram",
+    type: SALE,
+    district: "Lalitpur",
+    title: "Modern eco house in Jhamsikhel",
+    address: "Jhamsikhel, Lalitpur",
+    // A map point in Jhamsikhel (an area, not a house) so "What's nearby" has places
+    lat: 27.6795,
+    lng: 85.3075,
+    price: 79500000,
+    bedrooms: 4,
+    bathrooms: 3,
+    areaSqft: 3100,
+    floors: 2,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
+    scan: null,
+    description:
+      "Two-storey modern tropical house of about 288 m² (3,100 sq ft) on a walled plot. " +
+      "Bright, airy interiors: white walls, pale oak herringbone floors and a white kitchen. " +
+      "Ground floor: an entrance foyer with a tall pivot door, a double-height living room with " +
+      "full-height glass and an oak-slat TV wall, an open kitchen with an island, a dining area " +
+      "opening onto a back deck with a pergola, a guest bedroom, a powder room and a laundry. " +
+      "Upstairs: the master bedroom with a balcony, a walk-in wardrobe and an en-suite, two more " +
+      "bedrooms, a shared bathroom and a family lounge overlooking the living room. Attached " +
+      "garage and a carport with a green roof. Eco features: rooftop solar panels, rainwater " +
+      "harvesting into a 5,000 L tank, an EV charger, vegetable beds and a compost bin. " +
+      "Sample listing for testing.",
   },
 ];
 

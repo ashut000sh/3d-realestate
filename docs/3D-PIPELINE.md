@@ -20,6 +20,10 @@ Export **one binary glTF file (`.glb`)** per property.
 | Textures: JPEG/WebP, 2048 px or smaller | Download size and phone memory |
 | No cameras or lights in the file | The viewer sets its own |
 
+**Baked scans.** If the light and shadows are baked into the textures (as in a photogrammetry or
+LiDAR capture), export the materials as **unlit** (`KHR_materials_unlit`). The viewer then shows
+those textures exactly as they are: no tone mapping and no real-time shadows on top.
+
 ## 3. Name the storeys (multi-storey homes)
 
 So that buyers can press **Floors** to pull the storeys apart, put each storey under its own
@@ -68,6 +72,37 @@ lights are not solid; everything else is (`client/src/pages/Tour/walkMode.js`). 
 0.4 m high counts as a step, so very low furniture (a coffee table, a sun lounger) can be stepped
 onto; taller things block, table tops and seats included.
 
+### Guided walk-through (optional)
+
+The **Guided** button (or G) walks the visitor through the home along a path you choose, room by
+room. It only shows for models that have the path: **empty nodes** named `Walk_<number>` or
+`Walk_<number>_<room name>`, taken in number order.
+
+| Node | What it is |
+|---|---|
+| `Walk_07` | a point the path goes through (in a doorway, round a corner, on the stairs) |
+| `Walk_08_Living_room` | a **stop**: the walk pauses about 5 s, looks around and shows "Living room" |
+
+- Each node's **position is the feet on the floor**, like the start points. The path is a smooth
+  curve through all of them and is **not checked for walls**, so put the points where a person
+  can walk: through the middle of doorways, at least ~0.3 m from walls and furniture, and a point
+  at the bottom, the middle and the top of each flight of stairs.
+- At a stop the view turns slowly left and right. A stop with a **rotation** looks that way first
+  (like the start points); without one it looks the way the path arrived.
+- Underscores in the room name become spaces. Looking around pauses the walk (Space or the play
+  button carries on); walking with the keys or the joystick ends it, and the visitor walks on from
+  there. Without any `Walk_*` node there is no Guided button, and Walk works as before.
+
+**360° photos at the stops (optional).** Any node can carry a photo-real 360° picture, the way
+Matterport tours do: put `"panorama": "<folder>/<name>.jpg"` in the node's glTF **extras**, the
+path relative to the tour file. The picture is an equirectangular JPEG (2:1, e.g. 4096 × 2048),
+taken at eye height (1.6 m) above the node, with its centre facing **−Z**. When a walking visitor
+stands still within 0.3 m of the node, the picture fades in over the model (they can still look
+around); when they move on it fades out. The guided walk-through stops are the natural spots,
+because the guide stops exactly on them. `"panoramaDetailed"` (optional) is a sharper copy loaded
+only together with the full-detail file (see below). Pictures of nearby spots load ahead of time
+(`client/src/pages/Tour/panoramas.js`).
+
 ### If the levels aren't named
 
 The viewer then finds the levels by height (`client/src/pages/Tour/tourLevels.js`):
@@ -111,8 +146,24 @@ One more sample is **not** made by `npm run tours`:
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `aawas-eco-villa.glb` (5.5 MB) | Eco Villa (sample tour) | a detailed procedural two-storey house with textures, glass and a garden: nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`; about 39 × 34 m with the street |
+| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; the same nodes as the Eco Villa, plus a guided walk-through (`Walk_*` nodes) with a 360° photo at each stop (`aawas-scan-style-house-360/`) |
+| `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and about 1.4 times the triangles (see below) |
 
-It is built procedurally in code (not a scan, not a real property). It is **committed to git**
-(an exception in `.gitignore`), so it works straight after a clone.
-Its three listing photos (`server/db/seed-assets/listings/eco-villa-sample-tour/`) are renders of
-the model taken in the tour viewer.
+The Eco Villa is built procedurally in code, and the scan-style house is made in Blender: neither
+is a real scan or a real property. Both are **committed to git** (exceptions in `.gitignore`), so
+they work straight after a clone. Their listing photos
+(`server/db/seed-assets/listings/eco-villa-sample-tour/` and `.../modern-eco-house-in-jhamsikhel/`)
+are renders of the models, not photos of real homes.
+
+**Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
+`<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
+25 MB / 2048 px rules on purpose, so the viewer only loads it on a computer with a mouse, enough
+memory (8 GB), no data saver and 4096 px texture support (`canShowDetailed()` in
+`TourViewer.js`). Phones and tablets get the normal file, and so does any device where the
+full-detail file fails to load. Keep it under 50 MB (GitHub warns above that), with the same
+nodes as the normal file. Uploaded tours have one file only.
+
+**Walkthrough video (sample only).** `sampleTours.js` can also give a sample tour a pre-rendered
+walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg`, rendered in
+Blender with Cycles); the listing page then shows it under "Video walkthrough". Keep it under about
+25 MB (1080p H.264).
