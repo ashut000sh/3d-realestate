@@ -18,6 +18,8 @@ import { formatPrice } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { TourViewer, formatLength } from "./TourViewer.js";
+import PhotoTourScreen from "./PhotoTourScreen.jsx";
+import { isPhotoTour } from "./photoTour.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import ShareButton from "../../components/ShareButton.jsx";
 import { shareLink, shareText } from "../../utils/shareLink.js";
@@ -151,7 +153,8 @@ export default function Tour() {
   // Start the 3D viewer once we know the tour file
   const tourUrl = listing?.tourUrl;
   useEffect(() => {
-    if (!tourUrl || !containerRef.current) return undefined;
+    // A photo walkthrough (tour.json) has its own screen below
+    if (!tourUrl || isPhotoTour(tourUrl) || !containerRef.current) return undefined;
     const viewer = new TourViewer(containerRef.current, {
       onProgress: setProgress,
       onLoaded: () => setModelState("ready"),
@@ -290,6 +293,10 @@ export default function Tour() {
         </Button>
       </main>
     );
+  }
+
+  if (listing && isPhotoTour(listing.tourUrl)) {
+    return <PhotoTourScreen listing={listing} url={tourFileUrl(listing.tourUrl)} backTo={backTo} />;
   }
 
   return (

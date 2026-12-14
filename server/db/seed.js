@@ -55,6 +55,9 @@ const TOUR_BY_KIND = {
   // Demo house made in Blender and baked to look like a LiDAR scan (unlit textures, the same
   // nodes). Not a real scan. Committed too (docs/3D-PIPELINE.md).
   scanStyle: "/tours/aawas-scan-style-house.glb",
+  // A photo walkthrough (not a 3D model): photos with depth maps and the links between them,
+  // opened by the Tour screen's photo viewer. Committed (docs/3D-PIPELINE.md, "Photo walkthrough").
+  photoWalkthrough: "/tours/newari-brick-house/tour.json",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -75,6 +78,7 @@ const TOUR_KIND = {
   "Farm house in Bharatpur": "house",
   "Eco Villa (sample tour)": "ecoVilla",
   "Modern eco house in Jhamsikhel": "scanStyle",
+  "Newari brick house in Kirtipur": "photoWalkthrough",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -331,6 +335,31 @@ const LISTINGS = [
       "garage and a carport with a green roof. Eco features: rooftop solar panels, rainwater " +
       "harvesting into a 5,000 L tank, an EV charger, vegetable beds and a compost bin. " +
       "Sample listing for testing.",
+  },
+  {
+    seller: "ram",
+    type: SALE,
+    district: "Kathmandu",
+    title: "Newari brick house in Kirtipur",
+    address: "Kirtipur, Kathmandu",
+    // A map point in old Kirtipur (an area, not a house) so "What's nearby" has places
+    lat: 27.6787,
+    lng: 85.2775,
+    price: 52500000,
+    bedrooms: 4,
+    bathrooms: 3,
+    areaSqft: 2400,
+    floors: 3,
+    // A demo home shown as a photo walkthrough (see TOUR_BY_KIND), not scanned by our team: no scan
+    // request, so it never gets the "verified tour" badge. Its photos are stops of that walkthrough.
+    scan: null,
+    description:
+      "Three-storey traditional Newari house in exposed brick with carved timber windows, balconies " +
+      "and jhingati tiled eaves, on a walled plot with a stone-paved courtyard and an outside stair. " +
+      "Ground floor: a carved front door, a living room with a brick accent wall, timber ceiling " +
+      "beams and a carved lattice screen, a dining room and a fitted kitchen opening onto the back " +
+      "courtyard. Upstairs: a timber staircase with a bright landing and the bedroom hall. " +
+      "Rooftop terrace with a water tank and a solar water heater. Sample listing for testing.",
   },
 ];
 

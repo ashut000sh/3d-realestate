@@ -167,3 +167,53 @@ nodes as the normal file. Uploaded tours have one file only.
 walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg`, rendered in
 Blender with Cycles); the listing page then shows it under "Video walkthrough". Keep it under about
 25 MB (1080p H.264).
+
+## Photo walkthrough (no 3D model)
+
+A listing can have a **photo walkthrough** instead of a 3D model: still photos of the home, linked
+room to room, with a 3D depth effect. Its `tour_url` points to a `tour.json` (any URL ending in
+`.json`), and the Tour screen opens the photo viewer (`PhotoTourScreen.jsx`, `photoTour.js`)
+instead of the 3D viewer. The sample is `client/public/tours/newari-brick-house/` (Newari brick
+house in Kirtipur in the seed data; 26 stops, about 8 MB).
+
+How it looks: each stop's photo fills the screen and is drawn on a finely divided plane pushed
+toward the camera by a **depth map** of the photo (white = near). When the mouse moves, the
+visitor drags, or nothing happens for a while (a slow drift), the camera sways a little, so near
+things move against far things as if you were standing in the room. **Gold circles** walk to
+another stop (the camera moves toward the circle while the next photo fades in), **side buttons**
+turn or walk around, an **i** opens a close-up card, and Back / Next and a strip of every stop
+(grouped by room) run along the bottom. Arrow keys and Space work too.
+
+Files in the folder, per stop `<id>`: `<id>.jpg` (the photo, about 1340 px wide), `<id>_d.png`
+(its depth map, half size, 8-bit grey) and `<id>_t.jpg` (a 256 px thumbnail), plus the close-up
+pictures for the info cards and `tour.json`:
+
+```json
+{
+  "title": "Newari brick house",
+  "start": "08_01",
+  "rooms": ["Outside", "Entrance", "Living room"],
+  "views": [
+    {
+      "id": "08_01", "name": "Gate and front", "room": "Outside",
+      "image": "08_01.jpg", "depth": "08_01_d.png", "thumb": "08_01_t.jpg",
+      "links": [
+        { "to": "10_01", "u": 0.43, "v": 0.56, "label": "Front door" },
+        { "to": "04_02", "edge": "right", "label": "Walk around" }
+      ],
+      "info": [{ "u": 0.14, "v": 0.66, "title": "Brickwork", "text": "...", "image": "detail-brick.jpg" }]
+    }
+  ]
+}
+```
+
+`u`, `v` place a circle or an info point on the photo (0..1 from its top-left corner); `edge` puts a
+link at the side of the screen instead. The stops' order in `views` is the order of Back / Next, and
+stops of the same room should be next to each other (the strip groups them).
+
+**Making one.** Depth maps come from Depth Anything V2 Small (Apache-2.0, run once offline with
+OpenCV; it is not shipped). The near edges of each depth map are widened a few pixels and softened,
+so the sway never smears a near object's outline. Give the photos one look (the same white balance,
+brightness and fine grain, as if one photographer shot them all) and leave out pictures that don't
+match the rest of the house. The sample's photos were supplied by the project owner for this demo;
+it is not a real property, and the scripts that made it are outside the repo.
