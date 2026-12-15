@@ -18,6 +18,7 @@ import { formatPrice } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { TourViewer, formatLength } from "./TourViewer.js";
+import PanoMap from "./PanoMap.jsx";
 import PhotoTourScreen from "./PhotoTourScreen.jsx";
 import { isPhotoTour } from "./photoTour.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
@@ -125,6 +126,9 @@ export default function Tour() {
   // Guided walk-through: how many stops the model's path has (0 = the model has none)
   const [routeStops, setRouteStops] = useState(0);
   const guide = walk.guide; // while it plays: { playing, room, arrived, number, count }
+  // 360° walkthrough: null when the model has none, else { active, room, rooms, count, loading }
+  const [pano, setPano] = useState(null);
+  const inPano = Boolean(pano?.active);
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
   // Seller stats: count this tour open (the server ignores repeats within the hour and the owner)
@@ -168,6 +172,7 @@ export default function Tour() {
       onWalkChange: setWalk,
       onWalkSpawns: setSpawns,
       onWalkRoute: setRouteStops,
+      onPanoTour: setPano,
     });
     // Some sample tours also come in a full-detail version, loaded on computers only
     viewer.load(tourFileUrl(tourUrl), sampleTourExtras(tourUrl).detailed ?? null);
@@ -177,6 +182,19 @@ export default function Tour() {
       viewerRef.current = null;
     };
   }, [tourUrl]);
+
+  // 360° walkthrough in / out: photo by photo through the home
+  function togglePano() {
+    const viewer = viewerRef.current;
+    if (!viewer || !pano) return;
+    if (inPano) {
+      viewer.exitPanoTour();
+      return;
+    }
+    setMeasuring(false);
+    setAutoRotate(false);
+    viewer.enterPanoTour();
+  }
 
   function toggleMeasure() {
     const next = !measuring;
@@ -209,6 +227,7 @@ export default function Tour() {
   function toggleWalk() {
     const viewer = viewerRef.current;
     if (!viewer) return;
+    if (inPano) viewer.exitPanoTour();
     if (guide) {
       viewer.stopGuide(); // during the walk-through: walk on your own from here
       return;
@@ -226,6 +245,7 @@ export default function Tour() {
   function toggleGuide() {
     const viewer = viewerRef.current;
     if (!viewer || !routeStops) return;
+    if (inPano) viewer.exitPanoTour();
     if (guide) {
       viewer.stopGuide();
       return;
@@ -237,22 +257,37 @@ export default function Tour() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }
 
-  // Keyboard: P toggles walking, G the guided walk-through (Space pauses it), F toggles the
-  // floors, Escape puts them back together
+  // Keyboard: P toggles walking, G the guided walk-through (Space or N: next room, B: back), V the 360°
+  // walkthrough (arrows turn, Escape leaves it), F toggles the floors, Escape puts them back together
   useEffect(() => {
     if (modelState !== "ready") return undefined;
     const onKey = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
-      if (event.key === "p" || event.key === "P") {
+      if ((event.key === "v" || event.key === "V") && pano) {
+        event.preventDefault();
+        togglePano();
+      } else if (inPano && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        viewerRef.current?.panoTourTurn(event.key === "ArrowLeft" ? 0.35 : -0.35);
+      } else if (inPano && event.key === "Escape") {
+        viewerRef.current?.exitPanoTour();
+      } else if (event.key === "p" || event.key === "P") {
         event.preventDefault();
         toggleWalk();
       } else if ((event.key === "g" || event.key === "G") && routeStops) {
         event.preventDefault();
         toggleGuide();
-      } else if (event.key === " " && guide && !event.target.closest?.("button, a")) {
+      } else if (
+        guide &&
+        (event.key === " " || event.key === "n" || event.key === "N") &&
+        !event.target.closest?.("button, a")
+      ) {
         event.preventDefault();
-        viewerRef.current?.setGuidePaused(guide.playing);
+        viewerRef.current?.guideStep(1);
+      } else if (guide && (event.key === "b" || event.key === "B")) {
+        event.preventDefault();
+        viewerRef.current?.guideStep(-1);
       } else if ((event.key === "f" || event.key === "F") && hasFloors && !walk.walking) {
         event.preventDefault();
         toggleFloors();
@@ -370,7 +405,7 @@ export default function Tour() {
         </header>
       )}
 
-      {/* Guided walk-through: the room, pause / play, end */}
+      {/* Guided walk-through: the room, back / next (it only moves when asked), end */}
       {modelState === "ready" && guide && (
         <div
           role="status"
@@ -378,25 +413,34 @@ export default function Tour() {
         >
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">
-              {!guide.room
-                ? "Guided walk-through"
-                : guide.arrived
-                  ? guide.room
-                  : `Next: ${guide.room}`}
+              {guide.moving ? `Walking to ${guide.room}` : guide.room || "Guided walk-through"}
             </span>
             <span className="block truncate text-[11px] text-white/60">
               {guide.room ? `${guide.number} of ${guide.count} · ` : ""}
-              {touchScreen ? "Joystick to walk on your own" : "WASD to walk on your own"}
+              {touchScreen ? "Drag to look around" : "Drag to look around · WASD to walk yourself"}
             </span>
           </span>
           <button
             type="button"
-            onClick={() => viewerRef.current?.setGuidePaused(guide.playing)}
-            aria-label={guide.playing ? "Pause the walk-through" : "Play the walk-through"}
-            title={guide.playing ? "Pause (Space)" : "Play (Space)"}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+            onClick={() => viewerRef.current?.guideStep(-1)}
+            disabled={!guide.canBack}
+            aria-label="Back to the room before"
+            title="Back (B)"
+            className="flex h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-white/10 px-3 text-xs font-semibold transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Icon name={guide.playing ? "pause" : "play"} className="h-4 w-4" />
+            <Icon name="chevronLeft" className="h-4 w-4" />
+            <span className="hidden sm:inline">Back</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => viewerRef.current?.guideStep(1)}
+            disabled={!guide.canNext}
+            aria-label="On to the next room"
+            title="Next (Space or N)"
+            className="flex h-9 shrink-0 items-center justify-center gap-1 rounded-full bg-accent text-ink px-3 text-xs font-semibold transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <span>Next</span>
+            <Icon name="chevronRight" className="h-4 w-4" />
           </button>
           <button
             type="button"
@@ -408,6 +452,44 @@ export default function Tour() {
             <Icon name="x" className="h-4 w-4" />
           </button>
         </div>
+      )}
+
+      {/* 360° walkthrough: the room, and how to move */}
+      {modelState === "ready" && inPano && (
+        <div
+          role="status"
+          className="glass absolute top-24 left-1/2 z-20 flex w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 animate-fade-up items-center gap-3 rounded-full py-1.5 pr-1.5 pl-4"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold">
+              {pano.room || "360° walkthrough"}
+              {pano.loading && <span className="ml-2 text-white/60">Loading…</span>}
+            </span>
+            <span className="block truncate text-[11px] text-white/60">
+              {touchScreen
+                ? "Drag to look around · Tap a circle to move"
+                : "Drag to look around · Click a circle to move · Scroll to zoom"}
+            </span>
+          </span>
+          <button
+            type="button"
+            onClick={() => viewerRef.current?.exitPanoTour()}
+            aria-label="Leave the 360° walkthrough"
+            title="Leave the 360° walkthrough (Esc)"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 transition hover:bg-white/20"
+          >
+            <Icon name="x" className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {modelState === "ready" && inPano && pano.map.spots.length > 2 && (
+        <PanoMap
+          map={pano.map}
+          floor={pano.floor}
+          current={pano.name}
+          onGo={(name) => viewerRef.current?.panoTourGo(name)}
+        />
       )}
 
       {/* Walking: how to move, and the joystick on touch screens */}
@@ -428,7 +510,7 @@ export default function Tour() {
       )}
 
       {/* Help card */}
-      {modelState === "ready" && showHelp && !walk.walking && (
+      {modelState === "ready" && showHelp && !walk.walking && !inPano && (
         <div className="glass absolute top-24 left-3 z-20 max-w-xs animate-fade-up rounded-2xl p-4 text-sm sm:left-5">
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold">Look around</p>
@@ -445,7 +527,8 @@ export default function Tour() {
             <li>Scroll or pinch to zoom</li>
             <li>Use Measure, then click two points</li>
             {hasFloors && <li>Floors (or F) shows each storey on its own</li>}
-            {routeStops > 0 && <li>Guided (or G) walks you through every room</li>}
+            {pano && <li>360° (or V) tours the home photo by photo</li>}
+            {routeStops > 0 && <li>Guided (or G) takes you room by room, at your pace</li>}
             <li>Walk (or P) to look around inside</li>
           </ul>
         </div>
@@ -509,7 +592,7 @@ export default function Tour() {
             <div
               role="group"
               aria-label="Show one level"
-              className="flex max-w-full animate-fade-up gap-1 overflow-x-auto px-1 pt-0.5 pb-1"
+              className="scroll-row flex max-w-full animate-fade-up gap-1 overflow-x-auto px-1 pt-0.5 pb-1"
             >
               {[
                 { number: null, label: "All" },
@@ -540,12 +623,36 @@ export default function Tour() {
               })}
             </div>
           )}
+          {/* Rooms of the 360° walkthrough */}
+          {inPano && pano.rooms.length > 1 && (
+            <div
+              role="group"
+              aria-label="Go to a room"
+              className="scroll-row flex max-w-full animate-fade-up gap-1 overflow-x-auto px-1 pt-0.5 pb-1"
+            >
+              {pano.rooms.map(({ room }) => (
+                <button
+                  key={room}
+                  type="button"
+                  aria-pressed={pano.room === room}
+                  onClick={() => viewerRef.current?.panoTourRoom(room)}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    pano.room === room
+                      ? "bg-accent text-ink"
+                      : "bg-white/10 text-white/85 hover:bg-white/20"
+                  }`}
+                >
+                  {room}
+                </button>
+              ))}
+            </div>
+          )}
           {/* Quick jumps while walking (only the start points this model has) */}
           {walk.walking && spawns.length > 0 && (
             <div
               role="group"
               aria-label="Jump to"
-              className="flex max-w-full animate-fade-up gap-1 overflow-x-auto px-1 pt-0.5 pb-1"
+              className="scroll-row flex max-w-full animate-fade-up gap-1 overflow-x-auto px-1 pt-0.5 pb-1"
             >
               {spawns.map((spawn) => (
                 <button
@@ -566,7 +673,7 @@ export default function Tour() {
               label="Measure"
               active={measuring}
               onClick={toggleMeasure}
-              disabled={floors.exploded || walk.walking}
+              disabled={floors.exploded || walk.walking || inPano}
               hint={floors.exploded ? "Collapse floors to measure" : undefined}
               ariaLabel={floors.exploded ? "Measure (collapse floors to measure)" : "Measure"}
             />
@@ -575,7 +682,7 @@ export default function Tour() {
               label="Rotate"
               active={autoRotate}
               onClick={toggleRotate}
-              disabled={walk.walking}
+              disabled={walk.walking || inPano}
             />
             {hasFloors && (
               <ToolButton
@@ -583,11 +690,21 @@ export default function Tour() {
                 label="Floors"
                 active={floors.exploded}
                 onClick={toggleFloors}
-                disabled={walk.walking}
+                disabled={walk.walking || inPano}
                 ariaLabel={
                   floors.exploded ? "Put the floors back together (F)" : "Separate the floors (F)"
                 }
                 hint="Separate the floors (F)"
+              />
+            )}
+            {pano && (
+              <ToolButton
+                icon="pano"
+                label="360°"
+                active={inPano}
+                onClick={togglePano}
+                ariaLabel={inPano ? "Leave the 360° walkthrough (V)" : "360° walkthrough (V)"}
+                hint="360° walkthrough, photo by photo (V)"
               />
             )}
             {routeStops > 0 && (
@@ -597,7 +714,7 @@ export default function Tour() {
                 active={Boolean(guide)}
                 onClick={toggleGuide}
                 ariaLabel={guide ? "End the guided walk-through (G)" : "Guided walk-through (G)"}
-                hint="Guided walk-through of every room (G)"
+                hint="Guided walk-through, room by room at your pace (G)"
               />
             )}
             <ToolButton
@@ -617,7 +734,7 @@ export default function Tour() {
             <ToolButton
               icon="scan"
               label="Reset"
-              ariaLabel={walk.walking ? "Stop walking and reset the view" : "Reset the view"}
+              ariaLabel={walk.walking || inPano ? "Leave and reset the view" : "Reset the view"}
               onClick={() => viewerRef.current?.resetView()}
             />
             <ToolButton

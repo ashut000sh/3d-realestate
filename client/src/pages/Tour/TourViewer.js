@@ -3,11 +3,12 @@
 //
 //   const viewer = new TourViewer(containerElement, { onProgress, onLoaded, onError, onMeasure,
 //                                                     onLevels, onFloorsChange, onWalkChange,
-//                                                     onWalkSpawns, onWalkRoute });
+//                                                     onWalkSpawns, onWalkRoute, onPanoTour });
 //   viewer.load(url, detailedUrl);  viewer.setMeasuring(true);  viewer.resetView();  viewer.destroy();
 //   viewer.setExploded(true);  viewer.focusLevel(1);  viewer.focusLevel(null)   // "Floors" view
 //   viewer.enterWalk();  viewer.walkTo("upstairs");  viewer.exitWalk()          // "Walk" view
-//   viewer.startGuide();  viewer.setGuidePaused(true);  viewer.stopGuide()     // guided walk-through
+//   viewer.startGuide();  viewer.guideStep(1);  viewer.stopGuide()            // guided walk-through
+//   viewer.enterPanoTour();  viewer.panoTourRoom("Kitchen");  viewer.exitPanoTour() // 360° walkthrough
 //
 // Measuring: click two points on the model and the distance appears between them.
 // LiDAR scans are saved in metres, so 1 unit in the scene = 1 metre.
@@ -21,13 +22,20 @@
 // way in and put back exactly on the way out. A model with Walk_* nodes also has a guided
 // walk-through: the visitor is walked along that path room by room (onWalkRoute: its stop count).
 // Spots with a 360° photo (panoramas.js) show it while the walking visitor stands on them.
+//
+// 360° walkthrough (panoramaTour.js): when the spots also say which spots are next to them, the
+// visitor can tour the home photo by photo, Matterport style (onPanoTour: its state, or null when
+// the model has none).
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { findLevels } from "./tourLevels.js";
 import { WalkController } from "./walkMode.js";
 import { PanoramaView, findPanoramaSpots } from "./panoramas.js";
+import { PanoramaTour, findTourPlans, findTourSpots } from "./panoramaTour.js";
 
 const GOLD = 0xc39a4b;
 const CLICK_TOLERANCE_PX = 5; // a drag shorter than this still counts as a click
@@ -35,6 +43,9 @@ const EXPLODE_MS = 600;
 const EXPLODE_GAP = 0.6; // gap between lifted levels, as a share of a level's height
 const FADED_OPACITY = 0.15; // levels below the one in focus
 const SKY = 0xdfe9f3; // light sky background (and fog, so the far edge melts into it)
+// Decoder for compressed (KTX2 / Basis) textures, fetched only when a tour has them. A copy of
+// three's examples/jsm/libs/basis, kept in client/public/basis: update it when three is upgraded.
+const BASIS_TRANSCODER_PATH = "/basis/";
 const MIN_ZOOM_M = 0.5; // closest the orbit camera gets to its target
 const PUSH_THROUGH_M = 0.35; // per wheel notch once at MIN_ZOOM_M: keep going (through a roof)
 
@@ -120,6 +131,7 @@ export class TourViewer {
     // Walk view and 360° photos (created once the model is loaded)
     this.walk = null;
     this.panoramas = null;
+    this.panoTour = null;
     this.orbitBeforeWalk = null; // { position, target } to restore on the way out
     this.lastFrame = performance.now();
 
@@ -143,6 +155,15 @@ export class TourViewer {
   load(url, detailedUrl = null) {
     const file = detailedUrl && this.canShowDetailed() ? detailedUrl : url;
     const loader = new GLTFLoader();
+    // Tours may use compressed textures (KHR_texture_basisu: about 4-6 times less graphics memory
+    // than JPEG once loaded) and compressed geometry (EXT_meshopt_compression); others load as before.
+    if (!this.ktx2Loader) {
+      this.ktx2Loader = new KTX2Loader()
+        .setTranscoderPath(BASIS_TRANSCODER_PATH)
+        .detectSupport(this.renderer);
+    }
+    loader.setKTX2Loader(this.ktx2Loader);
+    loader.setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       file,
       (gltf) => {
@@ -169,6 +190,18 @@ export class TourViewer {
             spots,
           });
         }
+        const tourSpots = findTourSpots(this.model, file, file === detailedUrl);
+        if (tourSpots.length > 1) {
+          this.panoTour = new PanoramaTour({
+            scene: this.scene,
+            camera: this.camera,
+            renderer: this.renderer,
+            spots: tourSpots,
+            plans: findTourPlans(this.model, file),
+            onChange: (state) => this.callbacks.onPanoTour?.(state),
+          });
+          this.panoTour.notify();
+        }
         this.callbacks.onLoaded?.();
       },
       (event) => {
@@ -182,8 +215,8 @@ export class TourViewer {
     );
   }
 
-  // Full-detail tours have 4096 px textures (about 1.2 GB of graphics memory once loaded) and
-  // weigh up to 50 MB: only for computers with a mouse, enough memory and no data saver.
+  // Full-detail tours have 4096 px textures (about 1.2 GB of graphics memory as JPEG, about 0.3 GB
+  // as KTX2) and weigh up to 50 MB: only for computers with a mouse, enough memory and no data saver.
   canShowDetailed() {
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const saveData = navigator.connection?.saveData === true;
@@ -262,6 +295,10 @@ export class TourViewer {
   // While walking, Reset leaves the walk and puts the orbit camera back where it was.
   resetView() {
     if (!this.home) return;
+    if (this.panoTour?.active) {
+      this.exitPanoTour();
+      return;
+    }
     if (this.walk?.walking) {
       this.exitWalk();
       return;
@@ -533,12 +570,65 @@ export class TourViewer {
     this.walk.startGuide();
   }
 
-  setGuidePaused(paused) {
-    this.walk?.setGuidePaused(paused);
+  // To the next room (1) or back to the one before (-1): the walk-through moves only when asked
+  guideStep(direction) {
+    this.walk?.guideStep(direction);
   }
 
   stopGuide() {
     this.walk?.stopGuide();
+  }
+
+  // ----- 360° walkthrough -----
+
+  // Like the walk view: floors together, measuring off, the orbit camera remembered, then the
+  // first spot (outside, or the one named)
+  enterPanoTour(name) {
+    if (!this.panoTour || this.panoTour.active) return;
+    if (this.walk?.walking) this.exitWalk();
+    this.tween = null;
+    if (this.levels.length) {
+      this.focusLevel(null, { moveCamera: false });
+      this.applyExplode(0);
+      this.setFloorsState(false);
+    }
+    this.clearPending();
+    this.setMeasuring(false);
+    this.controls.autoRotate = false;
+    this.orbitBeforeWalk = {
+      position: this.camera.position.clone(),
+      quaternion: this.camera.quaternion.clone(),
+      target: this.controls.target.clone(),
+    };
+    this.controls.enabled = false;
+    this.setMeasurementsVisible(false);
+    this.panoTour.enter(name);
+  }
+
+  panoTourRoom(room) {
+    this.panoTour?.jumpToRoom(room);
+  }
+
+  panoTourGo(name) {
+    this.panoTour?.goToSpot(name);
+  }
+
+  panoTourTurn(radians) {
+    this.panoTour?.turn(radians);
+  }
+
+  exitPanoTour() {
+    if (!this.panoTour?.active) return;
+    this.panoTour.exit();
+    this.setMeasurementsVisible(true);
+    const saved = this.orbitBeforeWalk;
+    if (saved) {
+      this.camera.position.copy(saved.position);
+      this.camera.quaternion.copy(saved.quaternion);
+      this.controls.target.copy(saved.target);
+    }
+    this.controls.enabled = true;
+    this.controls.update();
   }
 
   exitWalk() {
@@ -696,13 +786,16 @@ export class TourViewer {
     const now = performance.now();
     const dt = (now - this.lastFrame) / 1000;
     this.lastFrame = now;
-    if (this.walk?.walking) {
+    if (this.panoTour?.active) {
+      this.panoTour.update(dt);
+    } else if (this.walk?.walking) {
       this.walk.update(dt);
     } else {
       this.stepTween(now);
       this.controls.update();
     }
-    this.panoramas?.update(dt, this.walk?.walking ?? false);
+    if (!this.panoTour?.active) this.panoramas?.update(dt, this.walk?.walking ?? false);
+    if (this.model) this.model.visible = !this.panoTour?.covering;
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -744,6 +837,10 @@ export class TourViewer {
     this.walk = null;
     this.panoramas?.dispose();
     this.panoramas = null;
+    this.panoTour?.dispose();
+    this.panoTour = null;
+    this.ktx2Loader?.dispose(); // stops its decoder workers
+    this.ktx2Loader = null;
     this.controls.dispose();
     this.environment.dispose();
     this.scene.traverse((object) => {

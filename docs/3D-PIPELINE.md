@@ -20,6 +20,15 @@ Export **one binary glTF file (`.glb`)** per property.
 | Textures: JPEG/WebP, 2048 px or smaller | Download size and phone memory |
 | No cameras or lights in the file | The viewer sets its own |
 
+**Compressed files (optional).** The viewer also reads compressed geometry
+(`EXT_meshopt_compression`) and compressed textures (KTX2 / Basis, `KHR_texture_basisu`). KTX2
+textures stay compressed on the graphics card: about 4–6 times less graphics memory than JPEG,
+so phones cope with bigger tours. Make them with
+[gltfpack](https://github.com/zeux/meshoptimizer) and keep the node names and extras:
+`gltfpack -i in.glb -o out.glb -cc -ce ext -tc -tq 10 -kn -km -ke -vpf` (add `-tl 2048` for the
+phone version). The decoder for KTX2 textures is a copy of three's
+`examples/jsm/libs/basis` in `client/public/basis/`: copy it again when `three` is upgraded.
+
 **Baked scans.** If the light and shadows are baked into the textures (as in a photogrammetry or
 LiDAR capture), export the materials as **unlit** (`KHR_materials_unlit`). The viewer then shows
 those textures exactly as they are: no tone mapping and no real-time shadows on top.
@@ -74,24 +83,25 @@ onto; taller things block, table tops and seats included.
 
 ### Guided walk-through (optional)
 
-The **Guided** button (or G) walks the visitor through the home along a path you choose, room by
-room. It only shows for models that have the path: **empty nodes** named `Walk_<number>` or
+The **Guided** button (or G) takes the visitor through the home along a path you choose, room by
+room, **at their own pace**: it starts at the first stop and only moves when they press **Next**
+(Space or N) or **Back** (B), then walks them to that room and waits. It only shows for models that have the path: **empty nodes** named `Walk_<number>` or
 `Walk_<number>_<room name>`, taken in number order.
 
 | Node | What it is |
 |---|---|
 | `Walk_07` | a point the path goes through (in a doorway, round a corner, on the stairs) |
-| `Walk_08_Living_room` | a **stop**: the walk pauses about 5 s, looks around and shows "Living room" |
+| `Walk_08_Living_room` | a **stop**: a room the walk stops at, shown as "Living room" |
 
 - Each node's **position is the feet on the floor**, like the start points. The path is a smooth
   curve through all of them and is **not checked for walls**, so put the points where a person
   can walk: through the middle of doorways, at least ~0.3 m from walls and furniture, and a point
   at the bottom, the middle and the top of each flight of stairs.
-- At a stop the view turns slowly left and right. A stop with a **rotation** looks that way first
-  (like the start points); without one it looks the way the path arrived.
-- Underscores in the room name become spaces. Looking around pauses the walk (Space or the play
-  button carries on); walking with the keys or the joystick ends it, and the visitor walks on from
-  there. Without any `Walk_*` node there is no Guided button, and Walk works as before.
+- A stop with a **rotation** turns the view that way on arrival (like the start points); without one
+  it looks the way the path arrived. From then on the visitor looks around themselves (drag, or the
+  mouse); they can look around on the way too.
+- Underscores in the room name become spaces. Walking with the keys or the joystick ends the
+  walk-through, and the visitor walks on from there. Without any `Walk_*` node there is no Guided button, and Walk works as before.
 
 **360° photos at the stops (optional).** Any node can carry a photo-real 360° picture, the way
 Matterport tours do: put `"panorama": "<folder>/<name>.jpg"` in the node's glTF **extras**, the
@@ -102,6 +112,23 @@ around); when they move on it fades out. The guided walk-through stops are the n
 because the guide stops exactly on them. `"panoramaDetailed"` (optional) is a sharper copy loaded
 only together with the full-detail file (see below). Pictures of nearby spots load ahead of time
 (`client/src/pages/Tour/panoramas.js`).
+
+**360° walkthrough (optional).** When the photo spots also say which spots are next to them, the
+tour gets a **360°** button (or V): the visitor tours the home photo by photo, like a Matterport or
+RealTourVision tour. They drag to look around, scroll to zoom, and click a white circle on the floor
+(or anywhere towards a spot) to glide to it; a list of rooms and a small map of the floor jump
+straight to a room (`client/src/pages/Tour/panoramaTour.js`, `PanoMap.jsx`). In each spot's
+**extras**, next to `"panorama"`:
+
+- `"links"`: the names of the nodes a visitor can step to from it (links to nodes without a photo
+  are dropped). Link only spots in sight of each other, a few metres apart, and the spots on the
+  stairs to the nearest spot of each floor.
+- `"room"` (optional): the name shown for it. Without it, the room comes from the node name, like
+  the guided stops (`Walk_05_Living_room`, `Pano_41_Hall` → "Hall"); `Spawn_Outside` is "Outside".
+- The node's turn about Y (optional) is the first look when the visitor jumps to that room.
+
+Spots about 1.5–2.5 m apart through every room feel like walking; one per room feels like a slideshow.
+The walkthrough starts at `Spawn_Outside` when it has a photo, else at the first guided stop.
 
 ### If the levels aren't named
 
@@ -146,8 +173,8 @@ One more sample is **not** made by `npm run tours`:
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `aawas-eco-villa.glb` (5.5 MB) | Eco Villa (sample tour) | a detailed procedural two-storey house with textures, glass and a garden: nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`; about 39 × 34 m with the street |
-| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; the same nodes as the Eco Villa, plus a guided walk-through (`Walk_*` nodes) with a 360° photo at each stop (`aawas-scan-style-house-360/`) |
-| `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and about 1.4 times the triangles (see below) |
+| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; the same nodes as the Eco Villa, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
+| `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
 
 The Eco Villa is built procedurally in code, and the scan-style house is made in Blender: neither
 is a real scan or a real property. Both are **committed to git** (exceptions in `.gitignore`), so

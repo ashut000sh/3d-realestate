@@ -174,6 +174,13 @@
   .tour-ui .glass {
     @apply bg-slate-900/45;
   }
+  /* Rows of chips that scroll sideways on small screens, without a scrollbar (the 3D tour) */
+  .scroll-row {
+    scrollbar-width: none;
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
   .link {
     @apply font-medium text-primary underline-offset-4 hover:underline;
   }
