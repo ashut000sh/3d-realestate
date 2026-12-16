@@ -52,8 +52,8 @@ const DISTRICT_NOTES = {
 };
 
 // The real tour screenshot in the hero (public/home/), taken from this listing's tour
-const HERO_SHOT = "/home/eco-villa-tour.jpg";
-const HERO_TOUR_TITLE = "Eco Villa";
+const HERO_SHOT = "/home/scan-house-tour.jpg";
+const HERO_TOUR_TITLE = "Modern eco house in Jhamsikhel";
 
 // One screen under the 4rem navbar, growing with its content on small screens
 const SCREEN = "min-h-[calc(100svh-4rem)]";
@@ -363,7 +363,7 @@ function Hero({ total, heroTour }) {
   const shot = (
     <img
       src={HERO_SHOT}
-      alt="The 3D tour of the Eco Villa in Lalitpur, with its Measure, Floors and Walk tools"
+      alt="The 3D tour of the modern eco house in Jhamsikhel, Lalitpur, with its Measure, Floors and Walk tools"
       width="1920"
       height="1290"
       fetchPriority="high"

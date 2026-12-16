@@ -69,7 +69,7 @@ const SPAWNS = [
   { key: "upstairs", node: "Spawn_Level_2", label: "Upstairs" },
 ];
 
-// Material names that are never solid (see the eco villa generator). Any transparent material is
+// Material names that are never solid (glass, water and the like). Any transparent material is
 // skipped too.
 const NOT_SOLID = new Set([
   "glass",
