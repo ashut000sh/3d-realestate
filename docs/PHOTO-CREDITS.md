@@ -12,6 +12,12 @@ The files are stored in `server/db/seed-assets/listings/`. Photo 1 of each listi
 
 The photos of **Eco Villa (sample tour)** are not listed here: they are renders of its
 procedural 3D model (`client/public/tours/aawas-eco-villa.glb`), made in this project.
+The photos of **Modern eco house in Jhamsikhel** aren't listed either: they are renders of a
+demo house made in Blender for this project, whose scan-style tour is
+`client/public/tours/aawas-scan-style-house.glb`. It is not a real scan or a real property.
+The photos of **Newari brick house in Kirtipur** aren't listed either: they are stops of its photo
+walkthrough (`client/public/tours/newari-brick-house/`), from pictures supplied by the project
+owner for this demo. It is not a real property.
 
 ## 3BHK house in Budhanilkantha
 

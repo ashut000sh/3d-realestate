@@ -29,6 +29,7 @@ import { VIEW_KIND } from "@realestate/shared";
 import TrustBadges, { VerifiedBadge } from "../../components/TrustBadges.jsx";
 import ShareButton from "../../components/ShareButton.jsx";
 import { shareLink, shareText } from "../../utils/shareLink.js";
+import { sampleTourExtras } from "../../utils/sampleTours.js";
 import AreaCard from "./AreaCard.jsx";
 import ReportDialog from "./ReportDialog.jsx";
 import { useToast } from "../../hooks/useToast.jsx";
@@ -163,6 +164,9 @@ export default function Listing() {
     { icon: "home", label: "Type", value: LISTING_TYPE_LABEL[listing.type] ?? listing.type },
   ].filter(Boolean);
 
+  // A pre-rendered walkthrough video (some sample tours only)
+  const { video, videoPoster } = sampleTourExtras(listing.tourUrl);
+
   const tourBadge = listing.tourUrl && (
     <Link
       to={buildRoute(ROUTES.TOUR, { id: listing.id })}
@@ -243,6 +247,20 @@ export default function Listing() {
               <p className="mt-3 text-[17px] leading-relaxed whitespace-pre-line text-text/85">
                 {listing.description}
               </p>
+            </section>
+          )}
+
+          {video && (
+            <section>
+              <h2 className="display text-2xl text-ink">Video walkthrough</h2>
+              <video
+                className="mt-4 aspect-video w-full rounded-[24px] bg-ink object-cover"
+                src={video}
+                poster={videoPoster}
+                controls
+                preload="none"
+                playsInline
+              />
             </section>
           )}
 

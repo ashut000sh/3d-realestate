@@ -170,6 +170,25 @@ team with a LiDAR scanner.
 longer at their real height: put the floors back together to measure. Single-storey homes don't
 show the Floors button.
 
+**Walk inside**
+
+1. Press **Walk** (or the **P** key). You stand inside the home, like a visitor.
+2. On a computer: click to look around with the mouse, walk with **W A S D** or the arrow keys and
+   hold **Shift** to walk faster (**Esc** frees the mouse). On a phone: drag to look around and
+   use the joystick to walk.
+3. The small buttons **Outside · Ground floor · Upstairs** take you straight there.
+4. Press **Walk** again (or **Reset**) to leave.
+
+**Guided walk-through (homes that have one)**
+
+1. Press **Guided** (or the **G** key). The tour walks you through the home room by room and
+   stops in each room to look around. The top of the screen shows where you are, for example
+   **Living room · 3 of 10**.
+2. Press the pause button (or **Space**) to stop and look around yourself, then play to carry
+   on. The ✕ ends the walk-through.
+3. Want to explore on your own? Just start walking (keys or joystick): you carry on from where
+   you are.
+
 When you've seen enough, press **Book a visit** to book a viewing.
 
 > 📷 `07-tour.png`: the 3D tour with one measurement shown

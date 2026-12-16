@@ -20,6 +20,19 @@ Export **one binary glTF file (`.glb`)** per property.
 | Textures: JPEG/WebP, 2048 px or smaller | Download size and phone memory |
 | No cameras or lights in the file | The viewer sets its own |
 
+**Compressed files (optional).** The viewer also reads compressed geometry
+(`EXT_meshopt_compression`) and compressed textures (KTX2 / Basis, `KHR_texture_basisu`). KTX2
+textures stay compressed on the graphics card: about 4–6 times less graphics memory than JPEG,
+so phones cope with bigger tours. Make them with
+[gltfpack](https://github.com/zeux/meshoptimizer) and keep the node names and extras:
+`gltfpack -i in.glb -o out.glb -cc -ce ext -tc -tq 10 -kn -km -ke -vpf` (add `-tl 2048` for the
+phone version). The decoder for KTX2 textures is a copy of three's
+`examples/jsm/libs/basis` in `client/public/basis/`: copy it again when `three` is upgraded.
+
+**Baked scans.** If the light and shadows are baked into the textures (as in a photogrammetry or
+LiDAR capture), export the materials as **unlit** (`KHR_materials_unlit`). The viewer then shows
+those textures exactly as they are: no tone mapping and no real-time shadows on top.
+
 ## 3. Name the storeys (multi-storey homes)
 
 So that buyers can press **Floors** to pull the storeys apart, put each storey under its own
@@ -68,6 +81,55 @@ lights are not solid; everything else is (`client/src/pages/Tour/walkMode.js`). 
 0.4 m high counts as a step, so very low furniture (a coffee table, a sun lounger) can be stepped
 onto; taller things block, table tops and seats included.
 
+### Guided walk-through (optional)
+
+The **Guided** button (or G) takes the visitor through the home along a path you choose, room by
+room, **at their own pace**: it starts at the first stop and only moves when they press **Next**
+(Space or N) or **Back** (B), then walks them to that room and waits. It only shows for models that have the path: **empty nodes** named `Walk_<number>` or
+`Walk_<number>_<room name>`, taken in number order.
+
+| Node | What it is |
+|---|---|
+| `Walk_07` | a point the path goes through (in a doorway, round a corner, on the stairs) |
+| `Walk_08_Living_room` | a **stop**: a room the walk stops at, shown as "Living room" |
+
+- Each node's **position is the feet on the floor**, like the start points. The path is a smooth
+  curve through all of them and is **not checked for walls**, so put the points where a person
+  can walk: through the middle of doorways, at least ~0.3 m from walls and furniture, and a point
+  at the bottom, the middle and the top of each flight of stairs.
+- A stop with a **rotation** turns the view that way on arrival (like the start points); without one
+  it looks the way the path arrived. From then on the visitor looks around themselves (drag, or the
+  mouse); they can look around on the way too.
+- Underscores in the room name become spaces. Walking with the keys or the joystick ends the
+  walk-through, and the visitor walks on from there. Without any `Walk_*` node there is no Guided button, and Walk works as before.
+
+**360° photos at the stops (optional).** Any node can carry a photo-real 360° picture, the way
+Matterport tours do: put `"panorama": "<folder>/<name>.jpg"` in the node's glTF **extras**, the
+path relative to the tour file. The picture is an equirectangular JPEG (2:1, e.g. 4096 × 2048),
+taken at eye height (1.6 m) above the node, with its centre facing **−Z**. When a walking visitor
+stands still within 0.3 m of the node, the picture fades in over the model (they can still look
+around); when they move on it fades out. The guided walk-through stops are the natural spots,
+because the guide stops exactly on them. `"panoramaDetailed"` (optional) is a sharper copy loaded
+only together with the full-detail file (see below). Pictures of nearby spots load ahead of time
+(`client/src/pages/Tour/panoramas.js`).
+
+**360° walkthrough (optional).** When the photo spots also say which spots are next to them, the
+tour gets a **360°** button (or V): the visitor tours the home photo by photo, like a Matterport or
+RealTourVision tour. They drag to look around, scroll to zoom, and click a white circle on the floor
+(or anywhere towards a spot) to glide to it; a list of rooms and a small map of the floor jump
+straight to a room (`client/src/pages/Tour/panoramaTour.js`, `PanoMap.jsx`). In each spot's
+**extras**, next to `"panorama"`:
+
+- `"links"`: the names of the nodes a visitor can step to from it (links to nodes without a photo
+  are dropped). Link only spots in sight of each other, a few metres apart, and the spots on the
+  stairs to the nearest spot of each floor.
+- `"room"` (optional): the name shown for it. Without it, the room comes from the node name, like
+  the guided stops (`Walk_05_Living_room`, `Pano_41_Hall` → "Hall"); `Spawn_Outside` is "Outside".
+- The node's turn about Y (optional) is the first look when the visitor jumps to that room.
+
+Spots about 1.5–2.5 m apart through every room feel like walking; one per room feels like a slideshow.
+The walkthrough starts at `Spawn_Outside` when it has a photo, else at the first guided stop.
+
 ### If the levels aren't named
 
 The viewer then finds the levels by height (`client/src/pages/Tour/tourLevels.js`):
@@ -111,8 +173,74 @@ One more sample is **not** made by `npm run tours`:
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `aawas-eco-villa.glb` (5.5 MB) | Eco Villa (sample tour) | a detailed procedural two-storey house with textures, glass and a garden: nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`; about 39 × 34 m with the street |
+| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; the same nodes as the Eco Villa, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
+| `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
 
-It is built procedurally in code (not a scan, not a real property). It is **committed to git**
-(an exception in `.gitignore`), so it works straight after a clone.
-Its three listing photos (`server/db/seed-assets/listings/eco-villa-sample-tour/`) are renders of
-the model taken in the tour viewer.
+The Eco Villa is built procedurally in code, and the scan-style house is made in Blender: neither
+is a real scan or a real property. Both are **committed to git** (exceptions in `.gitignore`), so
+they work straight after a clone. Their listing photos
+(`server/db/seed-assets/listings/eco-villa-sample-tour/` and `.../modern-eco-house-in-jhamsikhel/`)
+are renders of the models, not photos of real homes.
+
+**Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
+`<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
+25 MB / 2048 px rules on purpose, so the viewer only loads it on a computer with a mouse, enough
+memory (8 GB), no data saver and 4096 px texture support (`canShowDetailed()` in
+`TourViewer.js`). Phones and tablets get the normal file, and so does any device where the
+full-detail file fails to load. Keep it under 50 MB (GitHub warns above that), with the same
+nodes as the normal file. Uploaded tours have one file only.
+
+**Walkthrough video (sample only).** `sampleTours.js` can also give a sample tour a pre-rendered
+walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg`, rendered in
+Blender with Cycles); the listing page then shows it under "Video walkthrough". Keep it under about
+25 MB (1080p H.264).
+
+## Photo walkthrough (no 3D model)
+
+A listing can have a **photo walkthrough** instead of a 3D model: still photos of the home, linked
+room to room, with a 3D depth effect. Its `tour_url` points to a `tour.json` (any URL ending in
+`.json`), and the Tour screen opens the photo viewer (`PhotoTourScreen.jsx`, `photoTour.js`)
+instead of the 3D viewer. The sample is `client/public/tours/newari-brick-house/` (Newari brick
+house in Kirtipur in the seed data; 26 stops, about 8 MB).
+
+How it looks: each stop's photo fills the screen and is drawn on a finely divided plane pushed
+toward the camera by a **depth map** of the photo (white = near). When the mouse moves, the
+visitor drags, or nothing happens for a while (a slow drift), the camera sways a little, so near
+things move against far things as if you were standing in the room. **Gold circles** walk to
+another stop (the camera moves toward the circle while the next photo fades in), **side buttons**
+turn or walk around, an **i** opens a close-up card, and Back / Next and a strip of every stop
+(grouped by room) run along the bottom. Arrow keys and Space work too.
+
+Files in the folder, per stop `<id>`: `<id>.jpg` (the photo, about 1340 px wide), `<id>_d.png`
+(its depth map, half size, 8-bit grey) and `<id>_t.jpg` (a 256 px thumbnail), plus the close-up
+pictures for the info cards and `tour.json`:
+
+```json
+{
+  "title": "Newari brick house",
+  "start": "08_01",
+  "rooms": ["Outside", "Entrance", "Living room"],
+  "views": [
+    {
+      "id": "08_01", "name": "Gate and front", "room": "Outside",
+      "image": "08_01.jpg", "depth": "08_01_d.png", "thumb": "08_01_t.jpg",
+      "links": [
+        { "to": "10_01", "u": 0.43, "v": 0.56, "label": "Front door" },
+        { "to": "04_02", "edge": "right", "label": "Walk around" }
+      ],
+      "info": [{ "u": 0.14, "v": 0.66, "title": "Brickwork", "text": "...", "image": "detail-brick.jpg" }]
+    }
+  ]
+}
+```
+
+`u`, `v` place a circle or an info point on the photo (0..1 from its top-left corner); `edge` puts a
+link at the side of the screen instead. The stops' order in `views` is the order of Back / Next, and
+stops of the same room should be next to each other (the strip groups them).
+
+**Making one.** Depth maps come from Depth Anything V2 Small (Apache-2.0, run once offline with
+OpenCV; it is not shipped). The near edges of each depth map are widened a few pixels and softened,
+so the sway never smears a near object's outline. Give the photos one look (the same white balance,
+brightness and fine grain, as if one photographer shot them all) and leave out pictures that don't
+match the rest of the house. The sample's photos were supplied by the project owner for this demo;
+it is not a real property, and the scripts that made it are outside the repo.

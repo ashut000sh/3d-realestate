@@ -6,7 +6,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import prettier from "eslint-config-prettier";
 
 export default [
-  { ignores: ["**/dist/**", "**/node_modules/**"] },
+  // client/public/basis: three's texture decoder, copied as it is (see TourViewer.js)
+  { ignores: ["**/dist/**", "**/node_modules/**", "client/public/basis/**"] },
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],
