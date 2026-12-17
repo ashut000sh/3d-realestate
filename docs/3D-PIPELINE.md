@@ -193,7 +193,7 @@ walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.j
 Blender with Cycles); the listing page then shows it under "Video walkthrough". Keep it under about
 25 MB (1080p H.264).
 
-## Photo walkthrough (no 3D model)
+## Photo walkthrough
 
 A listing can have a **photo walkthrough** instead of a 3D model: still photos of the home, linked
 room to room, with a 3D depth effect. Its `tour_url` points to a `tour.json` (any URL ending in
@@ -242,6 +242,33 @@ top-left corner), and a small plan with a dot for every place the photos were ta
 top right (`PhotoMap.jsx`): gold where you are, click a dot to walk there. Stops taken from the same
 place share a dot. The plan is drawn for a dark panel (white lines on a transparent background). The stops' order in `views` is the order of Back / Next, and
 stops of the same room should be next to each other (the strip groups them).
+
+**3D walkthrough (optional).** To make a photo tour feel like a scanned tour (the Dhapakhel
+sample does this), add a simple 3D model of the floor and give each stop where it was taken from:
+`"look"` (the way the photo faces, in degrees: 0 = up the plan, 90 = right) and, for photos taken
+from above, `"h"` (eye height). The model is plain blocks in the plan's units (`dollhouse.js`):
+
+```json
+"model": {
+  "height": 9.5, "eye": 5.2, "center": [20, 33], "size": [40, 66],
+  "textures": { "brick": { "image": "tex-brick.jpg", "size": [1.3, 3] } },
+  "floors": [{ "r": [4, 38, 16, 52], "m": "marble" }],
+  "boxes": [{ "b": [4, 12, 0, 36, 12.75, 9.5], "m": "brick" }],
+  "ceilings": [[4, 38, 16, 52]],
+  "labels": [{ "text": "Living", "at": [10, 45] }]
+}
+```
+
+(`b` is `[x0, y0, z0, x1, y1, z1]`; `size` is how much of the plan one picture of the texture
+covers.) With a model the tour gets an **Inside / Dollhouse / Floor plan** switch: it opens on the
+house from above and flies down into the first stop; walking from stop to stop flies through the
+model while one photo fades into the next, so the move feels like a camera going through the
+rooms; the walk circles lie on the floor; dragging past a photo's edge turns to the view on that
+side; in Dollhouse or Floor plan, a circle on the floor goes inside there. The small plan shows
+which way you are facing. Tours without a model (the Kirtipur sample) work as before.
+
+The sample's model and its textures (small crops of the tour photos) are made by a script outside
+the repo from a hand-drawn plan of the rooms, doors and windows.
 
 **Making one.** Depth maps come from Depth Anything V2 Small (Apache-2.0, run once offline with
 OpenCV; it is not shipped). The near edges of each depth map are widened a few pixels and softened,
