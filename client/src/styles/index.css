@@ -258,42 +258,83 @@
   transition: opacity 0.25s;
   cursor: pointer;
 }
+/* A walk circle lies on the floor, like the rings of a scanned tour: --s (set per circle) makes the
+   far ones smaller. Its name shows under it. */
 .photo-tour-arrow {
+  --ring: calc(64px * var(--s, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: -22px 0 0 -22px;
+  margin: calc(var(--ring) * -0.5) 0 0 calc(var(--ring) * -0.5);
 }
 .photo-tour-ring {
   display: block;
-  width: 44px;
-  height: 44px;
+  width: var(--ring);
+  height: var(--ring);
   border-radius: 9999px;
-  border: 3px solid #c39a4b;
-  background: rgb(14 23 20 / 0.35);
-  box-shadow: 0 4px 18px rgb(0 0 0 / 0.45);
-  transform: perspective(200px) rotateX(55deg);
+  border: 3px solid rgb(255 255 255 / 0.95);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.45) 0 22%, rgb(255 255 255 / 0.16) 24%);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.15),
+    0 6px 16px rgb(0 0 0 / 0.35);
+  transform: perspective(220px) rotateX(64deg);
+  /* The tilted ring is hit-tested in 3D and can cover far more than it shows: only the button
+     (its flat box) takes the click */
+  pointer-events: none;
   transition:
     transform 0.2s,
-    background 0.2s;
+    background 0.2s,
+    border-color 0.2s;
 }
 .photo-tour-ring::after {
   content: "";
   display: block;
-  width: 14px;
-  height: 14px;
-  margin: 12px auto;
+  width: 100%;
+  height: 100%;
   border-radius: 9999px;
-  background: #c39a4b;
-  animation: photo-tour-pulse 1.8s ease-in-out infinite;
+  border: 2px solid rgb(255 255 255 / 0.7);
+  animation: photo-tour-ripple 2.4s ease-out infinite;
 }
 .photo-tour-arrow:hover .photo-tour-ring,
 .photo-tour-arrow:focus-visible .photo-tour-ring {
-  background: rgb(195 154 75 / 0.35);
-  transform: perspective(200px) rotateX(40deg) scale(1.12);
+  border-color: #c39a4b;
+  background: radial-gradient(circle, rgb(195 154 75 / 0.75) 0 22%, rgb(195 154 75 / 0.3) 24%);
+  transform: perspective(220px) rotateX(60deg) scale(1.12);
+}
+@keyframes photo-tour-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-tour-ring::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+/* Room names in the Dollhouse and Floor plan views */
+.photo-tour-room {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: rgb(14 23 20 / 0.62);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
 .photo-tour-label {
-  margin-top: 4px;
+  margin-top: 2px;
   padding: 2px 10px;
   border-radius: 9999px;
   background: rgb(14 23 20 / 0.7);
@@ -361,15 +402,4 @@
   content: "›";
   font-size: 20px;
   line-height: 1;
-}
-@keyframes photo-tour-pulse {
-  50% {
-    transform: scale(0.7);
-    opacity: 0.7;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .photo-tour-ring::after {
-    animation: none;
-  }
 }

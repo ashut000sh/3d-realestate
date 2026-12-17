@@ -1,5 +1,6 @@
 // Small floor plan of a photo walkthrough (tour.json "map" + each stop's "at" on it): a dot for
-// every place the photos were taken, the gold one where you are. Click a dot to walk there.
+// every place the photos were taken, the gold one where you are, with a cone the way the photo looks
+// ("look", degrees: 0 = up the plan). Click a dot to walk there.
 // Open by default on larger screens; on phones it folds down to its title so the photo stays clear.
 // It stays above the middle of the screen, where the side Turn buttons are.
 import { useState } from "react";
@@ -27,7 +28,18 @@ export default function PhotoMap({ tour, base, current, onGo }) {
     spot.ids.add(view.id);
     spot.rooms.add(view.room);
   }
-  const hereKey = tour.views.find((view) => view.id === current)?.at?.join(",");
+  const hereView = tour.views.find((view) => view.id === current);
+  const hereKey = hereView?.at?.join(",");
+  // The view cone: a wedge 70° wide, 7 plan units long
+  let cone = null;
+  if (hereView?.at && hereView.look !== undefined) {
+    const [x, y] = hereView.at;
+    const point = (deg) => {
+      const a = ((hereView.look + deg) * Math.PI) / 180;
+      return `${(x + Math.sin(a) * 7).toFixed(2)} ${(y - Math.cos(a) * 7).toFixed(2)}`;
+    };
+    cone = `M ${x} ${y} L ${point(-35)} A 7 7 0 0 1 ${point(35)} Z`;
+  }
   const label = map.label ?? "Floor plan";
 
   return (
@@ -52,6 +64,7 @@ export default function PhotoMap({ tour, base, current, onGo }) {
           aria-label={`${label}: places in the walkthrough`}
         >
           <image href={base + map.image} x={0} y={0} width={map.width} height={map.height} />
+          {cone && <path d={cone} fill="var(--color-accent)" opacity={0.35} pointerEvents="none" />}
           {spots.map((spot) => {
             const on = spot.key === hereKey;
             const name = [...spot.rooms].join(" / ");

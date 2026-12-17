@@ -1,6 +1,7 @@
 // The Tour screen for a photo walkthrough (photoTour.js): the photo fills the screen, with the
 // room you are in, Back / Next through the tour, a strip of every stop, the info card and, when the
-// tour has a floor plan, a small map of where each photo was taken (PhotoMap).
+// tour has a floor plan, a small map of where each photo was taken (PhotoMap). A tour with a 3D
+// model also gets Inside / Dollhouse / Floor plan views, like a scanned tour.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LISTING_STATUS } from "@realestate/shared";
@@ -21,6 +22,7 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
   const [here, setHere] = useState(null); // { id, name, room, index, count, moving }
   const [info, setInfo] = useState(null);
   const [showHelp, setShowHelp] = useState(true);
+  const [mode, setMode] = useState("inside"); // inside | dollhouse | plan
 
   useEffect(() => {
     if (!containerRef.current) return undefined;
@@ -32,6 +34,7 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
       onError: () => setState((now) => (now === "ready" ? now : "error")),
       onChange: setHere,
       onInfo: setInfo,
+      onMode: setMode,
     });
     viewer.load(url);
     tourRef.current = viewer;
@@ -78,6 +81,18 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
     setShowHelp(false);
     tourRef.current?.step(direction);
   }
+
+  function changeMode(next) {
+    setShowHelp(false);
+    tourRef.current?.setMode(next);
+  }
+
+  const inside = mode === "inside";
+  const VIEWS = [
+    { id: "inside", label: "Inside", icon: "walk" },
+    { id: "dollhouse", label: "Dollhouse", icon: "cube" },
+    { id: "plan", label: "Floor plan", icon: "map" },
+  ];
 
   const base = url.slice(0, url.lastIndexOf("/") + 1);
 
@@ -132,7 +147,8 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
           </Link>
           <div className="pointer-events-auto flex items-center gap-2">
             <span className="glass hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold md:flex">
-              <span className="h-2 w-2 rounded-full bg-accent" /> Photo walkthrough
+              <span className="h-2 w-2 rounded-full bg-accent" />{" "}
+              {tour?.model ? "3D walkthrough" : "Photo walkthrough"}
             </span>
             {listing.status === LISTING_STATUS.LIVE && (
               <ShareButton
@@ -152,14 +168,18 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
           <p className="glass inline-flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap">
             <Icon name="walk" className="h-4 w-4 shrink-0 text-accent" />
             <span className="truncate">
-              {here.moving ? `Walking to ${here.name}` : `${here.room} · ${here.name}`}
+              {here.moving
+                ? `Walking to ${here.name}`
+                : inside
+                  ? `${here.room} · ${here.name}`
+                  : `${mode === "plan" ? "Floor plan" : "Dollhouse"} · tap a circle to go in`}
             </span>
           </p>
         </div>
       )}
 
       {/* Floor plan with where you are */}
-      {tour?.map && state === "ready" && (
+      {tour?.map && state === "ready" && inside && (
         <PhotoMap tour={tour} base={base} current={here?.id} onGo={go} />
       )}
 
@@ -167,9 +187,19 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
       {showHelp && state === "ready" && (
         <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-6">
           <p className="glass max-w-sm animate-fade-up rounded-2xl px-5 py-4 text-center text-sm text-white/90">
-            Move or drag to look around. Tap a{" "}
-            <span className="font-semibold text-accent">gold circle</span> to walk there, or an{" "}
-            <span className="font-semibold">i</span> to learn about a detail.
+            {tour?.model ? (
+              <>
+                Drag to look around and turn. Tap a{" "}
+                <span className="font-semibold">circle on the floor</span> to walk there, or an{" "}
+                <span className="font-semibold">i</span> to learn about a detail.
+              </>
+            ) : (
+              <>
+                Move or drag to look around. Tap a{" "}
+                <span className="font-semibold text-accent">gold circle</span> to walk there, or an{" "}
+                <span className="font-semibold">i</span> to learn about a detail.
+              </>
+            )}
           </p>
         </div>
       )}
@@ -180,6 +210,30 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
           aria-label="Stops of the walkthrough"
           className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 bg-gradient-to-t from-black/75 to-transparent px-3 pt-10 pb-3 sm:px-5 md:flex-row md:items-end md:gap-4"
         >
+          {tour.model && (
+            <div
+              role="group"
+              aria-label="View"
+              className="glass flex shrink-0 self-center rounded-xl p-1 md:self-end"
+            >
+              {VIEWS.map((view) => (
+                <button
+                  key={view.id}
+                  type="button"
+                  onClick={() => changeMode(view.id)}
+                  aria-pressed={mode === view.id}
+                  aria-label={view.label}
+                  title={view.label}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition sm:text-sm ${
+                    mode === view.id ? "bg-white text-ink" : "text-white/80 hover:bg-white/10"
+                  }`}
+                >
+                  <Icon name={view.icon} className="h-4 w-4" />
+                  <span className="hidden sm:inline">{view.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flex shrink-0 items-center justify-center gap-2 md:pb-0.5">
             <button
               type="button"
