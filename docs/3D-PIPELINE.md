@@ -168,19 +168,17 @@ demo (they are git-ignored):
 | `house-two-storey.glb` | 3BHK house in Budhanilkantha | levels **named** `Level_1` / `Level_2`, with `summary` extras |
 | `townhouse.glb` | Newari house in Patan | 3 storeys, **unnamed**: levels are auto-detected |
 
-One more sample is **not** made by `npm run tours`:
+Two more samples are **not** made by `npm run tours`:
 
 | File | Used by (seed data) | Shows |
 |---|---|---|
-| `aawas-eco-villa.glb` (5.5 MB) | Eco Villa (sample tour) | a detailed procedural two-storey house with textures, glass and a garden: nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`; about 39 × 34 m with the street |
-| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; the same nodes as the Eco Villa, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
+| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
 | `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
 
-The Eco Villa is built procedurally in code, and the scan-style house is made in Blender: neither
-is a real scan or a real property. Both are **committed to git** (exceptions in `.gitignore`), so
-they work straight after a clone. Their listing photos
-(`server/db/seed-assets/listings/eco-villa-sample-tour/` and `.../modern-eco-house-in-jhamsikhel/`)
-are renders of the models, not photos of real homes.
+The scan-style house is made in Blender: it is not a real scan or a real property. Its files are
+**committed to git** (exceptions in `.gitignore`), so they work straight after a clone. Its listing
+photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the
+model, not photos of a real home.
 
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
 `<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
