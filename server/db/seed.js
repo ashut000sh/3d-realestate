@@ -56,6 +56,8 @@ const TOUR_BY_KIND = {
   // A photo walkthrough (not a 3D model): photos with depth maps and the links between them,
   // opened by the Tour screen's photo viewer. Committed (docs/3D-PIPELINE.md, "Photo walkthrough").
   photoWalkthrough: "/tours/newari-brick-house/tour.json",
+  // A larger photo walkthrough with a floor plan of where each photo was taken
+  photoWalkthroughPlan: "/tours/modern-nepali-house/tour.json",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -76,6 +78,7 @@ const TOUR_KIND = {
   "Farm house in Bharatpur": "house",
   "Modern eco house in Jhamsikhel": "scanStyle",
   "Newari brick house in Kirtipur": "photoWalkthrough",
+  "Modern Nepali house in Dhapakhel": "photoWalkthroughPlan",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -331,6 +334,32 @@ const LISTINGS = [
       "beams and a carved lattice screen, a dining room and a fitted kitchen opening onto the back " +
       "courtyard. Upstairs: a timber staircase with a bright landing and the bedroom hall. " +
       "Rooftop terrace with a water tank and a solar water heater. Sample listing for testing.",
+  },
+  {
+    seller: "sita",
+    type: SALE,
+    district: "Lalitpur",
+    title: "Modern Nepali house in Dhapakhel",
+    address: "Dhapakhel, Lalitpur",
+    // A map point in Dhapakhel (an area, not a house) so "What's nearby" has places
+    lat: 27.6468,
+    lng: 85.3232,
+    price: 65000000,
+    bedrooms: 6,
+    bathrooms: 5,
+    areaSqft: 3840,
+    floors: 3,
+    // A demo home shown as a photo walkthrough with a floor plan (see TOUR_BY_KIND), not scanned by
+    // our team: no scan request, so it never gets the "verified tour" badge.
+    scan: null,
+    description:
+      "Three-storey modern Nepali house on a 40 x 60 ft walled plot: a brick plinth with cream " +
+      "plastered upper floors, carved timber windows with lattice panels, tiled eaves and a " +
+      "pagoda-style stair cover on the rooftop terrace. Ground floor: a foyer with a carved door " +
+      "and timber ceiling beams, a living room, a dining room, a family room opening onto the " +
+      "back garden, a teak and granite kitchen, a puja room, a guest bedroom and a bathroom, all " +
+      "on marble floors. Upstairs: five more bedrooms, a lounge and a study. Front yard and a " +
+      "walled kitchen garden. Sample listing for testing.",
   },
 ];
 
