@@ -198,8 +198,9 @@ Blender with Cycles); the listing page then shows it under "Video walkthrough". 
 A listing can have a **photo walkthrough** instead of a 3D model: still photos of the home, linked
 room to room, with a 3D depth effect. Its `tour_url` points to a `tour.json` (any URL ending in
 `.json`), and the Tour screen opens the photo viewer (`PhotoTourScreen.jsx`, `photoTour.js`)
-instead of the 3D viewer. The sample is `client/public/tours/newari-brick-house/` (Newari brick
-house in Kirtipur in the seed data; 26 stops, about 8 MB).
+instead of the 3D viewer. The samples are `client/public/tours/newari-brick-house/` (Newari brick
+house in Kirtipur in the seed data; 26 stops, about 8 MB) and `client/public/tours/modern-nepali-house/`
+(Modern Nepali house in Dhapakhel; 54 stops with a floor plan, about 18 MB).
 
 How it looks: each stop's photo fills the screen and is drawn on a finely divided plane pushed
 toward the camera by a **depth map** of the photo (white = near). When the mouse moves, the
@@ -233,12 +234,18 @@ pictures for the info cards and `tour.json`:
 ```
 
 `u`, `v` place a circle or an info point on the photo (0..1 from its top-left corner); `edge` puts a
-link at the side of the screen instead. The stops' order in `views` is the order of Back / Next, and
+link at the side of the screen instead.
+
+**Floor plan (optional).** Add `"map": { "image": "plan.svg", "width": 40, "height": 66, "label":
+"Ground floor" }` to the tour and `"at": [x, y]` to each stop (in the plan's own units, from its
+top-left corner), and a small plan with a dot for every place the photos were taken appears at the
+top right (`PhotoMap.jsx`): gold where you are, click a dot to walk there. Stops taken from the same
+place share a dot. The plan is drawn for a dark panel (white lines on a transparent background). The stops' order in `views` is the order of Back / Next, and
 stops of the same room should be next to each other (the strip groups them).
 
 **Making one.** Depth maps come from Depth Anything V2 Small (Apache-2.0, run once offline with
 OpenCV; it is not shipped). The near edges of each depth map are widened a few pixels and softened,
 so the sway never smears a near object's outline. Give the photos one look (the same white balance,
 brightness and fine grain, as if one photographer shot them all) and leave out pictures that don't
-match the rest of the house. The sample's photos were supplied by the project owner for this demo;
-it is not a real property, and the scripts that made it are outside the repo.
+match the rest of the house. The samples' photos were supplied by the project owner for this demo;
+they are not real properties, and the scripts that made them are outside the repo.

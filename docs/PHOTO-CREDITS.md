@@ -16,6 +16,7 @@ demo house made in Blender for this project, whose scan-style tour is
 The photos of **Newari brick house in Kirtipur** aren't listed either: they are stops of its photo
 walkthrough (`client/public/tours/newari-brick-house/`), from pictures supplied by the project
 owner for this demo. It is not a real property.
+The same goes for **Modern Nepali house in Dhapakhel** (`client/public/tours/modern-nepali-house/`).
 
 ## 3BHK house in Budhanilkantha
 

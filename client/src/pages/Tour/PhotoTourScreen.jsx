@@ -1,5 +1,6 @@
 // The Tour screen for a photo walkthrough (photoTour.js): the photo fills the screen, with the
-// room you are in, Back / Next through the tour, a strip of every stop and the info card.
+// room you are in, Back / Next through the tour, a strip of every stop, the info card and, when the
+// tour has a floor plan, a small map of where each photo was taken (PhotoMap).
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LISTING_STATUS } from "@realestate/shared";
@@ -8,6 +9,7 @@ import Icon from "../../components/Icon.jsx";
 import ShareButton from "../../components/ShareButton.jsx";
 import { formatPrice } from "../../utils/formatPrice.js";
 import { shareLink, shareText } from "../../utils/shareLink.js";
+import PhotoMap from "./PhotoMap.jsx";
 import { PhotoTour } from "./photoTour.js";
 
 export default function PhotoTourScreen({ listing, url, backTo }) {
@@ -154,6 +156,11 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
             </span>
           </p>
         </div>
+      )}
+
+      {/* Floor plan with where you are */}
+      {tour?.map && state === "ready" && (
+        <PhotoMap tour={tour} base={base} current={here?.id} onGo={go} />
       )}
 
       {/* First-time help */}

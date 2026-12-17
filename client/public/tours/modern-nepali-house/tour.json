@@ -1,0 +1,1573 @@
+{
+  "title": "Modern Nepali house",
+  "start": "x_gate",
+  "rooms": [
+    "Outside",
+    "Foyer",
+    "Living room",
+    "Dining",
+    "Stairs",
+    "Puja room",
+    "Bathroom",
+    "Guest bedroom",
+    "Kitchen",
+    "Family room",
+    "Garden",
+    "Around the house"
+  ],
+  "map": {
+    "image": "plan.svg",
+    "width": 40,
+    "height": 66,
+    "label": "Ground floor"
+  },
+  "views": [
+    {
+      "id": "x_gate",
+      "name": "At the gate",
+      "room": "Outside",
+      "image": "x_gate.jpg",
+      "depth": "x_gate_d.png",
+      "thumb": "x_gate_t.jpg",
+      "links": [
+        {
+          "to": "x_door",
+          "u": 0.5,
+          "v": 0.66,
+          "label": "Front door"
+        },
+        {
+          "to": "x_cfl",
+          "edge": "left",
+          "label": "Walk around"
+        },
+        {
+          "to": "x_cfr",
+          "edge": "right",
+          "label": "Walk around"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.08,
+          "v": 0.62,
+          "title": "Exposed brick",
+          "text": "Fired clay brick, left bare on the plinth outside and on feature walls inside.",
+          "image": "detail-brick.jpg"
+        }
+      ],
+      "at": [20, 63.5]
+    },
+    {
+      "id": "x_front",
+      "name": "The front",
+      "room": "Outside",
+      "image": "x_front.jpg",
+      "depth": "x_front_d.png",
+      "thumb": "x_front_t.jpg",
+      "links": [
+        {
+          "to": "x_door",
+          "u": 0.5,
+          "v": 0.76,
+          "label": "Front door"
+        },
+        {
+          "to": "x_cfl",
+          "edge": "left",
+          "label": "Walk around"
+        },
+        {
+          "to": "x_cfr",
+          "edge": "right",
+          "label": "Walk around"
+        }
+      ],
+      "info": [],
+      "at": [20, 59.5]
+    },
+    {
+      "id": "x_door",
+      "name": "Front door",
+      "room": "Outside",
+      "image": "x_door.jpg",
+      "depth": "x_door_d.png",
+      "thumb": "x_door_t.jpg",
+      "links": [
+        {
+          "to": "foyer1",
+          "u": 0.5,
+          "v": 0.55,
+          "label": "Go inside"
+        },
+        {
+          "to": "x_gate",
+          "edge": "left",
+          "label": "Back to the gate"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.33,
+          "v": 0.38,
+          "title": "Carved woodwork",
+          "text": "Hand-carved sal wood door frames, arches and pillars in the Newari tradition.",
+          "image": "detail-woodwork.jpg"
+        }
+      ],
+      "at": [20, 55]
+    },
+    {
+      "id": "foyer1",
+      "name": "Coming in",
+      "room": "Foyer",
+      "image": "foyer1.jpg",
+      "depth": "foyer1_d.png",
+      "thumb": "foyer1_t.jpg",
+      "links": [
+        {
+          "to": "foyer4",
+          "u": 0.15,
+          "v": 0.58,
+          "label": "Living room"
+        },
+        {
+          "to": "t_foyer_dining",
+          "u": 0.52,
+          "v": 0.55,
+          "label": "Dining"
+        },
+        {
+          "to": "foyer4",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "foyer3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.62,
+          "v": 0.86,
+          "title": "Marble floors",
+          "text": "Polished beige marble through the ground floor living spaces.",
+          "image": "detail-floor.jpg"
+        }
+      ],
+      "at": [20, 50.5]
+    },
+    {
+      "id": "foyer4",
+      "name": "Into the living room",
+      "room": "Foyer",
+      "image": "foyer4.jpg",
+      "depth": "foyer4_d.png",
+      "thumb": "foyer4_t.jpg",
+      "links": [
+        {
+          "to": "living1",
+          "u": 0.5,
+          "v": 0.66,
+          "label": "Living room"
+        },
+        {
+          "to": "foyer2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "foyer1",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.33,
+          "v": 0.3,
+          "title": "Carved woodwork",
+          "text": "Hand-carved sal wood door frames, arches and pillars in the Newari tradition.",
+          "image": "detail-woodwork.jpg"
+        }
+      ],
+      "at": [20, 45]
+    },
+    {
+      "id": "living1",
+      "name": "Sofa corner",
+      "room": "Living room",
+      "image": "living1.jpg",
+      "depth": "living1_d.png",
+      "thumb": "living1_t.jpg",
+      "links": [
+        {
+          "to": "foyer3",
+          "u": 0.93,
+          "v": 0.56,
+          "label": "Foyer"
+        },
+        {
+          "to": "living4",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "living2",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [10, 45]
+    },
+    {
+      "id": "living2",
+      "name": "TV wall",
+      "room": "Living room",
+      "image": "living2.jpg",
+      "depth": "living2_d.png",
+      "thumb": "living2_t.jpg",
+      "links": [
+        {
+          "to": "foyer3",
+          "u": 0.86,
+          "v": 0.6,
+          "label": "Foyer"
+        },
+        {
+          "to": "living1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "living3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.25,
+          "v": 0.38,
+          "title": "Exposed brick",
+          "text": "Fired clay brick, left bare on the plinth outside and on feature walls inside.",
+          "image": "detail-brick.jpg"
+        }
+      ],
+      "at": [10, 45]
+    },
+    {
+      "id": "living3",
+      "name": "Front window",
+      "room": "Living room",
+      "image": "living3.jpg",
+      "depth": "living3_d.png",
+      "thumb": "living3_t.jpg",
+      "links": [
+        {
+          "to": "living5",
+          "u": 0.5,
+          "v": 0.82,
+          "label": "Closer"
+        },
+        {
+          "to": "living2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "living4",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.56,
+          "title": "Lattice windows",
+          "text": "Carved wooden lattice (ankhi jhyal) panels under the windows let in air and light.",
+          "image": "detail-lattice.jpg"
+        }
+      ],
+      "at": [10, 45]
+    },
+    {
+      "id": "living4",
+      "name": "Side window",
+      "room": "Living room",
+      "image": "living4.jpg",
+      "depth": "living4_d.png",
+      "thumb": "living4_t.jpg",
+      "links": [
+        {
+          "to": "living3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "living1",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.74,
+          "v": 0.47,
+          "title": "Thangka painting",
+          "text": "A framed Buddhist thangka on the living room wall.",
+          "image": "detail-thangka.jpg"
+        }
+      ],
+      "at": [10, 45]
+    },
+    {
+      "id": "living5",
+      "name": "The sofa",
+      "room": "Living room",
+      "image": "living5.jpg",
+      "depth": "living5_d.png",
+      "thumb": "living5_t.jpg",
+      "links": [
+        {
+          "to": "living3",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [10, 45]
+    },
+    {
+      "id": "foyer2",
+      "name": "Back to the door",
+      "room": "Foyer",
+      "image": "foyer2.jpg",
+      "depth": "foyer2_d.png",
+      "thumb": "foyer2_t.jpg",
+      "links": [
+        {
+          "to": "x_door",
+          "u": 0.5,
+          "v": 0.55,
+          "label": "Outside"
+        },
+        {
+          "to": "living2",
+          "u": 0.85,
+          "v": 0.6,
+          "label": "Living room"
+        },
+        {
+          "to": "foyer3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "foyer4",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [20, 45]
+    },
+    {
+      "id": "foyer3",
+      "name": "Sideboard wall",
+      "room": "Foyer",
+      "image": "foyer3.jpg",
+      "depth": "foyer3_d.png",
+      "thumb": "foyer3_t.jpg",
+      "links": [
+        {
+          "to": "foyer2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "t_foyer_dining",
+          "edge": "right",
+          "label": "Dining"
+        }
+      ],
+      "info": [],
+      "at": [20, 45]
+    },
+    {
+      "id": "foyer5",
+      "name": "The ceiling",
+      "room": "Foyer",
+      "image": "foyer5.jpg",
+      "depth": "foyer5_d.png",
+      "thumb": "foyer5_t.jpg",
+      "links": [
+        {
+          "to": "foyer2",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.45,
+          "title": "Timber ceiling beams",
+          "text": "Dark timber beams with hidden warm lighting around a recessed ceiling.",
+          "image": "detail-ceiling.jpg"
+        }
+      ],
+      "at": [20, 45]
+    },
+    {
+      "id": "t_foyer_dining",
+      "name": "Towards the dining room",
+      "room": "Dining",
+      "image": "t_foyer_dining.jpg",
+      "depth": "t_foyer_dining_d.png",
+      "thumb": "t_foyer_dining_t.jpg",
+      "links": [
+        {
+          "to": "dining1",
+          "u": 0.56,
+          "v": 0.7,
+          "label": "Dining"
+        },
+        {
+          "to": "stair1",
+          "u": 0.37,
+          "v": 0.62,
+          "label": "Stairs"
+        },
+        {
+          "to": "t_dining_kitchen",
+          "u": 0.88,
+          "v": 0.64,
+          "label": "Kitchen"
+        },
+        {
+          "to": "foyer2",
+          "edge": "left",
+          "label": "Back to the foyer"
+        }
+      ],
+      "info": [],
+      "at": [20, 45]
+    },
+    {
+      "id": "dining1",
+      "name": "Dining table",
+      "room": "Dining",
+      "image": "dining1.jpg",
+      "depth": "dining1_d.png",
+      "thumb": "dining1_t.jpg",
+      "links": [
+        {
+          "to": "t_dining_family",
+          "u": 0.5,
+          "v": 0.45,
+          "label": "Family room"
+        },
+        {
+          "to": "puja1",
+          "u": 0.74,
+          "v": 0.55,
+          "label": "Puja room"
+        },
+        {
+          "to": "bath1",
+          "u": 0.88,
+          "v": 0.6,
+          "label": "Bathroom"
+        },
+        {
+          "to": "stair1",
+          "u": 0.16,
+          "v": 0.55,
+          "label": "Stairs"
+        },
+        {
+          "to": "dining4",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "dining2",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [19.5, 33]
+    },
+    {
+      "id": "dining2",
+      "name": "Towards the front",
+      "room": "Dining",
+      "image": "dining2.jpg",
+      "depth": "dining2_d.png",
+      "thumb": "dining2_t.jpg",
+      "links": [
+        {
+          "to": "puja1",
+          "u": 0.33,
+          "v": 0.48,
+          "label": "Puja room"
+        },
+        {
+          "to": "foyer2",
+          "u": 0.53,
+          "v": 0.55,
+          "label": "Foyer"
+        },
+        {
+          "to": "stair2",
+          "u": 0.82,
+          "v": 0.55,
+          "label": "Stairs"
+        },
+        {
+          "to": "dining1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "dining3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [19.5, 33]
+    },
+    {
+      "id": "dining3",
+      "name": "Sideboard wall",
+      "room": "Dining",
+      "image": "dining3.jpg",
+      "depth": "dining3_d.png",
+      "thumb": "dining3_t.jpg",
+      "links": [
+        {
+          "to": "puja1",
+          "u": 0.18,
+          "v": 0.45,
+          "label": "Puja room"
+        },
+        {
+          "to": "bath1",
+          "u": 0.78,
+          "v": 0.52,
+          "label": "Bathroom"
+        },
+        {
+          "to": "dining2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "dining4",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.33,
+          "title": "Mithila painting",
+          "text": "A framed Mithila painting above the carved sideboard.",
+          "image": "detail-mithila.jpg"
+        }
+      ],
+      "at": [19.5, 33]
+    },
+    {
+      "id": "dining4",
+      "name": "Stair side",
+      "room": "Dining",
+      "image": "dining4.jpg",
+      "depth": "dining4_d.png",
+      "thumb": "dining4_t.jpg",
+      "links": [
+        {
+          "to": "stair1",
+          "u": 0.42,
+          "v": 0.56,
+          "label": "Stairs"
+        },
+        {
+          "to": "guest1",
+          "u": 0.84,
+          "v": 0.58,
+          "label": "Guest bedroom"
+        },
+        {
+          "to": "dining3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "dining1",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [19.5, 33]
+    },
+    {
+      "id": "dining5",
+      "name": "The table",
+      "room": "Dining",
+      "image": "dining5.jpg",
+      "depth": "dining5_d.png",
+      "thumb": "dining5_t.jpg",
+      "links": [
+        {
+          "to": "dining1",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [19.5, 33]
+    },
+    {
+      "id": "stair1",
+      "name": "Foot of the stairs",
+      "room": "Stairs",
+      "image": "stair1.jpg",
+      "depth": "stair1_d.png",
+      "thumb": "stair1_t.jpg",
+      "links": [
+        {
+          "to": "stair3",
+          "u": 0.48,
+          "v": 0.52,
+          "label": "Landing"
+        },
+        {
+          "to": "t_foyer_dining",
+          "edge": "left",
+          "label": "Back"
+        },
+        {
+          "to": "dining4",
+          "edge": "right",
+          "label": "Dining"
+        }
+      ],
+      "info": [],
+      "at": [8.5, 32]
+    },
+    {
+      "id": "stair2",
+      "name": "Up the stairs",
+      "room": "Stairs",
+      "image": "stair2.jpg",
+      "depth": "stair2_d.png",
+      "thumb": "stair2_t.jpg",
+      "links": [
+        {
+          "to": "stair3",
+          "u": 0.6,
+          "v": 0.55,
+          "label": "Landing"
+        },
+        {
+          "to": "stair1",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [8.5, 32]
+    },
+    {
+      "id": "stair3",
+      "name": "Landing",
+      "room": "Stairs",
+      "image": "stair3.jpg",
+      "depth": "stair3_d.png",
+      "thumb": "stair3_t.jpg",
+      "links": [
+        {
+          "to": "dining1",
+          "u": 0.66,
+          "v": 0.76,
+          "label": "Dining"
+        },
+        {
+          "to": "stair2",
+          "edge": "left",
+          "label": "Back"
+        },
+        {
+          "to": "dining5",
+          "edge": "right",
+          "label": "Dining table"
+        }
+      ],
+      "info": [],
+      "at": [8.5, 32]
+    },
+    {
+      "id": "puja1",
+      "name": "The shrine",
+      "room": "Puja room",
+      "image": "puja1.jpg",
+      "depth": "puja1_d.png",
+      "thumb": "puja1_t.jpg",
+      "links": [
+        {
+          "to": "puja2",
+          "u": 0.5,
+          "v": 0.62,
+          "label": "Closer"
+        },
+        {
+          "to": "dining3",
+          "edge": "left",
+          "label": "Back to the dining room"
+        }
+      ],
+      "info": [],
+      "at": [31, 35]
+    },
+    {
+      "id": "puja2",
+      "name": "The idols",
+      "room": "Puja room",
+      "image": "puja2.jpg",
+      "depth": "puja2_d.png",
+      "thumb": "puja2_t.jpg",
+      "links": [
+        {
+          "to": "puja3",
+          "edge": "left",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.4,
+          "title": "Carved shrine",
+          "text": "The puja room has a carved wooden shrine with brass lamps and bells.",
+          "image": "detail-shrine.jpg"
+        }
+      ],
+      "at": [31, 35]
+    },
+    {
+      "id": "puja3",
+      "name": "Looking out",
+      "room": "Puja room",
+      "image": "puja3.jpg",
+      "depth": "puja3_d.png",
+      "thumb": "puja3_t.jpg",
+      "links": [
+        {
+          "to": "dining2",
+          "u": 0.68,
+          "v": 0.6,
+          "label": "Dining"
+        },
+        {
+          "to": "puja1",
+          "edge": "left",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [31, 35]
+    },
+    {
+      "id": "bath1",
+      "name": "Basin and shower",
+      "room": "Bathroom",
+      "image": "bath1.jpg",
+      "depth": "bath1_d.png",
+      "thumb": "bath1_t.jpg",
+      "links": [
+        {
+          "to": "dining3",
+          "u": 0.93,
+          "v": 0.62,
+          "label": "Dining"
+        },
+        {
+          "to": "bath2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "bath3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [31, 29]
+    },
+    {
+      "id": "bath2",
+      "name": "The basin",
+      "room": "Bathroom",
+      "image": "bath2.jpg",
+      "depth": "bath2_d.png",
+      "thumb": "bath2_t.jpg",
+      "links": [
+        {
+          "to": "bath3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "bath1",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.62,
+          "v": 0.45,
+          "title": "Exposed brick",
+          "text": "Fired clay brick, left bare on the plinth outside and on feature walls inside.",
+          "image": "detail-brick.jpg"
+        }
+      ],
+      "at": [31, 29]
+    },
+    {
+      "id": "bath3",
+      "name": "The shower",
+      "room": "Bathroom",
+      "image": "bath3.jpg",
+      "depth": "bath3_d.png",
+      "thumb": "bath3_t.jpg",
+      "links": [
+        {
+          "to": "bath1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "bath2",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [31, 29]
+    },
+    {
+      "id": "guest1",
+      "name": "From the door",
+      "room": "Guest bedroom",
+      "image": "guest1.jpg",
+      "depth": "guest1_d.png",
+      "thumb": "guest1_t.jpg",
+      "links": [
+        {
+          "to": "guest4",
+          "u": 0.3,
+          "v": 0.45,
+          "label": "Desk"
+        },
+        {
+          "to": "guest2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "guest3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [30, 45]
+    },
+    {
+      "id": "guest2",
+      "name": "Wardrobe wall",
+      "room": "Guest bedroom",
+      "image": "guest2.jpg",
+      "depth": "guest2_d.png",
+      "thumb": "guest2_t.jpg",
+      "links": [
+        {
+          "to": "dining4",
+          "u": 0.2,
+          "v": 0.52,
+          "label": "Out to the dining room"
+        },
+        {
+          "to": "guest1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "guest3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [30, 45]
+    },
+    {
+      "id": "guest3",
+      "name": "The bed",
+      "room": "Guest bedroom",
+      "image": "guest3.jpg",
+      "depth": "guest3_d.png",
+      "thumb": "guest3_t.jpg",
+      "links": [
+        {
+          "to": "guest5",
+          "u": 0.5,
+          "v": 0.66,
+          "label": "Closer"
+        },
+        {
+          "to": "guest4",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "guest2",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [30, 45]
+    },
+    {
+      "id": "guest4",
+      "name": "Writing desk",
+      "room": "Guest bedroom",
+      "image": "guest4.jpg",
+      "depth": "guest4_d.png",
+      "thumb": "guest4_t.jpg",
+      "links": [
+        {
+          "to": "guest1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "guest3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.62,
+          "title": "Lattice windows",
+          "text": "Carved wooden lattice (ankhi jhyal) panels under the windows let in air and light.",
+          "image": "detail-lattice.jpg"
+        }
+      ],
+      "at": [30, 45]
+    },
+    {
+      "id": "guest5",
+      "name": "Carved headboard",
+      "room": "Guest bedroom",
+      "image": "guest5.jpg",
+      "depth": "guest5_d.png",
+      "thumb": "guest5_t.jpg",
+      "links": [
+        {
+          "to": "guest3",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [30, 45]
+    },
+    {
+      "id": "t_dining_kitchen",
+      "name": "Towards the kitchen",
+      "room": "Kitchen",
+      "image": "t_dining_kitchen.jpg",
+      "depth": "t_dining_kitchen_d.png",
+      "thumb": "t_dining_kitchen_t.jpg",
+      "links": [
+        {
+          "to": "kitchen1",
+          "u": 0.6,
+          "v": 0.55,
+          "label": "Kitchen"
+        },
+        {
+          "to": "dining1",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [23, 27]
+    },
+    {
+      "id": "kitchen1",
+      "name": "The kitchen",
+      "room": "Kitchen",
+      "image": "kitchen1.jpg",
+      "depth": "kitchen1_d.png",
+      "thumb": "kitchen1_t.jpg",
+      "links": [
+        {
+          "to": "kitchen5",
+          "u": 0.82,
+          "v": 0.7,
+          "label": "Worktop"
+        },
+        {
+          "to": "kitchen2",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "kitchen4",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.55,
+          "v": 0.76,
+          "title": "Granite and teak",
+          "text": "Black granite worktops on teak cabinets, with a cream tiled backsplash.",
+          "image": "detail-kitchen.jpg"
+        }
+      ],
+      "at": [28, 19]
+    },
+    {
+      "id": "kitchen2",
+      "name": "Looking out",
+      "room": "Kitchen",
+      "image": "kitchen2.jpg",
+      "depth": "kitchen2_d.png",
+      "thumb": "kitchen2_t.jpg",
+      "links": [
+        {
+          "to": "dining1",
+          "u": 0.55,
+          "v": 0.62,
+          "label": "Dining"
+        },
+        {
+          "to": "kitchen3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "kitchen1",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [28, 19]
+    },
+    {
+      "id": "kitchen3",
+      "name": "Sink wall",
+      "room": "Kitchen",
+      "image": "kitchen3.jpg",
+      "depth": "kitchen3_d.png",
+      "thumb": "kitchen3_t.jpg",
+      "links": [
+        {
+          "to": "kitchen1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "kitchen4",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.5,
+          "v": 0.4,
+          "title": "Lattice windows",
+          "text": "Carved wooden lattice (ankhi jhyal) panels under the windows let in air and light.",
+          "image": "detail-lattice.jpg"
+        }
+      ],
+      "at": [28, 19]
+    },
+    {
+      "id": "kitchen4",
+      "name": "Hob wall",
+      "room": "Kitchen",
+      "image": "kitchen4.jpg",
+      "depth": "kitchen4_d.png",
+      "thumb": "kitchen4_t.jpg",
+      "links": [
+        {
+          "to": "kitchen3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "kitchen2",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [28, 19]
+    },
+    {
+      "id": "kitchen5",
+      "name": "Worktop",
+      "room": "Kitchen",
+      "image": "kitchen5.jpg",
+      "depth": "kitchen5_d.png",
+      "thumb": "kitchen5_t.jpg",
+      "links": [
+        {
+          "to": "kitchen1",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [28, 19]
+    },
+    {
+      "id": "t_dining_family",
+      "name": "Towards the family room",
+      "room": "Family room",
+      "image": "t_dining_family.jpg",
+      "depth": "t_dining_family_d.png",
+      "thumb": "t_dining_family_t.jpg",
+      "links": [
+        {
+          "to": "family3",
+          "u": 0.33,
+          "v": 0.52,
+          "label": "Family room"
+        },
+        {
+          "to": "t_backdoor",
+          "u": 0.65,
+          "v": 0.55,
+          "label": "Back door"
+        },
+        {
+          "to": "dining1",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [16, 27.5]
+    },
+    {
+      "id": "family1",
+      "name": "Towards the dining room",
+      "room": "Family room",
+      "image": "family1.jpg",
+      "depth": "family1_d.png",
+      "thumb": "family1_t.jpg",
+      "links": [
+        {
+          "to": "dining1",
+          "u": 0.7,
+          "v": 0.6,
+          "label": "Dining"
+        },
+        {
+          "to": "family5",
+          "u": 0.22,
+          "v": 0.52,
+          "label": "Bookshelf"
+        },
+        {
+          "to": "family4",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "family3",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [12, 19]
+    },
+    {
+      "id": "family3",
+      "name": "Garden door",
+      "room": "Family room",
+      "image": "family3.jpg",
+      "depth": "family3_d.png",
+      "thumb": "family3_t.jpg",
+      "links": [
+        {
+          "to": "t_backdoor",
+          "u": 0.73,
+          "v": 0.6,
+          "label": "Back door"
+        },
+        {
+          "to": "family1",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "family4",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [12, 19]
+    },
+    {
+      "id": "family4",
+      "name": "Floor seating",
+      "room": "Family room",
+      "image": "family4.jpg",
+      "depth": "family4_d.png",
+      "thumb": "family4_t.jpg",
+      "links": [
+        {
+          "to": "family5",
+          "u": 0.16,
+          "v": 0.55,
+          "label": "Bookshelf"
+        },
+        {
+          "to": "family3",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "family6",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.48,
+          "v": 0.55,
+          "title": "Lattice windows",
+          "text": "Carved wooden lattice (ankhi jhyal) panels under the windows let in air and light.",
+          "image": "detail-lattice.jpg"
+        }
+      ],
+      "at": [12, 19]
+    },
+    {
+      "id": "family5",
+      "name": "Bookshelf",
+      "room": "Family room",
+      "image": "family5.jpg",
+      "depth": "family5_d.png",
+      "thumb": "family5_t.jpg",
+      "links": [
+        {
+          "to": "family4",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [],
+      "at": [12, 19]
+    },
+    {
+      "id": "family6",
+      "name": "The whole room",
+      "room": "Family room",
+      "image": "family6.jpg",
+      "depth": "family6_d.png",
+      "thumb": "family6_t.jpg",
+      "links": [
+        {
+          "to": "t_backdoor",
+          "u": 0.93,
+          "v": 0.62,
+          "label": "Back door"
+        },
+        {
+          "to": "family4",
+          "edge": "left",
+          "label": "Turn"
+        },
+        {
+          "to": "family1",
+          "edge": "right",
+          "label": "Turn"
+        }
+      ],
+      "info": [],
+      "at": [12, 19]
+    },
+    {
+      "id": "t_backdoor",
+      "name": "Back door",
+      "room": "Garden",
+      "image": "t_backdoor.jpg",
+      "depth": "t_backdoor_d.png",
+      "thumb": "t_backdoor_t.jpg",
+      "links": [
+        {
+          "to": "x_rear",
+          "u": 0.55,
+          "v": 0.72,
+          "label": "Into the garden"
+        },
+        {
+          "to": "family3",
+          "edge": "left",
+          "label": "Back inside"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.7,
+          "v": 0.82,
+          "title": "Kitchen garden",
+          "text": "A walled back garden with brick paths, vegetable beds and a stone water spout.",
+          "image": "detail-garden.jpg"
+        }
+      ],
+      "at": [10, 14]
+    },
+    {
+      "id": "x_rear",
+      "name": "Back garden",
+      "room": "Garden",
+      "image": "x_rear.jpg",
+      "depth": "x_rear_d.png",
+      "thumb": "x_rear_t.jpg",
+      "links": [
+        {
+          "to": "t_backdoor",
+          "u": 0.5,
+          "v": 0.82,
+          "label": "Back door"
+        },
+        {
+          "to": "x_sr",
+          "edge": "left",
+          "label": "Walk around"
+        },
+        {
+          "to": "x_sl",
+          "edge": "right",
+          "label": "Walk around"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.45,
+          "v": 0.95,
+          "title": "Kitchen garden",
+          "text": "A walled back garden with brick paths, vegetable beds and a stone water spout.",
+          "image": "detail-garden.jpg"
+        }
+      ],
+      "at": [20, 5]
+    },
+    {
+      "id": "x_sl",
+      "name": "Left side",
+      "room": "Around the house",
+      "image": "x_sl.jpg",
+      "depth": "x_sl_d.png",
+      "thumb": "x_sl_t.jpg",
+      "links": [
+        {
+          "to": "x_rear",
+          "edge": "left",
+          "label": "Back garden"
+        },
+        {
+          "to": "x_cfl",
+          "edge": "right",
+          "label": "Front"
+        }
+      ],
+      "info": [],
+      "at": [1.8, 32]
+    },
+    {
+      "id": "x_cfl",
+      "name": "Front-left corner",
+      "room": "Around the house",
+      "image": "x_cfl.jpg",
+      "depth": "x_cfl_d.png",
+      "thumb": "x_cfl_t.jpg",
+      "links": [
+        {
+          "to": "x_door",
+          "u": 0.58,
+          "v": 0.8,
+          "label": "Front door"
+        },
+        {
+          "to": "x_drone",
+          "u": 0.5,
+          "v": 0.12,
+          "label": "View from above"
+        },
+        {
+          "to": "x_sl",
+          "edge": "left",
+          "label": "Left side"
+        },
+        {
+          "to": "x_gate",
+          "edge": "right",
+          "label": "Front"
+        }
+      ],
+      "info": [],
+      "at": [4, 61]
+    },
+    {
+      "id": "x_drone",
+      "name": "From above",
+      "room": "Around the house",
+      "image": "x_drone.jpg",
+      "depth": "x_drone_d.png",
+      "thumb": "x_drone_t.jpg",
+      "links": [
+        {
+          "to": "x_roof",
+          "u": 0.5,
+          "v": 0.3,
+          "label": "Rooftop terrace"
+        },
+        {
+          "to": "x_cfl",
+          "edge": "left",
+          "label": "Back down"
+        }
+      ],
+      "info": [],
+      "at": [2.5, 65]
+    },
+    {
+      "id": "x_cfr",
+      "name": "Front-right corner",
+      "room": "Around the house",
+      "image": "x_cfr.jpg",
+      "depth": "x_cfr_d.png",
+      "thumb": "x_cfr_t.jpg",
+      "links": [
+        {
+          "to": "x_door",
+          "u": 0.42,
+          "v": 0.8,
+          "label": "Front door"
+        },
+        {
+          "to": "x_gate",
+          "edge": "left",
+          "label": "Front"
+        },
+        {
+          "to": "x_sr",
+          "edge": "right",
+          "label": "Right side"
+        }
+      ],
+      "info": [],
+      "at": [36, 61]
+    },
+    {
+      "id": "x_sr",
+      "name": "Right side",
+      "room": "Around the house",
+      "image": "x_sr.jpg",
+      "depth": "x_sr_d.png",
+      "thumb": "x_sr_t.jpg",
+      "links": [
+        {
+          "to": "x_cfr",
+          "edge": "left",
+          "label": "Front"
+        },
+        {
+          "to": "x_rear",
+          "edge": "right",
+          "label": "Back garden"
+        }
+      ],
+      "info": [],
+      "at": [38.2, 32]
+    },
+    {
+      "id": "x_dusk",
+      "name": "At dusk",
+      "room": "Around the house",
+      "image": "x_dusk.jpg",
+      "depth": "x_dusk_d.png",
+      "thumb": "x_dusk_t.jpg",
+      "links": [
+        {
+          "to": "x_door",
+          "u": 0.5,
+          "v": 0.8,
+          "label": "Front door"
+        },
+        {
+          "to": "x_gate",
+          "edge": "left",
+          "label": "Daytime"
+        }
+      ],
+      "info": [],
+      "at": [20, 59.5]
+    },
+    {
+      "id": "x_roof",
+      "name": "Rooftop terrace",
+      "room": "Around the house",
+      "image": "x_roof.jpg",
+      "depth": "x_roof_d.png",
+      "thumb": "x_roof_t.jpg",
+      "links": [
+        {
+          "to": "x_drone",
+          "edge": "left",
+          "label": "Back"
+        }
+      ],
+      "info": [
+        {
+          "u": 0.25,
+          "v": 0.45,
+          "title": "Stair cover",
+          "text": "A pagoda-style stair cover with clay tiles and a brass finial on the rooftop terrace.",
+          "image": "detail-roof.jpg"
+        }
+      ]
+    }
+  ]
+}
