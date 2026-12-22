@@ -70,7 +70,7 @@ const SPAWNS = [
 ];
 
 // Material names that are never solid (glass, water and the like). Any transparent material is
-// skipped too.
+// skipped too, and any material whose name ends in "_leaf" (plants).
 const NOT_SOLID = new Set([
   "glass",
   "glass_dark",
@@ -101,7 +101,9 @@ const MOVE_KEYS = {
 
 function isSolid(mesh) {
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-  return materials.every((m) => m && !m.transparent && !NOT_SOLID.has(m.name));
+  return materials.every(
+    (m) => m && !m.transparent && !NOT_SOLID.has(m.name) && !/_leaf(\.\d+)?$/.test(m.name),
+  );
 }
 
 // The shortest turn from one angle to another, in radians (-PI..PI)

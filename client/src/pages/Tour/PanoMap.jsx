@@ -1,7 +1,7 @@
 // Small map of the 360° walkthrough: the spots of the floor you are on, seen from above (the
 // street at the bottom). The gold dot is where you are; click another dot to go there.
 // map: from panoramaTour.js ({ floors, plans, spots: [{ name, room, x, z, floor }], links }). A floor
-// with a plan shows it behind the dots.
+// with a plan shows it behind the dots (faintly, unless the plan says how strongly: opacity).
 const PAD_M = 1;
 
 function floorName(floor, floors) {
@@ -42,7 +42,7 @@ export default function PanoMap({ map, floor, current, onGo }) {
             y={plan.z0}
             width={plan.x1 - plan.x0}
             height={plan.z1 - plan.z0}
-            opacity={0.3}
+            opacity={plan.opacity ?? 0.3}
             preserveAspectRatio="none"
           />
         )}

@@ -8,6 +8,7 @@ const SAMPLE_TOUR_EXTRAS = {
     video: "/tours/aawas-scan-style-house-walkthrough.mp4",
     videoPoster: "/tours/aawas-scan-style-house-walkthrough.jpg",
   },
+  "/tours/aawas-eco-villa.glb": { detailed: "/tours/aawas-eco-villa-hd.glb" },
 };
 
 export function sampleTourExtras(tourUrl) {

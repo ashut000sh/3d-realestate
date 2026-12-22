@@ -227,7 +227,7 @@ export default function Tour() {
   function toggleWalk() {
     const viewer = viewerRef.current;
     if (!viewer) return;
-    if (inPano) viewer.exitPanoTour();
+    if (inPano) viewer.exitPanoTour({ fly: false });
     if (guide) {
       viewer.stopGuide(); // during the walk-through: walk on your own from here
       return;
@@ -245,7 +245,7 @@ export default function Tour() {
   function toggleGuide() {
     const viewer = viewerRef.current;
     if (!viewer || !routeStops) return;
-    if (inPano) viewer.exitPanoTour();
+    if (inPano) viewer.exitPanoTour({ fly: false });
     if (guide) {
       viewer.stopGuide();
       return;
@@ -375,13 +375,13 @@ export default function Tour() {
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-3 sm:p-5">
           <Link
             to={backTo}
-            className="glass pointer-events-auto flex items-center gap-3 rounded-2xl py-2 pr-4 pl-2 transition hover:bg-white/15"
+            className="glass pointer-events-auto flex min-w-0 items-center gap-3 rounded-2xl py-2 pr-4 pl-2 transition hover:bg-white/15"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10">
               <Icon name="arrowLeft" className="h-5 w-5" />
             </span>
             <span className="min-w-0">
-              <span className="block max-w-[52vw] truncate text-sm font-semibold sm:max-w-md">
+              <span className="block truncate text-sm font-semibold sm:max-w-md">
                 {listing.title}
               </span>
               <span className="block text-xs text-white/60">
@@ -389,7 +389,7 @@ export default function Tour() {
               </span>
             </span>
           </Link>
-          <div className="pointer-events-auto flex items-center gap-2">
+          <div className="pointer-events-auto flex shrink-0 items-center gap-2">
             <span className="glass hidden items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold md:flex">
               <span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> Live 3D tour
             </span>
@@ -509,9 +509,11 @@ export default function Tour() {
         <Joystick onMove={(x, y) => viewerRef.current?.walk?.setMoveInput(x, y)} />
       )}
 
-      {/* Help card */}
+      {/* Help card. Not on phones when the tour opens by flying inside: it would cover the house. */}
       {modelState === "ready" && showHelp && !walk.walking && !inPano && (
-        <div className="glass absolute top-24 left-3 z-20 max-w-xs animate-fade-up rounded-2xl p-4 text-sm sm:left-5">
+        <div
+          className={`glass absolute top-24 left-3 z-20 max-w-xs animate-fade-up rounded-2xl p-4 text-sm sm:left-5 ${pano ? "hidden sm:block" : ""}`}
+        >
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold">Look around</p>
             <button

@@ -17,6 +17,8 @@ The photos of **Newari brick house in Kirtipur** aren't listed either: they are 
 walkthrough (`client/public/tours/newari-brick-house/`), from pictures supplied by the project
 owner for this demo. It is not a real property.
 The same goes for **Modern Nepali house in Dhapakhel** (`client/public/tours/modern-nepali-house/`).
+The photos of **Eco Villa in Godawari** are renders of a second demo house made in Blender
+(`client/public/tours/aawas-eco-villa.glb`), not of a real property.
 
 ## 3BHK house in Budhanilkantha
 

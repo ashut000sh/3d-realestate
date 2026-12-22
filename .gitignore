@@ -10,6 +10,8 @@ dist/
 # full-detail version for computers (under 50 MB)
 !client/public/tours/aawas-scan-style-house.glb
 !client/public/tours/aawas-scan-style-house-hd.glb
+!client/public/tours/aawas-eco-villa.glb
+!client/public/tours/aawas-eco-villa-hd.glb
 *.obj
 *.usdz
 *.ply

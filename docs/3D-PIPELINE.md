@@ -77,7 +77,8 @@ The node's **position is the feet on the floor** (the viewer adds 1.6 m eye heig
 
 For walking to work well: keep doors **open** (a closed door is a wall), keep stair risers at
 **0.4 m or less**, and leave at least ~0.8 m clear in doorways. Glass, curtains, plants, rugs and
-lights are not solid; everything else is (`client/src/pages/Tour/walkMode.js`). Anything up to
+lights are not solid (nor is any material whose name ends in `_leaf`); everything else is
+(`client/src/pages/Tour/walkMode.js`). Anything up to
 0.4 m high counts as a step, so very low furniture (a coffee table, a sun lounger) can be stepped
 onto; taller things block, table tops and seats included.
 
@@ -126,9 +127,29 @@ straight to a room (`client/src/pages/Tour/panoramaTour.js`, `PanoMap.jsx`). In 
 - `"room"` (optional): the name shown for it. Without it, the room comes from the node name, like
   the guided stops (`Walk_05_Living_room`, `Pano_41_Hall` → "Hall"); `Spawn_Outside` is "Outside".
 - The node's turn about Y (optional) is the first look when the visitor jumps to that room.
+- `"start": true` (optional) on one spot: the walkthrough begins there.
 
 Spots about 1.5–2.5 m apart through every room feel like walking; one per room feels like a slideshow.
-The walkthrough starts at `Spawn_Outside` when it has a photo, else at the first guided stop.
+The walkthrough starts at the spot marked `start`, else at `Spawn_Outside` when it has a photo,
+else at the first guided stop.
+
+**The opening.** A tour with a 360° walkthrough opens like a scanned tour: the whole house turns
+slowly for about two seconds, then the camera flies down into the start spot, and the floors above it
+fade out of the way (this needs `Level_*` nodes). Leaving the walkthrough flies back up. A touch, a
+scroll or any tool during the opening keeps the whole house on screen; with "reduce motion" switched
+on there is no flight (`startIntro` and `fly` in `TourViewer.js`).
+
+**Floor plans on the map (optional).** Any node's extras `"panoramaPlans"`: `[{ "image": "<folder>/plan.jpg",
+"ylo": -5, "yhi": 2.4, "x0": 3.6, "z0": -5.2, "x1": 16.8, "z1": 18.5, "opacity": 1 }]`, one picture per
+floor seen from above (street at the bottom), covering `x0..x1` and `z0..z1`, for spots standing
+between heights `ylo` and `yhi`. Without `opacity` it is drawn faintly (0.3), for a plain white floor
+shape; a furnished plan uses 1.
+
+**The view behind the windows (optional).** Any node's extras `"surroundings": "<folder>/view.jpg"`:
+an equirectangular picture (2:1, its centre facing **−Z**, like the 360° photos) of what lies around
+the house, taken with the house and its garden left out. It fades in behind the model while a visitor
+is inside, so the windows look out on hills and neighbours instead of a plain sky; seen from above,
+the house still stands on the plain sky (`client/src/pages/Tour/surroundings.js`).
 
 ### If the levels aren't named
 
@@ -168,17 +189,19 @@ demo (they are git-ignored):
 | `house-two-storey.glb` | 3BHK house in Budhanilkantha | levels **named** `Level_1` / `Level_2`, with `summary` extras |
 | `townhouse.glb` | Newari house in Patan | 3 storeys, **unnamed**: levels are auto-detected |
 
-Two more samples are **not** made by `npm run tours`:
+Four more samples are **not** made by `npm run tours`:
 
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
 | `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
+| `aawas-eco-villa.glb` (under 25 MB) | Eco Villa in Godawari | a second demo house made in Blender, built to its floor plans (12 x 12 m, two floors), with its own design: warm white walls, honey stone and dark timber slats outside, pale stone, walnut and oak inside. The light is baked straight onto the house's own shapes, so edges stay crisp; leaves have no picture, their colour and light sit in their vertex colours; window panes are lightly see-through. Same node names as above, a guided walk-through, a 360° walkthrough that starts in the living room, furnished floor plans on its map, and a view of its surroundings behind the windows; photos in `aawas-eco-villa-360/` |
+| `aawas-eco-villa-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version |
 
-The scan-style house is made in Blender: it is not a real scan or a real property. Its files are
-**committed to git** (exceptions in `.gitignore`), so they work straight after a clone. Its listing
-photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the
-model, not photos of a real home.
+Both houses are made in Blender: they are not real scans or real properties. Their files are
+**committed to git** (exceptions in `.gitignore`), so they work straight after a clone. Their listing
+photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/` and
+`eco-villa-in-godawari/`) are renders of the models, not photos of a real home.
 
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
 `<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the

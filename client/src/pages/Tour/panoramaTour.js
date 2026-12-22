@@ -10,9 +10,9 @@
 import * as THREE from "three";
 
 const EYE_M = 1.6; // the pictures are taken this high above the node
-const MOVE_S = 0.9; // the glide from one spot to the next
-const FADE_OUT_S = 0.3; // the old picture is gone this soon after the glide starts...
-const FADE_IN_S = 0.35; // ...and the new one is in by the end
+const MOVE_S = 1.1; // the glide from one spot to the next
+const FADE_OUT_S = 0.55; // the old picture is gone this soon after the glide starts...
+const FADE_IN_S = 0.6; // ...and the new one is in by the end
 const KEEP = 5; // pictures kept in memory (a 4096 px one takes about 90 MB of graphics memory)
 const SPHERE_RADIUS = 10;
 const FOV_START = 75;
@@ -32,14 +32,14 @@ function roomFromName(name) {
   return match ? match[1].replace(/_/g, " ") : "";
 }
 
-// [{ name, room, feet: Vector3, url, links: [names], yaw: number | null }] for every node with a
+// [{ name, room, feet: Vector3, url, links: [names], yaw: number | null, start }] for every node with a
 // panorama and links. detailed: use the sharper picture (panoramaDetailed) where there is one.
 export function findTourSpots(model, tourUrl, detailed) {
   const base = new URL(tourUrl, window.location.href);
   const spots = [];
   model.updateMatrixWorld(true);
   model.traverse((node) => {
-    const { panorama, panoramaDetailed, links, room } = node.userData;
+    const { panorama, panoramaDetailed, links, room, start } = node.userData;
     if (typeof panorama !== "string" || !Array.isArray(links) || !links.length) return;
     const file = detailed && typeof panoramaDetailed === "string" ? panoramaDetailed : panorama;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(
@@ -53,6 +53,7 @@ export function findTourSpots(model, tourUrl, detailed) {
       url: new URL(file, base).href,
       links: links.filter((link) => typeof link === "string"),
       yaw: turned ? Math.atan2(-forward.x, -forward.z) : null,
+      start: start === true,
     });
   });
   // Only links to spots that exist
@@ -63,7 +64,8 @@ export function findTourSpots(model, tourUrl, detailed) {
 
 // Floor plans for the map (optional): a node's extras "panoramaPlans": [{ image, ylo, yhi, x0, z0,
 // x1, z1 }], a picture of the floor seen from above (the street at +Z, at the bottom) covering x0..x1
-// and z0..z1, for the floor whose spots stand between heights ylo and yhi (metres).
+// and z0..z1, for the floor whose spots stand between heights ylo and yhi (metres). A furnished plan
+// (a picture, not just the white floor shape) sets "opacity": 1 to be shown at full strength.
 export function findTourPlans(model, tourUrl) {
   const base = new URL(tourUrl, window.location.href);
   const plans = [];
@@ -113,7 +115,9 @@ function makeMap(spots, plans) {
   const floorPlans = groups.map((group) => {
     const middle = group.map((spot) => spot.feet.y).sort((a, b) => a - b)[group.length >> 1];
     const plan = plans.find((p) => middle >= p.ylo && middle < p.yhi);
-    return plan ? { url: plan.url, x0: plan.x0, z0: plan.z0, x1: plan.x1, z1: plan.z1 } : null;
+    if (!plan) return null;
+    const { url, x0, z0, x1, z1, opacity } = plan;
+    return { url, x0, z0, x1, z1, opacity: Number.isFinite(opacity) ? opacity : undefined };
   });
   return {
     floors: groups.length,
@@ -217,16 +221,36 @@ export class PanoramaTour {
     return this.active && Boolean(this.current) && !this.move;
   }
 
+  get startFov() {
+    return FOV_START;
+  }
+
   // ----- in / out -----
+
+  // Where a visit starts: the spot named, else the one marked "start" (extras), else outside, else
+  // the first one
+  startSpot(name) {
+    return (
+      this.byName.get(name) ??
+      this.spots.find((spot) => spot.start) ??
+      this.byName.get("Spawn_Outside") ??
+      [...this.spots].sort((a, b) => this.order(a) - this.order(b))[0]
+    );
+  }
+
+  // The camera is flying to this spot (TourViewer.fly): load its picture and say where we are going
+  approach(spot) {
+    this.approaching = spot;
+    this.request(spot.url, true);
+    this.notify();
+  }
 
   enter(name) {
     if (this.active) return;
-    const start =
-      this.byName.get(name) ??
-      this.byName.get("Spawn_Outside") ??
-      [...this.spots].sort((a, b) => this.order(a) - this.order(b))[0];
+    const start = this.startSpot(name);
     if (!start) return;
     this.active = true;
+    this.approaching = null;
     this.savedFov = this.camera.fov;
     this.camera.fov = FOV_START;
     this.camera.updateProjectionMatrix();
@@ -573,10 +597,10 @@ export class PanoramaTour {
   }
 
   notify() {
-    const spot = this.move?.to ?? this.current;
+    const spot = this.move?.to ?? this.current ?? this.approaching;
     const waiting = this.move && !this.move.started;
     this.onChange?.({
-      active: this.active,
+      active: this.active || Boolean(this.approaching),
       name: spot?.name ?? null,
       room: spot?.room ?? "",
       rooms: this.rooms,

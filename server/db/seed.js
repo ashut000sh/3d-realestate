@@ -53,6 +53,9 @@ const TOUR_BY_KIND = {
   // Level_1, Level_2, Level_3 = roof). Not a real scan. Not made by `npm run tours`: committed in
   // client/public/tours/ (docs/3D-PIPELINE.md).
   scanStyle: "/tours/aawas-scan-style-house.glb",
+  // The Eco Villa, a second demo house modelled in Blender from its floor plans (not a real scan): the
+  // light is baked onto its own shapes, and its 360° photos open with a flight into the house
+  ecoVilla: "/tours/aawas-eco-villa.glb",
   // A photo walkthrough (not a 3D model): photos with depth maps and the links between them,
   // opened by the Tour screen's photo viewer. Committed (docs/3D-PIPELINE.md, "Photo walkthrough").
   photoWalkthrough: "/tours/newari-brick-house/tour.json",
@@ -79,6 +82,7 @@ const TOUR_KIND = {
   "Modern eco house in Jhamsikhel": "scanStyle",
   "Newari brick house in Kirtipur": "photoWalkthrough",
   "Modern Nepali house in Dhapakhel": "photoWalkthroughPlan",
+  "Eco Villa in Godawari": "ecoVilla",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -360,6 +364,34 @@ const LISTINGS = [
       "back garden, a teak and granite kitchen, a puja room, a guest bedroom and a bathroom, all " +
       "on marble floors. Upstairs: five more bedrooms, a lounge and a study. Front yard and a " +
       "walled kitchen garden. Sample listing for testing.",
+  },
+  {
+    seller: "sita",
+    type: SALE,
+    district: "Lalitpur",
+    title: "Eco Villa in Godawari",
+    address: "Godawari, Lalitpur",
+    // A map point in Godawari (an area, not a house) so "What's nearby" has places
+    lat: 27.5962,
+    lng: 85.3785,
+    price: 89500000,
+    bedrooms: 4,
+    bathrooms: 3,
+    areaSqft: 3100,
+    floors: 2,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
+    scan: null,
+    description:
+      "Two-storey eco villa, 12 x 12 m, on a walled garden plot below green hills. Warm white " +
+      "walls with honey-coloured stone and dark timber slats under a rising metal roof. Ground " +
+      "floor, on pale stone tiles: an entrance hall with a tall timber door, a double-height " +
+      "living room with full-height glass, a dining area, a walnut kitchen with a black stone " +
+      "island, a guest bedroom, a powder room and a utility room. Upstairs, on oak floors: the " +
+      "master bedroom with a balcony and an en-suite, two more bedrooms, a bathroom and a family " +
+      "lounge overlooking the living room. Timber deck with a pergola, garage and carport under a " +
+      "green roof. Eco features: rooftop solar panels, a rainwater tank and vegetable beds. " +
+      "Sample listing for testing.",
   },
 ];
 

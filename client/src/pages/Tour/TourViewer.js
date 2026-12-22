@@ -23,6 +23,10 @@
 // walk-through: the visitor is walked along that path room by room (onWalkRoute: its stop count).
 // Spots with a 360° photo (panoramas.js) show it while the walking visitor stands on them.
 //
+// Opening: a tour with a 360° walkthrough shows the whole house for a moment, then the camera flies
+// down into it (fly), like a scanned tour. The levels above the spot fade away on the way down.
+// A touch or a scroll during the opening keeps the whole house on screen instead.
+//
 // 360° walkthrough (panoramaTour.js): when the spots also say which spots are next to them, the
 // visitor can tour the home photo by photo, Matterport style (onPanoTour: its state, or null when
 // the model has none).
@@ -35,11 +39,16 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { findLevels } from "./tourLevels.js";
 import { WalkController } from "./walkMode.js";
 import { PanoramaView, findPanoramaSpots } from "./panoramas.js";
+import { Surroundings, findSurroundings } from "./surroundings.js";
 import { PanoramaTour, findTourPlans, findTourSpots } from "./panoramaTour.js";
 
 const GOLD = 0xc39a4b;
 const CLICK_TOLERANCE_PX = 5; // a drag shorter than this still counts as a click
 const EXPLODE_MS = 600;
+const FLY_MS = 2600; // from the whole house down to a 360° spot, or back up
+const INTRO_MS = 1900; // the whole house turns this long before the first flight
+const INTRO_TURN = 2.2; // OrbitControls autoRotateSpeed during it
+const EYE_LOOK = new THREE.Euler(0, 0, 0, "YXZ");
 const EXPLODE_GAP = 0.6; // gap between lifted levels, as a share of a level's height
 const FADED_OPACITY = 0.15; // levels below the one in focus
 const SKY = 0xdfe9f3; // light sky background (and fog, so the far edge melts into it)
@@ -51,6 +60,13 @@ const PUSH_THROUGH_M = 0.35; // per wheel notch once at MIN_ZOOM_M: keep going (
 
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The shader is made for see-through or solid, so it must be remade when that changes
+function setTransparent(material, on) {
+  if (material.transparent === on) return;
+  material.transparent = on;
+  material.needsUpdate = true;
+}
 
 // "Ground floor", "1st floor", "2nd floor"... (British / Nepali usage: level 1 = ground)
 function floorName(number) {
@@ -132,7 +148,10 @@ export class TourViewer {
     this.walk = null;
     this.panoramas = null;
     this.panoTour = null;
+    this.surroundings = null; // the view behind the windows, when the model has one
     this.orbitBeforeWalk = null; // { position, target } to restore on the way out
+    this.flight = null; // the camera on its way into or out of the house, see fly()
+    this.introUntil = 0; // while the opening shows the whole house: when it ends
     this.lastFrame = performance.now();
 
     this.handleResize = this.handleResize.bind(this);
@@ -181,6 +200,8 @@ export class TourViewer {
         });
         this.callbacks.onWalkSpawns?.(this.walk.spawns);
         this.callbacks.onWalkRoute?.(this.walk.route?.stops.length ?? 0);
+        const around = findSurroundings(this.model, file);
+        if (around) this.surroundings = new Surroundings({ scene: this.scene, url: around });
         const spots = findPanoramaSpots(this.model, file, file === detailedUrl);
         if (spots.length) {
           this.panoramas = new PanoramaView({
@@ -201,6 +222,7 @@ export class TourViewer {
             onChange: (state) => this.callbacks.onPanoTour?.(state),
           });
           this.panoTour.notify();
+          this.startIntro();
         }
         this.callbacks.onLoaded?.();
       },
@@ -294,7 +316,8 @@ export class TourViewer {
   // Back to the default camera, with the floors together and every level showing
   // While walking, Reset leaves the walk and puts the orbit camera back where it was.
   resetView() {
-    if (!this.home) return;
+    if (!this.home || this.flight) return;
+    this.stopIntro();
     if (this.panoTour?.active) {
       this.exitPanoTour();
       return;
@@ -411,7 +434,8 @@ export class TourViewer {
 
   // Pull the floors apart (true) or put them back together (false)
   setExploded(on) {
-    if (!this.levels.length || on === this.exploded) return;
+    if (!this.levels.length || on === this.exploded || this.flight) return;
+    this.stopIntro();
     if (!on) this.focusLevel(null, { moveCamera: false });
     this.clearPending();
     this.setFloorsState(on);
@@ -436,7 +460,7 @@ export class TourViewer {
           child.material.opacity = level.dimmed
             ? FADED_OPACITY * original.opacity
             : original.opacity;
-          child.material.transparent = level.dimmed || original.transparent;
+          setTransparent(child.material, level.dimmed || original.transparent);
           child.material.depthWrite = level.dimmed ? false : original.depthWrite;
         });
       }
@@ -540,7 +564,8 @@ export class TourViewer {
   // Floors back together with every level showing, measuring off (Tour.jsx), the orbit camera
   // remembered, then first person at the ground-floor start point.
   enterWalk(key) {
-    if (!this.walk || this.walk.walking) return;
+    if (!this.walk || this.walk.walking || this.flight) return;
+    this.stopIntro();
     this.tween = null;
     if (this.levels.length) {
       this.focusLevel(null, { moveCamera: false });
@@ -565,7 +590,7 @@ export class TourViewer {
 
   // Guided walk-through: into the walk view if needed, then along the model's path from its start
   startGuide() {
-    if (!this.walk?.route) return;
+    if (!this.walk?.route || this.flight) return;
     this.enterWalk();
     this.walk.startGuide();
   }
@@ -582,10 +607,12 @@ export class TourViewer {
   // ----- 360° walkthrough -----
 
   // Like the walk view: floors together, measuring off, the orbit camera remembered, then the
-  // first spot (outside, or the one named)
+  // camera flies down to the first spot (outside, or the one named)
   enterPanoTour(name) {
-    if (!this.panoTour || this.panoTour.active) return;
-    if (this.walk?.walking) this.exitWalk();
+    if (!this.panoTour || this.panoTour.active || this.flight) return;
+    const wasWalking = this.walk?.walking;
+    if (wasWalking) this.exitWalk();
+    this.stopIntro();
     this.tween = null;
     if (this.levels.length) {
       this.focusLevel(null, { moveCamera: false });
@@ -602,7 +629,19 @@ export class TourViewer {
     };
     this.controls.enabled = false;
     this.setMeasurementsVisible(false);
-    this.panoTour.enter(name);
+    const spot = this.panoTour.startSpot(name);
+    if (reducedMotion() || wasWalking) {
+      this.panoTour.enter(spot.name);
+      return;
+    }
+    this.panoTour.approach(spot); // its picture loads while the camera is on its way
+    this.fly({
+      position: this.panoTour.eye(spot),
+      quaternion: new THREE.Quaternion().setFromEuler(EYE_LOOK.set(0, spot.yaw ?? 0, 0)),
+      fov: this.panoTour.startFov,
+      inside: this.panoTour.eye(spot),
+      done: () => this.panoTour.enter(spot.name),
+    });
   }
 
   panoTourRoom(room) {
@@ -617,18 +656,124 @@ export class TourViewer {
     this.panoTour?.turn(radians);
   }
 
-  exitPanoTour() {
-    if (!this.panoTour?.active) return;
+  // Back up to the whole house, where the orbit camera was (fly: false goes there at once, for the
+  // walk view and the guided tour, which take over the camera next)
+  exitPanoTour({ fly = true } = {}) {
+    if (!this.panoTour?.active || this.flight) return;
+    const eye = this.camera.position.clone();
+    const look = this.camera.quaternion.clone();
+    const zoom = this.camera.fov;
     this.panoTour.exit();
     this.setMeasurementsVisible(true);
     const saved = this.orbitBeforeWalk;
-    if (saved) {
-      this.camera.position.copy(saved.position);
-      this.camera.quaternion.copy(saved.quaternion);
-      this.controls.target.copy(saved.target);
+    const land = () => {
+      if (saved) {
+        this.camera.position.copy(saved.position);
+        this.camera.quaternion.copy(saved.quaternion);
+        this.controls.target.copy(saved.target);
+      }
+      this.controls.enabled = true;
+      this.controls.update();
+    };
+    if (!fly || !saved || reducedMotion()) {
+      land();
+      return;
     }
-    this.controls.enabled = true;
-    this.controls.update();
+    const fov = this.camera.fov;
+    this.camera.position.copy(eye);
+    this.camera.quaternion.copy(look);
+    this.camera.fov = zoom;
+    this.fly({ ...saved, fov, inside: eye, leaving: true, done: land });
+  }
+
+  // ----- flying into and out of the house -----
+
+  // The opening: the whole house turns slowly for a moment, then the camera flies in
+  startIntro() {
+    if (reducedMotion()) return;
+    this.introUntil = performance.now() + INTRO_MS;
+    this.controls.autoRotate = true;
+    this.introSpeed = this.controls.autoRotateSpeed;
+    this.controls.autoRotateSpeed = INTRO_TURN;
+  }
+
+  stopIntro() {
+    if (!this.introUntil) return;
+    this.introUntil = 0;
+    this.controls.autoRotate = false;
+    this.controls.autoRotateSpeed = this.introSpeed;
+  }
+
+  // Moves the camera along a curve to { position, quaternion, fov }. inside: the end that is in the
+  // house; when there is a ceiling over it, the levels above fade out of the way and the camera comes
+  // down from above (leaving: goes up, and they come back).
+  fly({ position, quaternion, fov, inside, leaving = false, done }) {
+    // (only the house's own levels: a tree or a power line above does not count)
+    this.raycaster.set(inside, new THREE.Vector3(0, 1, 0));
+    const house = this.levels.length ? this.levels.flatMap(({ objects }) => objects) : [this.model];
+    const covered = this.raycaster.intersectObjects(house, true).length > 0;
+    let level = -1;
+    this.levels.forEach(({ box }, i) => (level = box.min.y <= inside.y ? i : level));
+    const from = this.camera.position.clone();
+    const far = leaving ? position : from;
+    const over = covered
+      ? new THREE.Vector3(inside.x, inside.y + Math.max(4, (far.y - inside.y) * 0.55), inside.z)
+      : far
+          .clone()
+          .lerp(inside, 0.6)
+          .setY(inside.y + 2.5);
+    this.flight = {
+      start: performance.now(),
+      from,
+      over,
+      to: position.clone(),
+      lookFrom: this.camera.quaternion.clone(),
+      lookTo: quaternion.clone(),
+      fovFrom: this.camera.fov,
+      fovTo: fov,
+      level: covered && this.levels.length > level + 1 ? level : null,
+      leaving,
+      done,
+    };
+    this.controls.enabled = false;
+  }
+
+  stepFlight(now) {
+    const f = this.flight;
+    const k = Math.min(1, (now - f.start) / FLY_MS);
+    const e = easeInOutCubic(k);
+    const a = f.from.clone().lerp(f.over, e);
+    this.camera.position.copy(a.lerp(f.over.clone().lerp(f.to, e), e));
+    // Coming in, the look levels out late (first down into the rooms); going out, early
+    const turn = f.leaving ? Math.min(1, e * 1.4) : Math.max(0, (e - 0.25) / 0.75);
+    this.camera.quaternion.slerpQuaternions(f.lookFrom, f.lookTo, turn);
+    this.camera.fov = THREE.MathUtils.lerp(f.fovFrom, f.fovTo, e);
+    this.camera.updateProjectionMatrix();
+    if (f.level !== null) {
+      const away = f.leaving ? 1 - k : k;
+      this.fadeLevelsAbove(f.level, 1 - THREE.MathUtils.smoothstep(away, 0.12, 0.42));
+    }
+    if (k < 1) return;
+    if (f.level !== null) this.fadeLevelsAbove(f.level, 1);
+    this.flight = null;
+    f.done();
+  }
+
+  // amount: 1 = as built, 0 = gone
+  fadeLevelsAbove(index, amount) {
+    this.ensureOwnMaterials();
+    this.levels.forEach((level, i) => {
+      if (i <= index) return;
+      for (const part of level.parts) {
+        part.object.visible = amount > 0.01;
+        part.object.traverse((child) => {
+          const original = child.userData.levelMaterial;
+          if (!child.isMesh || !original) return;
+          child.material.opacity = original.opacity * amount;
+          setTransparent(child.material, amount < 1 || original.transparent);
+        });
+      }
+    });
   }
 
   exitWalk() {
@@ -647,6 +792,7 @@ export class TourViewer {
   // Once the orbit camera is as close as it goes, more scrolling in moves camera and target
   // forward together, towards the pointer: you can zoom through a roof or a wall into the rooms.
   handleWheel(event) {
+    this.stopIntro();
     if (this.walk?.walking || !this.controls.enabled || event.deltaY >= 0) return;
     if (this.controls.getDistance() > this.controls.minDistance + 0.01) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -661,10 +807,12 @@ export class TourViewer {
   }
 
   setAutoRotate(on) {
+    this.stopIntro();
     this.controls.autoRotate = on;
   }
 
   setMeasuring(on) {
+    this.stopIntro();
     this.measuring = on;
     this.renderer.domElement.style.cursor = on ? "crosshair" : "";
     if (!on) this.clearPending();
@@ -673,6 +821,7 @@ export class TourViewer {
   // ----- measuring -----
 
   handlePointerDown(event) {
+    this.stopIntro();
     this.downAt = { x: event.clientX, y: event.clientY };
   }
 
@@ -786,7 +935,10 @@ export class TourViewer {
     const now = performance.now();
     const dt = (now - this.lastFrame) / 1000;
     this.lastFrame = now;
-    if (this.panoTour?.active) {
+    if (this.introUntil && now > this.introUntil) this.enterPanoTour();
+    if (this.flight) {
+      this.stepFlight(now);
+    } else if (this.panoTour?.active) {
       this.panoTour.update(dt);
     } else if (this.walk?.walking) {
       this.walk.update(dt);
@@ -796,6 +948,11 @@ export class TourViewer {
     }
     if (!this.panoTour?.active) this.panoramas?.update(dt, this.walk?.walking ?? false);
     if (this.model) this.model.visible = !this.panoTour?.covering;
+    // Coming in, the view behind the windows appears once the camera is nearly down in the room
+    const inside = this.flight
+      ? !this.flight.leaving && now - this.flight.start > FLY_MS * 0.6
+      : this.panoTour?.active || this.walk?.walking;
+    this.surroundings?.update(dt, this.camera, Boolean(inside));
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -839,6 +996,8 @@ export class TourViewer {
     this.panoramas = null;
     this.panoTour?.dispose();
     this.panoTour = null;
+    this.surroundings?.dispose();
+    this.surroundings = null;
     this.ktx2Loader?.dispose(); // stops its decoder workers
     this.ktx2Loader = null;
     this.controls.dispose();
