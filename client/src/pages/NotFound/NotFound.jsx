@@ -14,7 +14,8 @@ export default function NotFound() {
 
   return (
     <main className="grid items-center lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)]">
-      <div className="px-4 py-12 sm:px-8">
+      {/* Starts below the logo, as wide pages do */}
+      <div className="px-4 py-12 sm:px-6 lg:pr-8 lg:pl-[max(2rem,50vw-var(--container-page)/2+2rem)]">
         <ResultCard
           icon="search"
           title="This page was not found"

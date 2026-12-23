@@ -37,6 +37,10 @@ function Slider({ id, label, valueText, hint, ...props }) {
   );
 }
 
+// Computers: a quiet panel beside the fields. Phones: under a line, because the frame is close by.
+const RESULT =
+  "sm:rounded-md sm:bg-background sm:p-6 max-sm:border-t max-sm:border-border max-sm:pt-6";
+
 export default function MortgageCalculator({ initialPrice = "", title = "Home loan estimate" }) {
   const id = useId();
   const startPrice = initialPrice ? String(Math.round(Number(initialPrice))) : "";
@@ -102,7 +106,11 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
           <Slider
             id={`${id}-down`}
             label="Down payment"
-            valueText={`${s.downPaymentPct}%, ${formatPrice(s.downPayment)}`}
+            valueText={
+              s.price > 0
+                ? `${s.downPaymentPct}%, ${formatPrice(s.downPayment)}`
+                : `${s.downPaymentPct}%`
+            }
             hint="Banks lend only part of the price. You pay the rest yourself."
             {...DOWN_PAYMENT_STEPS}
             value={downPaymentPct}
@@ -148,16 +156,24 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
         {s.loan > 0 ? (
           <Result summary={s} />
         ) : (
-          <div className="rounded-md bg-background p-4 sm:p-6">
+          // The same lines as the result, so that nothing moves when the first price is typed
+          <div className={RESULT}>
             <p className="text-muted">Monthly payment (EMI)</p>
-            <p aria-hidden="true" className="mt-1 text-3xl font-semibold text-control">
-              Rs. –
+            <p className="mt-1 flex h-10 items-center text-lg font-medium text-balance">
+              {s.price > 0 ? "Nothing to borrow" : "Enter a home price"}
             </p>
-            <p className="mt-6 border-t border-border pt-4 text-muted">
-              {s.price > 0
-                ? "With a 100% down payment there is nothing to borrow."
-                : "Enter a home price to see the monthly payment."}
-            </p>
+            <div className="mt-6 h-2 rounded-sm bg-border" />
+            <dl className="mt-4 divide-y divide-border text-muted">
+              {["Loan you repay", "Interest", "Total paid to the bank"].map((label) => (
+                <div key={label} className="flex items-baseline justify-between gap-4 py-2">
+                  <dt>{label}</dt>
+                  <dd>
+                    <span aria-hidden="true">–</span>
+                    <span className="sr-only">Not known yet</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         )}
       </div>
@@ -186,7 +202,7 @@ function Result({ summary: s }) {
   ].filter((part) => part.value > 0.5);
 
   return (
-    <div className="rounded-md bg-background p-4 sm:p-6">
+    <div className={RESULT}>
       <p className="text-muted">Monthly payment (EMI)</p>
       <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="emi" aria-live="polite">
         {formatPrice(s.emi)}

@@ -175,7 +175,7 @@ function ScanCard({ request, onChanged }) {
         <Badge tone={meta.tone}>{meta.label}</Badge>
       </div>
 
-      <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-3">
+      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-x-8">
         <Fact label="Seller">{request.sellerFullName}</Fact>
         <Fact label="Day the seller asked for">
           {request.preferredDate ? prettyDay(request.preferredDate) : "Any day"}

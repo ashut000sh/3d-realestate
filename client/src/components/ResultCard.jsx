@@ -3,6 +3,7 @@
 //             actions={<Button to={ROUTES.MY_BOOKINGS}>Go to My bookings</Button>}>
 //   {details}
 // </ResultCard>
+// It starts at the left edge like every other page.
 // The title takes the focus when it appears, so that screen readers read it out.
 import { useEffect, useRef } from "react";
 import Icon from "./Icon.jsx";
@@ -22,14 +23,14 @@ export default function ResultCard({ icon, tone = "neutral", title, text, action
   }, [title]);
 
   return (
-    <section className="mx-auto w-full max-w-xl py-4 sm:py-8">
+    <section className="w-full max-w-xl sm:py-4">
       <Icon name={icon} className={`h-10 w-10 ${TONES[tone]}`} />
       <h1 ref={titleRef} tabIndex={-1} className="page-title-sm mt-8 outline-none">
         {title}
       </h1>
       {text && <p className="mt-4 max-w-md text-lg text-muted">{text}</p>}
       {children && <div className="mt-8">{children}</div>}
-      {actions && <div className="mt-8 flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="mt-8 grid gap-2 sm:flex sm:flex-wrap">{actions}</div>}
     </section>
   );
 }

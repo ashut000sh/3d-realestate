@@ -38,7 +38,7 @@ export default function TourHeader({ listing, backTo, time }) {
               text={shareText(listing)}
               title={`3D tour of ${listing.title}`}
             />
-            <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} className="h-11 px-5">
+            <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} className="h-11! px-5">
               <span aria-hidden="true" className="sm:hidden">
                 Book
               </span>

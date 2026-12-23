@@ -10,7 +10,7 @@ import { totalBookings } from "./totalBookings.js";
 
 // How many of the page views went on to the 3D tour
 const openRate = ({ pageViews, tourOpens }) =>
-  pageViews > 0 ? `${Math.round((tourOpens / pageViews) * 100)}%` : "–";
+  pageViews > 0 ? `${Math.round((tourOpens / pageViews) * 100)}%` : "No views";
 
 const ROWS = [
   { name: "Page views", of: (n) => n.pageViews },
@@ -47,7 +47,10 @@ function DailyChart({ title, unit, days, values }) {
             columns={days.map((day, i) => ({ label: dayMonth(day), value: values[i] }))}
           />
         ) : (
-          <p className="border-t border-border pt-3 text-sm text-muted">None in this time.</p>
+          // Computers: the empty frame of the chart, so that the four stand level
+          <p className="border-t border-border pt-3 text-sm text-muted sm:flex sm:h-32 sm:items-center sm:justify-center sm:border-b sm:pt-0">
+            None in this time
+          </p>
         )}
       </div>
     </section>

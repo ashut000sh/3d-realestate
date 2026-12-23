@@ -37,7 +37,7 @@ export default function TourViews({ home }) {
           <h2 id="tour-title" className="section-title">
             Walk through it in 3D
           </h2>
-          <p className="mt-3 max-w-md text-muted">
+          <p className="mt-3 max-w-md text-pretty text-muted lg:pr-4">
             A home with a 3D tour opens in your web browser, on a phone or a computer. There is
             nothing to install.
           </p>
@@ -67,7 +67,7 @@ export default function TourViews({ home }) {
           </p>
         </div>
 
-        <div className="flex flex-col gap-8 lg:col-span-4 lg:justify-between">
+        <div className="flex flex-col gap-8 lg:col-span-4">
           <ul aria-label="Pictures of the tour">
             {VIEWS.map((view, i) => (
               <li key={view.name} className="border-t border-border last:border-b">
@@ -75,7 +75,7 @@ export default function TourViews({ home }) {
                   type="button"
                   aria-pressed={i === chosen}
                   onClick={() => setChosen(i)}
-                  className={`w-full border-l-2 py-4 pl-5 text-left transition-colors -outline-offset-2 ${
+                  className={`w-full border-l-2 py-4 pr-2 pl-5 text-left transition-colors -outline-offset-2 ${
                     i === chosen
                       ? "border-primary"
                       : "border-transparent hover:border-control hover:bg-background"
@@ -86,7 +86,7 @@ export default function TourViews({ home }) {
                   >
                     {view.title}
                   </span>
-                  <span className="mt-1 block text-muted">{view.text}</span>
+                  <span className="mt-1 block text-pretty text-muted">{view.text}</span>
                 </button>
               </li>
             ))}

@@ -88,7 +88,7 @@ export default function PaymentReturn() {
     };
   } else {
     view = {
-      icon: "x",
+      icon: "alert",
       tone: "danger",
       title: "The payment did not go through",
       text: "No money was taken. You can try again from My bookings.",

@@ -39,6 +39,7 @@ export default function ListingCard({ listing, large = false }) {
         )}
       </div>
 
+      {/* The heart is level with the first line */}
       <div className="mt-4 flex items-start justify-between gap-2">
         <div className="min-w-0 pt-1">
           <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
@@ -60,7 +61,11 @@ export default function ListingCard({ listing, large = false }) {
             </Link>
           </h3>
         </div>
-        <SaveButton listingId={listing.id} variant="plain" className="relative -mr-3 shrink-0" />
+        <SaveButton
+          listingId={listing.id}
+          variant="plain"
+          className="relative -mt-2 -mr-3 shrink-0"
+        />
       </div>
 
       {/* mt-auto: price and facts stay at the bottom, level across a row of cards */}

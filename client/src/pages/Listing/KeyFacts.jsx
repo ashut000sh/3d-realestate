@@ -30,7 +30,7 @@ function Fact({ label, value, note, large = false, className = "" }) {
         {value}
       </dd>
       {/* Always a line high, so the values stand level */}
-      <dd className="min-h-5 text-sm text-muted">{note}</dd>
+      <dd className="text-sm text-muted sm:min-h-5">{note}</dd>
     </div>
   );
 }
@@ -53,7 +53,7 @@ export default function KeyFacts({ listing }) {
   ].filter((fact) => fact.value > 0);
 
   return (
-    <dl className="grid grid-cols-3 gap-x-4 gap-y-5 sm:flex sm:gap-x-10">
+    <dl className="grid grid-cols-2 gap-y-4 sm:flex sm:gap-x-10">
       <Fact
         large
         label={PRICE_LABEL[type] ?? "Price"}
@@ -70,7 +70,7 @@ export default function KeyFacts({ listing }) {
             </a>
           )
         }
-        className="max-sm:col-span-3 sm:border-r sm:border-border sm:pr-10"
+        className="max-sm:col-span-2 sm:border-r sm:border-border sm:pr-10"
       />
       {counts.map((fact) => (
         <Fact
@@ -84,7 +84,8 @@ export default function KeyFacts({ listing }) {
           label="Area"
           value={formatSqft(areaSqft)}
           note={`${formatLocalArea(areaSqft, district)}, ${Math.round(sqftToM2(areaSqft))} m²`}
-          className="max-sm:col-span-3 max-sm:border-t max-sm:border-border max-sm:pt-4"
+          // Phones: beside the last number, or over the whole line when that one is taken
+          className="max-sm:border-t max-sm:border-border max-sm:pt-4 max-sm:last:even:col-span-2"
         />
       )}
     </dl>

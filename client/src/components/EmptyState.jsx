@@ -17,7 +17,7 @@ export default function EmptyState({
   return (
     <div
       className={`flex flex-col ${
-        plain ? "items-center px-4 py-12 text-center" : "items-start py-10 sm:py-14"
+        plain ? "items-center px-4 py-12 text-center" : "items-start pt-6 pb-10 sm:pt-8 sm:pb-14"
       } ${className}`}
     >
       <Icon

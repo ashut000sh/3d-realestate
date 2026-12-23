@@ -69,7 +69,7 @@ export default function HomeSearch() {
       onSubmit={handleSubmit}
       role="search"
       aria-label="Homes"
-      className="grid grid-cols-[0.8fr_1fr] rounded-card border border-border bg-surface p-2 lg:grid-cols-[0.9fr_1.35fr_1fr_1fr_1.15fr_auto] lg:items-center lg:divide-x lg:divide-border"
+      className="grid grid-cols-[0.8fr_1fr] rounded-card border border-border bg-surface lg:grid-cols-[0.9fr_1.35fr_1fr_1fr_1.15fr_auto] lg:items-center lg:divide-x lg:divide-border lg:p-2"
     >
       <SelectCell name="type" label="Type" value={form.type} onChange={setType}>
         {TYPES.map((type) => (
@@ -145,7 +145,7 @@ export default function HomeSearch() {
           className={`h-5 w-5 transition-transform ${more ? "rotate-180" : ""}`}
         />
       </button>
-      <div className="max-lg:col-span-2 lg:pl-2">
+      <div className="max-lg:col-span-2 max-lg:p-4 max-lg:pt-0 lg:pl-2">
         <Button type="submit" size="lg" className="w-full lg:h-16">
           <Icon name="search" /> Search
         </Button>

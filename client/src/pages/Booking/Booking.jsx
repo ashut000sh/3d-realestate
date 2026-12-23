@@ -134,7 +134,11 @@ function BookingForm({ listing, onBooked }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-8 border-t border-border pt-8">
+    <form
+      onSubmit={handleSubmit}
+      noValidate // Phones: under the line that ends the home above it
+      className="space-y-8 max-lg:border-t max-lg:border-border max-lg:pt-8"
+    >
       {ready && !user && (
         <Notice
           title="Log in to send your request"
@@ -183,7 +187,11 @@ function BookingForm({ listing, onBooked }) {
         }
         value={form.message}
         onChange={(e) => setForm({ ...form, message: e.target.value })}
-        hint={`${form.message.length} of ${MAX_MESSAGE_LENGTH} characters`}
+        hint={
+          form.message
+            ? `${form.message.length} of ${MAX_MESSAGE_LENGTH} characters`
+            : `Up to ${MAX_MESSAGE_LENGTH} characters`
+        }
       />
 
       {nights > 0 && (

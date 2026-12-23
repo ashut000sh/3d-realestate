@@ -93,7 +93,7 @@ An icon never stands alone without a name for screen readers.
 
 | Part | File | Rules |
 |---|---|---|
-| Button | `Button.jsx` | 40, 48 or 56 px high, never under 44 on touch screens. Primary, secondary (outlined), ghost (words only), danger. Loading keeps width and colour. Not usable: grey |
+| Button | `Button.jsx` | 40, 48 or 56 px high, never under 44 on touch screens. Primary, secondary (outlined), danger; words only: ghost, link (green), quiet (grey). Never a colour in `className`: take the variant. Loading keeps width and colour. Not usable: a hairline and grey words |
 | Input, textarea, select | `Input.jsx` | 48 px, label above, hint or error directly below its own field, error with icon and words. Focus: 2 px green |
 | Password | `PasswordInput.jsx` | Show or hide, strength in four steps and in words |
 | Tick box, round choice, switch | `Choice.jsx` | The whole row can be pressed. A switch takes effect at once |
@@ -102,13 +102,13 @@ An icon never stands alone without a name for screen readers.
 | Badge | `Badge.jsx` | 28 px, outlined, a coloured point and words. Filled only for "someone must act" and "failed" |
 | Trust badge | `TrustBadges.jsx` | Says what Aawas checked; explains it on hover, focus and tap |
 | Table | `Table.jsx` | Hairlines, quiet header, figures to the right. On phones each row becomes a small block. `open`: no side space, for a table that stands on the page without a frame |
-| Tabs | `Tabs.jsx` | Chosen: green words and a 2 px green line. Arrow keys move |
+| Tabs | `Tabs.jsx` | Chosen: green words and a 2 px green line. Arrow keys move. On phones the row runs to the edge of the screen |
 | Page numbers | `Pagination.jsx` | The same green line. On phones "Page 4 of 9" |
 | Pop-up, question, drawer | `Dialog.jsx` | From the bottom on phones, in the middle on computers. Escape closes, focus stays inside and goes back |
-| Message in the page | `Notice.jsx` | White with a hairline; tinted only for warning and danger |
-| Short message | `useToast.jsx` | Only for what the page does not show itself. At most three |
+| Message in the page | `Notice.jsx` | White with a hairline; tinted only for warning and danger. On phones the button stands below the words |
+| Short message | `useToast.jsx` | Only for what the page does not show itself. At most three. On phones under the header, so that it covers no button |
 | Nothing here, error | `EmptyState.jsx` | What it is, why, and one next step. Open and on the left like the rest of the page; `plain` is centred, for inside a frame |
-| Result of an action | `ResultCard.jsx` | One serif title, one sentence, the next step. Open, not in a box |
+| Result of an action | `ResultCard.jsx` | One serif title, one sentence, the next step. Open, not in a box, on the same left edge as the logo |
 | Loading | `Loader.jsx` | Grey blocks in the exact shape of what comes, so nothing jumps |
 | Numbers | `Stats.jsx` | Between two lines, not in boxes. Real data only |
 | Panel | `Panel.jsx` | A section of a dashboard: open, under a hairline. `flush`: white frame for a table. `aside`: heading on the left, fields on the right |
@@ -116,13 +116,15 @@ An icon never stands alone without a name for screen readers.
 | Photo in a row | `RowPhoto.jsx` | 3:2, for lists of homes in the dashboards |
 | Photo beside a form | `SidePicture.jsx` | Log in, sign up, not found. Credit below the photo, never on it |
 
+Something unknown is said in words ("Not given", "None in this time"), never with a dash.
+
 ## Pages
 
 - Home: photo across the screen, title in its sky, search bar on its lower edge. Then two large homes, the 3D tour, the latest homes, districts, listing a property.
-- Search: large cards, filters on the left and in a drawer on phones. On the map view the list stands beside the map, and a home and its price tag light up together.
+- Search: large cards, filters on the left and in a drawer on phones. On the map view the list stands beside the map, and a home and its price tag light up together. Tags that would lie on each other become one dark tag ("6 homes"); pressing it moves closer.
 - Listing: gallery from edge to edge (`Gallery.jsx`), one row with title, price and facts, a bar that stays with the sections, the price and the main button (`SectionBar.jsx`; on phones `BookingBar` at the bottom). Pictures and floor plans open in `PictureViewer.jsx` with zoom.
 - 3D tour: loading screen with the real progress over a picture of the home. Inside, the bars fade after four seconds without use and come back with any movement (`useQuiet.js`, class `tour-ui`).
-- Dashboards: menu on the left, a row of tabs on phones. Lists of homes are open rows with a photo; tables only where columns are compared.
+- Dashboards: menu on the left, on phones a row where the current place has a soft green block (only tabs have the line). What can be done with a home: green words, on phones in one frame, two in a row. Lists of homes are open rows with a photo; tables only where columns are compared.
 - Messages: from the header to the lower edge, two panes; phones show the list or one conversation.
 - What costs much data (photos, maps, a video still) waits until it is near the screen: `hooks/useNearScreen.js`.
 

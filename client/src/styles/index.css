@@ -114,6 +114,7 @@
   --ease-soft: cubic-bezier(0.25, 0.6, 0.3, 1);
   --animate-fade-in: fade-in 200ms var(--ease-soft) both;
   --animate-rise: rise 250ms var(--ease-soft) both; /* pop-ups, messages */
+  --animate-drop: drop 250ms var(--ease-soft) both; /* messages on phones, from the top */
   --animate-slide-in: slide-in 300ms var(--ease-soft) both; /* the drawer */
   --animate-pulse: pulse 1.8s ease-in-out infinite; /* loading blocks */
 
@@ -126,6 +127,12 @@
     from {
       opacity: 0;
       transform: translateY(0.75rem);
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem);
     }
   }
   @keyframes slide-in {
@@ -232,7 +239,7 @@
   }
   /* Text boxes and drop-downs: 48px high like the buttons. Use Input.jsx, it adds label and error. */
   .field {
-    @apply h-12 w-full rounded-md border border-control bg-surface px-4 text-base text-text transition-colors placeholder:text-muted hover:border-text focus:border-primary focus:outline-2 focus:-outline-offset-1 focus:outline-primary disabled:border-border disabled:bg-subtle disabled:text-muted;
+    @apply h-12 w-full rounded-md border border-control bg-surface px-4 text-base text-text transition-colors placeholder:text-muted hover:border-text focus:border-primary focus:outline-2 focus:-outline-offset-1 focus:outline-primary disabled:border-border disabled:bg-transparent disabled:text-muted;
   }
   textarea.field {
     @apply h-auto min-h-32 resize-y py-3;

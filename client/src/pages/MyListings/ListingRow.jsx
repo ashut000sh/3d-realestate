@@ -34,6 +34,16 @@ const SCAN_TEXT = {
   [SCAN_STATUS.CANCELLED]: "The last scan request was cancelled",
 };
 
+// What can be done with a listing: green words. On phones they share one frame, two in a row.
+const ACTION = {
+  size: "sm",
+  variant: "link",
+  className:
+    "px-3 max-sm:rounded-none max-sm:bg-surface max-sm:-outline-offset-2 max-sm:last:odd:col-span-2",
+};
+// Messages start below the words, not below the photo. Phones have no room for that.
+const BELOW = "col-span-full mt-6 sm:col-start-2";
+
 function Fact({ icon, children }) {
   return (
     <li className="flex items-center gap-2">
@@ -179,24 +189,23 @@ export default function ListingRow({
               Show it in the search again
             </Button>
           )}
+          <input
+            ref={fileRef}
+            type="file"
+            accept={PHOTO_TYPES}
+            multiple
+            hidden
+            aria-label={`Photos of ${item.title}`}
+            onChange={handlePhotos}
+          />
           <div
-            className={`flex flex-wrap max-sm:-ml-4 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:*:justify-start ${canRequestScan || takenOff ? "" : "-ml-4"}`}
+            className={`flex flex-wrap max-sm:mt-1 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-px max-sm:overflow-hidden max-sm:rounded-md max-sm:border max-sm:border-border max-sm:bg-border ${canRequestScan || takenOff ? "" : "sm:-ml-3"}`}
           >
-            <Button size="sm" variant="ghost" onClick={handleEdit} loading={busy === "edit"}>
+            <Button {...ACTION} onClick={handleEdit} loading={busy === "edit"}>
               Edit details
             </Button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept={PHOTO_TYPES}
-              multiple
-              hidden
-              aria-label={`Photos of ${item.title}`}
-              onChange={handlePhotos}
-            />
             <Button
-              size="sm"
-              variant="ghost"
+              {...ACTION}
               onClick={() => fileRef.current.click()}
               loading={busy === "photos"}
               disabled={item.imagesCount >= MAX_PHOTOS}
@@ -206,11 +215,11 @@ export default function ListingRow({
             >
               {busy === "photos" ? "Adding photos" : "Add photos"}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => onStats(item)} disabled={!stats}>
+            <Button {...ACTION} onClick={() => onStats(item)} disabled={!stats}>
               Statistics
             </Button>
             {onMarket && (
-              <Button size="sm" variant="ghost" onClick={() => onAvailability(item)}>
+              <Button {...ACTION} onClick={() => onAvailability(item)}>
                 Availability
               </Button>
             )}
@@ -221,16 +230,11 @@ export default function ListingRow({
         <Numbers stats={stats} failed={statsFailed} windowDays={windowDays} />
       </div>
 
-      <AvailabilityNotice
-        item={item}
-        busy={busy}
-        onAnswer={handleAnswer}
-        className="col-span-full mt-5"
-      />
+      <AvailabilityNotice item={item} busy={busy} onAnswer={handleAnswer} className={BELOW} />
       {item.pendingBookings > 0 && (
         <Notice
           tone="warning"
-          className="col-span-full mt-5"
+          className={BELOW}
           action={
             <Button
               size="sm"
@@ -248,7 +252,7 @@ export default function ListingRow({
         </Notice>
       )}
       {error && (
-        <Notice tone="danger" className="col-span-full mt-5">
+        <Notice tone="danger" className={BELOW}>
           {error}
         </Notice>
       )}

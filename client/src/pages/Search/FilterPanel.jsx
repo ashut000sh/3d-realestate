@@ -13,6 +13,7 @@ import {
 } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import { Checkbox } from "../../components/Choice.jsx";
+import Icon from "../../components/Icon.jsx";
 import Input, { Select } from "../../components/Input.jsx";
 import Segmented from "../../components/Segmented.jsx";
 import { BEDROOM_OPTIONS, PARKING_LABEL, ROAD_WIDTH_OPTIONS } from "../../utils/describeSearch.js";
@@ -62,7 +63,7 @@ function priceHint({ minPrice, maxPrice }) {
 
 function areaHint({ minArea, areaUnit }) {
   const area = Number(minArea);
-  if (!(area > 0)) return "Homes without a listed area are left out when this is set.";
+  if (!(area > 0)) return "Leaves out homes without an area.";
   return areaUnit === "aana"
     ? `About ${new Intl.NumberFormat("en-IN").format(aanaToSqft(area))} sq ft`
     : `About ${sqftToAana(area)} aana`;
@@ -76,6 +77,8 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
   const id = useId(); // the panel can stand beside the results and in the phone's drawer
   const [draft, setDraft] = useState(() => startDraft(filters, "sqft"));
   const [errors, setErrors] = useState({});
+  const factsChosen = FACT_FILTERS.filter(({ name }) => filters[name]).length;
+  const [factsOpen, setFactsOpen] = useState(factsChosen > 0);
 
   // Back/forward or removing a filter changes the URL: show the new values in the boxes
   const applied = [filters.q, filters.minPrice, filters.maxPrice, filters.minArea].join("|");
@@ -187,6 +190,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             type="number"
             min="0"
             inputMode="numeric"
+            placeholder="Any"
             value={draft.minPrice}
             onChange={set}
             error={errors.minPrice}
@@ -198,6 +202,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             type="number"
             min="0"
             inputMode="numeric"
+            placeholder="Any"
             value={draft.maxPrice}
             onChange={set}
             error={errors.maxPrice}
@@ -209,10 +214,25 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
       </fieldset>
 
       <div>
-        <div className="mb-2 flex items-end justify-between gap-2">
-          <label htmlFor={`${id}-area`} className="label mb-0">
-            Smallest area
-          </label>
+        <label htmlFor={`${id}-area`} className="label">
+          Smallest area
+        </label>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <Input
+            id={`${id}-area`}
+            name="minArea"
+            type="number"
+            min="0"
+            step="any"
+            inputMode="decimal"
+            value={draft.minArea}
+            onChange={set}
+            error={errors.minArea}
+            placeholder="Any"
+            aria-describedby={
+              errors.minArea ? `${id}-area-note` : draft.minArea ? `${id}-area-hint` : undefined
+            }
+          />
           <Segmented
             label="Unit of the area"
             size="sm"
@@ -221,51 +241,59 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             options={AREA_UNITS}
           />
         </div>
-        <Input
-          id={`${id}-area`}
-          name="minArea"
-          type="number"
-          min="0"
-          step="any"
-          inputMode="decimal"
-          value={draft.minArea}
-          onChange={set}
-          error={errors.minArea}
-          hint={areaHint(draft)}
-        />
+        {draft.minArea && !errors.minArea && (
+          <p id={`${id}-area-hint`} className="mt-2 text-sm text-muted tabular-nums">
+            {areaHint(draft)}
+          </p>
+        )}
       </div>
 
-      <div
-        role="group"
-        aria-labelledby={`${id}-facts`}
-        aria-describedby={`${id}-facts-note`}
-        className="space-y-6 border-t border-border pt-6 lg:space-y-4"
-      >
-        <div>
-          <h3 id={`${id}-facts`} className="font-semibold">
-            Property facts
-          </h3>
-          <p id={`${id}-facts-note`} className="mt-1 text-sm text-muted">
+      <div className="border-y border-border lg:border-b-0">
+        <h3>
+          <button
+            type="button"
+            onClick={() => setFactsOpen(!factsOpen)}
+            aria-expanded={factsOpen}
+            aria-controls={`${id}-facts`}
+            className="flex min-h-14 w-full items-center gap-3 rounded-md py-3 text-left transition-colors -outline-offset-2 hover:text-primary"
+          >
+            <span className="flex-1">
+              <span className="block font-semibold">
+                Property facts
+                {factsChosen > 0 && (
+                  <span className="font-normal tabular-nums"> ({factsChosen})</span>
+                )}
+              </span>
+              <span className="block text-sm text-muted">Road, water, facing and parking</span>
+            </span>
+            <Icon
+              name="chevronDown"
+              className={`h-5 w-5 text-muted transition-transform ${factsOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+        </h3>
+        <div id={`${id}-facts`} hidden={!factsOpen} className="space-y-6 pt-2 pb-6 lg:space-y-4">
+          <p className="text-sm text-muted">
             Homes whose seller has not given a fact are left out when you choose it.
           </p>
+          {FACT_FILTERS.map(({ name, label, any, options }) => (
+            <Select
+              key={name}
+              id={`${id}-${name}`}
+              label={label}
+              name={name}
+              value={filters[name]}
+              onChange={(e) => onChange({ [name]: e.target.value })}
+            >
+              <option value="">{any}</option>
+              {withValue(options, filters[name]).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          ))}
         </div>
-        {FACT_FILTERS.map(({ name, label, any, options }) => (
-          <Select
-            key={name}
-            id={`${id}-${name}`}
-            label={label}
-            name={name}
-            value={filters[name]}
-            onChange={(e) => onChange({ [name]: e.target.value })}
-          >
-            <option value="">{any}</option>
-            {withValue(options, filters[name]).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        ))}
       </div>
 
       <Checkbox
@@ -276,9 +304,12 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
         onChange={(e) => onChange({ verifiedSeller: e.target.checked ? "true" : "" })}
       />
 
-      <Button type="submit" variant="secondary" className="w-full">
-        Apply filters
-      </Button>
+      {/* Beside the results the panel scrolls and this button stays in sight */}
+      <div className="lg:sticky lg:bottom-0 lg:border-t lg:border-border lg:bg-background lg:pt-4 lg:pb-1">
+        <Button type="submit" variant="secondary" className="w-full">
+          Apply filters
+        </Button>
+      </div>
     </form>
   );
 }

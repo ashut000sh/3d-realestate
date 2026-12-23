@@ -1,5 +1,6 @@
 // The logged-in user's own pages (listings, bookings, saved homes, account, admin) with a
-// navigation beside them, on phones and tablets a row of links above them.
+// navigation beside them, on phones and tablets a row of links above them. The open page is a soft
+// green block in both, so that this row is not taken for the tabs (Tabs.jsx) of the page below it.
 // The links come from constants/navigation.js. The page itself renders in <Outlet />.
 import { useEffect, useRef } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
@@ -32,7 +33,7 @@ function SideNavigation() {
     >
       <div
         ref={rowRef}
-        className="scroll-row relative flex px-1 max-lg:overflow-x-auto sm:px-3 lg:sticky lg:top-under-header lg:flex-col lg:gap-6 lg:p-0"
+        className="scroll-row relative flex px-1 max-lg:overflow-x-auto max-lg:py-1.5 sm:px-3 lg:sticky lg:top-under-header lg:flex-col lg:gap-6 lg:p-0"
       >
         {accountGroups(user.role).map((group) => (
           <div key={group.title}>
@@ -47,10 +48,10 @@ function SideNavigation() {
                     <Link
                       to={link.to}
                       aria-current={current ? "page" : undefined}
-                      className={`flex items-center gap-3 px-3 font-medium whitespace-nowrap transition-colors max-lg:h-12 max-lg:border-b-2 max-lg:-outline-offset-2 lg:h-11 lg:rounded-md ${
+                      className={`flex h-11 items-center gap-3 rounded-md px-3 font-medium whitespace-nowrap transition-colors max-lg:-outline-offset-2 ${
                         current
-                          ? "border-primary text-primary lg:bg-primary-soft"
-                          : "border-transparent text-text hover:text-primary lg:hover:bg-subtle"
+                          ? "bg-primary-soft text-primary"
+                          : "text-text hover:bg-subtle hover:text-primary"
                       }`}
                     >
                       <Icon name={link.icon} className="h-5 w-5 max-lg:hidden" />

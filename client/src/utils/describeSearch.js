@@ -90,14 +90,14 @@ function detailFilters(filters) {
 export function describeSearch(filters = {}) {
   let title = TYPE_WORDS[filters.type] ?? "Homes";
   if (has(filters.district)) title += ` in ${filters.district}`;
-  if (has(filters.q)) title += ` matching "${filters.q}"`;
+  if (has(filters.q)) title += ` matching “${filters.q}”`;
   return { title, details: detailFilters(filters).map((entry) => entry.label) };
 }
 
 // clear: what to change to take this filter away
 export function activeFilters(filters = {}) {
   return [
-    has(filters.q) && { label: `"${filters.q}"`, clear: { q: "" } },
+    has(filters.q) && { label: `“${filters.q}”`, clear: { q: "" } },
     has(filters.type) && {
       label: LISTING_TYPE_LABEL[filters.type] ?? filters.type,
       clear: { type: "" },

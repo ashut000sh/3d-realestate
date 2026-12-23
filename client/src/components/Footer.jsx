@@ -32,16 +32,19 @@ const accountColumn = (user) => [
       ]),
 ];
 
-function Column({ title, links }) {
+// wide: on phones and tablets it takes the whole line, its links stand in two columns
+function Column({ title, links, wide = false }) {
   return (
-    <nav aria-label={title}>
+    <nav aria-label={title} className={wide ? "max-lg:col-span-full" : ""}>
       <h2 className="text-sm font-medium text-white/70">{title}</h2>
-      <ul className="mt-3">
+      <ul
+        className={`mt-3 ${wide ? "max-lg:grid max-lg:grid-cols-[minmax(11rem,1fr)_minmax(0,1fr)] max-lg:gap-x-4" : ""}`}
+      >
         {links.map((link) => (
           <li key={link.to}>
             <Link
               to={link.to}
-              className="inline-flex min-h-11 items-center rounded-sm underline-offset-4 hover:underline lg:min-h-10"
+              className="inline-flex min-h-11 min-w-11 items-center rounded-sm underline-offset-4 hover:underline lg:pointer-fine:min-h-10"
             >
               {link.label}
             </Link>
@@ -58,17 +61,25 @@ export default function Footer() {
     <footer className="mt-8 bg-ink pb-safe-b text-white lg:mt-12">
       <div className="wrap grid grid-cols-[minmax(11rem,1fr)_minmax(0,1fr)] gap-x-4 gap-y-12 pt-16 pb-12 lg:grid-cols-[minmax(0,1fr)_repeat(3,max-content)] lg:gap-x-16 lg:pt-24 xl:gap-x-24 lg:pb-16">
         <div className="max-lg:col-span-2">
-          <Link to={ROUTES.HOME} aria-label="Aawas home" className="inline-flex rounded-md">
+          <Link
+            to={ROUTES.HOME}
+            aria-label="Aawas home"
+            className="inline-flex h-11 items-center rounded-md"
+          >
             <Logo tone="light" size={40} />
           </Link>
-          <p className="mt-6 max-w-sm text-lg text-white/80">
+          <p className="mt-5 max-w-sm text-lg text-balance text-white/80">
             Homes for sale, for rent and for short stays in Nepal. Walk through them in 3D before
             you visit.
           </p>
         </div>
         <Column title="Find a home" links={FIND} />
         <Column title="Districts" links={BY_DISTRICT} />
-        <Column title={user ? "Your account" : "Owners and account"} links={accountColumn(user)} />
+        <Column
+          wide
+          title={user ? "Your account" : "Owners and account"}
+          links={accountColumn(user)}
+        />
       </div>
       <div className="wrap">
         <p className="border-t border-white/20 py-6 text-sm text-white/70">

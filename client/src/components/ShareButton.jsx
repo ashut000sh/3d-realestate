@@ -112,7 +112,8 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 z-40 mt-2 w-64 animate-fade-in rounded-card border border-border bg-surface p-2 text-text shadow-lift"
+          // "words": the button reaches 12 px past the page's edge, its menu does not
+          className={`${variant === "words" ? "right-3" : "right-0"} absolute z-40 mt-2 w-64 animate-fade-in rounded-card border border-border bg-surface p-2 text-text shadow-lift`}
         >
           <button type="button" onClick={handleCopy} className={ROW}>
             <Icon name="copy" className="h-5 w-5 text-muted" /> Copy link

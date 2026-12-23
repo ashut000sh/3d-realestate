@@ -1,9 +1,10 @@
 // The search results on a map (Leaflet + OpenStreetMap), with the same homes in a list beside it.
 // Owner: M3. One price tag per listing that has lat/lng. The map zooms to fit them.
+// Homes whose tags would cover each other share one ("6 homes"): pressing it moves the map closer.
 // Pointing at a home in the list darkens its price tag, and the other way round.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
@@ -16,15 +17,44 @@ const TAG =
   "origin-bottom rounded-md border px-2 py-1 text-xs font-semibold whitespace-nowrap shadow-soft transition-[background-color,scale] group-data-active/tag:scale-120 group-data-active/tag:border-ink group-data-active/tag:bg-ink group-data-active/tag:text-white";
 const WITH_TOUR = "border-primary bg-primary text-white";
 const NO_TOUR = "border-control bg-surface text-text";
+const TOGETHER = "border-ink bg-ink text-white";
 
-const priceIcon = (listing) =>
+const tagIcon = (text, colours) =>
   L.divIcon({
     className: "group/tag",
     iconSize: null,
-    html: `<div class="inline-block -translate-x-1/2 -translate-y-full tabular-nums ${TAG} ${
-      listing.hasTour ? WITH_TOUR : NO_TOUR
-    }">${formatCompactPrice(listing.price)}</div>`,
+    html: `<div class="inline-block -translate-x-1/2 -translate-y-full tabular-nums ${TAG} ${colours}">${text}</div>`,
   });
+const priceIcon = (listing) =>
+  tagIcon(formatCompactPrice(listing.price), listing.hasTour ? WITH_TOUR : NO_TOUR);
+
+// The room one tag needs on the map, in pixels
+const TAG_SIZE = { x: 84, y: 34 };
+const CLOSEST_ZOOM = 17;
+
+// Puts homes together whose tags would lie on top of each other at this zoom:
+// [{ homes: [listing, ...], at: { x, y } }, ...]
+function groupByPlace(listings, map, zoom) {
+  const groups = listings.map((listing) => ({
+    homes: [listing],
+    at: map.project([listing.lat, listing.lng], zoom),
+  }));
+  const covers = (a, b) =>
+    Math.abs(a.at.x - b.at.x) < TAG_SIZE.x && Math.abs(a.at.y - b.at.y) < TAG_SIZE.y;
+  for (let i = 0; i < groups.length; i++) {
+    for (let j = i + 1; j < groups.length; j++) {
+      const [a, b] = [groups[i], groups[j]];
+      if (!covers(a, b)) continue;
+      const all = a.homes.length + b.homes.length;
+      const middle = (axis) => (a.at[axis] * a.homes.length + b.at[axis] * b.homes.length) / all;
+      groups[i] = { homes: [...a.homes, ...b.homes], at: L.point(middle("x"), middle("y")) };
+      groups.splice(j, 1);
+      i = -1; // the shared tag stands elsewhere: look at all of them again
+      break;
+    }
+  }
+  return groups;
+}
 
 // On computers the map and the list fill the window together
 const MAP_HEIGHT = "lg:h-[max(30rem,calc(100dvh-var(--spacing-header)-7rem))]";
@@ -56,11 +86,9 @@ function FitToMarkers({ points }) {
   return null;
 }
 
-function PriceTag({ listing, active, onActive, onChoose }) {
+// Darkens a tag. Not a new icon: that would replace the tag under the mouse and end the pointing
+function useActiveTag(active) {
   const ref = useRef(null);
-  const [icon] = useState(() => priceIcon(listing));
-
-  // Not a new icon: that would replace the tag under the mouse and end the pointing
   useEffect(() => {
     const element = ref.current?.getElement();
     if (!element) return;
@@ -68,6 +96,12 @@ function PriceTag({ listing, active, onActive, onChoose }) {
     else delete element.dataset.active;
     ref.current.setZIndexOffset(active ? 1000 : 0);
   }, [active]);
+  return ref;
+}
+
+function PriceTag({ listing, active, onActive, onChoose }) {
+  const ref = useActiveTag(active);
+  const [icon] = useState(() => priceIcon(listing));
 
   return (
     <Marker
@@ -75,7 +109,7 @@ function PriceTag({ listing, active, onActive, onChoose }) {
       position={[listing.lat, listing.lng]}
       icon={icon}
       title={`${listing.title}, ${formatPrice(listing.price, listing.type)}`}
-      riseOnHover // tags can lie on top of each other
+      riseOnHover
       eventHandlers={{
         mouseover: () => onActive(listing.id),
         mouseout: () => onActive(null),
@@ -93,6 +127,78 @@ function PriceTag({ listing, active, onActive, onChoose }) {
         </Link>
       </Popup>
     </Marker>
+  );
+}
+
+// One tag for several homes that are close together
+function SharedTag({ homes, place, active }) {
+  const map = useMap();
+  const ref = useActiveTag(active);
+  const [icon] = useState(() => tagIcon(`${homes.length} homes`, TOGETHER));
+  // The same address, or nearly: moving closer would never tell them apart, so they are listed
+  const [onePlace] = useState(() => groupByPlace(homes, map, CLOSEST_ZOOM).length === 1);
+
+  function moveCloser() {
+    map.fitBounds(L.latLngBounds(homes.map((home) => [home.lat, home.lng])), {
+      padding: [64, 64],
+      maxZoom: CLOSEST_ZOOM,
+      ...AT_ONCE,
+    });
+    map.getContainer().focus({ preventScroll: true }); // the pressed tag is gone
+  }
+
+  return (
+    <Marker
+      ref={ref}
+      position={place}
+      icon={icon}
+      title={`${homes.length} homes close together`}
+      riseOnHover
+      eventHandlers={onePlace ? undefined : { click: moveCloser }}
+    >
+      {onePlace && (
+        <Popup>
+          <ul>
+            {homes.map((home) => (
+              <li key={home.id}>
+                <Link
+                  to={buildRoute(ROUTES.LISTING, { id: home.id })}
+                  className="link inline-flex min-h-11 items-center"
+                >
+                  {home.title}, {formatPrice(home.price, home.type)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Popup>
+      )}
+    </Marker>
+  );
+}
+
+// Every home's tag, put together again after each change of the zoom
+function Tags({ listings, active, onActive, onChoose }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+
+  return groupByPlace(listings, map, zoom).map(({ homes, at }) =>
+    homes.length === 1 ? (
+      <PriceTag
+        key={homes[0].id}
+        listing={homes[0]}
+        active={active === homes[0].id}
+        onActive={onActive}
+        onChoose={onChoose}
+      />
+    ) : (
+      <SharedTag
+        key={homes.map((home) => home.id).join("-")}
+        homes={homes}
+        place={map.unproject(at, zoom)}
+        active={homes.some((home) => home.id === active)}
+      />
+    ),
   );
 }
 
@@ -125,16 +231,8 @@ export default function ResultsMap({ listings, loading }) {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          {located.map((listing) => (
-            <PriceTag
-              key={listing.id}
-              listing={listing}
-              active={active === listing.id}
-              onActive={setActive}
-              onChoose={showInList}
-            />
-          ))}
           <FitToMarkers points={points} />
+          <Tags listings={located} active={active} onActive={setActive} onChoose={showInList} />
         </MapContainer>
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
           <span className="flex items-center gap-2">
@@ -142,6 +240,9 @@ export default function ResultsMap({ listings, loading }) {
           </span>
           <span className="flex items-center gap-2">
             <span className="h-4 w-4 rounded-sm border border-control bg-surface" /> Without a tour
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="h-4 w-4 rounded-sm bg-ink" /> Several homes close together
           </span>
           {missing > 0 && (
             <span>

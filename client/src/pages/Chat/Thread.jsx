@@ -89,7 +89,10 @@ function Composer({ connected, offline, onSend, onTyping }) {
   }
 
   return (
-    <form onSubmit={submit} className="border-t border-border p-3 pb-edge-3 sm:p-4 lg:px-8 lg:py-6">
+    <form
+      onSubmit={submit}
+      className="border-t border-border p-4 pb-edge-4 sm:px-6 lg:px-8 lg:py-6"
+    >
       {offline && (
         <p role="status" className="mb-2 flex items-center gap-2 text-sm text-warning">
           <Icon name="alert" className="h-4 w-4" />
@@ -112,7 +115,7 @@ function Composer({ connected, offline, onSend, onTyping }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
           }}
-          className="field field-sizing-content max-h-36 min-h-12 flex-1 resize-none"
+          className="field field-sizing-content max-h-36 min-h-12 flex-1 resize-none py-2.75!"
         />
         <Button type="submit" disabled={!draft.trim() || !connected}>
           <Icon name="send" /> <span className="max-sm:sr-only">Send</span>

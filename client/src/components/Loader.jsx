@@ -28,8 +28,11 @@ export function RowsSkeleton({ rows = 4, picture = false, plain = false }) {
     return (
       <div aria-hidden="true" className="divide-y divide-border">
         {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="grid gap-x-8 gap-y-5 py-8 sm:grid-cols-[15rem_minmax(0,1fr)]">
-            <Skeleton className="aspect-3/2" />
+          <div
+            key={i}
+            className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8"
+          >
+            <Skeleton className="aspect-3/2 max-sm:aspect-4/5" />
             <div>
               <Skeleton className="h-6 w-3/5" />
               <Skeleton className="mt-4 h-4 w-2/5" />

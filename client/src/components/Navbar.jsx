@@ -65,7 +65,7 @@ function AccountMenu({ user, counts, onLogout }) {
   const panelId = useId();
 
   return (
-    <div ref={ref} className="relative max-lg:hidden">
+    <div ref={ref} className="relative -mr-2 max-lg:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -81,7 +81,7 @@ function AccountMenu({ user, counts, onLogout }) {
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 mt-4.5 w-72 animate-fade-in rounded-card border border-border bg-surface p-2 shadow-lift"
+          className="absolute right-2 mt-4.5 w-72 animate-fade-in rounded-card border border-border bg-surface p-2 shadow-lift"
         >
           <div className="px-3 pt-2 pb-4">
             <p className="truncate font-semibold">{user.fullName}</p>
@@ -125,7 +125,8 @@ function PhoneMenu({ user, counts, onLogout }) {
       {open && (
         <div
           id={panelId}
-          className="fixed inset-x-0 top-header bottom-0 animate-fade-in overflow-y-auto overscroll-contain bg-surface pt-4 pr-edge-4 pb-edge-4 pl-edge-4"
+          // The buttons stand at the bottom, where the thumb is
+          className="fixed inset-x-0 top-header bottom-0 flex animate-fade-in flex-col overflow-y-auto overscroll-contain bg-surface pt-4 pr-edge-4 pb-edge-4 pl-edge-4"
         >
           <ul className="grid gap-1">
             {MAIN_LINKS.map((link) => (
@@ -146,25 +147,27 @@ function PhoneMenu({ user, counts, onLogout }) {
               <AccountLinks role={user.role} counts={counts} onClick={close} />
             </div>
           )}
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
-            {/* Sellers and admins have their own link to this in the list above */}
-            {(!user || user.role === ROLES.BUYER) && (
-              <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="col-span-2">
-                List your property
-              </Button>
-            )}
-            {user ? (
-              <Button variant="secondary" onClick={onLogout} className="col-span-2">
-                Log out
-              </Button>
-            ) : (
-              <>
-                <Button to={ROUTES.LOGIN} variant="secondary">
-                  Log in
+          <div className="mt-auto pt-4">
+            <div className="grid grid-cols-2 gap-2 border-t border-border pt-4">
+              {/* Sellers and admins have their own link to this in the list above */}
+              {(!user || user.role === ROLES.BUYER) && (
+                <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="col-span-2">
+                  List your property
                 </Button>
-                <Button to={ROUTES.SIGNUP}>Sign up</Button>
-              </>
-            )}
+              )}
+              {user ? (
+                <Button variant="secondary" onClick={onLogout} className="col-span-2">
+                  Log out
+                </Button>
+              ) : (
+                <>
+                  <Button to={ROUTES.LOGIN} variant="secondary">
+                    Log in
+                  </Button>
+                  <Button to={ROUTES.SIGNUP}>Sign up</Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

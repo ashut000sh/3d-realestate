@@ -23,12 +23,6 @@ const PRICE_LABEL = {
   [LISTING_TYPE.SHORT_STAY]: "Price per night in rupees",
 };
 
-// "Municipal or Melamchi" is too long for a small box: its second half goes on a line of its own
-const WATER_CHOICES = Object.entries(WATER_SUPPLY_LABEL).map(([kind, words]) => {
-  const [label, other] = words.split(" or ");
-  return { kind, label, hint: other && `or ${other}` };
-});
-
 const options = (labels) =>
   Object.entries(labels).map(([value, label]) => (
     <option key={value} value={value}>
@@ -136,13 +130,12 @@ export default function PropertyFields({ form, errors, onChange }) {
             <legend className="label">
               Water supply <span className="font-normal text-muted">(tick all that apply)</span>
             </legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {WATER_CHOICES.map(({ kind, label, hint }) => (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {Object.entries(WATER_SUPPLY_LABEL).map(([kind, label]) => (
                 <Checkbox
                   key={kind}
                   name="waterSupply"
                   label={label}
-                  hint={hint}
                   checked={form.waterSupply.includes(kind)}
                   onChange={(event) =>
                     onChange({

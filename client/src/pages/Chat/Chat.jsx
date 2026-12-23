@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router-dom";
 import { ROLES } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { RowsSkeleton, Skeleton } from "../../components/Loader.jsx";
 import Notice from "../../components/Notice.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import { ROUTES } from "../../constants/routes.js";
@@ -214,6 +214,8 @@ export default function Chat() {
 
   return (
     <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-page flex-col sm:px-6 lg:px-8">
+      {/* Phones hide the list, and the page's title with it */}
+      {threadOpen && <h1 className="sr-only md:hidden">Messages</h1>}
       {(problem || unknown) && (
         <Notice
           tone="danger"
@@ -243,6 +245,10 @@ export default function Chat() {
             />
           ) : (
             <div role="status">
+              <div className="border-b border-border p-4 pt-6 lg:p-6 lg:pt-8">
+                <h1 className="page-title-sm">Messages</h1>
+                <Skeleton className="mt-5 h-12" />
+              </div>
               <span className="sr-only">Loading your messages</span>
               <RowsSkeleton plain rows={5} />
             </div>
@@ -271,7 +277,7 @@ export default function Chat() {
               <ThreadSkeleton />
             </div>
           )}
-          {!threadOpen && (
+          {conversations && !threadOpen && (
             <div className="flex h-full items-center justify-center">
               <EmptyState
                 plain

@@ -6,12 +6,12 @@ import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import Photo from "../../components/Photo.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
-import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
+import { LISTING_TYPE_LABEL, priceParts } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { NOT_PROVIDED, propertyFacts } from "../../utils/propertyFacts.js";
 
-const show = (value) => value ?? "–";
 const quiet = (words) => <span className="font-normal text-muted">{words}</span>;
+const show = (value) => value ?? quiet(NOT_PROVIDED);
 
 function TourCell({ home }) {
   if (!home.tourUrl) return quiet("Not yet");
@@ -34,13 +34,39 @@ const FACT_ROWS = propertyFacts({}).map(({ key, label }) => ({
   cell: (home) => propertyFacts(home).find((fact) => fact.key === key).value ?? quiet(NOT_PROVIDED),
 }));
 
+// On phones the second half of a long value stands on its own line: "4,050 sq ft" over "11.8 aana"
+function PriceCell({ home }) {
+  const { amount, period } = priceParts(home.price, home.type);
+  return (
+    <>
+      {amount}
+      {period && <span className="font-normal text-muted max-md:block">{period}</span>}
+    </>
+  );
+}
+
+function AreaCell({ home }) {
+  const [sqft, local] = formatAreaShort(home.areaSqft, home.district).split(" · ");
+  return (
+    <>
+      {sqft}
+      {local && (
+        <span className="max-md:block max-md:font-normal max-md:text-muted">
+          <span className="max-md:hidden"> · </span>
+          {local}
+        </span>
+      )}
+    </>
+  );
+}
+
 const ROWS = [
-  { label: "Price", cell: (home) => formatPrice(home.price, home.type) },
+  { label: "Price", cell: (home) => <PriceCell home={home} /> },
   { label: "Type", cell: (home) => LISTING_TYPE_LABEL[home.type] ?? home.type },
   { label: "District", cell: (home) => home.district },
   { label: "Bedrooms", cell: (home) => show(home.bedrooms) },
   { label: "Bathrooms", cell: (home) => show(home.bathrooms) },
-  { label: "Area", cell: (home) => formatAreaShort(home.areaSqft, home.district) },
+  { label: "Area", cell: (home) => <AreaCell home={home} /> },
   { label: "Floors", cell: (home) => show(home.floors) },
   ...FACT_ROWS,
   {
@@ -58,7 +84,7 @@ const ROWS = [
 // On phones a row is a grid with one column per home, but two at least: a single photo across the
 // whole screen would push the facts out of sight.
 const ROW =
-  "max-md:grid max-md:grid-cols-[repeat(var(--columns),minmax(0,1fr))] max-md:gap-x-3 max-md:py-3";
+  "max-md:grid max-md:grid-cols-[repeat(var(--columns),minmax(0,1fr))] max-md:gap-x-3 max-md:gap-y-1.5 max-md:py-4";
 const CELL = "max-md:block md:pl-8";
 
 function HomeHeading({ home, small, onRemove }) {
@@ -82,12 +108,12 @@ function HomeHeading({ home, small, onRemove }) {
       <div className="mt-auto pt-2">
         <Button
           size="sm"
-          variant="ghost"
-          className="-ml-4 text-muted"
+          variant="quiet"
+          className="-ml-3 px-3"
           onClick={() => onRemove(home)}
           aria-label={`Remove ${home.title}`}
         >
-          Remove
+          <Icon name="x" className="h-4 w-4" /> Remove
         </Button>
       </div>
     </div>

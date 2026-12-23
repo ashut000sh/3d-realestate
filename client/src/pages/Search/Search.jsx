@@ -114,9 +114,9 @@ export default function Search() {
           // The small side space keeps the focus rings from being cut off by the scrolling box
           <aside
             aria-label="Filters"
-            className="-mx-1 self-start px-1 pb-1 max-lg:hidden lg:sticky lg:top-under-header lg:max-h-[calc(100dvh-var(--spacing-under-header)-1.5rem)] lg:overflow-y-auto"
+            className="-mx-1 self-start px-1 max-lg:hidden lg:sticky lg:top-under-header lg:max-h-[calc(100dvh-var(--spacing-under-header)-1.5rem)] lg:overflow-y-auto"
           >
-            <h2 className="flex h-12 items-center text-lg font-semibold">Filters</h2>
+            <h2 className="mb-4 flex h-12 items-center text-lg font-semibold">Filters</h2>
             <div className="border-t border-border pt-6">{filterPanel}</div>
           </aside>
         )}
@@ -126,7 +126,7 @@ export default function Search() {
             Results
           </h2>
           {/* Phones: filters and order, then the count and the view. Laptops: all in one row. */}
-          <div className="grid grid-cols-2 items-center gap-2 lg:flex lg:gap-4">
+          <div className="grid grid-cols-2 items-center gap-x-2 gap-y-4 lg:flex lg:gap-4">
             <Button
               variant="secondary"
               onClick={() => setFiltersOpen(true)}

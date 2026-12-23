@@ -142,7 +142,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
         </div>
       )}
 
-      {/* Computers: the list is as high as the map and scrolls beside it */}
+      {/* Computers: the list has a frame as high as the map and scrolls in it */}
       <div className="mt-4 grid gap-8 lg:h-[36rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div ref={mapBox} className="min-w-0">
           {mapNear ? (
@@ -167,8 +167,8 @@ export default function NearbySection({ listingId, lat, lng, district }) {
           )}
         </div>
 
-        <div className="flex min-h-0 min-w-0 flex-col">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-h-0 min-w-0 flex-col lg:overflow-hidden lg:rounded-md lg:border lg:border-border lg:bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-3 lg:border-b lg:border-border lg:p-4">
             <h3 className="text-xl font-semibold">Nearby places</h3>
             {!loading && groups.length > 0 && (
               <Input
@@ -184,8 +184,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
             )}
           </div>
 
-          {/* The small side space keeps the focus rings from being cut off by the scrolling box */}
-          <div className="mt-4 lg:-mx-1 lg:min-h-0 lg:overflow-y-auto lg:px-1">
+          <div className="max-lg:mt-4 lg:min-h-0 lg:overflow-y-auto lg:p-4">
             {loading ? (
               <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1" aria-busy="true">
                 {[0, 1, 2, 3].map((i) => (
@@ -207,7 +206,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
               </Notice>
             ) : shownGroups.length === 0 ? (
               <p className="text-muted" role="status">
-                No nearby place matches "{filter.trim()}". Try another name.
+                No nearby place matches “{filter.trim()}”. Try another name.
               </p>
             ) : (
               <div className="grid items-start gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">

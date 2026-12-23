@@ -43,9 +43,9 @@ export default function HomeHero({ home }) {
       </section>
       <div className="wrap">
         <p className="flex flex-wrap items-center justify-between gap-x-8 border-b border-border py-3 text-sm text-muted">
-          <span className="py-2">
-            <span className="font-medium text-text">{SHOWN_HOME}.</span> Sample home, made in
-            Blender. Not a real scan or a real property.
+          <span className="py-2 text-balance">
+            <span className="font-medium text-text max-sm:block">{SHOWN_HOME}.</span> Sample home,
+            made in Blender. Not a real scan or a real property.
           </span>
           {home && (
             <Link

@@ -4,7 +4,7 @@
 // Only warning and danger are filled, so that they are found first in a long list.
 const QUIET = "border-border bg-surface text-text";
 const TONES = {
-  neutral: { box: QUIET },
+  neutral: { box: QUIET, point: "bg-control" },
   primary: { box: "border-border bg-surface text-primary" },
   info: { box: QUIET, point: "bg-info" },
   success: { box: QUIET, point: "bg-success" },

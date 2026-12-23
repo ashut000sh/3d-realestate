@@ -25,7 +25,7 @@ export default function MeasurePanel({
         )}
       </div>
       {measuring && (
-        <p role="status" className="mt-2 rounded-md bg-info-soft px-3 py-2 text-sm text-info">
+        <p role="status" className="mt-1 text-sm text-balance text-muted">
           {waitingSecondPoint
             ? "Choose the second point. Esc cancels."
             : "Choose the first point on the model."}

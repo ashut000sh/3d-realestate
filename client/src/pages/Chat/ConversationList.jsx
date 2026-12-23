@@ -46,7 +46,10 @@ export default function ConversationList({ conversations, selectedId, onSelect }
                 id === selectedId ? "bg-primary-soft" : "hover:bg-subtle"
               }`}
             >
-              <Avatar name={otherUser.fullName} />
+              <Avatar
+                name={otherUser.fullName}
+                className={id === selectedId ? "bg-surface!" : ""}
+              />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate font-semibold">{otherUser.fullName}</span>

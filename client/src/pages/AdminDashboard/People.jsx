@@ -32,7 +32,7 @@ const ROLE_LABEL = {
 };
 
 function SellerCheck({ person, onChange }) {
-  if (person.role !== ROLES.SELLER) return <span className="text-muted">–</span>;
+  if (person.role !== ROLES.SELLER) return <span className="text-muted">Not needed</span>;
   const { sellerVerifiedAt: since, sellerVerifiedBy: by } = person;
   return (
     <div className="flex flex-col items-start gap-2 max-md:items-end">
@@ -95,7 +95,10 @@ export default function People({ tab, onTab }) {
       ),
     },
     { label: "Account", cell: (person) => ROLE_LABEL[person.role] ?? person.role },
-    { label: "Phone", cell: (person) => person.phone ?? <span className="text-muted">–</span> },
+    {
+      label: "Phone",
+      cell: (person) => person.phone ?? <span className="text-muted">Not given</span>,
+    },
     {
       label: "Joined",
       cell: (person) => <span className="whitespace-nowrap">{momentDay(person.createdAt)}</span>,

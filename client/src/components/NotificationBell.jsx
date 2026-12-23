@@ -49,7 +49,7 @@ function PanelMessage({ status, onRetry }) {
   }
   const failed = status === "failed";
   return (
-    <div className="px-6 py-8 text-center">
+    <div className="px-4 py-6">
       <p className="font-medium">
         {failed ? "Notifications could not be loaded" : "No notifications yet"}
       </p>

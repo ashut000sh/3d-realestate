@@ -26,7 +26,8 @@ export default function Notice({ tone = "info", title, action, className = "", c
           {children && <div className="text-text">{children}</div>}
         </div>
       </div>
-      {action}
+      {/* Phones: always on its own line, below the words and not below the icon */}
+      {action && <div className="max-sm:basis-full max-sm:pl-8">{action}</div>}
     </div>
   );
 }

@@ -23,7 +23,11 @@ export default function PropertyFacts({ listing, className = "" }) {
       </div>
       <dl className="grid border-t border-border sm:grid-cols-2 sm:gap-x-8 lg:col-span-8">
         {propertyFacts(listing).map(({ key, icon, label, value }) => (
-          <div key={key} className="flex items-start gap-4 border-b border-border py-4">
+          // An odd last fact takes the whole line, so that the table has no open corner
+          <div
+            key={key}
+            className="flex items-start gap-4 border-b border-border py-4 sm:last:odd:col-span-2"
+          >
             <Icon name={icon} className="mt-0.5 h-6 w-6 text-primary" />
             <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
               <dt className="text-muted">{label}</dt>

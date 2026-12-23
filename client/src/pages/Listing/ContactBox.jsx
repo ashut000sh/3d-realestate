@@ -160,7 +160,7 @@ export function BookingBar({ listing, isOwner }) {
     <div className="sticky bottom-0 z-30 mt-section flex items-center justify-between gap-4 border-t border-border bg-surface px-4 pt-3 pb-edge-3 sm:px-6 lg:hidden">
       <p className="min-w-0 text-lg font-semibold tabular-nums">
         <span className="whitespace-nowrap">{amount}</span>
-        <span className="inline-block text-sm font-normal text-muted">{period}</span>
+        <span className="inline-block pl-1 text-sm font-normal text-muted">{period}</span>
       </p>
       <MainAction listing={listing} isOwner={isOwner} />
     </div>

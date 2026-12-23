@@ -134,7 +134,7 @@ export default function Home() {
           </h2>
           <Link
             to={`${ROUTES.SEARCH}?${searchFiltersToQuery({ type: tab === ALL ? "" : tab })}`}
-            className="link inline-flex h-11 items-center gap-1 rounded-md"
+            className="link -mr-1.5 inline-flex h-11 items-center gap-1 rounded-md"
           >
             {page?.total ? `See all ${homes(page.total)}` : "See all homes"}
             <Icon name="chevronRight" className="h-5 w-5" />

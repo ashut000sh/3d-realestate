@@ -1,4 +1,5 @@
-// Short messages in the bottom corner ("Home saved", "Link copied").
+// Short messages: in the bottom corner on computers, under the header on phones, where the bottom of
+// the screen holds the buttons ("Home saved", "Link copied").
 //   const toast = useToast();
 //   toast("Link copied");                                success (default)
 //   toast("The link could not be copied", { tone: "error" });
@@ -36,7 +37,7 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-edge-4 z-[1200] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-edge-6 sm:bottom-edge-6 sm:items-end"
+        className="pointer-events-none fixed inset-x-4 z-[1200] flex flex-col items-center gap-2 max-sm:top-[calc(var(--spacing-header)+0.5rem)] sm:right-edge-6 sm:bottom-edge-6 sm:left-auto sm:items-end"
       >
         {toasts.map((t) => {
           const { icon, color } = TONES[t.tone] ?? TONES.success;
@@ -44,7 +45,7 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className="pointer-events-auto flex w-full max-w-sm animate-rise items-start gap-3 rounded-card border border-border bg-surface pl-4 shadow-lift"
+              className="pointer-events-auto flex w-full max-w-sm items-start max-sm:animate-drop sm:animate-rise gap-3 rounded-card border border-border bg-surface pl-4 shadow-lift"
             >
               <Icon name={icon} className={`mt-3.5 h-5 w-5 ${color}`} />
               <p className="flex-1 py-3 font-medium">{t.message}</p>

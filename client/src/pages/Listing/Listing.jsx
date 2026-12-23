@@ -32,6 +32,7 @@ import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { shareLink, shareText } from "../../utils/shareLink.js";
 import { tourPlans, tourPreview } from "../../utils/tourPictures.js";
 import ContactBox, { BookingBar, MainAction } from "./ContactBox.jsx";
+import Description from "./Description.jsx";
 import FloorPlans from "./FloorPlans.jsx";
 import Gallery, { GALLERY_HEIGHT } from "./Gallery.jsx";
 import KeyFacts from "./KeyFacts.jsx";
@@ -193,11 +194,7 @@ export default function Listing() {
           <h2 id="about-title" className="section-title">
             About this home
           </h2>
-          <p className="mt-6 max-w-[42rem] text-reading whitespace-pre-line">
-            {listing.description || (
-              <span className="text-muted">The seller has not written a description yet.</span>
-            )}
-          </p>
+          <Description key={listing.id} text={listing.description} />
           {!listing.tourUrl && (
             <p className="mt-6 text-muted">There is no 3D tour of this home yet.</p>
           )}
@@ -290,7 +287,7 @@ function Breadcrumb({ listing }) {
           <Icon name="chevronRight" className="h-4 w-4 text-muted" />
           <Link
             to={`${ROUTES.SEARCH}?district=${listing.district}`}
-            className="link inline-flex h-11 items-center"
+            className="link inline-flex h-11 min-w-11 items-center"
           >
             {listing.district}
           </Link>

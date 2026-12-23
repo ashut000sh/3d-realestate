@@ -76,6 +76,8 @@ function WeeklyActivity({ weeks }) {
   );
 }
 
+const NONE_LIVE = <span className="font-normal text-muted">None live</span>;
+
 const homeColumns = [
   {
     label: "Home",
@@ -141,7 +143,7 @@ export default function Insights({ data }) {
               {
                 label: "Average price",
                 align: "right",
-                cell: (row) => (row.avgPrice ? formatPrice(row.avgPrice, row.type) : "–"),
+                cell: (row) => (row.avgPrice ? formatPrice(row.avgPrice, row.type) : NONE_LIVE),
               },
             ]}
           />

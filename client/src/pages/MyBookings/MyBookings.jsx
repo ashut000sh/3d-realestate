@@ -9,7 +9,7 @@ import BookingStatus from "../../components/BookingStatus.jsx";
 import Button from "../../components/Button.jsx";
 import { ConfirmDialog } from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { RowsSkeleton, Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import RowPhoto from "../../components/RowPhoto.jsx";
@@ -38,23 +38,29 @@ function BookingRow({ booking, onCancel, onPay }) {
   const link = buildRoute(ROUTES.LISTING, { id: booking.listingId });
 
   return (
-    <li className="grid gap-x-8 gap-y-5 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
-      <RowPhoto listing={listing} to={link} />
+    <li className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
+      <RowPhoto listing={listing} to={link} className="max-sm:aspect-4/5" />
       <div className="min-w-0">
-        <h2 className="text-xl font-semibold tracking-tight">
+        <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
           <Link to={link} className="underline-offset-4 hover:text-primary hover:underline">
             {listing.title}
           </Link>
         </h2>
         <p className="mt-1 text-muted">{listing.district}</p>
-        <p className="mt-4 text-lg font-medium">{when}</p>
+        <p className="mt-3 font-medium sm:mt-4 sm:text-lg">{when}</p>
         <p className="text-muted">
           {what}
           {typeof booking.totalPrice === "number" && `, ${formatPrice(booking.totalPrice)}`}
         </p>
-        {booking.message && <p className="mt-4 text-muted">Your message: “{booking.message}”</p>}
+        {booking.message && (
+          <p className="mt-4 text-muted max-sm:hidden">Your message: “{booking.message}”</p>
+        )}
       </div>
-      <div className="flex items-start justify-between gap-4 max-xl:flex-wrap max-xl:sm:col-start-2 xl:flex-col xl:items-end">
+      {/* Phones: under the photo, over the whole width */}
+      {booking.message && (
+        <p className="col-span-full text-muted sm:hidden">Your message: “{booking.message}”</p>
+      )}
+      <div className="flex items-center justify-between gap-4 max-xl:flex-wrap max-sm:col-span-full max-xl:sm:col-start-2 xl:flex-col xl:items-end">
         <BookingStatus booking={booking} />
         {canCancel(booking) && (
           <div className="flex flex-wrap gap-2 xl:flex-col xl:items-end">
@@ -121,7 +127,16 @@ export default function MyBookings() {
       <LoadState
         of={bookings}
         errorTitle="Your bookings could not be loaded"
-        waiting={<RowsSkeleton rows={2} picture />}
+        waiting={
+          <>
+            {/* The line of the tabs */}
+            <div className="flex h-12 items-center gap-8 border-b border-border">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-4 w-32" />
+            </div>
+            <RowsSkeleton rows={2} picture />
+          </>
+        }
         empty={
           <EmptyState
             icon="calendar"

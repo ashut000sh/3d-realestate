@@ -21,13 +21,11 @@ export default function Mortgage() {
       <PageHeader
         title="Home loan calculator"
         text="What you would pay each month with a bank loan. You can change every number."
-        actions={
-          <Button to={`${ROUTES.SEARCH}?type=sale`} variant="secondary">
-            See homes for sale
-          </Button>
-        }
       />
       <MortgageCalculator initialPrice={initialPrice} title={null} />
+      <Button to={`${ROUTES.SEARCH}?type=sale`} variant="secondary" className="mt-8 max-sm:w-full">
+        See homes for sale
+      </Button>
     </main>
   );
 }

@@ -29,6 +29,9 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const MONTH_BUTTON =
   "flex h-11 w-11 items-center justify-center rounded-md border border-control transition-colors hover:bg-subtle disabled:pointer-events-none disabled:opacity-40";
 
+// A day in the explanation below the calendar
+const SAMPLE = "relative flex h-7 w-7 items-center justify-center rounded-sm text-xs";
+
 export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate, onChange }) {
   const today = localToday();
   const [month, setMonth] = useState(() => startOfMonth(checkIn || today));
@@ -200,14 +203,25 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
       )}
 
       <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+        {/* Small days that look like the ones above */}
         <span className="flex items-center gap-2">
-          <span className="h-4 w-4 rounded-sm bg-primary" /> Your dates
+          <span aria-hidden="true" className={`${SAMPLE} bg-primary font-semibold text-white`}>
+            8
+          </span>
+          Your dates
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-4 w-4 rounded-sm bg-subtle ring-1 ring-control ring-inset" /> Booked
+          <span aria-hidden="true" className={`${SAMPLE} bg-subtle line-through`}>
+            8
+          </span>
+          Booked
         </span>
         <span className="flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Check-out only
+          <span aria-hidden="true" className={`${SAMPLE} border border-border pb-1 text-text`}>
+            8
+            <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-primary" />
+          </span>
+          Check-out only
         </span>
         {checkIn && (
           <button
