@@ -2,168 +2,288 @@
 // URL:       ROUTES.SEARCH  ("/search")
 // Owner:     M3  (see docs/TEAM.md)
 // Wireframe: 5 Search + Filters
-// Job:       Filters (type, price, district) + results list + Leaflet map. Calls LISTINGS.LIST.
+// Job:       Filters + results as a list or on a Leaflet map. Calls LISTINGS.LIST.
 //
-// All filters live in the URL (?q=&type=&district=&minPrice=&maxPrice=&verifiedSeller=&page=),
-// so a search can be shared as a link and survives a page refresh.
-import { useEffect, useState } from "react";
+// Everything chosen lives in the URL (the filters of shared/search-filters.js, then sort=, page=
+// and view=map), so a search can be shared as a link and survives a page refresh.
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LIMITS } from "@realestate/shared";
+import { LIMITS, LISTING_SORT, SEARCH_FILTER_KEYS } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
-import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
-import EmptyState from "../../components/EmptyState.jsx";
+import { Drawer } from "../../components/Dialog.jsx";
+import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
+import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
+import { Skeleton } from "../../components/Loader.jsx";
+import Pagination from "../../components/Pagination.jsx";
+import Segmented from "../../components/Segmented.jsx";
+import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { searchListings } from "../../services/listings.service.js";
+import { activeFilters, describeSearch } from "../../utils/describeSearch.js";
 import FilterPanel from "./FilterPanel.jsx";
 import ResultsMap from "./ResultsMap.jsx";
 import SaveSearchButton from "./SaveSearchButton.jsx";
-import { usePageTitle } from "../../hooks/usePageTitle.js";
 
-const FILTER_KEYS = ["q", "type", "district", "minPrice", "maxPrice", "minArea", "verifiedSeller"];
+const SORT_OPTIONS = [
+  { value: LISTING_SORT.NEWEST, label: "Newest first" },
+  { value: LISTING_SORT.PRICE_LOW, label: "Lowest price" },
+  { value: LISTING_SORT.PRICE_HIGH, label: "Highest price" },
+  { value: LISTING_SORT.AREA_LARGE, label: "Largest area" },
+];
+
+const VIEWS = [
+  { value: "list", label: "List", icon: "grid" },
+  { value: "map", label: "Map", icon: "map" },
+];
+
+const EMPTY_RESULT = { items: [], page: 1, total: 0 };
+const homes = (count) => `${count} ${count === 1 ? "home" : "homes"}`;
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
-  // loadedKey = which URL the result/error belong to. While it differs from the
-  // current URL we are loading (worked out here, not set inside the effect).
-  const [loaded, setLoaded] = useState({
-    loadedKey: null,
-    result: { items: [], page: 1, total: 0 },
-    error: "",
-  });
+  const [filtersOpen, setFiltersOpen] = useState(false); // the drawer on phones and tablets
+  const [attempt, setAttempt] = useState(0); // "Try again" adds one
+  const countRef = useRef(null);
+  // loadedKey = which search the result/error belong to. While it differs from the
+  // current one we are loading (worked out here, not set inside the effect).
+  const [loaded, setLoaded] = useState({ loadedKey: null, result: EMPTY_RESULT, error: "" });
 
-  // Read the filters from the URL ("" = not set)
-  const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) ?? ""]));
-  const page = Math.max(1, Number(searchParams.get("page")) || 1);
-  const queryKey = searchParams.toString();
+  // Read everything from the URL ("" = not set)
+  const read = (key) => searchParams.get(key) ?? "";
+  const filters = Object.fromEntries(SEARCH_FILTER_KEYS.map((key) => [key, read(key)]));
+  const page = Math.max(1, Number(read("page")) || 1);
+  const sort = SORT_OPTIONS.find((o) => o.value === read("sort"))?.value ?? LISTING_SORT.NEWEST;
+  const view = read("view") === "map" ? "map" : "list";
+
+  // The view is left out: switching between list and map needs no new results
+  const searchKey = JSON.stringify([filters, sort, page, attempt]);
   const { result, error } = loaded;
-  const loading = loaded.loadedKey !== queryKey;
+  const loading = loaded.loadedKey !== searchKey;
 
-  // Load results whenever the URL changes
   useEffect(() => {
     let cancelled = false;
-    searchListings({ ...filters, page })
-      .then((data) => !cancelled && setLoaded({ loadedKey: queryKey, result: data, error: "" }))
-      .catch(
-        (err) =>
-          !cancelled &&
-          setLoaded((prev) => ({ loadedKey: queryKey, result: prev.result, error: err.message })),
-      );
+    const keep = (value) => !cancelled && setLoaded({ loadedKey: searchKey, ...value });
+    searchListings({ ...filters, sort, page })
+      .then((data) => keep({ result: data, error: "" }))
+      .catch((err) => keep({ result: EMPTY_RESULT, error: err.message }));
     return () => {
       cancelled = true;
     };
-    // queryKey covers every filter and the page
+    // searchKey covers the filters, the order and the page
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryKey]);
+  }, [searchKey]);
 
-  // Write new filter values into the URL. Any filter change goes back to page 1.
-  function updateFilters(changes) {
+  // Write new values into the URL ("" takes one out). Anything but a page change goes to page 1.
+  function update(changes) {
     const next = new URLSearchParams(searchParams);
+    next.delete("page");
     Object.entries(changes).forEach(([key, value]) => {
       if (value === "" || value === undefined || value === null) next.delete(key);
       else next.set(key, value);
     });
-    next.delete("page");
     setSearchParams(next);
   }
+
+  const clearFilters = () => update(Object.fromEntries(SEARCH_FILTER_KEYS.map((key) => [key, ""])));
 
   function goToPage(newPage) {
-    const next = new URLSearchParams(searchParams);
-    if (newPage <= 1) next.delete("page");
-    else next.set("page", String(newPage));
-    setSearchParams(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    update({ page: newPage > 1 ? String(newPage) : "" });
+    window.scrollTo({ top: 0 });
+    countRef.current?.focus({ preventScroll: true }); // so Tab goes on from the new results
   }
 
+  const { title } = describeSearch(filters);
+  const active = activeFilters(filters);
   const totalPages = Math.max(1, Math.ceil(result.total / LIMITS.PAGE_SIZE));
 
-  usePageTitle("Explore homes");
+  usePageTitle(active.length > 0 ? title : "Explore homes");
+
+  const filterPanel = <FilterPanel filters={filters} onChange={update} />;
 
   return (
     <main className="page">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow">Explore</p>
-          <h1 className="page-title mt-2">
-            {filters.district ? `Homes in ${filters.district}` : "Find your place in Nepal"}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {!loading && !error && (
-            <p className="rounded-full bg-surface px-4 py-2 text-sm font-medium text-muted ring-1 ring-border">
-              <span className="font-semibold text-ink">{result.total}</span>{" "}
-              {result.total === 1 ? "home" : "homes"} found
-            </p>
-          )}
-          <SaveSearchButton filters={filters} />
-        </div>
-      </div>
+      <h1 className="page-title">{active.length > 0 ? title : "Homes in Nepal"}</h1>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[280px_1fr] xl:grid-cols-[280px_1fr_minmax(320px,34%)]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <FilterPanel
-            // Back/forward or "Clear" changes the URL: a new key resets the text boxes to match
-            key={`${filters.q}|${filters.minPrice}|${filters.maxPrice}|${filters.minArea}`}
-            filters={filters}
-            onChange={updateFilters}
-            onClear={() => setSearchParams(new URLSearchParams())}
-          />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
+        <aside
+          aria-label="Filters"
+          className="card self-start p-5 max-lg:hidden lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+        >
+          <h2 className="mb-4 text-lg font-semibold">Filters</h2>
+          {filterPanel}
         </aside>
 
-        <section className="min-w-0 space-y-6">
-          {loading ? (
-            <div className="grid gap-5 sm:grid-cols-2">
-              {[0, 1, 2, 3].map((i) => (
-                <ListingCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : error ? (
-            <EmptyState icon="alert" tone="danger" title="Couldn't load results" text={error} />
-          ) : result.items.length === 0 ? (
-            <EmptyState
-              icon="search"
-              title="No homes match these filters"
-              text="Try a wider price range, another district or fewer words in the search box."
-              action={
-                <Button variant="secondary" onClick={() => setSearchParams(new URLSearchParams())}>
-                  Clear all filters
-                </Button>
-              }
+        <section aria-label="Results" className="min-w-0">
+          {/* Phones: filters and order, then the count and the view. Laptops: all in one row. */}
+          <div className="grid grid-cols-2 items-center gap-2 lg:flex lg:gap-4">
+            <Button variant="secondary" onClick={() => setFiltersOpen(true)} className="lg:hidden">
+              <Icon name="filter" /> Filters
+              {active.length > 0 && <span className="tabular-nums">({active.length})</span>}
+            </Button>
+            <SortSelect
+              value={sort}
+              onChange={(value) => update({ sort: value === LISTING_SORT.NEWEST ? "" : value })}
             />
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2">
-              {result.items.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
-              ))}
+            <div
+              ref={countRef}
+              tabIndex={-1}
+              role="status"
+              className="font-medium outline-none lg:order-first lg:mr-auto"
+            >
+              {loading ? (
+                <>
+                  <Skeleton className="h-5 w-28" />
+                  <span className="sr-only">Loading homes</span>
+                </>
+              ) : (
+                !error && `${homes(result.total)} found`
+              )}
+            </div>
+            <Segmented
+              label="Show the results as"
+              value={view}
+              onChange={(value) =>
+                update({ view: value === "map" ? value : "", page: read("page") })
+              }
+              options={VIEWS}
+              className="justify-self-end"
+            />
+          </div>
+
+          {active.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <ul className="contents" aria-label="Active filters">
+                {active.map((filter) => (
+                  <li key={filter.label}>
+                    <button
+                      type="button"
+                      onClick={() => update(filter.clear)}
+                      aria-label={`Remove filter: ${filter.label}`}
+                      className="inline-flex h-9 items-center gap-1 rounded-md bg-primary-soft pr-2 pl-3 text-sm font-medium text-primary transition-colors hover:bg-subtle max-lg:h-11"
+                    >
+                      {filter.label} <Icon name="x" className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="link h-9 rounded-md px-2 text-sm max-lg:h-11"
+              >
+                Clear all
+              </button>
+              <div className="sm:ml-auto">
+                <SaveSearchButton filters={filters} />
+              </div>
             </div>
           )}
+
+          <div className="mt-4 lg:mt-6">
+            <Results
+              {...{ loading, error, view }}
+              items={result.items}
+              onRetry={() => setAttempt((n) => n + 1)}
+              onClear={active.length > 0 ? clearFilters : null}
+            />
+          </div>
 
           {!loading && !error && totalPages > 1 && (
-            <nav
-              className="flex items-center justify-between rounded-2xl bg-surface p-2 ring-1 ring-border"
-              aria-label="Pages"
-            >
-              <Button variant="ghost" disabled={page <= 1} onClick={() => goToPage(page - 1)}>
-                <Icon name="chevronLeft" className="h-4 w-4" /> Previous
-              </Button>
-              <span className="text-sm text-muted">
-                Page <span className="font-semibold text-ink">{page}</span> of {totalPages}
-              </span>
-              <Button
-                variant="ghost"
-                disabled={page >= totalPages}
-                onClick={() => goToPage(page + 1)}
-              >
-                Next <Icon name="chevronRight" className="h-4 w-4" />
-              </Button>
-            </nav>
+            <div className="mt-8">
+              <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
+            </div>
           )}
         </section>
-
-        {/* Map: right on big screens, below the results on smaller ones */}
-        <section className="lg:col-span-2 xl:sticky xl:top-24 xl:col-span-1 xl:self-start">
-          <ResultsMap listings={loading || error ? [] : result.items} />
-        </section>
       </div>
+
+      {filtersOpen && (
+        <Drawer
+          title="Filters"
+          onClose={() => setFiltersOpen(false)}
+          footer={
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={clearFilters} disabled={active.length === 0}>
+                Clear all
+              </Button>
+              <Button onClick={() => setFiltersOpen(false)} className="flex-1">
+                {loading || error ? "Show homes" : `Show ${homes(result.total)}`}
+              </Button>
+            </div>
+          }
+        >
+          {filterPanel}
+        </Drawer>
+      )}
     </main>
+  );
+}
+
+// Its label stands beside the list, so this is not the Select from Input.jsx
+function SortSelect({ value, onChange }) {
+  return (
+    <label className="flex items-center gap-2">
+      <span className="text-sm whitespace-nowrap text-muted max-lg:sr-only">Sort by</span>
+      <span className="relative flex-1">
+        <select
+          name="sort"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="field appearance-none pr-10"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <Icon
+          name="chevronDown"
+          className="pointer-events-none absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 text-muted"
+        />
+      </span>
+    </label>
+  );
+}
+
+function Results({ loading, error, items, view, onRetry, onClear }) {
+  if (error) {
+    return (
+      <ErrorState
+        title="The homes could not be loaded"
+        text={error}
+        onRetry={onRetry}
+        action={
+          onClear && (
+            <Button variant="secondary" onClick={onClear}>
+              Clear all filters
+            </Button>
+          )
+        }
+      />
+    );
+  }
+  if (!loading && items.length === 0) {
+    return (
+      <EmptyState
+        icon="search"
+        title="No homes match these filters"
+        text="Try a wider price range, another district or fewer words in the search box."
+        action={
+          onClear && (
+            <Button variant="secondary" onClick={onClear}>
+              Clear all filters
+            </Button>
+          )
+        }
+      />
+    );
+  }
+  if (view === "map") return <ResultsMap listings={items} />;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3" aria-busy={loading}>
+      {loading
+        ? Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} />)
+        : items.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
+    </div>
   );
 }

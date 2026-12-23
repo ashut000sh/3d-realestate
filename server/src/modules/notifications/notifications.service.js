@@ -16,7 +16,7 @@ import { emailLayout, escapeHtml, sendMail } from "../../utils/mailer.js";
 // Website paths the notifications open. Must match client/src/constants/routes.js.
 const PATHS = {
   myBookings: "/bookings", // ROUTES.MY_BOOKINGS: what I booked
-  sellerDesk: "/sell/scan-request", // ROUTES.SCAN_REQUEST: my scan requests + bookings on my homes
+  sellerDesk: "/sell/scan-request?view=requests", // bookings on my homes + my scan visits
   myListings: "/sell/listings", // ROUTES.MY_LISTINGS
   listing: (id) => `/listings/${id}`, // ROUTES.LISTING
   chat: (id) => `/chat?c=${id}`, // ROUTES.CHAT, opened on one conversation

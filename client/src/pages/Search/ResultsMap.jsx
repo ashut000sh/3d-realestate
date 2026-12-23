@@ -1,34 +1,33 @@
 // Map of the search results (Leaflet + OpenStreetMap). Owner: M3.
-// One marker per listing that has lat/lng. The map zooms to fit the markers.
+// One price tag per listing that has lat/lng. The map zooms to fit them.
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import Icon from "../../components/Icon.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { formatCompactPrice, formatPrice } from "../../utils/formatPrice.js";
 
-// Price tag markers in the brand colours instead of Leaflet's default blue pins.
-// Dark tags = the home has a 3D tour.
-const priceIcon = (listing) => {
-  const dark = listing.hasTour;
-  const dot = dark ? '<span style="color:#c39a4b">&#9679;</span>' : "";
-  return L.divIcon({
+// Price tags instead of Leaflet's blue pins. Green = the home has a 3D tour.
+const TAG = "rounded-md border px-2 py-1 text-xs font-semibold whitespace-nowrap shadow-soft";
+const WITH_TOUR = "border-primary bg-primary text-white";
+const NO_TOUR = "border-control bg-surface text-text";
+
+const priceIcon = (listing) =>
+  L.divIcon({
     className: "",
     iconSize: null,
-    html:
-      `<div style="transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:4px;` +
-      `white-space:nowrap;padding:5px 10px;border-radius:999px;` +
-      `background:${dark ? "#0e2a23" : "#fff"};color:${dark ? "#fff" : "#0e2a23"};` +
-      `font:600 12px Inter,system-ui,sans-serif;box-shadow:0 6px 16px rgba(14,42,35,.25);` +
-      `border:1px solid rgba(14,42,35,.12)">${dot}${formatCompactPrice(listing.price)}</div>`,
+    html: `<div class="inline-block -translate-x-1/2 -translate-y-full tabular-nums ${TAG} ${
+      listing.hasTour ? WITH_TOUR : NO_TOUR
+    }">${formatCompactPrice(listing.price)}</div>`,
   });
-};
 
 // Centre of Nepal, used when there are no results to show
 const NEPAL_CENTRE = [28.1, 84.1];
 const NEPAL_ZOOM = 7;
+
+// Without the zoom animation: Leaflet throws an error when the map closes in the middle of one
+const AT_ONCE = { animate: false };
 
 // Moves the map so every marker is visible
 function FitToMarkers({ points }) {
@@ -37,11 +36,11 @@ function FitToMarkers({ points }) {
 
   useEffect(() => {
     if (points.length === 0) {
-      map.setView(NEPAL_CENTRE, NEPAL_ZOOM);
+      map.setView(NEPAL_CENTRE, NEPAL_ZOOM, AT_ONCE);
     } else if (points.length === 1) {
-      map.setView(points[0], 14);
+      map.setView(points[0], 14, AT_ONCE);
     } else {
-      map.fitBounds(points, { padding: [30, 30], maxZoom: 15 });
+      map.fitBounds(points, { padding: [40, 40], maxZoom: 15, ...AT_ONCE });
     }
     // key changes only when the markers change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,40 +54,56 @@ export default function ResultsMap({ listings }) {
     (listing) => typeof listing.lat === "number" && typeof listing.lng === "number",
   );
   const points = located.map((listing) => [listing.lat, listing.lng]);
+  const missing = listings.length - located.length;
 
   return (
-    <div className="card overflow-hidden p-0">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3 text-sm">
-        <span className="flex items-center gap-2 font-semibold text-ink">
-          <Icon name="map" className="h-4 w-4 text-accent-dark" /> Map view
-        </span>
-        <span className="flex items-center gap-1.5 text-xs text-muted">
-          <span className="h-2 w-2 rounded-full bg-ink" /> has 3D tour
-        </span>
-      </div>
+    <div>
       <MapContainer
         center={NEPAL_CENTRE}
         zoom={NEPAL_ZOOM}
         scrollWheelZoom={false}
-        className="h-80 w-full xl:h-[calc(100vh-11rem)]"
+        className="z-0 h-[min(70vh,44rem)] min-h-96 w-full rounded-card border border-border"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         {located.map((listing) => (
-          <Marker key={listing.id} position={[listing.lat, listing.lng]} icon={priceIcon(listing)}>
+          <Marker
+            key={listing.id}
+            position={[listing.lat, listing.lng]}
+            icon={priceIcon(listing)}
+            title={`${listing.title}, ${formatPrice(listing.price, listing.type)}`}
+            riseOnHover // tags can lie on top of each other
+          >
             <Popup>
-              <p className="m-0 font-semibold text-ink">{listing.title}</p>
-              <p className="m-0 text-muted">{formatPrice(listing.price, listing.type)}</p>
-              <Link to={buildRoute(ROUTES.LISTING, { id: listing.id })} className="font-semibold">
-                View home →
+              <p className="font-semibold">{listing.title}</p>
+              <p className="tabular-nums">{formatPrice(listing.price, listing.type)}</p>
+              <Link
+                to={buildRoute(ROUTES.LISTING, { id: listing.id })}
+                className="link inline-flex min-h-11 items-center"
+              >
+                View this home
               </Link>
             </Popup>
           </Marker>
         ))}
         <FitToMarkers points={points} />
       </MapContainer>
+      <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 rounded-sm bg-primary" /> With a 3D tour
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 rounded-sm border border-control bg-surface" /> Without a tour
+        </span>
+        {missing > 0 && (
+          <span>
+            {missing === 1 ? "1 home has" : `${missing} homes have`} no place on the map. See the
+            list.
+          </span>
+        )}
+      </div>
     </div>
   );
 }

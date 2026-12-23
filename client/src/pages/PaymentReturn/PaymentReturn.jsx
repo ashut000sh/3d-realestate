@@ -6,14 +6,13 @@
 import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { PAYMENT_PROVIDER } from "@realestate/shared";
+import BookingFacts from "../../components/BookingFacts.jsx";
 import Button from "../../components/Button.jsx";
-import Icon from "../../components/Icon.jsx";
 import Loader from "../../components/Loader.jsx";
+import ResultCard from "../../components/ResultCard.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { verifyPayment } from "../../services/payments.service.js";
-import { prettyDay } from "../../utils/dates.js";
-import { formatPrice } from "../../utils/formatPrice.js";
 
 const NAME = { khalti: "Khalti", esewa: "eSewa" };
 
@@ -58,78 +57,59 @@ export default function PaymentReturn() {
 
   const name = NAME[provider] ?? "the payment service";
   const loading = parsed.body && state.key !== key;
-  if (loading) return <Loader label={`Checking your payment with ${name}...`} fullScreen />;
+  if (loading) return <Loader label={`Checking your payment with ${name}`} fullScreen />;
 
   const result = parsed.body ? state.result : "failed";
-  const { booking } = state;
+  const pending = result === "pending" && !state.error;
 
-  const view =
-    parsed.unknown || (parsed.body && state.error)
-      ? {
-          icon: "alert",
-          tone: "bg-danger-soft text-danger",
-          title: "We couldn't check this payment",
-          text: parsed.unknown
-            ? "This payment link isn't right."
-            : `${state.error} If money left your wallet, it will show as paid in My bookings once ${name} confirms it.`,
-        }
-      : result === "paid"
-        ? {
-            icon: "check",
-            tone: "bg-success-soft text-success",
-            title: "Payment received",
-            text: `Your stay is paid and locked in. The host has been told.`,
-          }
-        : result === "pending"
-          ? {
-              icon: "clock",
-              tone: "bg-warning-soft text-warning",
-              title: "Payment still processing",
-              text: `${name} hasn't finished this payment yet. Check again in a minute.`,
-            }
-          : {
-              icon: "x",
-              tone: "bg-danger-soft text-danger",
-              title: "Payment didn't go through",
-              text: "No money was taken. You can try again from My bookings.",
-            };
+  let view;
+  if (parsed.unknown || state.error) {
+    view = {
+      icon: "alert",
+      tone: "danger",
+      title: "This payment could not be checked",
+      text: parsed.unknown
+        ? "The payment link is not right. Open My bookings to see where your payment stands."
+        : `${state.error} If money left your wallet, the stay shows as paid in My bookings once ${name} confirms it.`,
+    };
+  } else if (result === "paid") {
+    view = {
+      icon: "check",
+      tone: "success",
+      title: "Payment received",
+      text: "Your stay is paid. The seller has been told.",
+    };
+  } else if (pending) {
+    view = {
+      icon: "clock",
+      tone: "warning",
+      title: "Payment not finished yet",
+      text: `${name} is still working on this payment. Check again in a minute.`,
+    };
+  } else {
+    view = {
+      icon: "x",
+      tone: "danger",
+      title: "The payment did not go through",
+      text: "No money was taken. You can try again from My bookings.",
+    };
+  }
 
   return (
     <main className="page">
-      <div className="card mx-auto max-w-xl animate-scale-in p-8 text-center sm:p-12">
-        <span
-          className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${view.tone}`}
-        >
-          <Icon name={view.icon} className="h-10 w-10" strokeWidth={2.5} />
-        </span>
-        <h1 className="display mt-6 text-3xl text-ink">{view.title}</h1>
-        <p className="mt-3 text-muted">{view.text}</p>
-
-        {booking && (
-          <div className="mt-8 flex items-center justify-between gap-4 rounded-2xl bg-sand/60 p-4 text-left">
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-ink">{booking.listing?.title}</p>
-              <p className="text-sm text-muted">
-                {prettyDay(booking.date)} → {prettyDay(booking.checkOut)}
-              </p>
-            </div>
-            <p className="display text-xl whitespace-nowrap text-ink">
-              {formatPrice(booking.totalPrice)}
-            </p>
-          </div>
-        )}
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          {result === "pending" && !state.error && (
-            <Button onClick={() => setAttempt((n) => n + 1)}>
-              <Icon name="rotate" className="h-4 w-4" /> Check again
+      <ResultCard
+        {...view}
+        actions={
+          <>
+            {pending && <Button onClick={() => setAttempt((n) => n + 1)}>Check again</Button>}
+            <Button to={ROUTES.MY_BOOKINGS} variant={pending ? "secondary" : "primary"}>
+              Go to My bookings
             </Button>
-          )}
-          <Button to={ROUTES.MY_BOOKINGS} variant={result === "pending" ? "secondary" : "primary"}>
-            Go to My bookings
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {state.booking && <BookingFacts booking={state.booking} />}
+      </ResultCard>
     </main>
   );
 }

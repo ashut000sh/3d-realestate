@@ -1,12 +1,18 @@
 // Shared loading states.
-// <Loader label="Loading listings..." />       spinner with text
-// <Loader fullScreen />                          centred on the whole screen
-// <Skeleton className="h-40" />                  grey shimmering block while content loads
-export default function Loader({ label = "Loading...", fullScreen = false }) {
+// <Loader label="Loading messages" />           spinner with text
+// <Loader fullScreen />                          in the middle of an empty page
+// <Skeleton className="h-40" />                  grey block in the shape of what is coming
+// <RowsSkeleton rows={4} />                      white box with grey lines: a table or a list
+// <RowsSkeleton rows={1} picture />              the same with a photo in every row
+// <RowsSkeleton plain />                         without the box, inside a Panel
+export default function Loader({ label = "Loading", fullScreen = false }) {
   const spinner = (
-    <div role="status" className="flex items-center gap-3 text-sm text-muted">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />
-      {label}
+    <div role="status" className="flex items-center gap-3 text-muted">
+      <span
+        aria-hidden="true"
+        className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary"
+      />
+      {label}…
     </div>
   );
   if (!fullScreen) return spinner;
@@ -15,4 +21,27 @@ export default function Loader({ label = "Loading...", fullScreen = false }) {
 
 export function Skeleton({ className = "" }) {
   return <div aria-hidden="true" className={`skeleton ${className}`} />;
+}
+
+export function RowsSkeleton({ rows = 4, picture = false, plain = false }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={plain ? "" : "overflow-hidden rounded-card border border-border bg-surface"}
+    >
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          className="flex items-center gap-4 border-b border-border p-4 last:border-b-0 sm:gap-6 sm:px-6"
+        >
+          {picture && <Skeleton className="aspect-3/2 w-24 shrink-0 sm:w-44" />}
+          <div className="min-w-0 flex-1">
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="mt-3 h-4 w-2/5" />
+          </div>
+          <Skeleton className="h-6 w-16 shrink-0 sm:w-24" />
+        </div>
+      ))}
+    </div>
+  );
 }

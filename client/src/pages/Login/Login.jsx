@@ -11,15 +11,16 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ROLES } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
-import Icon from "../../components/Icon.jsx";
 import Input from "../../components/Input.jsx";
+import Notice from "../../components/Notice.jsx";
 import PasswordInput from "../../components/PasswordInput.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.jsx";
+import { usePageTitle } from "../../hooks/usePageTitle.js";
 import AuthLayout from "../../layouts/AuthLayout.jsx";
 import { resendOtp } from "../../services/auth.service.js";
+import { focusFirstError } from "../../utils/focusFirstError.js";
 import { savePendingVerification } from "../Otp/pendingVerification.js";
-import { usePageTitle } from "../../hooks/usePageTitle.js";
 
 // Seed accounts (npm run db:seed). Only shown while developing, never in a real build.
 const DEMO_ACCOUNTS = [
@@ -36,19 +37,26 @@ export default function Login() {
   const from = location.state?.from;
 
   const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({}); // { email, password, form }
   const [submitting, setSubmitting] = useState(false);
 
-  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  usePageTitle("Log in");
+
+  const fill = (values) => {
+    setForm({ ...form, ...values });
+    setErrors({});
+  };
+  const set = (event) => fill({ [event.target.name]: event.target.value });
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!form.email.trim() || !form.password) {
-      setError("Enter your email and password");
-      return;
-    }
+    const found = {};
+    if (!form.email.trim()) found.email = "Enter your email address";
+    if (!form.password) found.password = "Enter your password";
+    setErrors(found);
+    if (Object.keys(found).length > 0) return focusFirstError(event.currentTarget);
+
     setSubmitting(true);
-    setError("");
     try {
       const user = await login(form.email.trim(), form.password);
       const home = user.role === ROLES.ADMIN ? ROUTES.ADMIN : ROUTES.HOME;
@@ -67,18 +75,16 @@ export default function Login() {
         navigate(ROUTES.OTP, { state: pending });
         return;
       }
-      setError(err.status === 401 ? "That email and password don't match" : err.message);
+      setErrors({ form: err.status === 401 ? "The email or password is incorrect." : err.message });
     } finally {
       setSubmitting(false);
     }
   }
 
-  usePageTitle("Log in");
-
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Log in to save homes, chat with sellers and book visits."
+      title="Log in"
+      text="To save homes, write to sellers and book viewings."
       footer={
         <>
           New to Aawas?{" "}
@@ -88,45 +94,35 @@ export default function Login() {
         </>
       }
     >
-      {from && (
-        <p className="mb-6 flex items-center gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-info">
-          <Icon name="lock" className="h-4 w-4" /> Please log in to continue.
-        </p>
-      )}
-      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      {from && <Notice className="mb-6">Log in to open that page.</Notice>}
+      <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         <Input
           label="Email"
           name="email"
           type="email"
-          icon="mail"
           autoComplete="email"
-          placeholder="you@example.com"
           value={form.email}
-          onChange={set("email")}
+          onChange={set}
+          error={errors.email}
         />
         <div>
           <PasswordInput
             label="Password"
             name="password"
-            placeholder="Your password"
             value={form.password}
-            onChange={set("password")}
+            onChange={set}
+            error={errors.password}
           />
-          <p className="mt-2 text-right text-sm">
-            <Link to={ROUTES.FORGOT_PASSWORD} state={{ email: form.email.trim() }} className="link">
-              Forgot password?
-            </Link>
-          </p>
+          <Link
+            to={ROUTES.FORGOT_PASSWORD}
+            state={{ email: form.email.trim() }}
+            className="link inline-flex h-11 items-center text-sm"
+          >
+            Forgot your password?
+          </Link>
         </div>
 
-        {error && (
-          <p
-            className="flex items-center gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
-            role="alert"
-          >
-            <Icon name="alert" className="h-4 w-4" /> {error}
-          </p>
-        )}
+        {errors.form && <Notice tone="danger">{errors.form}</Notice>}
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
           Log in
@@ -134,20 +130,19 @@ export default function Login() {
       </form>
 
       {import.meta.env.DEV && (
-        <div className="mt-8 rounded-2xl border border-dashed border-border p-4">
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-            Demo accounts (development only)
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-6 border-t border-border pt-4">
+          <p className="text-sm text-muted">Test accounts, shown during development only</p>
+          <div className="mt-2 flex flex-wrap gap-2">
             {DEMO_ACCOUNTS.map((account) => (
-              <button
+              <Button
                 key={account.email}
                 type="button"
-                onClick={() => setForm({ email: account.email, password: DEMO_PASSWORD })}
-                className="rounded-full border border-border bg-surface px-3 py-1.5 text-sm font-medium hover:border-primary hover:text-primary"
+                size="sm"
+                variant="secondary"
+                onClick={() => fill({ email: account.email, password: DEMO_PASSWORD })}
               >
                 {account.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

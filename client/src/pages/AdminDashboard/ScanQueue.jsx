@@ -1,51 +1,119 @@
-// Admin scan queue: one card per scan request, with the actions its status allows.
-// Status rules come from the scans API:
-//   pending   -> schedule a visit, or cancel
-//   scheduled -> reschedule, mark scanned, upload the tour, or cancel
-//   scanned   -> upload the tour (that publishes it), or cancel
-//   published / cancelled -> nothing more to do
+// Scan requests from sellers, for the admin dashboard: one card per request, with what its status
+// allows next (the rules come from the scans API):
+//   requested     -> book a visit, or cancel
+//   visit booked  -> upload the tour, mark as scanned, change the date, or cancel
+//   scanned       -> upload the tour (that publishes the listing), or cancel
+//   published, cancelled -> nothing more to do
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SCAN_STATUS } from "@realestate/shared";
 import Badge from "../../components/Badge.jsx";
 import Button from "../../components/Button.jsx";
+import Dialog, { ConfirmDialog, DialogActions } from "../../components/Dialog.jsx";
+import EmptyState from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
+import Input from "../../components/Input.jsx";
+import { RowsSkeleton } from "../../components/Loader.jsx";
+import LoadState from "../../components/LoadState.jsx";
+import Notice from "../../components/Notice.jsx";
+import PageHeader from "../../components/PageHeader.jsx";
+import Tabs, { tabPanel } from "../../components/Tabs.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
-import { updateScanStatus, uploadTour } from "../../services/admin.service.js";
+import { useLoad } from "../../hooks/useLoad.js";
+import { usePageTitle } from "../../hooks/usePageTitle.js";
+import { useToast } from "../../hooks/useToast.jsx";
+import { getScanQueue, updateScanStatus, uploadTour } from "../../services/admin.service.js";
+import { momentDay, momentInput, momentTime, prettyDay } from "../../utils/dates.js";
+import { SCAN_STATUS_META } from "../../utils/statusLabels.js";
 
-export const STATUS_META = {
-  [SCAN_STATUS.PENDING]: { label: "Pending", tone: "warning" },
-  [SCAN_STATUS.SCHEDULED]: { label: "Scheduled", tone: "info" },
-  [SCAN_STATUS.SCANNED]: { label: "Scanned", tone: "primary" },
-  [SCAN_STATUS.PUBLISHED]: { label: "Published", tone: "success" },
-  [SCAN_STATUS.CANCELLED]: { label: "Cancelled", tone: "neutral" },
-};
+const { PENDING, SCHEDULED, SCANNED, PUBLISHED, CANCELLED } = SCAN_STATUS;
+const TABS = [PENDING, SCHEDULED, SCANNED, PUBLISHED, CANCELLED].map((status) => ({
+  value: status,
+  label: SCAN_STATUS_META[status].label,
+}));
 
 // Same limit as the server (server/src/modules/scans/scans.upload.js, MAX_TOUR_MB)
 const MAX_TOUR_MB = 50;
 
-const formatDateTime = (value) =>
-  new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+// What the date box starts with: the visit as it is booked now, else 10:00 on the day asked for
+function firstTime({ scheduledFor, preferredDate }) {
+  if (scheduledFor) return momentInput(scheduledFor);
+  return preferredDate ? `${preferredDate}T10:00` : "";
+}
 
-// "2026-12-21T10:00" in the admin's browser time -> ISO string with the right offset
-const toIso = (local) => new Date(local).toISOString();
+function VisitDialog({ request, busy, error, onSave, onClose }) {
+  const [when, setWhen] = useState(() => firstTime(request));
+  const [missing, setMissing] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!when) return setMissing(true);
+    onSave(new Date(when).toISOString()); // the admin's own time zone -> a moment
+  }
+
+  return (
+    <Dialog title="Book the scan visit" onClose={onClose}>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <p>
+          Call {request.sellerFullName} first to agree on the time. They are told when you save.
+        </p>
+        <Input
+          label="Date and time of the visit"
+          name="visit"
+          type="datetime-local"
+          value={when}
+          onChange={(event) => {
+            setWhen(event.target.value);
+            setMissing(false);
+          }}
+          hint={
+            request.preferredDate && `The seller asked for ${prettyDay(request.preferredDate)}.`
+          }
+          error={missing && "Choose a date and time"}
+        />
+        {error && <Notice tone="danger">{error}</Notice>}
+        <DialogActions>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
+            Go back
+          </Button>
+          <Button type="submit" loading={busy}>
+            Save the visit
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  );
+}
+
+function Fact({ label, children }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="mt-0.5">{children}</dd>
+    </div>
+  );
+}
 
 function ScanCard({ request, onChanged }) {
-  const [mode, setMode] = useState(null); // "schedule" | null
-  const [when, setWhen] = useState(request.preferredDate ? `${request.preferredDate}T10:00` : "");
-  const [busy, setBusy] = useState("");
+  const { status } = request;
+  const [dialog, setDialog] = useState(null); // "visit" | "cancel"
+  const [busy, setBusy] = useState(""); // the status it is changing to, or "upload"
   const [error, setError] = useState("");
-  const [uploadProgress, setUploadProgress] = useState("");
   const fileRef = useRef(null);
-  const meta = STATUS_META[request.status];
+  const meta = SCAN_STATUS_META[status];
 
-  async function change(status, scheduledFor) {
-    setBusy(status);
+  const open = (name) => () => {
+    setError("");
+    setDialog(name);
+  };
+
+  async function change(next, message, scheduledFor) {
+    setBusy(next);
     setError("");
     try {
-      const updated = await updateScanStatus(request.id, status, scheduledFor);
-      setMode(null);
-      onChanged(updated);
+      const updated = await updateScanStatus(request.id, next, scheduledFor);
+      setDialog(null);
+      onChanged(updated, message);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -54,183 +122,200 @@ function ScanCard({ request, onChanged }) {
   }
 
   async function handleFile(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
+    const file = event.target.files[0];
+    event.target.value = ""; // so that the same file can be chosen again
     if (!file) return;
-    if (!file.name.toLowerCase().endsWith(".glb")) return setError("Choose a .glb file");
+    if (!file.name.toLowerCase().endsWith(".glb")) return setError("Choose a .glb file.");
     if (file.size > MAX_TOUR_MB * 1024 * 1024)
-      return setError(`The file is over ${MAX_TOUR_MB} MB`);
+      return setError(`This file is larger than ${MAX_TOUR_MB} MB.`);
     setBusy("upload");
     setError("");
-    setUploadProgress(`Uploading ${(file.size / 1024 / 1024).toFixed(1)} MB…`);
     try {
       const tourUrl = await uploadTour(request.id, file);
-      onChanged({ ...request, status: SCAN_STATUS.PUBLISHED, tourUrl });
+      onChanged(
+        { ...request, status: PUBLISHED, tourUrl },
+        "The listing is live with its 3D tour.",
+      );
     } catch (err) {
       setError(err.message);
     } finally {
       setBusy("");
-      setUploadProgress("");
     }
   }
 
-  const canSchedule =
-    request.status === SCAN_STATUS.PENDING || request.status === SCAN_STATUS.SCHEDULED;
-  const canUpload =
-    request.status === SCAN_STATUS.SCHEDULED || request.status === SCAN_STATUS.SCANNED;
-  const canCancel = [SCAN_STATUS.PENDING, SCAN_STATUS.SCHEDULED, SCAN_STATUS.SCANNED].includes(
-    request.status,
-  );
-
   return (
-    <li className="card animate-fade-in">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <li className="card">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={meta.tone} dot>
-              {meta.label}
-            </Badge>
-            <span className="text-xs text-muted">Request #{request.id}</span>
-          </div>
-          <Link
-            to={buildRoute(ROUTES.LISTING, { id: request.listingId })}
-            className="mt-2 block truncate text-lg font-semibold text-ink hover:text-primary"
-          >
-            {request.listingTitle}
-          </Link>
-          <p className="text-sm text-muted">Seller: {request.sellerFullName}</p>
-        </div>
-        <div className="text-right text-sm">
-          {request.scheduledFor ? (
-            <p className="flex items-center gap-1.5 font-semibold text-info">
-              <Icon name="calendar" className="h-4 w-4" /> {formatDateTime(request.scheduledFor)}
-            </p>
-          ) : (
-            <p className="text-muted">
-              Prefers{" "}
-              <span className="font-medium text-text">{request.preferredDate ?? "any day"}</span>
-            </p>
-          )}
-          <p className="mt-0.5 text-xs text-muted">
-            Asked {new Date(request.createdAt).toLocaleDateString("en-GB")}
+          <h2 className="text-lg font-semibold">
+            <Link
+              to={buildRoute(ROUTES.LISTING, { id: request.listingId })}
+              className="underline-offset-4 hover:text-primary hover:underline"
+            >
+              {request.listingTitle}
+            </Link>
+          </h2>
+          <p className="text-sm text-muted">
+            Request {request.id}, sent on {momentDay(request.createdAt)}
           </p>
         </div>
+        <Badge tone={meta.tone}>{meta.label}</Badge>
       </div>
 
-      {request.notes && (
-        <p className="mt-3 rounded-xl bg-sand/70 px-3 py-2 text-sm text-text">
-          <span className="font-medium">Notes:</span> {request.notes}
-        </p>
+      <dl className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-3">
+        <Fact label="Seller">{request.sellerFullName}</Fact>
+        <Fact label="Day the seller asked for">
+          {request.preferredDate ? prettyDay(request.preferredDate) : "Any day"}
+        </Fact>
+        <Fact label="Visit">
+          {request.scheduledFor ? momentTime(request.scheduledFor) : "Not booked yet"}
+        </Fact>
+        {request.notes && (
+          <div className="sm:col-span-3">
+            <Fact label="Notes from the seller">{request.notes}</Fact>
+          </div>
+        )}
+      </dl>
+
+      {error && !dialog && (
+        <Notice tone="danger" className="mt-4">
+          {error}
+        </Notice>
       )}
 
-      {mode === "schedule" && (
-        <form
-          className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-border p-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!when) return setError("Pick a date and time");
-            change(SCAN_STATUS.SCHEDULED, toIso(when));
-          }}
-        >
-          <label className="flex-1">
-            <span className="label">Visit date and time</span>
-            <input
-              type="datetime-local"
-              value={when}
-              onChange={(e) => setWhen(e.target.value)}
-              className="field"
-              required
-            />
-          </label>
-          <Button type="submit" loading={busy === SCAN_STATUS.SCHEDULED}>
-            Save visit
-          </Button>
-          <Button type="button" variant="ghost" onClick={() => setMode(null)}>
-            Close
-          </Button>
-        </form>
-      )}
-
-      {error && (
-        <p className="mt-3 flex items-center gap-2 text-sm text-danger">
-          <Icon name="alert" className="h-4 w-4" /> {error}
-        </p>
-      )}
-      {uploadProgress && <p className="mt-3 text-sm text-info">{uploadProgress}</p>}
-
-      {(canSchedule || canUpload || canCancel || request.status === SCAN_STATUS.PUBLISHED) && (
+      {status !== CANCELLED && (
         <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
-          {canSchedule && mode !== "schedule" && (
-            <Button
-              size="sm"
-              variant={request.status === SCAN_STATUS.PENDING ? "primary" : "secondary"}
-              onClick={() => setMode("schedule")}
-            >
-              <Icon name="calendar" className="h-4 w-4" />
-              {request.status === SCAN_STATUS.PENDING ? "Schedule visit" : "Reschedule"}
+          {status === PENDING && (
+            <Button size="sm" onClick={open("visit")}>
+              Book a visit
             </Button>
           )}
-          {request.status === SCAN_STATUS.SCHEDULED && (
-            <Button
-              size="sm"
-              variant="secondary"
-              loading={busy === SCAN_STATUS.SCANNED}
-              onClick={() => change(SCAN_STATUS.SCANNED)}
-            >
-              <Icon name="scan" className="h-4 w-4" /> Mark scanned
-            </Button>
-          )}
-          {canUpload && (
+          {(status === SCHEDULED || status === SCANNED) && (
             <>
               <input
                 ref={fileRef}
                 type="file"
                 accept=".glb,model/gltf-binary"
-                className="hidden"
+                aria-label="3D tour file"
+                hidden
                 onChange={handleFile}
               />
               <Button
                 size="sm"
-                variant="gold"
                 loading={busy === "upload"}
-                onClick={() => fileRef.current?.click()}
+                onClick={() => fileRef.current.click()}
+                title={`A .glb file up to ${MAX_TOUR_MB} MB`}
               >
-                <Icon name="upload" className="h-4 w-4" /> Upload tour & publish
+                {busy === "upload" ? "Uploading the tour" : "Upload the tour and publish"}
               </Button>
             </>
           )}
-          {request.status === SCAN_STATUS.PUBLISHED && (
+          {status === SCHEDULED && (
+            <>
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={busy === SCANNED}
+                onClick={() => change(SCANNED, "Marked as scanned.")}
+              >
+                Mark as scanned
+              </Button>
+              <Button size="sm" variant="secondary" onClick={open("visit")}>
+                Change the visit
+              </Button>
+            </>
+          )}
+          {status === PUBLISHED ? (
             <Button
               size="sm"
               variant="secondary"
               to={buildRoute(ROUTES.TOUR, { id: request.listingId })}
             >
-              <Icon name="cube" className="h-4 w-4" /> Open tour
+              <Icon name="cube" className="h-5 w-5" /> Open the 3D tour
             </Button>
-          )}
-          {canCancel && (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="ml-auto text-danger hover:bg-danger-soft"
-              loading={busy === SCAN_STATUS.CANCELLED}
-              onClick={() => change(SCAN_STATUS.CANCELLED)}
-            >
+          ) : (
+            <Button size="sm" variant="ghost" onClick={open("cancel")}>
               Cancel request
             </Button>
           )}
         </div>
       )}
+
+      {dialog === "visit" && (
+        <VisitDialog
+          request={request}
+          busy={busy === SCHEDULED}
+          error={error}
+          onSave={(moment) => change(SCHEDULED, "Visit saved. The seller has been told.", moment)}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === "cancel" && (
+        <ConfirmDialog
+          title="Cancel this scan request?"
+          text={`${request.sellerFullName} will be told. A listing that was waiting for this scan becomes a draft again.`}
+          confirmLabel="Cancel request"
+          danger
+          busy={busy === CANCELLED}
+          error={error}
+          onConfirm={() => change(CANCELLED, "Request cancelled. The seller has been told.")}
+          onClose={() => setDialog(null)}
+        />
+      )}
     </li>
   );
 }
 
-export default function ScanQueue({ requests, onChanged }) {
+export default function ScanQueue({ tab, onTab }) {
+  usePageTitle("Scan requests");
+  const toast = useToast();
+  const status = TABS.some((item) => item.value === tab) ? tab : PENDING;
+  const queue = useLoad(() => getScanQueue(status), status);
+
+  // A request that moved on leaves this tab
+  function handleChanged(updated, message) {
+    queue.setData((list) =>
+      list
+        .map((r) => (r.id === updated.id ? { ...r, ...updated } : r))
+        .filter((r) => r.status === status),
+    );
+    toast(message);
+  }
+
   return (
-    <ul className="space-y-3">
-      {requests.map((request) => (
-        <ScanCard key={request.id} request={request} onChanged={onChanged} />
-      ))}
-    </ul>
+    <>
+      <PageHeader
+        title="Scan requests"
+        text="Sellers who asked our team to visit and scan their home, oldest first."
+      />
+      <Tabs id="scans" label="Status" value={status} onChange={onTab} items={TABS} />
+      <div {...tabPanel("scans", status)} className="mt-6">
+        <LoadState
+          of={queue}
+          errorTitle="The scan requests could not be loaded"
+          waiting={
+            <div className="grid gap-4">
+              <RowsSkeleton rows={2} />
+              <RowsSkeleton rows={2} />
+            </div>
+          }
+          empty={
+            <EmptyState
+              icon="scan"
+              title="No requests here"
+              text={`No scan request has the status “${SCAN_STATUS_META[status].label}” now.`}
+            />
+          }
+        >
+          {(items) => (
+            <ul className="grid gap-4">
+              {items.map((request) => (
+                <ScanCard key={request.id} request={request} onChanged={handleChanged} />
+              ))}
+            </ul>
+          )}
+        </LoadState>
+      </div>
+    </>
   );
 }

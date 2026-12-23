@@ -13,7 +13,7 @@ export default function Photo({ src, alt = "", className = "", onError, ...props
       <span
         role={alt ? "img" : undefined}
         aria-label={alt || undefined}
-        className={`flex items-center justify-center bg-sand text-muted/60 ${className}`}
+        className={`flex items-center justify-center bg-subtle text-muted ${className}`}
       >
         <Icon name="image" className="h-7 w-7" />
       </span>

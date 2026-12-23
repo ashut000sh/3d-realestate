@@ -21,67 +21,54 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { NEARBY } from "@realestate/shared";
 import { ICON_PATHS } from "../../components/Icon.jsx";
+import { MAP_PIN } from "../../utils/mapPin.js";
 import { CATEGORY_BY_KEY, formatDistance, walkTime } from "./nearbyCategories.js";
 
-const GREEN = "#1d5b4c";
-const GOLD = "#c39a4b";
 const DRAW_MS = 800;
 
-// Brand-coloured pin (a house in a dark circle) instead of Leaflet's default blue marker
+// Leaflet draws its markers from HTML text, so the site's classes go in as text too
+const svgIcon = (name, size) =>
+  `<svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ` +
+  `stroke-linecap="round" stroke-linejoin="round"><path d="${ICON_PATHS[name]}"/></svg>`;
+const round = (size, colors) =>
+  `flex ${size} items-center justify-center rounded-full border-2 border-surface shadow-lift ${colors}`;
+
 const HOME_ICON = L.divIcon({
   className: "",
   iconSize: [44, 44],
   iconAnchor: [22, 22],
-  html:
-    '<div style="width:44px;height:44px;border-radius:999px;background:#0e2a23;display:flex;' +
-    'align-items:center;justify-content:center;box-shadow:0 0 0 8px rgba(195,154,75,.25),0 8px 20px rgba(14,42,35,.35)">' +
-    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c39a4b" stroke-width="2" ' +
-    'stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg></div>',
+  html: `<div class="${round("h-11 w-11", "bg-ink text-white")}">${svgIcon("home", "h-6 w-6")}</div>`,
 });
 
-// Route start: a gold dot with a soft pulse (the pulse stops with "reduce motion", see index.css)
+// Route start: a gold dot
 const START_ICON = L.divIcon({
   className: "",
   iconSize: [18, 18],
   iconAnchor: [9, 9],
-  html: `<span class="route-start-dot" style="--dot:${GOLD}"></span>`,
+  html: `<div class="${round("h-4.5 w-4.5", "bg-accent")}"></div>`,
 });
 
-// Route end: a green pin
-const END_ICON = L.divIcon({
-  className: "",
-  iconSize: [30, 38],
-  iconAnchor: [15, 36],
-  html:
-    '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 37s12-11.3 12-21A12 12 0 0 0 3 16c0 9.7 12 21 12 21Z" ' +
-    `fill="${GREEN}" stroke="#fff" stroke-width="2"/><circle cx="15" cy="16" r="4.5" fill="#fff"/></svg>`,
-});
-
-// One small round icon per category, made once
+// One small round marker per category, made once. The icon says what it is.
 const placeIcons = {};
 function placeIcon(category) {
-  if (!placeIcons[category]) {
-    const meta = CATEGORY_BY_KEY[category];
-    placeIcons[category] = L.divIcon({
-      className: "",
-      iconSize: [26, 26],
-      iconAnchor: [13, 13],
-      html:
-        `<div style="width:26px;height:26px;border-radius:999px;background:${meta?.color ?? "#6c7470"};` +
-        "border:2px solid #fff;display:flex;align-items:center;justify-content:center;" +
-        'box-shadow:0 3px 8px rgba(14,42,35,.3)"><svg width="14" height="14" viewBox="0 0 24 24" ' +
-        'fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-        `<path d="${ICON_PATHS[meta?.icon] ?? ICON_PATHS.pin}"/></svg></div>`,
-    });
-  }
+  placeIcons[category] ??= L.divIcon({
+    className: "",
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    html: `<div class="${round("h-7 w-7", "bg-primary text-white")}">${svgIcon(CATEGORY_BY_KEY[category]?.icon ?? "pin", "h-4 w-4")}</div>`,
+  });
   return placeIcons[category];
 }
 
-// Zooms so the whole search radius fits
+// Zooms so the whole search radius fits. Not animated: Leaflet throws an error when the page is
+// left in the middle of a zoom.
 function FitRadius({ lat, lng }) {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(L.latLng(lat, lng).toBounds(NEARBY.RADIUS_METERS * 2), { padding: [8, 8] });
+    map.fitBounds(L.latLng(lat, lng).toBounds(NEARBY.RADIUS_METERS * 2), {
+      padding: [8, 8],
+      animate: false,
+    });
   }, [map, lat, lng]);
   return null;
 }
@@ -100,7 +87,7 @@ function RouteLine({ coordinates }) {
   useEffect(() => {
     if (!coordinates?.length) return undefined;
     const line = L.polyline(coordinates, {
-      color: GREEN,
+      className: "stroke-primary",
       weight: 6,
       opacity: 0.95,
       lineCap: "round",
@@ -158,7 +145,8 @@ export default function ListingMap({
   const showNearby = Array.isArray(places);
   const start = route?.coordinates?.[0];
   return (
-    <div className="relative overflow-hidden rounded-[var(--radius-card)] ring-1 ring-border">
+    // z-0: the map's own layers stay below the header and the pop-ups
+    <div className="relative z-0 overflow-hidden rounded-card border border-border">
       <MapContainer
         center={[lat, lng]}
         zoom={15}
@@ -174,7 +162,12 @@ export default function ListingMap({
             <Circle
               center={[lat, lng]}
               radius={NEARBY.RADIUS_METERS}
-              pathOptions={{ color: GREEN, weight: 1, opacity: 0.4, fillOpacity: 0.04 }}
+              pathOptions={{
+                className: "fill-primary stroke-primary",
+                weight: 1,
+                opacity: 0.4,
+                fillOpacity: 0.04,
+              }}
             />
             <FitRadius lat={lat} lng={lng} />
             {places.map((p) => (
@@ -184,13 +177,14 @@ export default function ListingMap({
                 icon={placeIcon(p.category)}
                 // While a route is shown, other places fade so the green line stays readable
                 opacity={route ? 0.35 : 1}
+                title={p.name}
                 eventHandlers={onPlaceClick ? { click: () => onPlaceClick(p) } : undefined}
               >
                 {!onPlaceClick && (
                   <Popup>
-                    <p className="m-0 font-semibold text-ink">{p.name}</p>
-                    <p className="m-0 text-muted">
-                      {CATEGORY_BY_KEY[p.category]?.one} · {formatDistance(p.distanceMeters)} ·{" "}
+                    <p className="font-semibold">{p.name}</p>
+                    <p>
+                      {CATEGORY_BY_KEY[p.category]?.one}, {formatDistance(p.distanceMeters)},{" "}
                       {walkTime(p.distanceMeters)}
                     </p>
                   </Popup>
@@ -207,17 +201,17 @@ export default function ListingMap({
         {destination && (
           <Marker
             position={[destination.lat, destination.lng]}
-            icon={END_ICON}
+            icon={MAP_PIN}
             interactive={false}
             zIndexOffset={1100}
           />
         )}
-        <Marker position={[lat, lng]} icon={HOME_ICON} zIndexOffset={1000} />
+        <Marker position={[lat, lng]} icon={HOME_ICON} title="This home" zIndexOffset={1000} />
       </MapContainer>
       {/* Above Leaflet's panes (400-700) and controls (800+), away from the attribution */}
       {overlay && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[1000] flex justify-end">
-          <div className="pointer-events-auto w-full max-w-[17rem]">{overlay}</div>
+          <div className="pointer-events-auto w-full max-w-68">{overlay}</div>
         </div>
       )}
     </div>
