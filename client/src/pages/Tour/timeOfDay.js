@@ -27,6 +27,8 @@ export function timeFromParam(value) {
 // sunDisc / moonDisc: how clearly each is seen in the sky. glow: the light around the sun.
 // lamps: how bright the house lights are. lampShare: the share of them that is on (0.5 or 1).
 // windows: how strongly the window glass glows from outside.
+// skyShade: how much a lit file's own picture of the sky's light darkens its rooms. Low sun that
+// comes far into a room also lights its ceiling, from the floor, so the morning has less of it.
 // fixedTint: what a scan with its light painted in is multiplied by (it has no lights of its own).
 const LOOKS = {
   [TOUR_TIME.MORNING]: {
@@ -34,6 +36,7 @@ const LOOKS = {
     sun: { azimuth: 98, altitude: 17 },
     ambient: { sky: 0xffe8c6, ground: 0xd6ae80, intensity: 1.02 },
     environment: 0.42,
+    skyShade: 0.62,
     exposure: 1.06,
     sky: { top: 0x6ea9dc, middle: 0xb5d6ee, horizon: 0xfbe3bf, ground: 0xdcdacf },
     glow: { color: 0xffd08a, strength: 0.55 },
@@ -50,6 +53,7 @@ const LOOKS = {
     sun: { azimuth: 172, altitude: 60 },
     ambient: { sky: 0xf6faff, ground: 0xb0ada2, intensity: 0.95 },
     environment: 0.42,
+    skyShade: 1,
     exposure: 1.0,
     sky: { top: 0x3f86cf, middle: 0x86b9e6, horizon: 0xdcebf6, ground: 0xe2e6e2 },
     glow: { color: 0xffffff, strength: 0.25 },
@@ -66,6 +70,7 @@ const LOOKS = {
     sun: { azimuth: 262, altitude: 13 },
     ambient: { sky: 0xd9b3c4, ground: 0xa07866, intensity: 0.8 },
     environment: 0.24,
+    skyShade: 1,
     exposure: 1.0,
     sky: { top: 0x55659f, middle: 0xd98fa0, horizon: 0xffb067, ground: 0xb99a90 },
     glow: { color: 0xff9a4a, strength: 0.8 },
@@ -82,6 +87,7 @@ const LOOKS = {
     sun: { azimuth: 300, altitude: -25 },
     ambient: { sky: 0x86a2e0, ground: 0x55648a, intensity: 1.0 },
     environment: 0.07,
+    skyShade: 1,
     exposure: 1.0,
     sky: { top: 0x070f28, middle: 0x12204a, horizon: 0x2a3b68, ground: 0x141c30 },
     glow: { color: 0x000000, strength: 0 },

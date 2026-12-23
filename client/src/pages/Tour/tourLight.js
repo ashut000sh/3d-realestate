@@ -212,6 +212,7 @@ export class TourLight {
         const others = Math.max(0, look.lampShare * 2 - 1);
         material.emissive.setRGB(1, others, 0, THREE.LinearSRGBColorSpace);
         material.emissiveIntensity = look.lamps * PAINTED_LAMPS;
+        material.aoMapIntensity = look.skyShade;
       } else if (isGlass(material) && material.emissive) {
         material.emissive.setHex(GLASS_GLOW);
         material.emissiveIntensity = look.windows * (this.outside ?? 1);
