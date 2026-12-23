@@ -15,9 +15,9 @@ const STACKED = {
   table: "max-md:block",
   head: "max-md:sr-only",
   body: "max-md:block",
-  row: "max-md:block max-md:px-4 max-md:py-3",
-  main: "max-md:block max-md:px-0! max-md:text-base",
-  cell: "max-md:flex max-md:min-h-8 max-md:items-center max-md:justify-between max-md:gap-4 max-md:px-0! max-md:py-1 max-md:text-right",
+  row: "max-md:block max-md:px-4 max-md:py-4",
+  main: "max-md:block max-md:px-0! max-md:pt-0! max-md:pb-2! max-md:text-base",
+  cell: "max-md:flex max-md:min-h-8 max-md:items-center max-md:justify-between max-md:gap-4 max-md:px-0! max-md:py-1! max-md:text-right",
 };
 const COLUMNS = { table: "", head: "", body: "", row: "", main: "", cell: "" };
 
@@ -30,7 +30,7 @@ export default function Table({
   className = "",
 }) {
   const on = keepColumns ? COLUMNS : STACKED;
-  const pad = `px-4 sm:first:pl-6 sm:last:pr-6 ${keepColumns ? "py-2" : "py-3"}`;
+  const pad = `px-4 sm:first:pl-6 sm:last:pr-6 ${keepColumns ? "py-3" : "py-4"}`;
   return (
     // The roles keep it a table for screen readers although CSS turns it into blocks on phones
     <table role="table" className={`w-full text-left text-sm ${on.table} ${className}`}>
@@ -42,7 +42,7 @@ export default function Table({
               key={column.label}
               role="columnheader"
               scope="col"
-              className={`border-b border-border bg-background font-semibold text-muted ${pad} ${column.align === "right" ? "text-right" : ""}`}
+              className={`border-b border-border font-medium text-muted ${pad} py-3! ${column.align === "right" ? "text-right" : ""}`}
             >
               {column.hideLabel ? <span className="sr-only">{column.label}</span> : column.label}
             </th>
@@ -54,7 +54,7 @@ export default function Table({
           <tr
             key={rowKey(row)}
             role="row"
-            className={`border-b border-border last:border-b-0 ${on.row}`}
+            className={`border-b border-border transition-colors last:border-b-0 md:hover:bg-background ${on.row}`}
           >
             {columns.map((column) => {
               const Cell = column.main ? "th" : "td";

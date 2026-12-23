@@ -2,25 +2,30 @@
 // <Button>Save</Button>   <Button variant="secondary">Cancel</Button>
 // <Button to="/search">Link that looks like a button</Button>   <Button loading>Saving</Button>
 // Variants: primary | secondary | ghost (text only) | danger
-// Sizes: sm | md (default) | lg. On phones and tablets even "sm" is 44px high, enough for a finger.
+// Sizes: sm (40px) | md (48px, default) | lg (56px). On phones and touch screens even "sm" is 44px high.
 // One primary button per view. What stands beside it is secondary or ghost.
+// loading: the button keeps its width and its words, a ring turns in the middle.
 import { Link } from "react-router-dom";
 
 const VARIANTS = {
-  primary: "bg-primary text-white hover:bg-primary-dark",
-  secondary: "border border-control bg-surface text-text hover:bg-subtle",
-  ghost: "text-text hover:bg-subtle",
+  primary: "bg-primary text-white hover:bg-primary-dark active:bg-ink",
+  secondary: "border border-control bg-surface text-text hover:border-text active:bg-subtle",
+  ghost: "text-text hover:bg-subtle active:bg-border",
   danger: "bg-danger text-white hover:bg-danger-dark",
 };
 
 const SIZES = {
-  sm: "h-9 px-3 text-sm max-lg:h-11",
-  md: "h-11 px-4 text-base",
-  lg: "h-12 px-6 text-base",
+  sm: "h-10 px-4 text-sm max-lg:h-11 pointer-coarse:h-11",
+  md: "h-12 px-6 text-base",
+  lg: "h-14 px-8 text-base",
 };
 
+// Not usable now: grey, whatever the variant. A loading button keeps its colour.
+const OFF =
+  "disabled:pointer-events-none disabled:not-aria-busy:border-transparent disabled:not-aria-busy:bg-subtle disabled:not-aria-busy:text-control";
+
 export function buttonClass({ variant = "primary", size = "md", className = "" } = {}) {
-  return `inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  return `inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors ${OFF} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 }
 
 export default function Button({
@@ -34,16 +39,16 @@ export default function Button({
   ...props
 }) {
   const classes = buttonClass({ variant, size, className });
-  const content = (
-    <>
-      {loading && (
-        <span
-          aria-hidden="true"
-          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
-      )}
-      {children}
-    </>
+  const content = loading ? (
+    <span className="relative inline-flex items-center justify-center">
+      <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
+      <span
+        aria-hidden="true"
+        className="absolute h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent"
+      />
+    </span>
+  ) : (
+    children
   );
 
   if (to) {

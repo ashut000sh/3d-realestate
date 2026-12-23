@@ -37,7 +37,7 @@ export default function PasswordInput({
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
+            className="flex h-12 w-12 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
             aria-label={visible ? "Hide password" : "Show password"}
           >
             <Icon name={visible ? "eyeOff" : "eye"} className="h-5 w-5" />

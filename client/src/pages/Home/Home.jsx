@@ -223,7 +223,7 @@ function LatestHomes({ page, onRetry }) {
   }
   // Up to two rows on a computer (4 or 3 in a row), four homes on a phone
   const grid =
-    "grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4 max-sm:[&>*:nth-child(n+5)]:hidden lg:max-xl:[&>*:nth-child(n+7)]:hidden";
+    "grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8 xl:grid-cols-4 max-sm:[&>*:nth-child(n+5)]:hidden lg:max-xl:[&>*:nth-child(n+7)]:hidden";
   return (
     <div className={grid} aria-busy={!page}>
       {page

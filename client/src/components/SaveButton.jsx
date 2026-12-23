@@ -1,5 +1,6 @@
 // Heart button that saves a listing. Works on top of a card (it doesn't open the listing).
-// <SaveButton listingId={7} />                     round icon button for photos
+// <SaveButton listingId={7} />                     heart in a white square, for photos
+// <SaveButton listingId={7} variant="plain" />     only the heart, beside a title (ListingCard)
 // <SaveButton listingId={7} variant="labelled" />  "Save" / "Saved" button for the listing page
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -37,10 +38,10 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
         onClick={handleClick}
         aria-pressed={saved}
         title={error || label}
-        className={`inline-flex h-11 items-center justify-center gap-2 rounded-md border px-4 font-semibold transition-colors ${
+        className={`inline-flex h-12 items-center justify-center gap-2 rounded-md border px-5 font-medium transition-colors ${
           saved
             ? "border-primary bg-primary-soft text-primary"
-            : "border-control bg-surface text-text hover:bg-subtle"
+            : "border-control bg-surface text-text hover:border-text"
         } ${className}`}
       >
         {heart}
@@ -56,12 +57,16 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
       aria-pressed={saved}
       aria-label={label}
       title={error || label}
-      className={`group flex h-11 w-11 items-center justify-center rounded-md ${className}`}
+      className={`group/save flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:text-primary ${className}`}
     >
-      {/* Looks 36px, but the whole 44px button takes the tap */}
-      <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text transition-colors group-hover:text-primary">
-        {heart}
-      </span>
+      {variant === "plain" ? (
+        heart
+      ) : (
+        // Looks 36px, but the whole 44px button takes the tap
+        <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text transition-colors group-hover/save:text-primary">
+          {heart}
+        </span>
+      )}
     </button>
   );
 }

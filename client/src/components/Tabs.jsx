@@ -19,7 +19,8 @@ export default function Tabs({ id, label, value, onChange, items, className = ""
       role="tablist"
       aria-label={label}
       onKeyDown={handleKeyDown}
-      className={`scroll-row flex gap-2 overflow-x-auto border-b border-border ${className}`}
+      // The line is a shadow inside the row, so that the chosen tab's line lies on top of it
+      className={`scroll-row flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)] sm:gap-8 ${className}`}
     >
       {items.map((item) => {
         const selected = item.value === value;
@@ -33,10 +34,10 @@ export default function Tabs({ id, label, value, onChange, items, className = ""
             aria-controls={`${id}-panel`}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.value)}
-            className={`flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 font-medium whitespace-nowrap transition-colors -outline-offset-2 ${
+            className={`flex h-12 shrink-0 items-center gap-2 border-b-2 px-1 font-medium whitespace-nowrap transition-colors -outline-offset-2 ${
               selected
                 ? "border-primary text-primary"
-                : "border-transparent text-muted hover:text-text"
+                : "border-transparent text-muted hover:border-control hover:text-text"
             }`}
           >
             {item.label}

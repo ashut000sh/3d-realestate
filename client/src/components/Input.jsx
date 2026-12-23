@@ -55,12 +55,12 @@ export default function Input({
         {icon && (
           <Icon
             name={icon}
-            className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted"
           />
         )}
         <input
           {...fieldProps(inputId, { hint, error })}
-          className={`field ${icon ? "pl-10" : ""} ${right ? "pr-12" : ""} ${error ? "field-error" : ""}`}
+          className={`field ${icon ? "pl-12" : ""} ${right ? "pr-13" : ""} ${error ? "field-error" : ""}`}
           {...props}
         />
         {right && <div className="absolute top-0 right-0">{right}</div>}
@@ -89,14 +89,14 @@ export function Select({ label, optional, hint, error, id, className = "", child
       <div className="relative">
         <select
           {...fieldProps(inputId, { hint, error })}
-          className={`field appearance-none pr-10 ${error ? "field-error" : ""}`}
+          className={`field appearance-none pr-12 ${error ? "field-error" : ""}`}
           {...props}
         >
           {children}
         </select>
         <Icon
           name="chevronDown"
-          className="pointer-events-none absolute top-1/2 right-3 h-5 w-5 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-muted"
         />
       </div>
     </Field>

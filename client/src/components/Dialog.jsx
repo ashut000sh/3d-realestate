@@ -17,8 +17,8 @@ import Notice from "./Notice.jsx";
 
 function TitleBar({ id, title, onClose }) {
   return (
-    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border py-2 pr-2 pl-4 sm:pl-6">
-      <h2 id={id} className="text-lg font-semibold">
+    <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border py-3 pr-3 pl-4 sm:pl-6">
+      <h2 id={id} className="text-xl font-semibold tracking-tight">
         {title}
       </h2>
       <button
@@ -37,7 +37,7 @@ function TitleBar({ id, title, onClose }) {
 function Overlay({ onClose, className = "", children }) {
   return createPortal(
     <div
-      className={`fixed inset-0 z-[1100] flex animate-fade-in bg-ink/60 ${className}`}
+      className={`fixed inset-0 z-[1100] flex animate-fade-in bg-text/50 ${className}`}
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       {children}
@@ -57,7 +57,7 @@ export default function Dialog({ title, onClose, children, wide = false }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`flex max-h-[92dvh] w-full flex-col rounded-t-card bg-surface shadow-lift outline-none sm:rounded-card ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
+        className={`flex max-h-[92dvh] w-full animate-rise flex-col rounded-t-card bg-surface shadow-lift outline-none sm:rounded-card ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
       >
         <TitleBar id={titleId} title={title} onClose={onClose} />
         <div className="overflow-y-auto overscroll-contain p-4 pb-edge-4 sm:p-6">{children}</div>
@@ -69,7 +69,7 @@ export default function Dialog({ title, onClose, children, wide = false }) {
 // The buttons at the end of a dialog: main one on the right (on phones: on top)
 export function DialogActions({ children }) {
   return (
-    <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{children}</div>
+    <div className="mt-8 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{children}</div>
   );
 }
 
@@ -117,7 +117,7 @@ export function Drawer({ title, onClose, footer, children }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="flex h-dvh w-full max-w-sm flex-col bg-surface pb-safe-b pl-safe-l shadow-lift outline-none"
+        className="flex h-dvh w-full max-w-sm animate-slide-in flex-col bg-surface pb-safe-b pl-safe-l shadow-lift outline-none"
       >
         <TitleBar id={titleId} title={title} onClose={onClose} />
         <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">{children}</div>

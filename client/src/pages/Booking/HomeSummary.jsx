@@ -6,7 +6,7 @@ import { mediaUrl } from "../../utils/mediaUrl.js";
 export default function HomeSummary({ listing }) {
   const { amount, period } = priceParts(listing.price, listing.type);
   return (
-    <aside className="flex items-start gap-4 overflow-hidden rounded-card border border-border bg-surface max-lg:order-first max-lg:p-4 lg:sticky lg:top-20 lg:flex-col lg:gap-0 lg:self-start">
+    <aside className="flex items-start gap-4 overflow-hidden rounded-card border border-border bg-surface max-lg:order-first max-lg:p-4 lg:sticky lg:top-under-header lg:flex-col lg:gap-0 lg:self-start">
       <Photo
         src={mediaUrl(listing.images?.[0])}
         className="aspect-3/2 w-28 shrink-0 rounded-md object-cover sm:w-40 lg:w-full lg:rounded-none"

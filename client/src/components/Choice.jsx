@@ -5,13 +5,9 @@
 function Choice({ type, label, hint, className = "", ...props }) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-control bg-surface px-3 py-2.5 transition-colors hover:bg-subtle has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-default has-disabled:opacity-60 ${className}`}
+      className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-control bg-surface px-4 py-3 transition-colors hover:border-text has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-default has-disabled:opacity-60 ${className}`}
     >
-      <input
-        type={type}
-        className="mt-0.5 h-5 w-5 shrink-0 accent-primary outline-none"
-        {...props}
-      />
+      <input type={type} className="tick mt-0.5 outline-none" {...props} />
       <span className="min-w-0">
         <span className="block font-medium">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}
@@ -31,7 +27,7 @@ export function Switch({ label, hint, hideLabel = false, checked, onChange, disa
     <label
       className={`flex min-h-11 items-start gap-4 has-disabled:opacity-60 ${disabled ? "" : "cursor-pointer"}`}
     >
-      <span className={hideLabel ? "sr-only" : "min-w-0 flex-1"}>
+      <span className={hideLabel ? "sr-only" : "min-w-0 flex-1 py-2.5"}>
         <span className="block font-medium">{label}</span>
         {hint && <span className="block text-muted">{hint}</span>}
       </span>

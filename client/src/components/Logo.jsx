@@ -8,7 +8,7 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
         <rect
           width="64"
           height="64"
-          rx="16"
+          rx="12"
           className={tone === "light" ? "fill-white/10" : "fill-ink"}
         />
         <path

@@ -101,7 +101,7 @@ export default function NotificationBell() {
         <section
           id={panelId}
           aria-label="Notifications"
-          className="fixed inset-x-4 top-18 animate-fade-in overflow-hidden rounded-card border border-border bg-surface shadow-lift md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-4.5 md:w-96"
+          className="fixed inset-x-4 top-[calc(var(--spacing-header)+0.5rem)] animate-fade-in overflow-hidden rounded-card border border-border bg-surface shadow-lift md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-4.5 md:w-96"
         >
           <div className="flex h-12 items-center justify-between border-b border-border px-4">
             <h2 className="font-semibold">Notifications</h2>

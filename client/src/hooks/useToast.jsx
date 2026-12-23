@@ -44,15 +44,15 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className="pointer-events-auto flex w-full max-w-sm animate-fade-in items-start gap-3 rounded-card border border-border bg-surface pl-4 shadow-lift"
+              className="pointer-events-auto flex w-full max-w-sm animate-rise items-start gap-3 rounded-card border border-border bg-surface pl-4 shadow-lift"
             >
-              <Icon name={icon} className={`mt-3 h-5 w-5 ${color}`} />
-              <p className="flex-1 py-2.5 font-medium">{t.message}</p>
+              <Icon name={icon} className={`mt-3.5 h-5 w-5 ${color}`} />
+              <p className="flex-1 py-3 font-medium">{t.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
                 aria-label="Close message"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
+                className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
               >
                 <Icon name="x" className="h-5 w-5" />
               </button>

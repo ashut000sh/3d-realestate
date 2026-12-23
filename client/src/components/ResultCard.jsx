@@ -22,12 +22,12 @@ export default function ResultCard({ icon, tone = "neutral", title, text, action
   }, [title]);
 
   return (
-    <section className="mx-auto flex max-w-xl flex-col items-center rounded-card border border-border bg-surface px-4 py-10 text-center sm:px-10 sm:py-12">
+    <section className="mx-auto flex max-w-xl flex-col items-center rounded-card border border-border bg-surface px-4 py-12 text-center sm:px-10 sm:py-16">
       <Icon name={icon} className={`h-10 w-10 ${TONES[tone]}`} />
-      <h1 ref={titleRef} tabIndex={-1} className="page-title mt-4 outline-none">
+      <h1 ref={titleRef} tabIndex={-1} className="page-title-sm mt-6 outline-none">
         {title}
       </h1>
-      {text && <p className="mt-2 max-w-md text-balance text-muted">{text}</p>}
+      {text && <p className="mt-3 max-w-md text-balance text-muted">{text}</p>}
       {children && <div className="mt-6 w-full">{children}</div>}
       {actions && <div className="mt-8 flex flex-wrap justify-center gap-2">{actions}</div>}
     </section>

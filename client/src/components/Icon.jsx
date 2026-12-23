@@ -87,14 +87,15 @@ export default function Icon({ name, className = "h-5 w-5", ...props }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className={`shrink-0 ${className}`}
       {...props}
     >
-      <path d={PATHS[name] ?? PATHS.info} />
+      {/* The line stays 1.5px thick however large the icon is drawn */}
+      <path d={PATHS[name] ?? PATHS.info} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

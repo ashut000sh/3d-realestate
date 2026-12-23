@@ -112,7 +112,7 @@ function Composer({ connected, offline, onSend, onTyping }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
           }}
-          className="field field-sizing-content max-h-36 min-h-11 flex-1 resize-none"
+          className="field field-sizing-content max-h-36 min-h-12 flex-1 resize-none"
         />
         <Button type="submit" disabled={!draft.trim() || !connected}>
           <Icon name="send" /> <span className="max-sm:sr-only">Send</span>

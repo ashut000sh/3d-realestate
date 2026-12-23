@@ -16,14 +16,17 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center px-4 py-12 text-center ${
-        plain ? "" : "rounded-card border border-border bg-surface"
+      className={`flex flex-col items-center px-4 text-center ${
+        plain ? "py-12" : "rounded-card border border-border bg-surface py-14 sm:py-16"
       } ${className}`}
     >
-      <Icon name={icon} className={`h-8 w-8 ${tone === "danger" ? "text-danger" : "text-muted"}`} />
-      {title && <h2 className="mt-4 text-lg font-semibold text-balance">{title}</h2>}
-      {text && <p className="mt-1 max-w-md text-balance text-muted">{text}</p>}
-      {action && <div className="mt-6 flex flex-wrap justify-center gap-2">{action}</div>}
+      <Icon
+        name={icon}
+        className={`h-10 w-10 ${tone === "danger" ? "text-danger" : "text-muted"}`}
+      />
+      {title && <h2 className="mt-6 text-xl font-semibold tracking-tight text-balance">{title}</h2>}
+      {text && <p className="mt-2 max-w-md text-balance text-muted">{text}</p>}
+      {action && <div className="mt-8 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
 }

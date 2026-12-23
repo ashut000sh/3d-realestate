@@ -18,12 +18,12 @@ export function BackLink({ to, children, ...props }) {
 
 export default function PageHeader({ title, text, actions, back, className = "" }) {
   return (
-    <header className={`mb-6 sm:mb-8 ${className}`}>
+    <header className={`mb-8 lg:mb-12 ${className}`}>
       {back && <BackLink to={back.to}>{back.label}</BackLink>}
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="min-w-0">
           <h1 className="page-title">{title}</h1>
-          {text && <p className="mt-2 max-w-2xl text-muted">{text}</p>}
+          {text && <p className="mt-3 max-w-2xl text-lg text-muted">{text}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

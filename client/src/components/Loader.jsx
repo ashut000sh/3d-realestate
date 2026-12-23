@@ -32,7 +32,7 @@ export function RowsSkeleton({ rows = 4, picture = false, plain = false }) {
       {Array.from({ length: rows }, (_, i) => (
         <div
           key={i}
-          className="flex items-center gap-4 border-b border-border p-4 last:border-b-0 sm:gap-6 sm:px-6"
+          className="flex items-center gap-4 border-b border-border px-4 py-5 last:border-b-0 sm:gap-6 sm:px-6"
         >
           {picture && <Skeleton className="aspect-3/2 w-24 shrink-0 sm:w-44" />}
           <div className="min-w-0 flex-1">

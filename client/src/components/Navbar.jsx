@@ -190,7 +190,7 @@ export default function Navbar() {
       </a>
       <nav
         aria-label="Main"
-        className="mx-auto flex h-full max-w-7xl items-center px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-full max-w-page items-center px-4 sm:px-6 lg:px-8"
       >
         <Link
           to={ROUTES.HOME}

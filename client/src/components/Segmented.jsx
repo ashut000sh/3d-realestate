@@ -25,7 +25,7 @@ export default function Segmented({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={`flex flex-1 items-center justify-center gap-2 border-l border-control font-medium whitespace-nowrap transition-colors -outline-offset-2 first:border-l-0 ${
-            size === "sm" ? "h-9 px-3 text-sm max-lg:h-11" : "h-10.5 px-4"
+            size === "sm" ? "h-9.5 px-4 text-sm max-lg:h-11" : "h-11.5 px-5"
           } ${
             value === option.value ? "bg-primary-soft text-primary" : "text-text hover:bg-subtle"
           }`}

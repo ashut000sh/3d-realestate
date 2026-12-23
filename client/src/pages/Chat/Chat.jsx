@@ -213,7 +213,7 @@ export default function Chat() {
   const threadOpen = Boolean(selectedId) && !unknown; // phones show the list or one conversation
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-7xl flex-col sm:px-6 sm:py-6 lg:px-8">
+    <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-page flex-col sm:px-6 sm:py-6 lg:px-8">
       {(problem || unknown) && (
         <Notice
           tone="danger"

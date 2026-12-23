@@ -149,7 +149,7 @@ export default function Listing() {
         </header>
 
         <aside aria-label="Contact and booking" className={BOX_COLUMN}>
-          <div className="lg:sticky lg:top-20">
+          <div className="lg:sticky lg:top-under-header">
             <ContactBox key={listing.id} listing={listing} isOwner={isOwner} />
           </div>
         </aside>

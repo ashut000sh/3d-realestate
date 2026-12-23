@@ -32,7 +32,7 @@ function SideNavigation() {
     >
       <div
         ref={rowRef}
-        className="scroll-row relative flex px-1 max-lg:overflow-x-auto sm:px-3 lg:sticky lg:top-24 lg:flex-col lg:gap-6 lg:p-0"
+        className="scroll-row relative flex px-1 max-lg:overflow-x-auto sm:px-3 lg:sticky lg:top-under-header lg:flex-col lg:gap-6 lg:p-0"
       >
         {accountGroups(user.role).map((group) => (
           <div key={group.title}>
@@ -70,7 +70,7 @@ function SideNavigation() {
 
 export default function DashboardLayout() {
   return (
-    <div className="mx-auto lg:grid lg:max-w-7xl lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
+    <div className="mx-auto lg:grid lg:max-w-page lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
       <SideNavigation />
       <div className="min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:p-0">
         <Outlet />

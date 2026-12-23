@@ -107,7 +107,7 @@ export default function Search() {
       <div className="mt-6 grid gap-8 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
         <aside
           aria-label="Filters"
-          className="card self-start p-5 max-lg:hidden lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+          className="card self-start p-5 max-lg:hidden lg:sticky lg:top-under-header lg:max-h-[calc(100dvh-var(--spacing-under-header)-1.5rem)] lg:overflow-y-auto"
         >
           <h2 className="mb-4 text-lg font-semibold">Filters</h2>
           {filterPanel}
@@ -280,7 +280,10 @@ function Results({ loading, error, items, view, onRetry, onClear }) {
   }
   if (view === "map") return <ResultsMap listings={items} />;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3" aria-busy={loading}>
+    <div
+      className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-x-8 xl:grid-cols-3"
+      aria-busy={loading}
+    >
       {loading
         ? Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} />)
         : items.map((listing) => <ListingCard key={listing.id} listing={listing} />)}

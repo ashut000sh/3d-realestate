@@ -18,7 +18,7 @@ export default function ConversationList({ conversations, selectedId, onSelect }
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-border p-4">
-        <h1 className="page-title">Messages</h1>
+        <h1 className="page-title-sm">Messages</h1>
         <Input
           type="search"
           name="find-conversation"

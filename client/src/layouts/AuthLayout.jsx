@@ -28,7 +28,7 @@ export default function AuthLayout({ title, text, children, footer }) {
       <main className="flex flex-1 flex-col items-center px-4 py-8 sm:justify-center sm:py-12">
         <div className="w-full max-w-md">
           <div className="card p-4 sm:p-8">
-            <h1 className="page-title">{title}</h1>
+            <h1 className="page-title-sm">{title}</h1>
             {text && <p className="mt-2 text-muted">{text}</p>}
             <div className="mt-6">{children}</div>
           </div>
