@@ -91,9 +91,9 @@ function VisitDialog({ request, busy, error, onSave, onClose }) {
   );
 }
 
-function Fact({ label, children }) {
+function Fact({ label, className, children }) {
   return (
-    <div>
+    <div className={className}>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
@@ -184,9 +184,9 @@ function ScanCard({ request, onChanged }) {
           {request.scheduledFor ? momentTime(request.scheduledFor) : "Not booked yet"}
         </Fact>
         {request.notes && (
-          <div className="sm:col-span-3">
-            <Fact label="Notes from the seller">{request.notes}</Fact>
-          </div>
+          <Fact label="Notes from the seller" className="sm:col-span-3">
+            {request.notes}
+          </Fact>
         )}
       </dl>
 

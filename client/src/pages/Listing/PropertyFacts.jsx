@@ -26,15 +26,15 @@ export default function PropertyFacts({ listing, className = "" }) {
           // An odd last fact takes the whole line, so that the table has no open corner
           <div
             key={key}
-            className="flex items-start gap-4 border-b border-border py-4 sm:last:odd:col-span-2"
+            className="relative flex flex-wrap justify-between gap-x-4 border-b border-border py-4 pl-10 sm:last:odd:col-span-2"
           >
-            <Icon name={icon} className="mt-0.5 h-6 w-6 text-primary" />
-            <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
-              <dt className="text-muted">{label}</dt>
-              <dd className={value ? "font-semibold tabular-nums" : "text-muted"}>
-                {value ?? NOT_PROVIDED}
-              </dd>
-            </div>
+            <dt className="text-muted">
+              <Icon name={icon} className="absolute top-4.5 left-0 h-6 w-6 text-primary" />
+              {label}
+            </dt>
+            <dd className={value ? "font-semibold tabular-nums" : "text-muted"}>
+              {value ?? NOT_PROVIDED}
+            </dd>
           </div>
         ))}
       </dl>

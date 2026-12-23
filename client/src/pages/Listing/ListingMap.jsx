@@ -28,7 +28,7 @@ const DRAW_MS = 800;
 
 // Leaflet draws its markers from HTML text, so the site's classes go in as text too
 const svgIcon = (name, size) =>
-  `<svg class="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ` +
+  `<svg aria-hidden="true" class="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ` +
   `stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="${ICON_PATHS[name]}"/></svg>`;
 const round = (size, colors) =>
   `flex ${size} items-center justify-center rounded-full border-2 border-surface shadow-lift ${colors}`;
@@ -65,6 +65,8 @@ function placeIcon(category) {
 function FitRadius({ lat, lng }) {
   const map = useMap();
   useEffect(() => {
+    // The circle and the route line are only drawings: screen readers skip them
+    map.getPanes().overlayPane.setAttribute("aria-hidden", "true");
     map.fitBounds(L.latLng(lat, lng).toBounds(NEARBY.RADIUS_METERS * 2), {
       padding: [8, 8],
       animate: false,

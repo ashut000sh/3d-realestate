@@ -7,6 +7,6 @@ export const MAP_PIN = L.divIcon({
   iconSize: [30, 38],
   iconAnchor: [15, 36],
   html:
-    '<svg width="30" height="38" viewBox="0 0 30 38"><path d="M15 37s12-11.3 12-21A12 12 0 0 0 3 16c0 9.7 12 21 12 21Z" ' +
+    '<svg aria-hidden="true" width="30" height="38" viewBox="0 0 30 38"><path d="M15 37s12-11.3 12-21A12 12 0 0 0 3 16c0 9.7 12 21 12 21Z" ' +
     'class="fill-primary stroke-surface" stroke-width="2"/><circle cx="15" cy="16" r="4.5" class="fill-surface"/></svg>',
 });
