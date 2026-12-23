@@ -130,6 +130,38 @@ straight to a room (`client/src/pages/Tour/panoramaTour.js`, `PanoMap.jsx`). In 
 Spots about 1.5–2.5 m apart through every room feel like walking; one per room feels like a slideshow.
 The walkthrough starts at `Spawn_Outside` when it has a photo, else at the first guided stop.
 
+### Time of day (optional)
+
+Every tour has a **Time of day** button (`client/src/pages/Tour/tourLight.js`). What it can show depends
+on the materials of the file:
+
+| Materials | Morning, day, evening, night |
+|---|---|
+| ordinary (PBR) | sun and moon with shadows, sky, house lights |
+| unlit, with the light painted in (`KHR_materials_unlit`) | the sky and the overall colour only, with the note "This scan has fixed lighting" |
+| unlit, plus a second "lit" file | the scan itself by day, the lit file at the other times |
+
+**House lights.** Add **empty nodes** named `Light_01`, `Light_02`… where the lamps hang. Without any, the
+viewer looks for the rooms and hangs a warm lamp near the ceiling of the larger ones. At most 12 of
+them shine at once (6 on phones), the nearest ones first. In the evening about half are on. They cast
+no shadows: only the sun and the moon do.
+
+**The lit file** is the same model, in the same place and with the same storey names, but with ordinary
+materials and plain colours (no light, no shadows in the pictures). Windows need a hole or real glass
+(transparent), or no sun comes in. Upload it in the scan queue after the tour is published ("Add a file for the
+time of day", up to 50 MB). It is downloaded only when a visitor chooses another time than day.
+
+It may also hold baked light that does not move, which looks better than live lamps:
+
+- **occlusion texture**: how much light of the sky reaches a spot. It dims the light of the sky only.
+- **emissive texture** with `"extras": { "lamps": true }` on the material: the light of the lamps,
+  without the colour of the surface. **Red** = lamps that are on in the evening and at night, **green** =
+  lamps that are on at night only. The viewer mixes and colours them. Give its `Light_NN` nodes, if it
+  has any, no other job: they are not used then.
+
+**Which way the house stands** is not in the file. The seller sets it on the tour with a compass
+(`northOffsetDegrees`: degrees clockwise, seen from above, from the model's −Z axis to north).
+
 ### If the levels aren't named
 
 The viewer then finds the levels by height (`client/src/pages/Tour/tourLevels.js`):
@@ -186,7 +218,10 @@ model, not photos of a real home.
 memory (8 GB), no data saver and 4096 px texture support (`canShowDetailed()` in
 `TourViewer.js`). Phones and tablets get the normal file, and so does any device where the
 full-detail file fails to load. Keep it under 50 MB (GitHub warns above that), with the same
-nodes as the normal file. Uploaded tours have one file only.
+nodes as the normal file. Uploaded tours have no full-detail version.
+
+**Lit file.** `sampleTours.js` can also name a `lit` file of a sample tour, for its time of day (see
+"Time of day" above), and a `litDetailed` one for computers.
 
 **Walkthrough video (sample only).** `sampleTours.js` can also give a sample tour a pre-rendered
 walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg`, rendered in

@@ -38,6 +38,7 @@ export const API = {
     MINE: "/api/scan-requests/mine",
     UPDATE_STATUS: "/api/scan-requests/:id/status",
     UPLOAD_TOUR: "/api/scan-requests/:id/tour",
+    UPLOAD_LIT_TOUR: "/api/scan-requests/:id/tour/lit", // the second file for the time of day
   },
   BOOKINGS: {
     CREATE: "/api/bookings",
@@ -91,7 +92,7 @@ export const API = {
 // Not under /api: tiny HTML pages with link-preview tags (WhatsApp, Facebook...) that then
 // send people on to the website. Served by the API server.
 export const SHARE = {
-  LISTING: "/share/listings/:id", // ?view=tour opens the 3D tour instead of the listing page
+  LISTING: "/share/listings/:id", // ?view=tour opens the 3D tour (&time=evening)
 };
 
 export function buildPath(pattern, params = {}) {

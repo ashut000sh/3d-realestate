@@ -7,20 +7,24 @@
 // The 3D work is in TourViewer.js. This file loads the listing, keeps the state and handles the
 // keys. What lies over the model is in the files imported below.
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
-import { VIEW_KIND } from "@realestate/shared";
+import { useParams, useSearchParams } from "react-router-dom";
+import { TOUR_TIME, VIEW_KIND } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
+import { useAuth } from "../../hooks/useAuth.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
-import { getListing } from "../../services/listings.service.js";
+import { useToast } from "../../hooks/useToast.jsx";
+import { getListing, updateListing } from "../../services/listings.service.js";
 import { recordView } from "../../services/stats.service.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
+import HouseDirection from "./HouseDirection.jsx";
 import Joystick from "./Joystick.jsx";
 import MeasurePanel from "./MeasurePanel.jsx";
 import PanoMap from "./PanoMap.jsx";
 import PhotoTourScreen from "./PhotoTourScreen.jsx";
+import TimeOfDay from "./TimeOfDay.jsx";
 import TourHeader from "./TourHeader.jsx";
 import TourHelp from "./TourHelp.jsx";
 import { TourLoading, TourProblem } from "./TourScreens.jsx";
@@ -28,6 +32,7 @@ import TourStatus from "./TourStatus.jsx";
 import TourToolbar, { Tool, ToolGroup, TourChoices } from "./TourToolbar.jsx";
 import { TourViewer } from "./TourViewer.js";
 import { isPhotoTour } from "./photoTour.js";
+import { timeFromParam } from "./timeOfDay.js";
 import { useQuiet } from "./useQuiet.js";
 
 // Uploaded tours live on the API server (/uploads/tours/...). Anything else that starts
@@ -70,6 +75,16 @@ export default function Tour() {
   const inPano = Boolean(pano?.active);
   const inside = walk.walking || inPano; // measuring, turning and the floors need the outside view
   const quiet = useQuiet(inside);
+  // Time of day: it is part of the address (?time=evening), so that it can be shared
+  const [params, setParams] = useSearchParams();
+  const time = timeFromParam(params.get("time"));
+  const [showTime, setShowTime] = useState(time !== TOUR_TIME.DAY);
+  const [light, setLight] = useState({ fixed: false, loading: null });
+  // The seller's compass: null = closed, else { degrees, busy, error }
+  const [turning, setTurning] = useState(null);
+  const { user } = useAuth();
+  const toast = useToast();
+  const north = listing?.northOffsetDegrees ?? null;
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
   // Count this tour open (the server counts each person once a day, and never the owner)
@@ -100,6 +115,7 @@ export default function Tour() {
 
   // Start the 3D viewer once we know the tour file
   const tourUrl = listing?.tourUrl;
+  const tourLitUrl = listing?.tourLitUrl;
   useEffect(() => {
     // A photo walkthrough (tour.json) has its own screen below
     if (!tourUrl || isPhotoTour(tourUrl) || !containerRef.current) return undefined;
@@ -117,15 +133,71 @@ export default function Tour() {
       onWalkSpawns: setSpawns,
       onWalkRoute: setRouteStops,
       onPanoTour: setPano,
+      onLight: setLight,
     });
     // Some sample tours also come in a full-detail version, loaded on computers only
-    viewer.load(tourFileUrl(tourUrl), sampleTourExtras(tourUrl).detailed ?? null);
+    const extras = sampleTourExtras(tourUrl);
+    viewer.load({
+      url: tourFileUrl(tourUrl),
+      detailedUrl: extras.detailed,
+      litUrl: tourLitUrl ? tourFileUrl(tourLitUrl) : extras.lit,
+      litDetailedUrl: tourLitUrl ? null : extras.litDetailed,
+    });
     viewerRef.current = viewer;
     return () => {
       viewer.destroy();
       viewerRef.current = null;
     };
-  }, [tourUrl]);
+  }, [tourUrl, tourLitUrl]);
+
+  // After the effect above, so that they reach a viewer that has just been made
+  const degrees = turning?.degrees ?? north;
+  useEffect(() => viewerRef.current?.setNorth(degrees), [degrees, tourUrl, tourLitUrl]);
+  useEffect(() => viewerRef.current?.setTime(time), [time, tourUrl, tourLitUrl]);
+
+  function changeTime(next) {
+    setParams(
+      (now) => {
+        if (next === TOUR_TIME.DAY) now.delete("time");
+        else now.set("time", next);
+        return now;
+      },
+      { replace: true },
+    );
+  }
+
+  function openCompass() {
+    setMeasuring(false);
+    setAutoRotate(false);
+    setShowHelp(false);
+    viewerRef.current?.enterDirection();
+    setTurning({ degrees: north ?? 0, busy: false, error: "" });
+  }
+
+  function closeCompass() {
+    viewerRef.current?.exitDirection();
+    setTurning(null);
+  }
+
+  async function saveDirection() {
+    setTurning((now) => ({ ...now, busy: true, error: "" }));
+    try {
+      const { northOffsetDegrees } = await updateListing(id, {
+        northOffsetDegrees: turning.degrees,
+      });
+      setLoaded((now) => ({ ...now, listing: { ...now.listing, northOffsetDegrees } }));
+      closeCompass();
+      toast("Direction saved.");
+    } catch (err) {
+      setTurning((now) => ({ ...now, busy: false, error: err.message }));
+    }
+  }
+
+  // Everything back as it was at first: the view, the floors and the daylight
+  function reset() {
+    viewerRef.current?.resetView();
+    changeTime(TOUR_TIME.DAY);
+  }
 
   // 360° walkthrough in / out: photo by photo through the home
   function togglePano() {
@@ -205,9 +277,10 @@ export default function Tour() {
   }
 
   // Keyboard: P toggles walking, G the guided walk-through (Space or N: next room, B: back), V the 360°
-  // walkthrough (arrows turn, Escape leaves it), F toggles the floors, Escape puts them back together
+  // walkthrough (arrows turn, Escape leaves it), F toggles the floors, Escape puts them back together,
+  // T opens the times of day
   useEffect(() => {
-    if (modelState !== "ready") return undefined;
+    if (modelState !== "ready" || turning) return undefined;
     const onKey = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
@@ -238,6 +311,9 @@ export default function Tour() {
       } else if ((event.key === "f" || event.key === "F") && hasFloors && !walk.walking) {
         event.preventDefault();
         toggleFloors();
+      } else if ((event.key === "t" || event.key === "T") && !inPano) {
+        event.preventDefault();
+        setShowTime((now) => !now);
       } else if (event.key === "Escape" && floors.exploded) {
         viewerRef.current?.setExploded(false);
       }
@@ -302,11 +378,13 @@ export default function Tour() {
     routeStops > 0 && ["G", "Guided walk-through"],
     pano && ["V", "360° pictures"],
     hasFloors && ["F", "Separate the floors"],
+    ["T", "Time of day"],
   ].filter(Boolean);
   // The browser of an iPhone can't do this
   const canFullScreen = document.fullscreenEnabled;
-  // Walk, Measure, Rotate, Reset and the ones above: a ninth tool would not fit across a phone
-  const crowded = 3 + keys.length + (canFullScreen ? 1 : 0) > 7;
+  // Measure, Rotate, Reset, Full screen and the ones above. Across a phone fit eight, so the least
+  // needed ones are left out there: first Help, then Rotate.
+  const tools = 3 + keys.length + (canFullScreen ? 1 : 0);
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-background" data-quiet={quiet || undefined}>
@@ -326,7 +404,20 @@ export default function Tour() {
         />
       )}
 
-      {ready && <TourHeader listing={listing} backTo={backTo} />}
+      {ready && !turning && <TourHeader listing={listing} backTo={backTo} time={time} />}
+
+      {ready && turning && (
+        <HouseDirection
+          degrees={turning.degrees}
+          facing={listing.facing}
+          busy={turning.busy}
+          error={turning.error}
+          onTurn={(degrees) => setTurning((now) => ({ ...now, degrees }))}
+          onSize={(width) => viewerRef.current?.fitDirection(width)}
+          onSave={saveDirection}
+          onCancel={closeCompass}
+        />
+      )}
 
       {/* Guided walk-through: the room, back / next (it only moves when asked), end */}
       {ready && guide && (
@@ -430,10 +521,19 @@ export default function Tour() {
         />
       )}
 
-      {ready && (
+      {ready && !turning && (
         <TourToolbar
           choices={
             <>
+              {showTime && !inPano && (
+                <TimeOfDay
+                  time={time}
+                  onTime={changeTime}
+                  light={light}
+                  directionSet={north !== null}
+                  onTurn={user?.id === listing.seller.id ? openCompass : undefined}
+                />
+              )}
               {hasFloors && floors.exploded && (
                 <TourChoices
                   label="Show one level"
@@ -528,6 +628,19 @@ export default function Tour() {
                 name={floors.exploded ? "Put the floors back together" : "Separate the floors"}
               />
             )}
+            {/* The 360° pictures were taken by day */}
+            {!inPano && (
+              <Tool
+                icon="sun"
+                label="Time"
+                more=" of day"
+                active={showTime}
+                onClick={() => setShowTime((now) => !now)}
+                shortcut="T"
+                title="Morning, day, evening or night (T)"
+                name="Time of day"
+              />
+            )}
           </ToolGroup>
           <ToolGroup label="Tools">
             {/* From the outside only */}
@@ -552,6 +665,7 @@ export default function Tour() {
                   active={autoRotate}
                   onClick={toggleRotate}
                   title="Turn the model slowly"
+                  className={tools > 8 ? "max-sm:hidden" : ""}
                 />
               </>
             )}
@@ -559,8 +673,8 @@ export default function Tour() {
               small
               icon="scan"
               label="Reset"
-              onClick={() => viewerRef.current?.resetView()}
-              title="Back to the first view"
+              onClick={reset}
+              title="Back to the first view, by day"
               name={inside ? "Leave and reset the view" : "Reset the view"}
             />
             {canFullScreen && (
@@ -582,7 +696,7 @@ export default function Tour() {
                 active={showHelp}
                 onClick={() => setShowHelp((now) => !now)}
                 title="How to look around"
-                className={crowded ? "max-sm:hidden" : ""}
+                className={tools > 7 ? "max-sm:hidden" : ""}
               />
             )}
           </ToolGroup>

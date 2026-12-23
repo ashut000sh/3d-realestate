@@ -192,6 +192,19 @@ show the Floors button.
 3. The small buttons **Outside · Ground floor · Upstairs** take you straight there.
 4. Press **Walk** again (or **Reset**) to leave.
 
+**See the light at another time of day**
+
+1. Press **Time of day** (or the **T** key) and choose **Morning**, **Day**, **Evening** or
+   **Night**. The sun, the sky and the shadows change, and in the evening and at night the lights
+   of the house come on. Your view stays where it is, so you can compare.
+2. It works from outside, in **Walk** and in **Floors**. **Reset** goes back to the day.
+3. **Share** sends the time along: whoever opens your link sees the same light.
+
+It is a simulation: nearby buildings and trees may change the real light. **Direction not set,
+sunlight is approximate** means that the seller has not said yet which way the house stands. Some
+scans have **fixed lighting**: only their colours and the sky change. The 360° pictures always show
+the day.
+
 **Guided walk-through (homes that have one)**
 
 1. Press **Guided** (or the **G** key). The tour walks you through the home room by room and
@@ -321,6 +334,12 @@ Open **My listings** from the account menu to manage everything you've listed.
     days, and all numbers together. Each person counts once a day. Your own visits don't count.
   - **Availability**: say that the home is still available, sold (or rented), or pause it
 
+**Tell buyers where the sun comes from.** Open the 3D tour of your listing, press **Time of day** and
+then **Set the direction**. You see your house from above with a compass around it. Turn the ring
+until **N** points to north (the compass on your phone or a map shows you where that is) and press
+**Save the direction**. Now the sun in the tour comes through the right windows. If our team uploads a
+new tour, set it again.
+
 > 📷 `14-my-listings.png`: the My listings page with the totals and filters
 
 **What the statuses mean**
@@ -376,6 +395,8 @@ Requests are grouped by status: **Pending**, **Scheduled**, **Scanned**, **Publi
 2. **Scheduled**: after the visit, press **Mark scanned**. (**Reschedule** changes the date.)
 3. **Scanned**: press **Upload tour & publish** and choose the finished `.glb` file
    (up to 50 MB). The listing goes **live** with its 3D tour straight away.
+4. **Published**: if the light is painted into the scan, **Add a file for the time of day** takes a
+   second `.glb` of the same home without that light. Then the tour can show sun and shadows.
 
 **Cancel request** stops a request at any open step; the listing goes back to draft.
 

@@ -28,6 +28,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `012_saved_searches.sql` | `saved_searches` and `saved_search_alerts` (new-home alerts for saved searches) |
 | `013_property_facts.sql` | Optional property facts on `listings`: road, water, facing, year built, parking |
 | `014_still_available.sql` | `listings.last_confirmed_at`, `is_sample`, three new listing statuses and `availability_reminders` |
+| `015_time_of_day.sql` | `listings.north_offset_degrees` and `tour_lit_url` for the time of day in the 3D tour |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -125,6 +126,8 @@ Only the newest unused, unexpired code counts, so "Resend" makes older codes use
 | car_parking, bike_parking | INT | spaces, 0 to 50. 0 = none |
 | sample_facts | BOOLEAN | the facts are invented for a sample listing (`db/sample-facts.js`) and shown as "Sample facts"; `false` as soon as the seller changes one |
 | tour_url | TEXT | `/uploads/tours/<id>.glb`, set when the 3D tour is published |
+| north_offset_degrees | SMALLINT | which way the house stands, 0 to 359: degrees clockwise, seen from above, from the 3D model's −Z axis to true north. `NULL` = the seller has not set it. Added in `015_time_of_day.sql` |
+| tour_lit_url | TEXT | `/uploads/tours/<id>-lit.glb`, an optional second file of a scan whose light is painted in. Both are cleared when a new tour is published |
 | last_confirmed_at | TIMESTAMPTZ | when the seller last said it is available, or our team published its tour. Added in `014_still_available.sql`; listings from before count as confirmed on that day |
 | is_sample | BOOLEAN | a sample listing that comes with the website: its seller is never asked, and it never leaves the search by itself |
 | created_at | TIMESTAMPTZ | |

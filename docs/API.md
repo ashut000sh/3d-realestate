@@ -61,6 +61,8 @@ Listing = {                     // full details on the Listing screen
   status: "live",               // LISTING_STATUS
   lastConfirmedAt: "2026-12-20T05:00:00.000Z", // when the seller last said it is available. null: a sample, or not published yet
   tourUrl: "https://.../tour.glb",   // null until a scan is published
+  tourLitUrl: null,             // a second file of the tour without painted light, for its time of day. null = none
+  northOffsetDegrees: 40,       // which way the house stands: degrees clockwise, seen from above, from the model's -Z axis to north. null = not set
   images: ["https://...", "https://..."],
   seller: { id: 4, fullName: "Ram Thapa", verified: false, emailVerified: true },
   createdAt: "...",
@@ -161,7 +163,8 @@ account's last password change answers `401` everywhere, including the chat sock
 | `API.SCANS.CREATE` | `POST /api/scan-requests` | seller | `{ listingId, preferredDate, notes }` | `201 { scanRequest: ScanRequest }` |
 | `API.SCANS.MINE` | `GET /api/scan-requests/mine` | seller | `-` | `200 { items: ScanRequest[] }` |
 | `API.SCANS.UPDATE_STATUS` | `PATCH /api/scan-requests/:id/status` | admin | `{ status, scheduledFor? }` | `200 { scanRequest: ScanRequest }` |
-| `API.SCANS.UPLOAD_TOUR` | `POST /api/scan-requests/:id/tour` | admin | `multipart/form-data: file (.glb)` | `200 { tourUrl }` |
+| `API.SCANS.UPLOAD_TOUR` | `POST /api/scan-requests/:id/tour` | admin | `multipart/form-data: file (.glb)` | `200 { tourUrl }`. Clears `tourLitUrl` and `northOffsetDegrees`: they belonged to the old model |
+| `API.SCANS.UPLOAD_LIT_TOUR` | `POST /api/scan-requests/:id/tour/lit` | admin | `multipart/form-data: file (.glb)` | `200 { tourLitUrl }` · `400` if the request's tour is not published yet |
 
 ## BOOKINGS  ·  owner M5  ·  `server/src/modules/bookings/`
 
@@ -419,7 +422,7 @@ Not under `/api`: these return **HTML**, not JSON. Paths are in `shared/api-endp
 
 | Constant | Method + URL | Who | Send | Get back |
 |---|---|---|---|---|
-| `SHARE.LISTING` | `GET /share/listings/:id` | anyone | `query: ?view=tour` (optional: open the 3D tour) | `200 text/html`: Open Graph + Twitter tags, then a redirect to the website · `404 text/html` if the listing doesn't exist or isn't **live** |
+| `SHARE.LISTING` | `GET /share/listings/:id` | anyone | `query: ?view=tour` (optional: open the 3D tour), `&time=morning \| evening \| night` (optional: the tour's time of day, `TOUR_TIME`) | `200 text/html`: Open Graph + Twitter tags, then a redirect to the website · `404 text/html` if the listing doesn't exist or isn't **live** |
 
 - **Why it exists:** WhatsApp, Viber, Messenger and Facebook read a link's tags *without running JavaScript*, so the React app can't give each listing its own preview. The website's Share buttons link here instead of to the React page.
 - **Tags:** `og:title` (listing title, `· 3D tour` for `?view=tour`), `og:description` (type · district · price), `og:image` (first photo as an absolute URL), `og:url` (this share link), `og:site_name`, `twitter:card` etc. Every value is HTML-escaped.
@@ -478,3 +481,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-23 | redesign | `?minBedrooms` and `?sort` (`LISTING_SORT`) on `API.LISTINGS.LIST`, `bedrooms` and `sampleTour` on ListingSummary. No database change |
 | 2026-12-23 | property facts | Seven optional facts and `sampleFacts` on `Listing` and in `API.LISTINGS.CREATE` / `UPDATE`; `?minRoadWidth`, `?waterSupply`, `?facing`, `?parking` on `API.LISTINGS.LIST` and in saved searches. Migration `013` |
 | 2026-12-23 | availability and interest | New module STILL AVAILABLE, `API.ADMIN.LISTINGS`, listing statuses `unconfirmed`, `paused`, `closed`, `lastConfirmedAt` and `hidesAt` on listings, `interest` in `API.LISTINGS.ONE`. **Changed:** views count once a day instead of once an hour, without admins and bots; `daily` replaces `dailyPageViews` in `ListingStats`. Migration `014` |
+| 2026-12-23 | time of day | `northOffsetDegrees` on `Listing` and in `API.LISTINGS.UPDATE` (whole number 0 to 359, or null), `tourLitUrl` on `Listing`, `API.SCANS.UPLOAD_LIT_TOUR`, `&time=` on `SHARE.LISTING`, `TOUR_TIME` in shared/constants.js |

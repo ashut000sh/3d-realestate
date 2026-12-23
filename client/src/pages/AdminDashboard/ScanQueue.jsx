@@ -3,7 +3,8 @@
 //   requested     -> book a visit, or cancel
 //   visit booked  -> upload the tour, mark as scanned, change the date, or cancel
 //   scanned       -> upload the tour (that publishes the listing), or cancel
-//   published, cancelled -> nothing more to do
+//   published     -> add a second file for the time of day, if the light is painted into the scan
+//   cancelled     -> nothing more to do
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SCAN_STATUS } from "@realestate/shared";
@@ -22,7 +23,12 @@ import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { useLoad } from "../../hooks/useLoad.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { useToast } from "../../hooks/useToast.jsx";
-import { getScanQueue, updateScanStatus, uploadTour } from "../../services/admin.service.js";
+import {
+  getScanQueue,
+  updateScanStatus,
+  uploadLitTour,
+  uploadTour,
+} from "../../services/admin.service.js";
 import { momentDay, momentInput, momentTime, prettyDay } from "../../utils/dates.js";
 import { SCAN_STATUS_META } from "../../utils/statusLabels.js";
 
@@ -97,7 +103,7 @@ function Fact({ label, children }) {
 function ScanCard({ request, onChanged }) {
   const { status } = request;
   const [dialog, setDialog] = useState(null); // "visit" | "cancel"
-  const [busy, setBusy] = useState(""); // the status it is changing to, or "upload"
+  const [busy, setBusy] = useState(""); // the status it is changing to, "upload" or "lit"
   const [error, setError] = useState("");
   const fileRef = useRef(null);
   const meta = SCAN_STATUS_META[status];
@@ -121,6 +127,7 @@ function ScanCard({ request, onChanged }) {
     }
   }
 
+  // The chosen file: a new tour, or the second file of the tour that is published
   async function handleFile(event) {
     const file = event.target.files[0];
     event.target.value = ""; // so that the same file can be chosen again
@@ -128,9 +135,15 @@ function ScanCard({ request, onChanged }) {
     if (!file.name.toLowerCase().endsWith(".glb")) return setError("Choose a .glb file.");
     if (file.size > MAX_TOUR_MB * 1024 * 1024)
       return setError(`This file is larger than ${MAX_TOUR_MB} MB.`);
-    setBusy("upload");
+    const lit = status === PUBLISHED;
+    setBusy(lit ? "lit" : "upload");
     setError("");
     try {
+      if (lit) {
+        await uploadLitTour(request.id, file);
+        onChanged(request, "The tour can now show sun and shadows at every time of day.");
+        return;
+      }
       const tourUrl = await uploadTour(request.id, file);
       onChanged(
         { ...request, status: PUBLISHED, tourUrl },
@@ -190,25 +203,23 @@ function ScanCard({ request, onChanged }) {
               Book a visit
             </Button>
           )}
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".glb,model/gltf-binary"
+            aria-label="3D tour file"
+            hidden
+            onChange={handleFile}
+          />
           {(status === SCHEDULED || status === SCANNED) && (
-            <>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".glb,model/gltf-binary"
-                aria-label="3D tour file"
-                hidden
-                onChange={handleFile}
-              />
-              <Button
-                size="sm"
-                loading={busy === "upload"}
-                onClick={() => fileRef.current.click()}
-                title={`A .glb file up to ${MAX_TOUR_MB} MB`}
-              >
-                {busy === "upload" ? "Uploading the tour" : "Upload the tour and publish"}
-              </Button>
-            </>
+            <Button
+              size="sm"
+              loading={busy === "upload"}
+              onClick={() => fileRef.current.click()}
+              title={`A .glb file up to ${MAX_TOUR_MB} MB`}
+            >
+              {busy === "upload" ? "Uploading the tour" : "Upload the tour and publish"}
+            </Button>
           )}
           {status === SCHEDULED && (
             <>
@@ -226,13 +237,24 @@ function ScanCard({ request, onChanged }) {
             </>
           )}
           {status === PUBLISHED ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              to={buildRoute(ROUTES.TOUR, { id: request.listingId })}
-            >
-              <Icon name="cube" className="h-5 w-5" /> Open the 3D tour
-            </Button>
+            <>
+              <Button
+                size="sm"
+                variant="secondary"
+                to={buildRoute(ROUTES.TOUR, { id: request.listingId })}
+              >
+                <Icon name="cube" className="h-5 w-5" /> Open the 3D tour
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                loading={busy === "lit"}
+                onClick={() => fileRef.current.click()}
+                title={`The same model without painted light, a .glb file up to ${MAX_TOUR_MB} MB`}
+              >
+                {busy === "lit" ? "Uploading the file" : "Add a file for the time of day"}
+              </Button>
+            </>
           ) : (
             <Button size="sm" variant="ghost" onClick={open("cancel")}>
               Cancel request

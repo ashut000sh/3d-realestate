@@ -66,6 +66,14 @@ export const ADMIN_LISTING_FILTER = {
   ALL: "all",
 };
 
+// The time of day a 3D tour is shown at (?time=evening in the tour's address). DAY is the default.
+export const TOUR_TIME = {
+  MORNING: "morning",
+  DAY: "day",
+  EVENING: "evening",
+  NIGHT: "night",
+};
+
 export const SCAN_STATUS = {
   PENDING: "pending", // seller asked
   SCHEDULED: "scheduled", // admin picked a date

@@ -42,7 +42,7 @@ const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
   l.description, l.address, l.bathrooms, l.floors, l.status,
   l.road_width_ft, l.road_type, l.water_supply, l.facing, l.year_built_bs, l.car_parking,
   l.bike_parking, l.sample_facts,
-  l.tour_url, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
+  l.tour_url, l.tour_lit_url, l.north_offset_degrees, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
     (SELECT json_agg(li.url ORDER BY li.position, li.id)
@@ -89,6 +89,8 @@ function toListing(row) {
     sampleFacts: row.sample_facts, // true = invented for a sample listing
     status: row.status,
     tourUrl: row.tour_url,
+    tourLitUrl: row.tour_lit_url, // null = no second file for the time of day
+    northOffsetDegrees: row.north_offset_degrees, // null = the seller has not set it
     images: row.images,
     seller: {
       id: row.seller_id,
@@ -318,6 +320,7 @@ const EDITABLE_COLUMNS = {
   yearBuiltBs: "year_built_bs",
   carParking: "car_parking",
   bikeParking: "bike_parking",
+  northOffsetDegrees: "north_offset_degrees",
 };
 
 // sellerId always comes from the logged in user (req.user.id), never from the request body.

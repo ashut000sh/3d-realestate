@@ -28,7 +28,7 @@ export default function Joystick({ onMove }) {
     <div
       role="img"
       aria-label="Joystick: drag to walk"
-      className="absolute bottom-[calc(8rem+var(--spacing-safe-b))] left-edge-4 z-20 flex h-32 w-32 touch-none items-center justify-center rounded-full border border-white/50 bg-ink/40 select-none"
+      className="absolute bottom-[calc(8rem+var(--spacing-safe-b))] left-edge-4 max-sm:bottom-[calc(var(--tour-tools,8rem)+1rem)] z-20 flex h-32 w-32 touch-none items-center justify-center rounded-full border border-white/50 bg-ink/40 select-none"
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId);
         follow(event);

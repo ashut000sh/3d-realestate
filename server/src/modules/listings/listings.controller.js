@@ -198,6 +198,15 @@ function readListingFields(body, { isCreate }) {
     fields.floors = value;
   }
 
+  // Which way the house stands in its 3D tour: whole degrees 0-359, null = not known
+  if (has("northOffsetDegrees")) {
+    const value = body.northOffsetDegrees;
+    if (value !== null && !(Number.isInteger(value) && value >= 0 && value <= 359)) {
+      throw httpError(400, "northOffsetDegrees must be a whole number from 0 to 359, or null");
+    }
+    fields.northOffsetDegrees = value;
+  }
+
   // Property facts: all optional, checked by the same code as the form in the browser
   const { facts, errors } = readPropertyFacts(body);
   const [wrong] = Object.keys(errors);

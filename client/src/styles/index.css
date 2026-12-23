@@ -368,6 +368,58 @@ body .leaflet-container {
   transform: translate(-50%, -50%);
 }
 
+/* The seller's compass over the house (pages/Tour/HouseDirection.jsx) */
+.tour-compass {
+  /* Below the ring there is room for its panel; on a wide screen the panel stands beside it */
+  --ring: min(88vw, 100dvh - 27rem);
+  width: var(--ring);
+  height: var(--ring);
+  min-width: 13rem;
+  min-height: 13rem;
+  overflow: visible;
+}
+@media (min-width: 80rem) {
+  .tour-compass {
+    --ring: min(86dvh, 100vw - 46rem);
+  }
+}
+/* A phone on its side: beside each other too */
+@media (max-height: 30rem) and (min-width: 40rem) {
+  .tour-compass {
+    --ring: min(88dvh, 100vw - 40rem);
+    min-width: 0;
+    min-height: 0;
+  }
+  .tour-compass-panel {
+    inset: auto auto 1rem 1rem;
+    width: 18rem;
+    margin: 0;
+  }
+}
+.tour-compass-band {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 19;
+  filter: drop-shadow(0 1px 3px rgb(14 42 35 / 0.25));
+}
+.tour-compass-tick {
+  stroke: var(--color-control);
+  stroke-width: 0.6;
+}
+.tour-compass-north {
+  fill: var(--color-primary);
+}
+.tour-compass-letter,
+.tour-compass-n {
+  fill: var(--color-text);
+  font-size: 9px;
+  font-weight: 600;
+  user-select: none;
+}
+.tour-compass-n {
+  fill: white;
+}
+
 /* Photo walkthrough (pages/Tour/photoTour.js): the circles to walk to, the "i" points and the turn
    buttons at the screen's sides. photoTour.js moves each one to its spot every frame. */
 .photo-tour-spots {

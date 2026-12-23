@@ -152,6 +152,20 @@ export async function getRequestForTourUpload(id) {
   return request;
 }
 
+// Checks that a second file for the time of day can be added: the request's own tour is published
+export async function getRequestForLitTour(id) {
+  const request = await getScanRequest(id);
+  if (request.status !== SCAN_STATUS.PUBLISHED) {
+    throw httpError(400, "Publish the 3D tour first");
+  }
+  return request;
+}
+
+export async function attachLitTour(listingId, tourLitUrl) {
+  await query("UPDATE listings SET tour_lit_url = $2 WHERE id = $1", [listingId, tourLitUrl]);
+  return { tourLitUrl };
+}
+
 // After the .glb is saved: attach it to the listing, make the listing live
 // and mark the request published, all in one statement.
 // Our team was in the home, so it counts as confirmed. A home that is sold, paused or hidden by an
@@ -163,6 +177,7 @@ export async function publishTour(requestId, listingId, tourUrl) {
      )
      UPDATE listings
         SET tour_url = $4, last_confirmed_at = now(),
+            tour_lit_url = NULL, north_offset_degrees = NULL, -- they belonged to the old model
             status = CASE WHEN status = ANY($6::text[]) THEN status ELSE $5 END
       WHERE id = $3
       RETURNING status`,

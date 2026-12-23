@@ -42,6 +42,7 @@ export async function startTestApi(name) {
   let users = 0;
   return {
     db,
+    base, // for pages that are not JSON
 
     async addUser(role) {
       users += 1;
