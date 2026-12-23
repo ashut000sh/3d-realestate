@@ -56,6 +56,7 @@ const EYE_SMOOTHING = 14; // per second: steps up feel smooth, not jerky
 const ROUTE_NODE = /^Walk_(\d+)(?:_(.+))?$/; // Walk_<number>[_<stop name>]
 const ROUTE_DIVISIONS = 40; // curve samples between two points, for distances along the path
 const GUIDE_SPEED = 0.9; // m/s, a slow stroll
+const GUIDE_LONG_WALK_S = 12; // a longer way is walked faster than that, up to WALK_SPEED
 const GUIDE_EASE_M = 1.2; // slow down into a stop and speed up out of it over this distance
 const GUIDE_MIN_SPEED_SHARE = 0.15;
 const GUIDE_LOOK_AHEAD_M = 1.5; // on the way, look at the path this far ahead
@@ -705,7 +706,9 @@ export class WalkController {
       const left = Math.abs(goal - guide.at);
       const done = Math.abs(guide.at - guide.from);
       const ease = Math.sqrt(Math.min(1, Math.min(left, done) / GUIDE_EASE_M));
-      const step = GUIDE_SPEED * Math.max(GUIDE_MIN_SPEED_SHARE, ease) * dt;
+      const way = Math.abs(goal - guide.from);
+      const speed = THREE.MathUtils.clamp(way / GUIDE_LONG_WALK_S, GUIDE_SPEED, WALK_SPEED);
+      const step = speed * Math.max(GUIDE_MIN_SPEED_SHARE, ease) * dt;
       if (direction === 0 || step >= left) {
         // Arrived: turn to the room's own view (if the visitor isn't looking around), then it's theirs
         const stop = stops[guide.target];

@@ -26,7 +26,9 @@ export function useQuiet(active) {
     function wake(event) {
       // The walk holds the mouse: moving it means looking around, not looking for a button
       if (document.pointerLockElement && event.type !== "focusin") return;
-      setQuiet(false);
+      // Later, not now: drawing the bars at once would replace the tour's own key listener in the
+      // middle of this key press, and the key would be lost
+      setTimeout(() => setQuiet(false));
       wait();
     }
 
