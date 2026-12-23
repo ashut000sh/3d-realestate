@@ -91,6 +91,7 @@ const MATCHES_NEW_LISTING = `
   AND (s.filters->>'district' IS NULL OR l.district = s.filters->>'district')
   AND (s.filters->>'minPrice' IS NULL OR l.price >= (s.filters->>'minPrice')::numeric)
   AND (s.filters->>'maxPrice' IS NULL OR l.price <= (s.filters->>'maxPrice')::numeric)
+  AND (s.filters->>'minBedrooms' IS NULL OR l.bedrooms >= (s.filters->>'minBedrooms')::numeric)
   AND (s.filters->>'minArea' IS NULL OR l.area_sqft >= (s.filters->>'minArea')::numeric)
   AND (s.filters->>'verifiedSeller' IS NULL OR EXISTS
         (SELECT 1 FROM users su WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL))`;

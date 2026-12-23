@@ -270,7 +270,7 @@ Written only by `server/src/modules/payments/`.
 | id | SERIAL | primary key |
 | user_id | INT → users | deleted with the user |
 | name | TEXT | the user's name for it (at most 60 characters) |
-| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minArea, verifiedSeller` (as `shared/search-filters.js` reads them) |
+| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minBedrooms, minArea, verifiedSeller` (as `shared/search-filters.js` reads them) |
 | alerts | BOOLEAN | notify about new matching homes (default `true`) |
 | created_at | TIMESTAMPTZ | newest first on the Saved page |
 
