@@ -1,14 +1,16 @@
 // Screen:    AdminDashboard
-// URL:       ROUTES.ADMIN  ("/admin"), one part at a time: ?view=scans | reports | bookings | people.
+// URL:       ROUTES.ADMIN  ("/admin"), one part at a time: ?view=scans | listings | reports |
+//            bookings | people.
 //            The tab inside a part is in the address too (?tab=), so a link can open it.
 // Owner:     M1  (see docs/TEAM.md)
 // Wireframe: 12 Admin Dashboard
 // Job:       What is waiting and how the site is doing, scan requests and finished 3D tours,
-//            listing reports, bookings, people. Admin only (App.jsx wraps it in RequireAuth).
+//            listings and who confirmed them, reports, bookings, people. Admin only (App.jsx wraps it in RequireAuth).
 //            The links between the parts are in constants/navigation.js.
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ROUTES, withView } from "../../constants/routes.js";
 import AllBookings from "./AllBookings.jsx";
+import Listings from "./Listings.jsx";
 import Overview from "./Overview.jsx";
 import People from "./People.jsx";
 import Reports from "./Reports.jsx";
@@ -27,6 +29,8 @@ export default function AdminDashboard() {
     <main>
       {view === "scans" ? (
         <ScanQueue {...part} />
+      ) : view === "listings" ? (
+        <Listings {...part} />
       ) : view === "reports" ? (
         <Reports {...part} />
       ) : view === "bookings" ? (

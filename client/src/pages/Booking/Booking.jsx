@@ -8,7 +8,7 @@
 // Short stay listing   -> a stay from check-in to check-out.
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { BOOKING_KIND, LISTING_TYPE } from "@realestate/shared";
+import { BOOKING_KIND, LISTING_STATUS, LISTING_TYPE } from "@realestate/shared";
 import BookingFacts from "../../components/BookingFacts.jsx";
 import Button from "../../components/Button.jsx";
 import { ErrorState } from "../../components/EmptyState.jsx";
@@ -270,6 +270,26 @@ export default function Booking() {
   }
 
   const listingUrl = buildRoute(ROUTES.LISTING, { id: listing.id });
+  // Paused, sold, or not confirmed for a long time: the listing page says which
+  if (listing.status !== LISTING_STATUS.LIVE) {
+    return (
+      <main className="page">
+        <ResultCard
+          icon="calendar"
+          title="This home takes no bookings at the moment"
+          text="Its listing says why. You can look at other homes in the meantime."
+          actions={
+            <>
+              <Button to={ROUTES.SEARCH}>Explore other homes</Button>
+              <Button to={listingUrl} variant="secondary">
+                Back to the listing
+              </Button>
+            </>
+          }
+        />
+      </main>
+    );
+  }
   if (booking) {
     return (
       <main className="page">

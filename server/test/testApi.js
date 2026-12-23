@@ -2,6 +2,7 @@
 //   const api = await startTestApi("facts");   ...   after(() => api.stop());
 //   const seller = await api.addUser(ROLES.SELLER);          -> { id, token }
 //   const { status, body } = await api.call("GET", "/api/listings", { as: seller });
+// agent: the User-Agent, a normal browser if left out (known bots are treated differently).
 //
 // The database is made for this run (aawas_test_facts_<process>) on the server of DATABASE_URL and
 // dropped by stop(). The database in DATABASE_URL itself is never opened by the API or the tests.
@@ -11,6 +12,9 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const SERVER_FOLDER = fileURLToPath(new URL("..", import.meta.url));
+
+const BROWSER =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
 
 export async function startTestApi(name) {
   if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL (see server/.env.example)");
@@ -49,10 +53,11 @@ export async function startTestApi(name) {
       return { id: rows[0].id, token: signToken({ id: rows[0].id, role }) };
     },
 
-    async call(method, path, { as, body } = {}) {
+    async call(method, path, { as, body, agent = BROWSER } = {}) {
       const res = await fetch(base + path, {
         method,
         headers: {
+          "User-Agent": agent,
           ...(body && { "Content-Type": "application/json" }),
           ...(as && { Authorization: `Bearer ${as.token}` }),
         },

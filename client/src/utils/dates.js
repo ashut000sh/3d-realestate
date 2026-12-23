@@ -89,6 +89,11 @@ export const momentDay = (moment) =>
   new Date(moment).toLocaleDateString("en-GB", { dateStyle: "medium" });
 export const momentTime = (moment) =>
   new Date(moment).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+// dayAgo -> "today", "yesterday" or "3 days ago", by the calendar
+export function dayAgo(moment) {
+  const days = nightsBetween(momentInput(moment).slice(0, 10), localToday());
+  return days < 1 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+}
 // momentInput -> "2026-12-21T10:00", for <input type="datetime-local">
 export function momentInput(moment) {
   const d = new Date(moment);

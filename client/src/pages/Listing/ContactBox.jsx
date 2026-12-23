@@ -1,9 +1,10 @@
-// Beside the description: who offers the home, and everything you can do besides booking.
+// Beside the description: who offers the home, how many people are interested, and everything you
+// can do besides booking.
 // "Book a viewing" itself is the MainAction: it stands in the bar that stays in view (SectionBar on
 // computers, BookingBar on phones and tablets).
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { LISTING_STATUS } from "@realestate/shared";
+import { LISTING_STATUS, MARKET_STATUSES } from "@realestate/shared";
 import Avatar from "../../components/Avatar.jsx";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
@@ -16,6 +17,7 @@ import { startConversation } from "../../services/chat.service.js";
 import { bookLabel } from "../../utils/bookLabel.js";
 import { priceParts } from "../../utils/formatPrice.js";
 import { addToCompare, getCompareIds, onCompareChange } from "../Compare/compareStore.js";
+import Interest from "./Interest.jsx";
 import ReportDialog from "./ReportDialog.jsx";
 
 export default function ContactBox({ listing, isOwner }) {
@@ -29,6 +31,8 @@ export default function ContactBox({ listing, isOwner }) {
   const [reported, setReported] = useState(false); // reported during this visit
   const { id, seller } = listing;
   const live = listing.status === LISTING_STATUS.LIVE;
+  // A home that nobody confirmed can still be asked about; a paused or sold one can't
+  const canAsk = live || listing.status === LISTING_STATUS.UNCONFIRMED;
 
   // Keep the compare button right, even if the choice changed on another page or tab
   useEffect(() => {
@@ -79,6 +83,8 @@ export default function ContactBox({ listing, isOwner }) {
         </div>
       )}
 
+      {live && <Interest listing={listing} className="mt-8" />}
+
       <div className="mt-6 grid gap-3">
         {isOwner ? (
           <p className="text-muted">
@@ -86,11 +92,13 @@ export default function ContactBox({ listing, isOwner }) {
             {!live && " You can share it once it is live."}
           </p>
         ) : (
-          <Button variant="secondary" onClick={handleChat} loading={chatBusy}>
-            <Icon name="chat" /> Message the seller
-          </Button>
+          canAsk && (
+            <Button variant="secondary" onClick={handleChat} loading={chatBusy}>
+              <Icon name="chat" /> Message the seller
+            </Button>
+          )
         )}
-        {inCompare ? (
+        {!live ? null : inCompare ? (
           <Button to={ROUTES.COMPARE} variant="secondary">
             <Icon name="check" className="h-5 w-5 text-success" /> Added, view comparison
           </Button>
@@ -137,8 +145,9 @@ export default function ContactBox({ listing, isOwner }) {
 
 // The page's one main button
 export function MainAction({ listing, isOwner }) {
-  return isOwner ? (
-    <Button to={ROUTES.MY_LISTINGS}>Manage listing</Button>
+  if (isOwner) return <Button to={ROUTES.MY_LISTINGS}>Manage listing</Button>;
+  return MARKET_STATUSES.includes(listing.status) && listing.status !== LISTING_STATUS.LIVE ? (
+    <Button to={ROUTES.SEARCH}>Explore other homes</Button>
   ) : (
     <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })}>{bookLabel(listing)}</Button>
   );

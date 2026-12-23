@@ -129,6 +129,10 @@ Click any card to open the home. You see:
 - **Property facts**: road width and type, water supply, facing direction, year built (BS and AD),
   car and bike parking. They are **provided by the seller** and not checked by us. A fact the
   seller left out says **Not provided**. The sample homes show made-up **sample facts**.
+- **Confirmed available 3 days ago**: when the seller last said that the home is still available
+- **Interest in this home**: how many people viewed it in the last 7 days, how many saved it and
+  how many visits were requested in the last 30 days. These are real numbers. Each person counts
+  once, and a number under 3 is not shown. You never see who it was, only how many.
 - a **map** of where it is, with **what's nearby** (schools, clinics, pharmacies, bus stops,
   temples, markets, banks) within 1 km
 - **walking routes**: tap a place in the "What's nearby" list, tap its marker, or tap **any spot on
@@ -141,6 +145,9 @@ Click any card to open the home. You see:
   **Save** and **Add to compare**
 
 If a home has no tour yet, the button says **Tour coming soon**.
+
+An old link can open a home that is **Not confirmed as available**, **Paused**, **Sold** or
+**Rented**. The page says so at the top, and you can't book it.
 
 > 📷 `06-listing.png`: a home's page with the photo gallery and the buttons
 
@@ -305,11 +312,14 @@ Open **My listings** from the account menu to manage everything you've listed.
 
 - At the top: how many listings you have, how many are **live**, how many times buyers saved
   them, and how many bookings are **waiting for your answer**.
-- Filter by **All**, **Live**, **Waiting for scan** or **Drafts**.
+- Filter by **All**, **Live**, **Not in the search**, **Waiting for scan** or **Drafts**.
 - On each listing:
   - **Edit details**: change the title, price, rooms, area, number of floors, description, property facts and more
   - **Add photos**: up to 10 photos per listing in total
   - **Request 3D scan**: shown when a listing has no tour and no scan in progress
+  - **Statistics**: page views, 3D tour opened, saves and visit requests for each of the last 30
+    days, and all numbers together. Each person counts once a day. Your own visits don't count.
+  - **Availability**: say that the home is still available, sold (or rented), or pause it
 
 > 📷 `14-my-listings.png`: the My listings page with the totals and filters
 
@@ -320,6 +330,22 @@ Open **My listings** from the account menu to manage everything you've listed.
 | Draft | Saved, not visible to buyers |
 | Waiting for scan | A scan is requested or booked |
 | Live | Visible to everyone, with its 3D tour |
+| Not confirmed | Nobody confirmed it for 35 days, so it left the search. Press **Show it again** |
+| Paused, Sold, Rented | You took it out of the search. Press **Show it in the search again** to bring it back |
+| Archived | Our team hid it after a report. Contact the Aawas team |
+
+**Is your home still available?**
+
+Buyers should only see homes they can really visit, so we ask you about once a month:
+
+1. **After 25 days** you get an email and a message in **My listings**. Answer **Still available**,
+   **Sold** (or **Rented**) or **Pause**.
+2. **After 30 days** we ask a second time.
+3. **After 35 days** without an answer the home leaves the search. Nothing is deleted, and one click
+   brings it back.
+
+The buttons in the email open a page where you press **Confirm answer**. You don't have to log in.
+The email works once and for 14 days.
 
 When you open one of your own homes, you see **Manage in My listings** instead of the booking
 and chat buttons.
@@ -355,8 +381,11 @@ Requests are grouped by status: **Pending**, **Scheduled**, **Scanned**, **Publi
 
 > 📷 `16-admin-queue.png`: the scan queue with a request ready to publish
 
-### Bookings and people
+### Listings, bookings and people
 
+- **Listings**: every home with its seller and the day it was last confirmed. The first tab, **Not
+  confirmed**, shows homes whose seller was asked and did not answer yet, and homes that left the
+  search because of it. **Paused or closed** shows what sellers took out of the search.
 - **Bookings**: every viewing and stay on Aawas, with the guest, the seller and the status.
 - **People**: every account, filtered by role, showing whether the email is verified.
 

@@ -2,7 +2,13 @@
 // stats: ListingStats, or null while they load (statsFailed: they will not come).
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { SCAN_STATUS, formatAreaShort } from "@realestate/shared";
+import {
+  AVAILABILITY_ANSWER,
+  LISTING_STATUS,
+  MARKET_STATUSES,
+  SCAN_STATUS,
+  formatAreaShort,
+} from "@realestate/shared";
 import Badge from "../../components/Badge.jsx";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
@@ -11,9 +17,12 @@ import Notice from "../../components/Notice.jsx";
 import RowPhoto from "../../components/RowPhoto.jsx";
 import { ROUTES, buildRoute, withView } from "../../constants/routes.js";
 import { getListing, uploadListingImages } from "../../services/listings.service.js";
+import { answerAvailability } from "../../services/still-available.service.js";
+import { dayAgo } from "../../utils/dates.js";
 import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
 import { MAX_PHOTOS, PHOTO_TYPES, photoProblem } from "../../utils/photoFiles.js";
-import { LISTING_STATUS_META } from "../../utils/statusLabels.js";
+import { listingStatus } from "../../utils/statusLabels.js";
+import AvailabilityNotice from "./AvailabilityNotice.jsx";
 import { totalBookings } from "./totalBookings.js";
 
 // While one of these runs, the seller can't ask for another scan
@@ -74,13 +83,17 @@ export default function ListingRow({
   onEdit,
   onScan,
   onStats,
+  onAvailability,
+  onAnswered,
   onPhotosAdded,
 }) {
   const fileRef = useRef(null);
-  const [busy, setBusy] = useState(""); // "edit" | "photos"
+  const [busy, setBusy] = useState(""); // "edit" | "photos" | an AVAILABILITY_ANSWER
   const [error, setError] = useState("");
   const link = buildRoute(ROUTES.LISTING, { id: item.id });
-  const status = LISTING_STATUS_META[item.status];
+  const status = listingStatus(item);
+  const onMarket = MARKET_STATUSES.includes(item.status);
+  const takenOff = [LISTING_STATUS.PAUSED, LISTING_STATUS.CLOSED].includes(item.status);
   const canRequestScan = !item.hasTour && !OPEN_SCAN.includes(item.scanStatus);
 
   async function run(what, action) {
@@ -97,6 +110,12 @@ export default function ListingRow({
 
   // The form needs the address and description too, which this list doesn't have
   const handleEdit = () => run("edit", async () => onEdit(await getListing(item.id)));
+
+  const handleAnswer = (answer) =>
+    run(answer, async () => {
+      await answerAvailability(item.id, answer);
+      onAnswered(item, answer);
+    });
 
   function handlePhotos(event) {
     const files = [...event.target.files];
@@ -140,6 +159,9 @@ export default function ListingRow({
           ) : (
             item.scanStatus && <Fact icon="scan">{SCAN_TEXT[item.scanStatus]}</Fact>
           )}
+          {item.status === LISTING_STATUS.LIVE && item.lastConfirmedAt && (
+            <Fact icon="check">Confirmed {dayAgo(item.lastConfirmedAt)}</Fact>
+          )}
         </ul>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {canRequestScan && (
@@ -147,7 +169,19 @@ export default function ListingRow({
               Request a 3D scan
             </Button>
           )}
-          <div className={`flex flex-wrap ${canRequestScan ? "" : "-ml-4"}`}>
+          {takenOff && (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => handleAnswer(AVAILABILITY_ANSWER.AVAILABLE)}
+              loading={busy === AVAILABILITY_ANSWER.AVAILABLE}
+            >
+              Show it in the search again
+            </Button>
+          )}
+          <div
+            className={`flex flex-wrap max-sm:-ml-4 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:*:justify-start ${canRequestScan || takenOff ? "" : "-ml-4"}`}
+          >
             <Button size="sm" variant="ghost" onClick={handleEdit} loading={busy === "edit"}>
               Edit details
             </Button>
@@ -175,6 +209,11 @@ export default function ListingRow({
             <Button size="sm" variant="ghost" onClick={() => onStats(item)} disabled={!stats}>
               Statistics
             </Button>
+            {onMarket && (
+              <Button size="sm" variant="ghost" onClick={() => onAvailability(item)}>
+                Availability
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -182,6 +221,12 @@ export default function ListingRow({
         <Numbers stats={stats} failed={statsFailed} windowDays={windowDays} />
       </div>
 
+      <AvailabilityNotice
+        item={item}
+        busy={busy}
+        onAnswer={handleAnswer}
+        className="col-span-full mt-5"
+      />
       {item.pendingBookings > 0 && (
         <Notice
           tone="warning"

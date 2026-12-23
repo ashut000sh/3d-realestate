@@ -18,7 +18,52 @@ export const LISTING_STATUS = {
   DRAFT: "draft", // created, no 3D tour yet
   AWAITING_SCAN: "awaiting_scan",
   LIVE: "live", // visible to buyers
-  ARCHIVED: "archived",
+  UNCONFIRMED: "unconfirmed", // not in the search: the seller did not confirm it (STILL_AVAILABLE)
+  PAUSED: "paused", // the seller took it off for now
+  CLOSED: "closed", // the seller sold or rented it
+  ARCHIVED: "archived", // hidden by an admin after a report
+};
+
+// Scanned and published. The seller moves a listing between these with one click, and only these.
+export const MARKET_STATUSES = [
+  LISTING_STATUS.LIVE,
+  LISTING_STATUS.UNCONFIRMED,
+  LISTING_STATUS.PAUSED,
+  LISTING_STATUS.CLOSED,
+];
+
+// "Is this home still available?" Days since the seller last confirmed it
+// (listings.last_confirmed_at). The server checks every hour. Sample listings are left out.
+export const STILL_AVAILABLE = {
+  FIRST_REMINDER_DAYS: 25,
+  SECOND_REMINDER_DAYS: 30,
+  HIDE_DAYS: 35,
+  // After the server was off for a while, the steps still come at least this far apart, so that
+  // no home is hidden without two reminders and time to answer
+  MIN_DAYS_BETWEEN: 4,
+  LINK_DAYS: 14, // how long the link in a reminder email works
+  CHECK_EVERY_MINUTES: 60,
+};
+
+// What a seller can answer, and the status the listing then gets
+export const AVAILABILITY_ANSWER = {
+  AVAILABLE: "available",
+  CLOSED: "closed", // sold or rented
+  PAUSED: "paused",
+};
+
+// What "closed" is called: it depends on what the home was offered for
+export const CLOSED_LABEL = {
+  [LISTING_TYPE.SALE]: "Sold",
+  [LISTING_TYPE.RENT]: "Rented",
+  [LISTING_TYPE.SHORT_STAY]: "No longer offered",
+};
+
+// The tabs of "Listings" in the admin dashboard (GET /api/admin/listings ?filter=)
+export const ADMIN_LISTING_FILTER = {
+  UNCONFIRMED: "unconfirmed", // asked and not answered yet, or hidden because of it
+  OFF_MARKET: "off_market", // paused, sold or rented
+  ALL: "all",
 };
 
 export const SCAN_STATUS = {
@@ -71,6 +116,8 @@ export const NOTIFICATION_KIND = {
   BOOKING_PAID: "booking_paid", // to the host
   REFUND_SENT: "refund_sent", // to the guest
   SAVED_SEARCH_MATCH: "saved_search_match", // a new home matches a saved search
+  AVAILABILITY_REMINDER: "availability_reminder", // to the seller: is it still available?
+  LISTING_UNCONFIRMED: "listing_unconfirmed", // to the seller: hidden, nobody confirmed it
 };
 
 export const NOTIFICATIONS = {
@@ -267,11 +314,18 @@ export const VIEW_KIND = {
   TOUR: "tour", // the 3D tour
 };
 
+// Everyone counts once a day for each listing and kind. The owner, admins and known bots never do.
 export const STATS = {
-  WINDOW_DAYS: 30, // "last 30 days" numbers and the daily chart
-  VIEW_DEDUPE_MINUTES: 60, // one view per viewer/session per listing per kind in this time
-  TIME_ZONE: "Asia/Kathmandu", // where a "day" starts for the daily chart
+  WINDOW_DAYS: 30, // "last 30 days" numbers and the daily charts
+  TIME_ZONE: "Asia/Kathmandu", // where a "day" starts
   SESSION_KEY_MAX_LENGTH: 64,
+};
+
+// The numbers everyone sees on a listing page. Totals only, and only real ones.
+export const INTEREST = {
+  VIEW_DAYS: 7, // people who opened the page or the tour
+  VISIT_DAYS: 30, // visits people asked for
+  MIN_SHOWN: 3, // a smaller number is not shown, and not sent to the browser either
 };
 
 // Walking route from a listing to a place (GET /api/listings/:id/route, OSRM foot routing)

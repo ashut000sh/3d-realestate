@@ -15,6 +15,7 @@ export const MAIN_LINKS = [
 const ADMIN_LINKS = [
   { to: ROUTES.ADMIN, label: "Overview", icon: "chart" },
   { to: withView(ROUTES.ADMIN, "scans"), label: "Scan requests", icon: "scan" },
+  { to: withView(ROUTES.ADMIN, "listings"), label: "Listings", icon: "home" },
   { to: withView(ROUTES.ADMIN, "reports"), label: "Reports", icon: "flag" },
   { to: withView(ROUTES.ADMIN, "bookings"), label: "All bookings", icon: "calendar" },
   { to: withView(ROUTES.ADMIN, "people"), label: "People", icon: "users" },

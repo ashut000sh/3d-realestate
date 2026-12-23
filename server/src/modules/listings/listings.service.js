@@ -4,10 +4,12 @@ import {
   LIMITS,
   LISTING_SORT,
   LISTING_STATUS,
+  MARKET_STATUSES,
   PARKING_FILTER,
   PROPERTY_FACT_KEYS,
   ROLES,
   SCAN_STATUS,
+  STILL_AVAILABLE,
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
@@ -40,7 +42,7 @@ const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
   l.description, l.address, l.bathrooms, l.floors, l.status,
   l.road_width_ft, l.road_type, l.water_supply, l.facing, l.year_built_bs, l.car_parking,
   l.bike_parking, l.sample_facts,
-  l.tour_url, l.created_at, l.seller_id,
+  l.tour_url, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
     (SELECT json_agg(li.url ORDER BY li.position, li.id)
@@ -95,8 +97,14 @@ function toListing(row) {
       emailVerified: row.seller_email_verified,
     },
     createdAt: row.created_at,
+    lastConfirmedAt: lastConfirmed(row),
   };
 }
+
+// When the seller last said that the home is available. null for a sample listing, which nobody
+// confirms, and for a listing that was not published yet.
+const lastConfirmed = (row) =>
+  row.is_sample || !MARKET_STATUSES.includes(row.status) ? null : row.last_confirmed_at;
 
 // Every order ends with the id, so homes with the same price keep their place from page to page.
 const ORDER_BY = {
@@ -194,11 +202,25 @@ function searchConditions({
   return { where: conditions.join(" AND "), params };
 }
 
+// When a home leaves the search if its seller does not answer: NULL while nobody is asking.
+// The reminders decide too, because they come at least MIN_DAYS_BETWEEN apart.
+const HIDES_AT = `
+  CASE WHEN l.status = '${LISTING_STATUS.LIVE}' AND NOT l.is_sample
+        AND l.last_confirmed_at <= now() - make_interval(days => ${STILL_AVAILABLE.FIRST_REMINDER_DAYS})
+  THEN GREATEST(
+    l.last_confirmed_at + make_interval(days => ${STILL_AVAILABLE.HIDE_DAYS}),
+    (SELECT max(r.created_at + make_interval(
+              days => ${STILL_AVAILABLE.MIN_DAYS_BETWEEN} * CASE r.stage WHEN 'first' THEN 2 ELSE 1 END))
+       FROM availability_reminders r
+      WHERE r.listing_id = l.id AND r.confirmed_at = l.last_confirmed_at)
+  ) END`;
+
 // The seller's own listings in every status, newest first, with what the
 // "My listings" page needs: photo count, the latest scan request and open bookings.
 export async function listMyListings(sellerId) {
   const { rows } = await query(
-    `SELECT ${SUMMARY_COLUMNS}, l.status, l.created_at,
+    `SELECT ${SUMMARY_COLUMNS}, l.status, l.created_at, l.last_confirmed_at, l.is_sample,
+            ${HIDES_AT} AS hides_at,
             (SELECT count(*)::int FROM listing_images li WHERE li.listing_id = l.id) AS images_count,
             (SELECT s.status FROM scan_requests s WHERE s.listing_id = l.id
               ORDER BY s.created_at DESC, s.id DESC LIMIT 1) AS scan_status,
@@ -219,6 +241,8 @@ export async function listMyListings(sellerId) {
       scanStatus: row.scan_status,
       pendingBookings: row.pending_bookings,
       saves: row.saves,
+      lastConfirmedAt: lastConfirmed(row),
+      hidesAt: row.hides_at,
     })),
   };
 }
@@ -241,15 +265,17 @@ export async function getListing(id) {
   return { listing: toListing(row) };
 }
 
-// GET /api/listings/:id. Live listings are public. Drafts and listings waiting for their scan
-// are only shown to their seller and to admins; everyone else gets the same 404 as a
+// GET /api/listings/:id. Live listings are public. So are homes that left the search because nobody
+// confirmed them, or because the seller paused or closed them: links to them were already shared,
+// and the page says what is the matter. Drafts, listings waiting for their scan and listings an
+// admin hid are only shown to their seller and to admins; everyone else gets the same 404 as a
 // missing listing, so nobody can tell an unpublished listing exists.
 // viewer: { id, role } from the token, or null when not logged in.
 export async function getVisibleListing(id, viewer) {
   const row = await findListing(id);
   const canSee =
     row &&
-    (row.status === LISTING_STATUS.LIVE ||
+    (MARKET_STATUSES.includes(row.status) ||
       viewer?.id === row.seller_id ||
       viewer?.role === ROLES.ADMIN);
   if (!canSee) throw httpError(404, "Listing not found");

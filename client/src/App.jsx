@@ -32,6 +32,7 @@ const MyBookings = lazy(() => import("./pages/MyBookings/MyBookings.jsx"));
 const MyListings = lazy(() => import("./pages/MyListings/MyListings.jsx"));
 const ScanRequest = lazy(() => import("./pages/ScanRequest/ScanRequest.jsx"));
 const PaymentReturn = lazy(() => import("./pages/PaymentReturn/PaymentReturn.jsx"));
+const StillAvailable = lazy(() => import("./pages/StillAvailable/StillAvailable.jsx"));
 const Account = lazy(() => import("./pages/Account/Account.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.jsx"));
 
@@ -59,6 +60,7 @@ export default function App() {
             <Route path={ROUTES.COMPARE} element={<Compare />} />
             <Route path={ROUTES.MORTGAGE} element={<Mortgage />} />
             <Route path={ROUTES.BOOKING} element={<Booking />} />
+            <Route path={ROUTES.STILL_AVAILABLE} element={<StillAvailable />} />
             <Route
               path={ROUTES.CHAT}
               element={

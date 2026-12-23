@@ -25,6 +25,7 @@ import { useAuth } from "../../hooks/useAuth.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { getListing } from "../../services/listings.service.js";
 import { recordView } from "../../services/stats.service.js";
+import { dayAgo } from "../../utils/dates.js";
 import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
@@ -35,6 +36,7 @@ import FloorPlans from "./FloorPlans.jsx";
 import Gallery, { GALLERY_HEIGHT } from "./Gallery.jsx";
 import KeyFacts from "./KeyFacts.jsx";
 import NearbySection from "./NearbySection.jsx";
+import OffMarketNotice from "./OffMarketNotice.jsx";
 import PropertyFacts from "./PropertyFacts.jsx";
 import SectionBar from "./SectionBar.jsx";
 import VideoWalkthrough from "./VideoWalkthrough.jsx";
@@ -70,7 +72,7 @@ export default function Listing() {
     };
   }, [id, key]);
 
-  // Seller stats: count this page view (the server ignores repeats within the hour and the owner)
+  // Count this page view (the server counts each person once a day, and never the owner)
   useEffect(() => {
     recordView(id, VIEW_KIND.PAGE);
   }, [id]);
@@ -150,6 +152,9 @@ export default function Listing() {
         )}
       </Gallery>
 
+      <div className="wrap not-empty:pb-8">
+        <OffMarketNotice listing={listing} />
+      </div>
       <header ref={titleRef} className={TITLE_ROW}>
         <div className="min-w-0">
           <h1 className="page-title-sm">{listing.title}</h1>
@@ -160,6 +165,12 @@ export default function Listing() {
             {listing.sampleTour && <Badge tone="primary">Sample tour</Badge>}
             {listing.tourVerified && <VerifiedBadge kind="tour" />}
             {listing.sellerVerified && <VerifiedBadge kind="seller" />}
+            {live && listing.lastConfirmedAt && (
+              <p className="flex min-h-7 items-center gap-1.5 text-sm">
+                <Icon name="check" className="h-4 w-4 text-success" />
+                Confirmed available {dayAgo(listing.lastConfirmedAt)}
+              </p>
+            )}
           </div>
         </div>
         <KeyFacts listing={listing} />

@@ -72,7 +72,7 @@ export default function Tour() {
   const quiet = useQuiet(inside);
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
-  // Seller stats: count this tour open (the server ignores repeats within the hour and the owner)
+  // Count this tour open (the server counts each person once a day, and never the owner)
   useEffect(() => {
     recordView(id, VIEW_KIND.TOUR);
   }, [id]);

@@ -11,6 +11,7 @@ import {
 } from "@realestate/shared";
 import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
+import { getInterest } from "../stats/stats.service.js";
 import * as listingsService from "./listings.service.js";
 import { listingFileUrl, receiveImages, removeFiles } from "./listings.upload.js";
 
@@ -62,12 +63,15 @@ export async function mine(req, res) {
 
 // GET /api/listings/:id   (public)
 // in:  -
-// out: 200 { listing: Listing }
+// out: 200 { listing: Listing, interest: { views, saves, visits } }
+//      interest: totals for everyone to see, null where the number is too small to show
 // Drafts are only shown to their seller and admins (see getVisibleListing).
 // The route is public, so the token is optional here: read it if there is one.
 export async function one(req, res) {
   const viewer = await readViewer(req);
-  res.json(await listingsService.getVisibleListing(readId(req.params.id, "id"), viewer));
+  const id = readId(req.params.id, "id");
+  const { listing } = await listingsService.getVisibleListing(id, viewer);
+  res.json({ listing, interest: await getInterest(id) });
 }
 
 // POST /api/listings   (seller)

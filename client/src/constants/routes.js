@@ -21,6 +21,9 @@ export const ROUTES = {
   // Khalti / eSewa send guests back here. The server builds these URLs too
   // (payments.service.js returnUrl): keep them the same.
   PAYMENT_RETURN: "/payment/:provider",
+  // The buttons in the "still available?" emails open this page. The server builds these URLs too
+  // (notifications.service.js PATHS.stillAvailable): keep them the same.
+  STILL_AVAILABLE: "/still-available",
   SCAN_REQUEST: "/sell/scan-request",
   MY_LISTINGS: "/sell/listings",
   ADMIN: "/admin",

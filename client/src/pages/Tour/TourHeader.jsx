@@ -31,19 +31,21 @@ export default function TourHeader({ listing, backTo }) {
       </Link>
       <div className="pointer-events-auto flex shrink-0 gap-2">
         {listing.status === LISTING_STATUS.LIVE && (
-          <ShareButton
-            variant="tour"
-            url={shareLink(listing.id, { tour: true })}
-            text={shareText(listing)}
-            title={`3D tour of ${listing.title}`}
-          />
+          <>
+            <ShareButton
+              variant="tour"
+              url={shareLink(listing.id, { tour: true })}
+              text={shareText(listing)}
+              title={`3D tour of ${listing.title}`}
+            />
+            <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} className="h-11 px-5">
+              <span aria-hidden="true" className="sm:hidden">
+                Book
+              </span>
+              <span className="max-sm:sr-only">{bookLabel(listing)}</span>
+            </Button>
+          </>
         )}
-        <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} className="h-11 px-5">
-          <span aria-hidden="true" className="sm:hidden">
-            Book
-          </span>
-          <span className="max-sm:sr-only">{bookLabel(listing)}</span>
-        </Button>
       </div>
     </header>
   );

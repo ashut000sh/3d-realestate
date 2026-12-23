@@ -1,5 +1,5 @@
-// Pop-up with the numbers of one listing: page views per day, then everything we count for the
-// last 30 days and of all time (GET /api/listings/mine/stats).
+// Pop-up with the numbers of one listing: page views, tour opens, saves and visit requests per day,
+// then everything we count for the last 30 days and of all time (GET /api/listings/mine/stats).
 // <StatsDialog stats={ListingStats} days={["2026-10-28", ...]} windowDays={30} onClose={...} />
 import { BOOKING_STATUS } from "@realestate/shared";
 import ColumnChart from "../../components/ColumnChart.jsx";
@@ -25,28 +25,45 @@ const ROWS = [
   { name: "Cancelled", part: true, of: (n) => n.bookings[BOOKING_STATUS.CANCELLED] ?? 0 },
 ];
 
-export default function StatsDialog({ stats, days, windowDays, onClose }) {
-  const views = stats.last30Days.pageViews;
+// One chart each, with its own scale: 40 views and 2 saves on one scale would hide the saves
+const CHARTS = [
+  { key: "pageViews", title: "Page views", unit: ["page view", "page views"] },
+  { key: "tourOpens", title: "3D tour opened", unit: ["time", "times"] },
+  { key: "saves", title: "Saved", unit: ["person", "people"] },
+  { key: "bookings", title: "Visit requests", unit: ["request", "requests"] },
+];
 
+function DailyChart({ title, unit, days, values }) {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return (
+    <section>
+      <h3 className="text-sm text-muted">{title}</h3>
+      <p className="text-2xl font-semibold tabular-nums">{total}</p>
+      <div className="mt-5">
+        {total > 0 ? (
+          <ColumnChart
+            label={`${title} per day`}
+            unit={unit}
+            columns={days.map((day, i) => ({ label: dayMonth(day), value: values[i] }))}
+          />
+        ) : (
+          <p className="border-t border-border pt-3 text-sm text-muted">None in this time.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function StatsDialog({ stats, days, windowDays, onClose }) {
   return (
     <Dialog title="Statistics" onClose={onClose} wide>
       <p className="font-semibold">{stats.title}</p>
-      <section className="mt-6">
-        <h3 className="text-sm text-muted">Page views in the last {windowDays} days</h3>
-        <p className="text-2xl font-semibold tabular-nums">{views}</p>
-        {views > 0 && (
-          <div className="mt-6">
-            <ColumnChart
-              label={`Page views per day, last ${windowDays} days`}
-              unit={["page view", "page views"]}
-              columns={days.map((day, i) => ({
-                label: dayMonth(day),
-                value: stats.dailyPageViews[i],
-              }))}
-            />
-          </div>
-        )}
-      </section>
+      <p className="text-muted">Each day of the last {windowDays} days</p>
+      <div className="mt-6 grid gap-8 sm:grid-cols-2">
+        {CHARTS.map(({ key, ...chart }) => (
+          <DailyChart key={key} {...chart} days={days} values={stats.daily[key]} />
+        ))}
+      </div>
       <div className="mt-8 overflow-hidden rounded-card border border-border">
         <Table
           caption="All numbers"
@@ -71,8 +88,8 @@ export default function StatsDialog({ stats, days, windowDays, onClose }) {
         />
       </div>
       <p className="mt-4 text-sm text-muted">
-        A visitor counts once an hour, and your own visits do not count. A tour can also be opened
-        straight from a shared link, so the share can be above 100%.
+        Each person counts once a day. Your own visits, our team&apos;s and known bots do not count.
+        A tour can also be opened straight from a shared link, so the share can be above 100%.
       </p>
     </Dialog>
   );

@@ -1,9 +1,9 @@
 // Screen:    MyListings
 // URL:       ROUTES.MY_LISTINGS  ("/sell/listings")
 // Job:       A seller's own listings in every status: edit details, add photos, request a 3D scan,
-//            and see how each one is doing. Sellers only (App.jsx).
+//            say whether a home is still available, and see how each one is doing. Sellers only (App.jsx).
 import { useState } from "react";
-import { LISTING_STATUS } from "@realestate/shared";
+import { AVAILABILITY_ANSWER, LISTING_STATUS } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import Dialog from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
@@ -20,19 +20,25 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { useToast } from "../../hooks/useToast.jsx";
 import { getMyListings } from "../../services/listings.service.js";
 import { getMyListingStats } from "../../services/stats.service.js";
+import { answerSaved } from "../../utils/availability.js";
+import AvailabilityDialog from "./AvailabilityDialog.jsx";
 import EditListingDialog from "./EditListingDialog.jsx";
 import ListingRow from "./ListingRow.jsx";
 import StatsDialog from "./StatsDialog.jsx";
 
+const { LIVE, AWAITING_SCAN, DRAFT, UNCONFIRMED, PAUSED, CLOSED, ARCHIVED } = LISTING_STATUS;
 const TABS = [
   { value: "all", label: "All" },
-  { value: LISTING_STATUS.LIVE, label: "Live" },
-  { value: LISTING_STATUS.AWAITING_SCAN, label: "Waiting for scan" },
-  { value: LISTING_STATUS.DRAFT, label: "Drafts" },
+  { value: "live", label: "Live", statuses: [LIVE] },
+  { value: "off", label: "Not in the search", statuses: [UNCONFIRMED, PAUSED, CLOSED, ARCHIVED] },
+  { value: "scan", label: "Waiting for scan", statuses: [AWAITING_SCAN] },
+  { value: "drafts", label: "Drafts", statuses: [DRAFT] },
 ];
 
-const withStatus = (items, status) =>
-  status === "all" ? items : items.filter((item) => item.status === status);
+const inTab = (items, tab) => {
+  const { statuses } = TABS.find((t) => t.value === tab);
+  return statuses ? items.filter((item) => statuses.includes(item.status)) : items;
+};
 const sum = (items, key) => items.reduce((total, item) => total + item[key], 0);
 
 export default function MyListings() {
@@ -42,7 +48,7 @@ export default function MyListings() {
   // The numbers load on their own, so that a slow count never holds up the listings
   const stats = useLoad(getMyListingStats);
   const [tab, setTab] = useState("all");
-  const [dialog, setDialog] = useState(null); // { name: "edit" | "scan" | "stats", listing }
+  const [dialog, setDialog] = useState(null); // { name: "edit" | "scan" | "stats" | "availability", listing }
 
   const statsOf = (id) => stats.data?.items.find((item) => item.listingId === id) ?? null;
   const close = () => setDialog(null);
@@ -51,6 +57,14 @@ export default function MyListings() {
     close();
     toast(message);
     listings.reload();
+  }
+
+  function handleAnswered(listing, answer) {
+    handleSaved(
+      answer === AVAILABILITY_ANSWER.AVAILABLE
+        ? "Confirmed. This home is in the search."
+        : `${answerSaved(answer, listing.type).title}. This home has left the search.`,
+    );
   }
 
   return (
@@ -85,13 +99,13 @@ export default function MyListings() {
         }
       >
         {(items) => {
-          const shown = withStatus(items, tab);
+          const shown = inTab(items, tab);
           return (
             <>
               <Stats
                 items={[
                   { label: "Listings", value: items.length },
-                  { label: "Live", value: withStatus(items, LISTING_STATUS.LIVE).length },
+                  { label: "Live", value: inTab(items, "live").length },
                   { label: "Times saved", value: sum(items, "saves") },
                   { label: "Bookings to answer", value: sum(items, "pendingBookings") },
                 ]}
@@ -101,12 +115,16 @@ export default function MyListings() {
                 label="Status"
                 value={tab}
                 onChange={setTab}
-                items={TABS.map((t) => ({ ...t, count: withStatus(items, t.value).length }))}
+                items={TABS.map(({ value, label }) => ({
+                  value,
+                  label,
+                  count: inTab(items, value).length,
+                }))}
                 className="mt-10"
               />
               <div {...tabPanel("listings", tab)}>
                 {shown.length === 0 ? (
-                  <EmptyState icon="home" title="No listing has this status now" />
+                  <EmptyState icon="home" title="No listing here now" />
                 ) : (
                   <ul className="divide-y divide-border">
                     {shown.map((item) => (
@@ -119,6 +137,8 @@ export default function MyListings() {
                         onEdit={(listing) => setDialog({ name: "edit", listing })}
                         onScan={(listing) => setDialog({ name: "scan", listing })}
                         onStats={(listing) => setDialog({ name: "stats", listing })}
+                        onAvailability={(listing) => setDialog({ name: "availability", listing })}
+                        onAnswered={handleAnswered}
                         onPhotosAdded={(count) =>
                           handleSaved(count === 1 ? "1 photo added." : `${count} photos added.`)
                         }
@@ -148,6 +168,13 @@ export default function MyListings() {
             onRequested={() => handleSaved("Scan requested. Our team will call you.")}
           />
         </Dialog>
+      )}
+      {dialog?.name === "availability" && (
+        <AvailabilityDialog
+          listing={dialog.listing}
+          onClose={close}
+          onSaved={(answer) => handleAnswered(dialog.listing, answer)}
+        />
       )}
       {dialog?.name === "stats" && (
         <StatsDialog

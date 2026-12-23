@@ -22,6 +22,8 @@ const KIND_ICON = {
   [NOTIFICATION_KIND.LISTING_HIDDEN]: "alert",
   [NOTIFICATION_KIND.REPORT_RESOLVED]: "flag",
   [NOTIFICATION_KIND.SAVED_SEARCH_MATCH]: "search",
+  [NOTIFICATION_KIND.AVAILABILITY_REMINDER]: "clock",
+  [NOTIFICATION_KIND.LISTING_UNCONFIRMED]: "alert",
 };
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", then the date
