@@ -26,6 +26,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `010_listing_reports.sql` | `listing_reports`: "Report this listing" and the admin's decision |
 | `011_payments.sql` | `bookings.total_price`, `payment_status`, `paid_at` and the `payments` table (Khalti / eSewa for stays) |
 | `012_saved_searches.sql` | `saved_searches` and `saved_search_alerts` (new-home alerts for saved searches) |
+| `013_property_facts.sql` | Optional property facts on `listings`: road, water, facing, year built, parking |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -114,6 +115,13 @@ Only the newest unused, unexpired code counts, so "Resend" makes older codes use
 | lat, lng | DOUBLE PRECISION | for the maps; optional |
 | bedrooms, bathrooms, area_sqft | INT | optional. Area is stored in **sq ft only**; ropani-aana and bigha-kattha-dhur are worked out on the fly (`shared/area.js`) |
 | floors | INT | 1 to 10, default 1 (`FLOORS` in shared/constants.js). Added in `007_listing_floors.sql` |
+| road_width_ft | NUMERIC(4,1) | feet, 1 to 200. This and the facts below are optional: `NULL` = the seller has not said. Added in `013_property_facts.sql`, checked by `shared/property-facts.js` |
+| road_type | TEXT | `blacktopped`, `gravel`, `earthen` (`ROAD_TYPE`) |
+| water_supply | TEXT[] | one or more of `municipal`, `well`, `boring`, `tanker` (`WATER_SUPPLY`); never an empty list |
+| facing | TEXT | one of 8 directions (`FACING`) |
+| year_built_bs | INT | Bikram Sambat. The AD years are worked out on the fly |
+| car_parking, bike_parking | INT | spaces, 0 to 50. 0 = none |
+| sample_facts | BOOLEAN | the facts are invented for a sample listing (`db/sample-facts.js`) and shown as "Sample facts"; `false` as soon as the seller changes one |
 | tour_url | TEXT | `/uploads/tours/<id>.glb`, set when the 3D tour is published |
 | created_at | TIMESTAMPTZ | |
 
@@ -270,7 +278,7 @@ Written only by `server/src/modules/payments/`.
 | id | SERIAL | primary key |
 | user_id | INT → users | deleted with the user |
 | name | TEXT | the user's name for it (at most 60 characters) |
-| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minBedrooms, minArea, verifiedSeller` (as `shared/search-filters.js` reads them) |
+| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minBedrooms, minArea, minRoadWidth, waterSupply, facing, parking, verifiedSeller` (as `shared/search-filters.js` reads them) |
 | alerts | BOOLEAN | notify about new matching homes (default `true`) |
 | created_at | TIMESTAMPTZ | newest first on the Saved page |
 

@@ -12,15 +12,15 @@ import { changedFields, checkProperty, propertyToForm } from "../../utils/proper
 export default function EditListingDialog({ listing, onClose, onSaved }) {
   const [before] = useState(() => propertyToForm(listing));
   const [form, setForm] = useState(before);
-  const [errors, setErrors] = useState({});
+  const [checked, setChecked] = useState(false); // from the first try on, errors follow the typing
+  const errors = checked ? checkProperty(form) : {};
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const found = checkProperty(form);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return focusFirstError(event.currentTarget);
+    setChecked(true);
+    if (Object.keys(checkProperty(form)).length > 0) return focusFirstError(event.currentTarget);
 
     const changes = changedFields(form, before);
     if (Object.keys(changes).length === 0) return onClose();

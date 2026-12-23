@@ -14,6 +14,7 @@ import {
   ROLES,
   SCAN_STATUS,
 } from "@realestate/shared";
+import { addSampleFacts } from "./sample-facts.js";
 
 const PASSWORD = "Password123!";
 
@@ -562,6 +563,7 @@ async function seed(client) {
     );
     const listingId = rows[0].id;
     listingIds.push(listingId);
+    await addSampleFacts(client, listingId, listing.title);
 
     for (const [position, url] of copyPhotos(listing, listingId).entries()) {
       await client.query(

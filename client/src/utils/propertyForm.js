@@ -1,7 +1,13 @@
 // The details of a property as a form: "List your property" and "Edit details" share it.
-// Everything is text while someone is typing. These functions check it and turn it into what the
-// API expects (docs/API.md -> LISTINGS.CREATE and UPDATE). The boxes: components/PropertyFields.jsx
-import { DISTRICTS, LISTING_TYPE } from "@realestate/shared";
+// Everything is text while someone is typing (the water supply is a list of what is ticked). These
+// functions check it and turn it into what the API expects (docs/API.md -> LISTINGS.CREATE and UPDATE). The boxes: components/PropertyFields.jsx
+import {
+  DISTRICTS,
+  LISTING_TYPE,
+  PROPERTY_FACT_KEYS,
+  WATER_SUPPLY,
+  readPropertyFacts,
+} from "@realestate/shared";
 
 export const EMPTY_PROPERTY = {
   title: "",
@@ -14,16 +20,46 @@ export const EMPTY_PROPERTY = {
   areaSqft: "",
   floors: "1",
   description: "",
+  // Property facts, all optional
+  roadWidthFt: "",
+  roadType: "",
+  waterSupply: [],
+  facing: "",
+  yearBuiltBs: "",
+  carParking: "",
+  bikeParking: "",
 };
 
 const COUNTS = ["bedrooms", "bathrooms", "areaSqft"];
-const NUMBERS = ["price", "floors", ...COUNTS];
-const toValue = (key, text) => (NUMBERS.includes(key) ? Number(text) : text);
+const NUMBERS = [
+  "price",
+  "floors",
+  ...COUNTS,
+  "roadWidthFt",
+  "yearBuiltBs",
+  "carParking",
+  "bikeParking",
+];
+
+// What is in a box -> what the API gets. An empty box, or nothing ticked, is null.
+function toValue(key, entry) {
+  if (Array.isArray(entry)) return entry.length > 0 ? entry : null;
+  const text = entry.trim();
+  if (!text) return null;
+  return NUMBERS.includes(key) ? Number(text) : text;
+}
+
+// The list after one kind of water supply is ticked or unticked, always in the same order
+export const toggleWater = (chosen, kind, on) =>
+  Object.values(WATER_SUPPLY).filter((item) => (item === kind ? on : chosen.includes(item)));
 
 // A listing from the API -> the texts in the form
 export function propertyToForm(listing) {
   return Object.fromEntries(
-    Object.entries(EMPTY_PROPERTY).map(([key, empty]) => [key, String(listing[key] ?? empty)]),
+    Object.entries(EMPTY_PROPERTY).map(([key, empty]) => {
+      const value = listing[key] ?? empty;
+      return [key, Array.isArray(value) ? value : String(value)];
+    }),
   );
 }
 
@@ -36,14 +72,16 @@ export function checkProperty(form) {
     const count = Number(form[key]); // an empty box counts as 0
     if (!Number.isInteger(count) || count < 0) errors[key] = "Enter a whole number";
   }
-  return errors;
+  const facts = Object.fromEntries(PROPERTY_FACT_KEYS.map((key) => [key, form[key]]));
+  return { ...errors, ...readPropertyFacts(facts).errors };
 }
 
 // For a new listing: what was filled in
 export function filledIn(form) {
   const fields = {};
-  for (const [key, text] of Object.entries(form)) {
-    if (text.trim()) fields[key] = toValue(key, text.trim());
+  for (const [key, entry] of Object.entries(form)) {
+    const value = toValue(key, entry);
+    if (value !== null) fields[key] = value;
   }
   return fields;
 }
@@ -51,9 +89,9 @@ export function filledIn(form) {
 // For an existing listing: what is different from `before`. An emptied box is cleared (null).
 export function changedFields(form, before) {
   const fields = {};
-  for (const [key, text] of Object.entries(form)) {
-    if (text.trim() === before[key].trim()) continue;
-    fields[key] = text.trim() ? toValue(key, text.trim()) : null;
+  for (const [key, entry] of Object.entries(form)) {
+    const value = toValue(key, entry);
+    if (String(value) !== String(toValue(key, before[key]))) fields[key] = value;
   }
   return fields;
 }

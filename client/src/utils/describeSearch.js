@@ -3,7 +3,14 @@
 //     -> { title: "Homes for rent in Kaski", details: ["Up to Rs. 30K", "Verified sellers"] }
 //   activeFilters(same)
 //     -> [{ label: "For rent", clear: { type: "" } }, { label: "Kaski", clear: { district: "" } }, ...]
-import { LISTING_TYPE, SAVED_SEARCHES } from "@realestate/shared";
+import {
+  FACING_LABEL,
+  LISTING_TYPE,
+  PARKING_FILTER,
+  SAVED_SEARCHES,
+  WATER_SUPPLY_LABEL,
+  formatRoadWidth,
+} from "@realestate/shared";
 import { LISTING_TYPE_LABEL, formatCompactPrice } from "./formatPrice.js";
 
 const TYPE_WORDS = {
@@ -17,6 +24,18 @@ export const BEDROOM_OPTIONS = [1, 2, 3, 4, 5].map((count) => ({
   value: String(count),
   label: `${count} or more`,
 }));
+
+// The choices for "Road width" on Search: widths that are common in Nepal, in feet
+export const ROAD_WIDTH_OPTIONS = [8, 10, 13, 16, 20, 26].map((feet) => ({
+  value: String(feet),
+  label: `${formatRoadWidth(feet)} or more`,
+}));
+
+export const PARKING_LABEL = {
+  [PARKING_FILTER.CAR]: "Car parking",
+  [PARKING_FILTER.BIKE]: "Bike parking",
+  [PARKING_FILTER.BOTH]: "Car and bike parking",
+};
 
 const has = (value) => value !== undefined && value !== null && value !== "";
 
@@ -40,6 +59,26 @@ function detailFilters(filters) {
     entries.push({
       label: `From ${Number(filters.minArea).toLocaleString("en-IN")} sq ft`,
       clear: { minArea: "" },
+    });
+  }
+  if (has(filters.minRoadWidth)) {
+    entries.push({
+      label: `Road ${formatRoadWidth(Number(filters.minRoadWidth))} or more`,
+      clear: { minRoadWidth: "" },
+    });
+  }
+  if (has(filters.waterSupply)) {
+    const kind = WATER_SUPPLY_LABEL[filters.waterSupply] ?? filters.waterSupply;
+    entries.push({ label: `Water: ${kind}`, clear: { waterSupply: "" } });
+  }
+  if (has(filters.facing)) {
+    const side = FACING_LABEL[filters.facing] ?? filters.facing;
+    entries.push({ label: `Facing ${side}`, clear: { facing: "" } });
+  }
+  if (has(filters.parking)) {
+    entries.push({
+      label: PARKING_LABEL[filters.parking] ?? filters.parking,
+      clear: { parking: "" },
     });
   }
   if (filters.verifiedSeller === true || filters.verifiedSeller === "true") {

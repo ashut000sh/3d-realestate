@@ -35,6 +35,7 @@ import FloorPlans from "./FloorPlans.jsx";
 import Gallery, { GALLERY_HEIGHT } from "./Gallery.jsx";
 import KeyFacts from "./KeyFacts.jsx";
 import NearbySection from "./NearbySection.jsx";
+import PropertyFacts from "./PropertyFacts.jsx";
 import SectionBar from "./SectionBar.jsx";
 import VideoWalkthrough from "./VideoWalkthrough.jsx";
 
@@ -118,6 +119,7 @@ export default function Listing() {
 
   const sections = [
     { id: "about", label: "Description" },
+    { id: "facts", label: "Property facts" },
     listing.tourUrl && { id: "tour", label: "3D tour" },
     plans.length > 0 && { id: "plans", label: plans.length === 1 ? "Floor plan" : "Floor plans" },
     hasLocation && { id: "location", label: "Location" },
@@ -193,6 +195,8 @@ export default function Listing() {
           <ContactBox key={listing.id} listing={listing} isOwner={isOwner} />
         </aside>
       </section>
+
+      <PropertyFacts listing={listing} className={PART} />
 
       {listing.tourUrl && (
         <section id="tour" aria-labelledby="tour-title" className={PART}>

@@ -20,14 +20,14 @@ function ClickToPlace({ onPick }) {
 
 export default function PropertyForm({ onSubmit, busy, error }) {
   const [form, setForm] = useState(EMPTY_PROPERTY);
-  const [errors, setErrors] = useState({});
+  const [checked, setChecked] = useState(false); // from the first try on, errors follow the typing
+  const errors = checked ? checkProperty(form) : {};
   const [place, setPlace] = useState(null); // { lat, lng }
 
   function handleSubmit(event) {
     event.preventDefault();
-    const found = checkProperty(form);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return focusFirstError(event.currentTarget);
+    setChecked(true);
+    if (Object.keys(checkProperty(form)).length > 0) return focusFirstError(event.currentTarget);
     onSubmit({ ...filledIn(form), lat: place?.lat, lng: place?.lng });
   }
 

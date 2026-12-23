@@ -37,6 +37,24 @@ test("JSON bodies with real numbers and booleans read the same as query strings"
   );
 });
 
+test("property facts filters", () => {
+  assert.deepEqual(
+    readSearchFilters({
+      minRoadWidth: "13",
+      waterSupply: "boring",
+      facing: "south_east",
+      parking: "car",
+    }),
+    {
+      filters: { minRoadWidth: 13, waterSupply: "boring", facing: "south_east", parking: "car" },
+    },
+  );
+  assert.match(readSearchFilters({ waterSupply: "rain" }).error, /^waterSupply must be one of/);
+  assert.match(readSearchFilters({ facing: "up" }).error, /^facing must be one of/);
+  assert.match(readSearchFilters({ parking: "boat" }).error, /^parking must be one of/);
+  assert.equal(readSearchFilters({ minRoadWidth: "x" }).error, "minRoadWidth must be a number");
+});
+
 test("bad values give a message", () => {
   assert.match(readSearchFilters({ type: "castle" }).error, /^type must be one of/);
   assert.match(readSearchFilters({ district: "Mars" }).error, /^district must be one of/);

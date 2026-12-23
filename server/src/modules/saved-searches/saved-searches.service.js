@@ -1,6 +1,6 @@
 // SAVED SEARCHES service: a user keeps a set of Search filters, sees how many homes match now,
 // and gets a notification (bell + email) when a NEW home goes live that matches.
-import { LISTING_STATUS, SAVED_SEARCHES } from "@realestate/shared";
+import { LISTING_STATUS, PARKING_FILTER, SAVED_SEARCHES } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import { countSearch } from "../listings/listings.service.js";
@@ -93,6 +93,13 @@ const MATCHES_NEW_LISTING = `
   AND (s.filters->>'maxPrice' IS NULL OR l.price <= (s.filters->>'maxPrice')::numeric)
   AND (s.filters->>'minBedrooms' IS NULL OR l.bedrooms >= (s.filters->>'minBedrooms')::numeric)
   AND (s.filters->>'minArea' IS NULL OR l.area_sqft >= (s.filters->>'minArea')::numeric)
+  AND (s.filters->>'minRoadWidth' IS NULL
+        OR l.road_width_ft >= (s.filters->>'minRoadWidth')::numeric)
+  AND (s.filters->>'waterSupply' IS NULL OR s.filters->>'waterSupply' = ANY(l.water_supply))
+  AND (s.filters->>'facing' IS NULL OR l.facing = s.filters->>'facing')
+  AND (s.filters->>'parking' IS NULL
+        OR ((s.filters->>'parking' = '${PARKING_FILTER.BIKE}' OR l.car_parking > 0)
+            AND (s.filters->>'parking' = '${PARKING_FILTER.CAR}' OR l.bike_parking > 0)))
   AND (s.filters->>'verifiedSeller' IS NULL OR EXISTS
         (SELECT 1 FROM users su WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL))`;
 

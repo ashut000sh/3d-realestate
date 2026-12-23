@@ -8,6 +8,7 @@ import Photo from "../../components/Photo.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
+import { NOT_PROVIDED, propertyFacts } from "../../utils/propertyFacts.js";
 
 const show = (value) => value ?? "–";
 const quiet = (words) => <span className="font-normal text-muted">{words}</span>;
@@ -27,6 +28,12 @@ function TourCell({ home }) {
   );
 }
 
+// Road, water, facing, age and parking: the same words as on the Listing page
+const FACT_ROWS = propertyFacts({}).map(({ key, label }) => ({
+  label,
+  cell: (home) => propertyFacts(home).find((fact) => fact.key === key).value ?? quiet(NOT_PROVIDED),
+}));
+
 const ROWS = [
   { label: "Price", cell: (home) => formatPrice(home.price, home.type) },
   { label: "Type", cell: (home) => LISTING_TYPE_LABEL[home.type] ?? home.type },
@@ -35,6 +42,11 @@ const ROWS = [
   { label: "Bathrooms", cell: (home) => show(home.bathrooms) },
   { label: "Area", cell: (home) => formatAreaShort(home.areaSqft, home.district) },
   { label: "Floors", cell: (home) => show(home.floors) },
+  ...FACT_ROWS,
+  {
+    label: "Source of these facts",
+    cell: (home) => quiet(home.sampleFacts ? "Sample facts" : "The seller"),
+  },
   { label: "3D tour", cell: (home) => <TourCell home={home} /> },
   {
     label: "Seller",

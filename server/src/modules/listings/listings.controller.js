@@ -6,6 +6,7 @@ import {
   LIMITS,
   LISTING_SORT,
   LISTING_TYPE,
+  readPropertyFacts,
   readSearchFilters,
 } from "@realestate/shared";
 import { readViewer } from "../../middleware/auth.js";
@@ -18,7 +19,7 @@ const LISTING_SORTS = Object.values(LISTING_SORT);
 
 // GET /api/listings   (public)
 // in:  query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft),
-//             verifiedSeller (true = verified sellers only), sort (LISTING_SORT), page
+//             minRoadWidth (feet), waterSupply, facing, parking (PARKING_FILTER), verifiedSeller (true = verified sellers only), sort (LISTING_SORT), page
 // out: 200 { items: ListingSummary[], page, total }
 export async function list(req, res) {
   // The filters are read the same way for saved searches (shared/search-filters.js)
@@ -70,7 +71,8 @@ export async function one(req, res) {
 }
 
 // POST /api/listings   (seller)
-// in:  { title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors }
+// in:  { title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors,
+//        and the optional property facts (shared/property-facts.js) }
 // out: 201 { listing: Listing }
 export async function create(req, res) {
   const fields = readListingFields(req.body ?? {}, { isCreate: true });
@@ -191,6 +193,12 @@ function readListingFields(body, { isCreate }) {
     }
     fields.floors = value;
   }
+
+  // Property facts: all optional, checked by the same code as the form in the browser
+  const { facts, errors } = readPropertyFacts(body);
+  const [wrong] = Object.keys(errors);
+  if (wrong) throw httpError(400, `${wrong}: ${errors[wrong]}`);
+  Object.assign(fields, facts);
 
   if (!isCreate && Object.keys(fields).length === 0) {
     throw httpError(400, "Send at least one field to change");

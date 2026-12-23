@@ -2,18 +2,45 @@
 // Lists and tick boxes apply as soon as they change. Words, prices and the area apply with the
 // "Apply filters" button (so the page doesn't reload the results on every key press).
 import { useId, useState } from "react";
-import { DISTRICTS, LISTING_TYPE, SQFT_PER, aanaToSqft } from "@realestate/shared";
+import {
+  DISTRICTS,
+  FACING_LABEL,
+  LISTING_TYPE,
+  SQFT_PER,
+  WATER_SUPPLY_LABEL,
+  aanaToSqft,
+  formatRoadWidth,
+} from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import { Checkbox } from "../../components/Choice.jsx";
 import Input, { Select } from "../../components/Input.jsx";
 import Segmented from "../../components/Segmented.jsx";
-import { BEDROOM_OPTIONS } from "../../utils/describeSearch.js";
+import { BEDROOM_OPTIONS, PARKING_LABEL, ROAD_WIDTH_OPTIONS } from "../../utils/describeSearch.js";
 import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
 
 const AREA_UNITS = [
   { value: "sqft", label: "sq ft" },
   { value: "aana", label: "aana" },
 ];
+
+const asOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+const FACT_FILTERS = [
+  { name: "minRoadWidth", label: "Road width", any: "Any width", options: ROAD_WIDTH_OPTIONS },
+  {
+    name: "waterSupply",
+    label: "Water supply",
+    any: "Any supply",
+    options: asOptions(WATER_SUPPLY_LABEL),
+  },
+  { name: "facing", label: "Facing", any: "Any direction", options: asOptions(FACING_LABEL) },
+  { name: "parking", label: "Parking", any: "With or without", options: asOptions(PARKING_LABEL) },
+];
+
+// A link can ask for a road width that is not in the list: show it instead of "Any width"
+const withValue = (options, value) =>
+  !value || options.some((option) => option.value === value)
+    ? options
+    : [...options, { value, label: `${formatRoadWidth(Number(value))} or more` }];
 
 const sqftToAana = (sqft) => Math.round((sqft / SQFT_PER.aana) * 10) / 10;
 const startDraft = ({ q, minPrice, maxPrice, minArea }, areaUnit) => ({
@@ -206,6 +233,39 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
           error={errors.minArea}
           hint={areaHint(draft)}
         />
+      </div>
+
+      <div
+        role="group"
+        aria-labelledby={`${id}-facts`}
+        aria-describedby={`${id}-facts-note`}
+        className="space-y-6 border-t border-border pt-6 lg:space-y-4"
+      >
+        <div>
+          <h3 id={`${id}-facts`} className="font-semibold">
+            Property facts
+          </h3>
+          <p id={`${id}-facts-note`} className="mt-1 text-sm text-muted">
+            Homes whose seller has not given a fact are left out when you choose it.
+          </p>
+        </div>
+        {FACT_FILTERS.map(({ name, label, any, options }) => (
+          <Select
+            key={name}
+            id={`${id}-${name}`}
+            label={label}
+            name={name}
+            value={filters[name]}
+            onChange={(e) => onChange({ [name]: e.target.value })}
+          >
+            <option value="">{any}</option>
+            {withValue(options, filters[name]).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        ))}
       </div>
 
       <Checkbox

@@ -1,6 +1,14 @@
 // LISTINGS service: all database queries for this module live here.
 // Controllers call these functions; nothing else touches the listings tables.
-import { LIMITS, LISTING_SORT, LISTING_STATUS, ROLES, SCAN_STATUS } from "@realestate/shared";
+import {
+  LIMITS,
+  LISTING_SORT,
+  LISTING_STATUS,
+  PARKING_FILTER,
+  PROPERTY_FACT_KEYS,
+  ROLES,
+  SCAN_STATUS,
+} from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
 
@@ -30,6 +38,8 @@ export const SUMMARY_COLUMNS = `
 
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
   l.description, l.address, l.bathrooms, l.floors, l.status,
+  l.road_width_ft, l.road_type, l.water_supply, l.facing, l.year_built_bs, l.car_parking,
+  l.bike_parking, l.sample_facts,
   l.tour_url, l.created_at, l.seller_id,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
@@ -66,6 +76,15 @@ function toListing(row) {
     address: row.address,
     bathrooms: row.bathrooms,
     floors: row.floors,
+    // Property facts: null = not provided
+    roadWidthFt: toNumber(row.road_width_ft),
+    roadType: row.road_type,
+    waterSupply: row.water_supply,
+    facing: row.facing,
+    yearBuiltBs: row.year_built_bs,
+    carParking: row.car_parking,
+    bikeParking: row.bike_parking,
+    sampleFacts: row.sample_facts, // true = invented for a sample listing
     status: row.status,
     tourUrl: row.tour_url,
     images: row.images,
@@ -88,7 +107,8 @@ const ORDER_BY = {
 };
 
 // Search. Only live listings are shown to buyers.
-// filters: { q, type, district, minPrice, maxPrice, minBedrooms, minArea, verifiedSeller }
+// filters: { q, type, district, minPrice, maxPrice, minBedrooms, minArea, minRoadWidth,
+//            waterSupply, facing, parking, verifiedSeller }
 // (read by readSearchFilters in shared/search-filters.js; unset filters are left out)
 // sort: one of LISTING_SORT (checked by the controller)
 export async function listListings({ page, sort = LISTING_SORT.NEWEST, ...filters }) {
@@ -133,6 +153,10 @@ function searchConditions({
   maxPrice,
   minBedrooms,
   minArea,
+  minRoadWidth,
+  waterSupply,
+  facing,
+  parking,
   verifiedSeller,
 }) {
   // Build "WHERE ... AND ..." with $1, $2 parameters. User input never goes into the SQL text.
@@ -149,9 +173,18 @@ function searchConditions({
   if (district) add("l.district = ?", district);
   if (minPrice !== undefined) add("l.price >= ?", minPrice);
   if (maxPrice !== undefined) add("l.price <= ?", maxPrice);
-  // Homes that don't say how many bedrooms or how large they are, are left out by these two
+  // Homes that don't say (NULL) are left out by each of these
   if (minBedrooms !== undefined) add("l.bedrooms >= ?", minBedrooms);
   if (minArea !== undefined) add("l.area_sqft >= ?", minArea);
+  if (minRoadWidth !== undefined) add("l.road_width_ft >= ?", minRoadWidth);
+  if (waterSupply) add("? = ANY(l.water_supply)", waterSupply);
+  if (facing) add("l.facing = ?", facing);
+  if (parking === PARKING_FILTER.CAR || parking === PARKING_FILTER.BOTH) {
+    conditions.push("l.car_parking > 0");
+  }
+  if (parking === PARKING_FILTER.BIKE || parking === PARKING_FILTER.BOTH) {
+    conditions.push("l.bike_parking > 0");
+  }
   if (verifiedSeller) {
     conditions.push(
       "EXISTS (SELECT 1 FROM users su WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL)",
@@ -252,6 +285,13 @@ const EDITABLE_COLUMNS = {
   bathrooms: "bathrooms",
   areaSqft: "area_sqft",
   floors: "floors",
+  roadWidthFt: "road_width_ft",
+  roadType: "road_type",
+  waterSupply: "water_supply",
+  facing: "facing",
+  yearBuiltBs: "year_built_bs",
+  carParking: "car_parking",
+  bikeParking: "bike_parking",
 };
 
 // sellerId always comes from the logged in user (req.user.id), never from the request body.
@@ -275,6 +315,8 @@ export async function updateListing(listingId, sellerId, fields) {
   const keys = Object.keys(EDITABLE_COLUMNS).filter((key) => fields[key] !== undefined);
   if (keys.length > 0) {
     const sets = keys.map((key, i) => `${EDITABLE_COLUMNS[key]} = $${i + 1}`);
+    // From now on the facts are the seller's own, not the invented ones of a sample listing
+    if (keys.some((key) => PROPERTY_FACT_KEYS.includes(key))) sets.push("sample_facts = false");
     const values = keys.map((key) => fields[key]);
     await query(`UPDATE listings SET ${sets.join(", ")} WHERE id = $${values.length + 1}`, [
       ...values,
