@@ -46,8 +46,8 @@ const ROWS = [
 // On phones a row is a grid with one column per home, but two at least: a single photo across the
 // whole screen would push the facts out of sight.
 const ROW =
-  "max-md:grid max-md:grid-cols-[repeat(var(--columns),minmax(0,1fr))] max-md:gap-x-3 max-md:px-3 max-md:py-3";
-const CELL = "max-md:block md:px-4";
+  "max-md:grid max-md:grid-cols-[repeat(var(--columns),minmax(0,1fr))] max-md:gap-x-3 max-md:py-3";
+const CELL = "max-md:block md:pl-8";
 
 function HomeHeading({ home, small, onRemove }) {
   return (
@@ -60,17 +60,18 @@ function HomeHeading({ home, small, onRemove }) {
         />
         <Link
           to={buildRoute(ROUTES.LISTING, { id: home.id })}
-          className={`mt-3 block font-semibold wrap-anywhere underline-offset-4 after:absolute after:inset-0 hover:underline ${
+          className={`mt-4 block text-lg leading-snug font-semibold tracking-tight wrap-anywhere underline-offset-4 after:absolute after:inset-0 hover:underline ${
             small ? "max-md:text-xs" : "max-md:text-sm"
           }`}
         >
           {home.title}
         </Link>
       </div>
-      <div className="mt-auto pt-3">
+      <div className="mt-auto pt-2">
         <Button
           size="sm"
-          variant="secondary"
+          variant="ghost"
+          className="-ml-4 text-muted"
           onClick={() => onRemove(home)}
           aria-label={`Remove ${home.title}`}
         >
@@ -96,7 +97,7 @@ function AddHome() {
 export default function CompareTable({ homes, onRemove }) {
   const free = LIMITS.MAX_COMPARE - homes.length;
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface">
+    <div>
       {/* The roles keep it a table for screen readers although CSS turns it into blocks on phones */}
       <table
         role="table"
@@ -106,14 +107,14 @@ export default function CompareTable({ homes, onRemove }) {
         <caption className="sr-only">Compared homes</caption>
         <thead role="rowgroup" className="max-md:block">
           <tr role="row" className={ROW}>
-            <td role="cell" className="w-40 max-md:hidden" />
+            <td role="cell" className="w-32 max-md:hidden lg:w-44" />
             {homes.map((home) => (
               <th
                 key={home.id}
                 role="columnheader"
                 scope="col"
                 // h-px lets the box inside be as high as the row, so the buttons stand in one line
-                className={`h-px font-normal md:py-6 max-md:h-auto ${CELL}`}
+                className={`h-px font-normal md:pb-8 max-md:h-auto ${CELL}`}
               >
                 <HomeHeading home={home} small={homes.length > 2} onRemove={onRemove} />
               </th>
@@ -123,7 +124,7 @@ export default function CompareTable({ homes, onRemove }) {
               <td
                 key={i}
                 role="cell"
-                className={`align-top md:px-4 md:py-6 ${
+                className={`align-top md:pb-8 md:pl-8 ${
                   i === 0 && homes.length === 1 ? "max-md:block" : "max-md:hidden"
                 }`}
               >
@@ -138,7 +139,7 @@ export default function CompareTable({ homes, onRemove }) {
               <th
                 role="rowheader"
                 scope="row"
-                className="text-sm font-medium text-muted max-md:col-span-full max-md:block md:py-3 md:pl-6"
+                className="text-sm font-medium text-muted max-md:col-span-full max-md:block md:py-4"
               >
                 {label}
               </th>
@@ -146,7 +147,7 @@ export default function CompareTable({ homes, onRemove }) {
                 <td
                   key={home.id}
                   role="cell"
-                  className={`font-medium max-md:text-sm md:py-3 ${CELL}`}
+                  className={`font-medium max-md:text-sm md:py-4 ${CELL}`}
                 >
                   {cell(home)}
                 </td>

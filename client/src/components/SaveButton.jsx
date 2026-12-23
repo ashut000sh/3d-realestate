@@ -1,11 +1,13 @@
 // Heart button that saves a listing. Works on top of a card (it doesn't open the listing).
 // <SaveButton listingId={7} />                     heart in a white square, for photos
 // <SaveButton listingId={7} variant="plain" />     only the heart, beside a title (ListingCard)
-// <SaveButton listingId={7} variant="labelled" />  "Save" / "Saved" button for the listing page
+// <SaveButton listingId={7} variant="labelled" />  "Save" / "Saved" button
+// <SaveButton listingId={7} variant="words" />     the same without an edge, for the listing page's row
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "../constants/routes.js";
 import { useSaved } from "../hooks/useSaved.js";
+import { buttonClass } from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
 export default function SaveButton({ listingId, variant = "icon", className = "" }) {
@@ -30,6 +32,25 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
   const heart = (
     <Icon name="heart" className={`h-5 w-5 ${saved ? "fill-current text-primary" : ""}`} />
   );
+
+  if (variant === "words") {
+    return (
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-pressed={saved}
+        title={error || label}
+        className={buttonClass({
+          variant: "ghost",
+          size: "sm",
+          className: `px-3 ${saved ? "text-primary" : ""} ${className}`,
+        })}
+      >
+        {heart}
+        {saved ? "Saved" : "Save"}
+      </button>
+    );
+  }
 
   if (variant === "labelled") {
     return (

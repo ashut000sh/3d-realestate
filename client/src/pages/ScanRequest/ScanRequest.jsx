@@ -27,7 +27,7 @@ const DONE = STEPS.length;
 
 function Steps({ step }) {
   return (
-    <ol className="mb-6 flex gap-2 sm:gap-4">
+    <ol className="mb-8 flex gap-2 sm:gap-4">
       {STEPS.map(({ label }, i) => (
         <li
           key={label}

@@ -1,19 +1,23 @@
 // "Location" and "Nearby places" on the Listing page.
-// Map with category markers (the buttons above it show/hide each category), then a list grouped by
-// category with distance and walking time. Data: GET /api/listings/:id/nearby (OpenStreetMap).
+// Map with category markers (the buttons above it show/hide each category), and beside it a list
+// grouped by category with distance and walking time. Data: GET /api/listings/:id/nearby (OpenStreetMap).
 // Pick a place (in the list, on a marker, or anywhere on the map) to see the real walking
 // route drawn on the map: GET /api/listings/:id/route.
 // <NearbySection listingId={7} lat={27.71} lng={85.32} district="Kathmandu" />
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { NEARBY } from "@realestate/shared";
 import Icon from "../../components/Icon.jsx";
 import Input from "../../components/Input.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import Notice from "../../components/Notice.jsx";
+import { useNearScreen } from "../../hooks/useNearScreen.js";
 import { getNearbyPlaces, getWalkingRoute } from "../../services/listings.service.js";
-import ListingMap from "./ListingMap.jsx";
 import RouteCard from "./RouteCard.jsx";
 import { CATEGORIES, formatDistance, walkTime } from "./nearbyCategories.js";
+
+// The map program and its tiles are only fetched when the visitor gets near the map
+const ListingMap = lazy(() => import("./ListingMap.jsx"));
+const MAP_PLACE = <Skeleton className="h-[26rem] lg:h-[36rem]" />;
 
 const SHOWN_PER_GROUP = 3; // the rest behind "Show all"
 const NO_ROUTE = { status: "idle", target: null, data: null, error: "" };
@@ -27,7 +31,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
   // Walking route: { status: "idle" | "loading" | "ready" | "error", target, data, error }
   const [route, setRoute] = useState(NO_ROUTE);
   const routeTicket = useRef(0); // only the newest route answer is shown
-  const mapBox = useRef(null);
+  const [mapBox, mapNear] = useNearScreen();
   const loading = loaded.loadedId !== listingId;
 
   useEffect(() => {
@@ -100,21 +104,21 @@ export default function NearbySection({ listingId, lat, lng, district }) {
       <h2 id="map-title" className="section-title">
         Location
       </h2>
-      <p className="mt-1 text-muted">
+      <p className="mt-3 max-w-2xl text-muted">
         {district}, with places within {NEARBY.RADIUS_METERS / 1000} km. Choose a place in the list,
         or any point on the map, to see the walking route.
       </p>
 
       {/* Show or hide each kind of place on the map */}
       {loading && (
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-8 flex flex-wrap gap-2">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-9 w-28 max-lg:h-11" />
           ))}
         </div>
       )}
       {!loading && groups.length > 0 && (
-        <div role="group" aria-label="Show on the map" className="mt-4 flex flex-wrap gap-2">
+        <div role="group" aria-label="Show on the map" className="mt-8 flex flex-wrap gap-2">
           {groups.map((g) => {
             const on = !hidden.has(g.key);
             return (
@@ -138,78 +142,94 @@ export default function NearbySection({ listingId, lat, lng, district }) {
         </div>
       )}
 
-      <div ref={mapBox} className="mt-4">
-        <ListingMap
-          lat={lat}
-          lng={lng}
-          places={loading ? [] : visiblePlaces}
-          route={route.status === "ready" ? route.data : null}
-          destination={route.status === "idle" ? null : route.target}
-          onPlaceClick={walkTo}
-          onMapClick={(point) => walkTo({ id: "map-point", name: "the point you chose", ...point })}
-          overlay={route.status !== "idle" && <RouteCard state={route} onClear={clearRoute} />}
-        />
-      </div>
+      {/* Computers: the list is as high as the map and scrolls beside it */}
+      <div className="mt-4 grid gap-8 lg:h-[36rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div ref={mapBox} className="min-w-0">
+          {mapNear ? (
+            <Suspense fallback={MAP_PLACE}>
+              <ListingMap
+                lat={lat}
+                lng={lng}
+                places={loading ? [] : visiblePlaces}
+                route={route.status === "ready" ? route.data : null}
+                destination={route.status === "idle" ? null : route.target}
+                onPlaceClick={walkTo}
+                onMapClick={(point) =>
+                  walkTo({ id: "map-point", name: "the point you chose", ...point })
+                }
+                overlay={
+                  route.status !== "idle" && <RouteCard state={route} onClear={clearRoute} />
+                }
+              />
+            </Suspense>
+          ) : (
+            MAP_PLACE
+          )}
+        </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <h3 className="text-lg font-semibold">Nearby places</h3>
-        {!loading && groups.length > 0 && (
-          <Input
-            type="search"
-            name="nearby"
-            icon="search"
-            aria-label="Find a place nearby"
-            placeholder="Find a place nearby"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="w-full sm:w-64"
-          />
-        )}
-      </div>
+        <div className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xl font-semibold">Nearby places</h3>
+            {!loading && groups.length > 0 && (
+              <Input
+                type="search"
+                name="nearby"
+                icon="search"
+                aria-label="Find a place nearby"
+                placeholder="Find a place nearby"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="w-full sm:w-64 lg:w-full"
+              />
+            )}
+          </div>
 
-      <div className="mt-4">
-        {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="card space-y-4">
-                <Skeleton className="h-5 w-1/2" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-5/6" />
+          {/* The small side space keeps the focus rings from being cut off by the scrolling box */}
+          <div className="mt-4 lg:-mx-1 lg:min-h-0 lg:overflow-y-auto lg:px-1">
+            {loading ? (
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1" aria-busy="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="space-y-4">
+                    <Skeleton className="h-5 w-1/2" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : error ? (
+              <Notice tone="danger" title="The nearby places could not be loaded">
+                {error}
+              </Notice>
+            ) : groups.length === 0 ? (
+              <Notice title={message ? undefined : "No nearby places are known for this area"}>
+                {message ??
+                  "OpenStreetMap has no schools, shops or bus stops close to here. You can still choose a point on the map to see a walking route."}
+              </Notice>
+            ) : shownGroups.length === 0 ? (
+              <p className="text-muted" role="status">
+                No nearby place matches "{filter.trim()}". Try another name.
+              </p>
+            ) : (
+              <div className="grid items-start gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
+                {shownGroups.map((g) => {
+                  const open = expanded.has(g.key) || Boolean(query);
+                  const shown = open ? g.places : g.places.slice(0, SHOWN_PER_GROUP);
+                  return (
+                    <PlaceGroup
+                      key={g.key}
+                      group={g}
+                      shown={shown}
+                      open={open}
+                      onToggle={query ? null : () => toggle(setExpanded, g.key)}
+                      activeId={route.status === "idle" ? null : route.target?.id}
+                      onPick={walkTo}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
-        ) : error ? (
-          <Notice tone="danger" title="The nearby places could not be loaded">
-            {error}
-          </Notice>
-        ) : groups.length === 0 ? (
-          <Notice title={message ? undefined : "No nearby places are known for this area"}>
-            {message ??
-              "OpenStreetMap has no schools, shops or bus stops close to here. You can still choose a point on the map to see a walking route."}
-          </Notice>
-        ) : shownGroups.length === 0 ? (
-          <p className="text-muted" role="status">
-            No nearby place matches "{filter.trim()}". Try another name.
-          </p>
-        ) : (
-          <div className="grid items-start gap-4 sm:grid-cols-2">
-            {shownGroups.map((g) => {
-              const open = expanded.has(g.key) || Boolean(query);
-              const shown = open ? g.places : g.places.slice(0, SHOWN_PER_GROUP);
-              return (
-                <PlaceGroup
-                  key={g.key}
-                  group={g}
-                  shown={shown}
-                  open={open}
-                  onToggle={query ? null : () => toggle(setExpanded, g.key)}
-                  activeId={route.status === "idle" ? null : route.target?.id}
-                  onPick={walkTo}
-                />
-              );
-            })}
-          </div>
-        )}
+        </div>
       </div>
       <p className="mt-4 text-sm text-muted">
         Places and routes from{" "}
@@ -231,7 +251,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
 // One kind of place with its nearest few. onToggle: "Show all" / "Show fewer" (null = no button)
 function PlaceGroup({ group, shown, open, onToggle, activeId, onPick }) {
   return (
-    <div className="card min-w-0 sm:p-4">
+    <div className="min-w-0">
       <h4 className="flex items-center gap-2 font-semibold">
         <Icon name={group.icon} className="h-5 w-5 text-primary" /> {group.label}
       </h4>

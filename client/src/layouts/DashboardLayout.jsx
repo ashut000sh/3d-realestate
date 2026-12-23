@@ -70,9 +70,9 @@ function SideNavigation() {
 
 export default function DashboardLayout() {
   return (
-    <div className="mx-auto lg:grid lg:max-w-page lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
+    <div className="mx-auto lg:grid lg:max-w-page lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:py-14">
       <SideNavigation />
-      <div className="min-w-0 px-4 py-6 sm:px-6 sm:py-8 lg:p-0">
+      <div className="min-w-0 px-4 pt-8 pb-16 sm:px-6 lg:px-0 lg:pt-0 lg:pb-8">
         <Outlet />
       </div>
     </div>

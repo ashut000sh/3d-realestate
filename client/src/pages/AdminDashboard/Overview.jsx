@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { BOOKING_STATUS, PAYMENT_STATUS, SCAN_STATUS } from "@realestate/shared";
 import Icon from "../../components/Icon.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import Panel from "../../components/Panel.jsx";
@@ -61,18 +61,23 @@ function waitingWork({ insights, reports, refunds }) {
 }
 
 function Waiting({ work }) {
-  if (work.length === 0) return <p className="px-4 py-4 text-muted sm:px-6">Nothing is waiting.</p>;
+  if (work.length === 0) return <p className="text-muted">Nothing is waiting.</p>;
   return (
-    <ul className="divide-y divide-border">
+    <ul className="-mt-2 divide-y divide-border border-b border-border">
       {work.map((item) => (
         <li key={item.to}>
           <Link
             to={item.to}
-            className="flex min-h-14 items-center gap-4 px-4 py-2 -outline-offset-2 transition-colors hover:bg-subtle sm:px-6"
+            className="group/work flex min-h-16 items-center gap-6 py-2 transition-colors hover:text-primary"
           >
-            <span className="min-w-6 text-xl font-semibold tabular-nums">{item.count}</span>
+            <span className="min-w-8 text-3xl font-medium tracking-tight tabular-nums">
+              {item.count}
+            </span>
             <span className="flex-1">{item.text}</span>
-            <Icon name="chevronRight" className="h-5 w-5 text-muted" />
+            <Icon
+              name="arrowRight"
+              className="h-5 w-5 text-primary transition-transform motion-safe:group-hover/work:translate-x-1"
+            />
           </Link>
         </li>
       ))}
@@ -91,16 +96,16 @@ export default function Overview() {
         of={overview}
         errorTitle="The overview could not be loaded"
         waiting={
-          <div className="grid gap-6">
-            <RowsSkeleton rows={2} />
-            <RowsSkeleton rows={2} />
-            <RowsSkeleton rows={4} />
+          <div className="grid gap-12">
+            <Skeleton className="h-44" />
+            <Skeleton className="h-52" />
+            <Skeleton className="h-80" />
           </div>
         }
       >
         {({ stats, insights, ...rest }) => (
-          <div className="grid gap-6">
-            <Panel title="Waiting for the team" flush>
+          <div className="grid gap-12 lg:gap-16">
+            <Panel title="Waiting for the team">
               <Waiting work={waitingWork({ insights, ...rest })} />
             </Panel>
             <Stats

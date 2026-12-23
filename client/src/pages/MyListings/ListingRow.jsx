@@ -8,11 +8,10 @@ import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import Notice from "../../components/Notice.jsx";
-import Photo from "../../components/Photo.jsx";
+import RowPhoto from "../../components/RowPhoto.jsx";
 import { ROUTES, buildRoute, withView } from "../../constants/routes.js";
 import { getListing, uploadListingImages } from "../../services/listings.service.js";
 import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
-import { mediaUrl } from "../../utils/mediaUrl.js";
 import { MAX_PHOTOS, PHOTO_TYPES, photoProblem } from "../../utils/photoFiles.js";
 import { LISTING_STATUS_META } from "../../utils/statusLabels.js";
 import { totalBookings } from "./totalBookings.js";
@@ -35,6 +34,7 @@ function Fact({ icon, children }) {
   );
 }
 
+// On wide screens a list beside the home, else four columns below it
 function Numbers({ stats, failed, windowDays }) {
   if (failed) {
     return <p className="text-sm text-muted">The numbers of this listing could not be loaded.</p>;
@@ -48,12 +48,15 @@ function Numbers({ stats, failed, windowDays }) {
   ];
   return (
     <div>
-      <p className="text-sm font-medium">Last {windowDays} days</p>
-      <dl className="mt-1 grid max-w-md grid-cols-4 gap-3">
+      <p className="text-sm text-muted">Last {windowDays} days</p>
+      <dl className="mt-2 grid grid-cols-4 gap-x-3 xl:grid-cols-1 xl:border-t xl:border-border">
         {items.map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse justify-end">
+          <div
+            key={label}
+            className="flex flex-col-reverse justify-end xl:flex-row xl:items-center xl:justify-between xl:border-b xl:border-border xl:py-1.5"
+          >
             <dt className="text-xs text-muted sm:text-sm">{label}</dt>
-            <dd className="text-lg font-semibold tabular-nums">
+            <dd className="text-lg font-semibold tabular-nums xl:text-base">
               {value ?? <Skeleton className="my-1 h-5 w-8" />}
             </dd>
           </div>
@@ -77,7 +80,6 @@ export default function ListingRow({
   const [busy, setBusy] = useState(""); // "edit" | "photos"
   const [error, setError] = useState("");
   const link = buildRoute(ROUTES.LISTING, { id: item.id });
-  const cover = mediaUrl(item.coverImageUrl);
   const status = LISTING_STATUS_META[item.status];
   const canRequestScan = !item.hasTour && !OPEN_SCAN.includes(item.scanStatus);
 
@@ -109,49 +111,81 @@ export default function ListingRow({
   }
 
   return (
-    <li className="card">
-      <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
-        <div className="aspect-3/2 shrink-0 self-start overflow-hidden rounded-md bg-subtle max-sm:w-full sm:w-52">
-          {cover ? (
-            <Photo src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
+    <li className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-8 xl:grid-cols-[15rem_minmax(0,1fr)_12rem]">
+      <RowPhoto listing={item} to={link} className="max-sm:aspect-4/5 sm:row-span-2" />
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-x-4 gap-y-2 max-sm:flex-col-reverse">
+          <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+            <Link to={link} className="underline-offset-4 hover:text-primary hover:underline">
+              {item.title}
+            </Link>
+          </h2>
+          <Badge tone={status.tone}>{status.label}</Badge>
+        </div>
+        <p className="mt-1 text-muted">
+          {LISTING_TYPE_LABEL[item.type]} in {item.district}
+        </p>
+        <p className="mt-2 text-lg font-semibold tabular-nums sm:mt-3">
+          {formatPrice(item.price, item.type)}
+        </p>
+      </div>
+      <div className="min-w-0 max-sm:col-span-full max-sm:mt-5 sm:col-start-2">
+        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <Fact icon="area">{formatAreaShort(item.areaSqft, item.district)}</Fact>
+          <Fact icon="image">
+            {item.imagesCount} {item.imagesCount === 1 ? "photo" : "photos"}
+          </Fact>
+          {item.hasTour ? (
+            <Fact icon="cube">3D tour</Fact>
           ) : (
-            <span className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted">
-              <Icon name="image" className="h-6 w-6" /> No photos yet
-            </span>
+            item.scanStatus && <Fact icon="scan">{SCAN_TEXT[item.scanStatus]}</Fact>
           )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-4">
-            <h2 className="text-lg font-semibold">
-              <Link to={link} className="underline-offset-4 hover:text-primary hover:underline">
-                {item.title}
-              </Link>
-            </h2>
-            <Badge tone={status.tone}>{status.label}</Badge>
+        </ul>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {canRequestScan && (
+            <Button size="sm" onClick={() => onScan(item)}>
+              Request a 3D scan
+            </Button>
+          )}
+          <div className={`flex flex-wrap ${canRequestScan ? "" : "-ml-4"}`}>
+            <Button size="sm" variant="ghost" onClick={handleEdit} loading={busy === "edit"}>
+              Edit details
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept={PHOTO_TYPES}
+              multiple
+              hidden
+              aria-label={`Photos of ${item.title}`}
+              onChange={handlePhotos}
+            />
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => fileRef.current.click()}
+              loading={busy === "photos"}
+              disabled={item.imagesCount >= MAX_PHOTOS}
+              title={
+                item.imagesCount >= MAX_PHOTOS ? `This listing has ${MAX_PHOTOS} photos` : undefined
+              }
+            >
+              {busy === "photos" ? "Adding photos" : "Add photos"}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => onStats(item)} disabled={!stats}>
+              Statistics
+            </Button>
           </div>
-          <p className="text-muted">
-            {LISTING_TYPE_LABEL[item.type]} in {item.district}
-          </p>
-          <p className="mt-1 font-semibold tabular-nums">{formatPrice(item.price, item.type)}</p>
-          <ul className="mt-2 mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <Fact icon="area">{formatAreaShort(item.areaSqft, item.district)}</Fact>
-            <Fact icon="image">
-              {item.imagesCount} {item.imagesCount === 1 ? "photo" : "photos"}
-            </Fact>
-            {item.hasTour ? (
-              <Fact icon="cube">3D tour</Fact>
-            ) : (
-              item.scanStatus && <Fact icon="scan">{SCAN_TEXT[item.scanStatus]}</Fact>
-            )}
-          </ul>
-          <Numbers stats={stats} failed={statsFailed} windowDays={windowDays} />
         </div>
+      </div>
+      <div className="max-xl:col-span-full max-xl:mt-3 max-xl:sm:col-span-1 max-xl:sm:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">
+        <Numbers stats={stats} failed={statsFailed} windowDays={windowDays} />
       </div>
 
       {item.pendingBookings > 0 && (
         <Notice
           tone="warning"
-          className="mt-4"
+          className="col-span-full mt-5"
           action={
             <Button
               size="sm"
@@ -169,45 +203,10 @@ export default function ListingRow({
         </Notice>
       )}
       {error && (
-        <Notice tone="danger" className="mt-4">
+        <Notice tone="danger" className="col-span-full mt-5">
           {error}
         </Notice>
       )}
-
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
-        {canRequestScan && (
-          <Button size="sm" onClick={() => onScan(item)}>
-            Request a 3D scan
-          </Button>
-        )}
-        <Button size="sm" variant="secondary" onClick={handleEdit} loading={busy === "edit"}>
-          Edit details
-        </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept={PHOTO_TYPES}
-          multiple
-          hidden
-          aria-label={`Photos of ${item.title}`}
-          onChange={handlePhotos}
-        />
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => fileRef.current.click()}
-          loading={busy === "photos"}
-          disabled={item.imagesCount >= MAX_PHOTOS}
-          title={
-            item.imagesCount >= MAX_PHOTOS ? `This listing has ${MAX_PHOTOS} photos` : undefined
-          }
-        >
-          {busy === "photos" ? "Adding photos" : "Add photos"}
-        </Button>
-        <Button size="sm" variant="secondary" onClick={() => onStats(item)} disabled={!stats}>
-          Statistics
-        </Button>
-      </div>
     </li>
   );
 }

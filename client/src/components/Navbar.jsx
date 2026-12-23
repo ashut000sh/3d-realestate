@@ -2,7 +2,10 @@
 // Knows who is logged in (useAuth) and shows the right links for buyers, sellers and admins.
 // Laptops: every link in one row (AccountMenu for the user's own pages).
 // Phones and tablets: the logo, the bell and a menu button (PhoneMenu).
-import { useCallback, useId, useState } from "react";
+// <Navbar />  <Navbar overHero />  overHero: lies clear over the page's first picture (home page)
+// and turns solid as soon as the page is scrolled or a menu is open.
+// <Navbar stays={false} />   scrolls away with the page
+import { useCallback, useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ROLES } from "@realestate/shared";
 import { MAIN_LINKS, accountGroups, isCurrent } from "../constants/navigation.js";
@@ -17,11 +20,11 @@ import Logo from "./Logo.jsx";
 import NavCount from "./NavCount.jsx";
 import NotificationBell from "./NotificationBell.jsx";
 
-// The current page: green, with a bar on the header's bottom edge
+const TOP_LINK =
+  "relative flex h-full items-center gap-2 px-3 font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-px after:h-0.5";
+// The current page: green, with a line on the header's bottom edge
 const topLinkClass = ({ isActive }) =>
-  `relative flex h-full items-center gap-2 px-3 font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 ${
-    isActive ? "text-primary after:bg-primary" : "text-text hover:text-primary"
-  }`;
+  `${TOP_LINK} ${isActive ? "text-primary after:bg-primary" : "text-text hover:text-primary"}`;
 
 // One row in the account menu and the phone menu
 function MenuLink({ link, counts, onClick }) {
@@ -169,10 +172,23 @@ function PhoneMenu({ user, counts, onLogout }) {
   );
 }
 
-export default function Navbar() {
+// True once the page is scrolled a little
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 16);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+  return scrolled;
+}
+
+export default function Navbar({ overHero = false, stays = true }) {
   const { user, ready, logout } = useAuth();
   const navigate = useNavigate();
   const counts = useCounts();
+  const scrolled = useScrolled();
 
   function handleLogout() {
     logout();
@@ -180,7 +196,11 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-[1000] h-header border-b border-border bg-surface">
+    <header
+      className={`top-0 z-[1000] h-header border-b transition-colors has-aria-expanded:border-border has-aria-expanded:bg-surface ${
+        overHero ? "fixed inset-x-0 pr-safe-r pl-safe-l" : stays ? "sticky" : "relative"
+      } ${overHero && !scrolled ? "border-transparent" : "border-border bg-surface"}`}
+    >
       {/* Only shows when reached with the Tab key. #content is in MainLayout. */}
       <a
         href="#content"
@@ -194,16 +214,17 @@ export default function Navbar() {
       >
         <Link
           to={ROUTES.HOME}
-          className="mr-6 flex h-11 items-center rounded-md"
+          className="mr-8 flex h-11 items-center rounded-md"
           aria-label="Aawas home"
         >
           <Logo />
         </Link>
 
         <ul className="flex h-full max-lg:hidden">
-          {MAIN_LINKS.map((link) => (
+          {/* The logo leads home */}
+          {MAIN_LINKS.filter((link) => link.to !== ROUTES.HOME).map((link) => (
             <li key={link.to}>
-              <NavLink to={link.to} className={topLinkClass} end={link.to === ROUTES.HOME}>
+              <NavLink to={link.to} className={topLinkClass}>
                 {link.label}
                 {link.count && <NavCount kind={link.count} counts={counts} />}
               </NavLink>
@@ -211,16 +232,18 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="ml-auto flex items-center gap-2">
-          {user?.role === ROLES.ADMIN ? (
-            <Button to={ROUTES.ADMIN} variant="secondary" className="max-lg:hidden">
-              Dashboard
-            </Button>
-          ) : (
-            <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="max-lg:hidden">
-              List your property
-            </Button>
-          )}
+        <div className="ml-auto flex h-full items-center">
+          <div className="mr-1 h-full max-lg:hidden">
+            {user?.role === ROLES.ADMIN ? (
+              <NavLink to={ROUTES.ADMIN} className={topLinkClass}>
+                Dashboard
+              </NavLink>
+            ) : (
+              <NavLink to={ROUTES.SCAN_REQUEST} className={topLinkClass}>
+                List your property
+              </NavLink>
+            )}
+          </div>
           {user ? (
             <>
               <NotificationBell />
@@ -230,12 +253,15 @@ export default function Navbar() {
             // Not while a saved login is still being checked: "Log in" would flash up
             ready && (
               <>
-                <Button to={ROUTES.LOGIN} variant="ghost" className="max-lg:hidden">
+                <Link to={ROUTES.LOGIN} className={`${TOP_LINK} hover:text-primary max-lg:hidden`}>
                   Log in
-                </Button>
-                <Button to={ROUTES.SIGNUP} className="max-lg:hidden">
+                </Link>
+                <Link
+                  to={ROUTES.SIGNUP}
+                  className="ml-3 inline-flex h-11 items-center rounded-md border border-text/60 px-5 font-medium transition-colors hover:border-text hover:bg-surface max-lg:hidden"
+                >
                   Sign up
-                </Button>
+                </Link>
               </>
             )
           )}

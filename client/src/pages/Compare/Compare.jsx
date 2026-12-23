@@ -8,7 +8,7 @@ import { LIMITS } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { Skeleton } from "../../components/Loader.jsx";
 import Notice from "../../components/Notice.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import { ROUTES } from "../../constants/routes.js";
@@ -88,7 +88,11 @@ export default function Compare() {
       {!error && loading && (
         <div role="status">
           <span className="sr-only">Loading the comparison</span>
-          <RowsSkeleton rows={6} />
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-3 md:pl-32 lg:pl-44">
+            <Skeleton className="aspect-3/2" />
+            <Skeleton className="aspect-3/2" />
+          </div>
+          <Skeleton className="mt-12 h-96" />
         </div>
       )}
       {!error && !loading && homes.length === 0 && (

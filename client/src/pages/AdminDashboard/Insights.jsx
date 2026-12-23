@@ -28,7 +28,6 @@ function WeeklyActivity({ weeks }) {
     <Panel
       title="Activity per week"
       text={`The last ${weeks.length} weeks`}
-      flush={asTable}
       action={
         <Button variant="secondary" size="sm" onClick={() => setAsTable(!asTable)}>
           {asTable ? "Show as charts" : "Show as a table"}
@@ -39,6 +38,7 @@ function WeeklyActivity({ weeks }) {
         <Table
           caption="Activity per week"
           keepColumns
+          open
           rows={weeks.toReversed()}
           rowKey={(week) => week.weekStart}
           columns={[
@@ -51,11 +51,11 @@ function WeeklyActivity({ weeks }) {
           ]}
         />
       ) : (
-        <div className="grid gap-8 pt-2 md:grid-cols-3">
+        <div className="grid gap-x-12 gap-y-10 md:grid-cols-3">
           {ACTIVITY.map(({ key, title, unit }) => (
             <div key={key}>
               <h3 className="text-sm text-muted">{title}</h3>
-              <p className="mb-6 text-2xl font-semibold">
+              <p className="mt-1 mb-6 text-3xl font-medium tracking-tight tabular-nums">
                 {weeks.reduce((sum, week) => sum + week[key], 0)}
               </p>
               <ColumnChart
@@ -102,7 +102,7 @@ export default function Insights({ data }) {
   return (
     <>
       <WeeklyActivity weeks={data.weekly} />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-x-12 gap-y-12 lg:gap-y-16 xl:grid-cols-2">
         <Panel title="Scan requests">
           <BarList
             rows={data.scanFunnel.map(({ status, count }) => ({
@@ -128,17 +128,18 @@ export default function Insights({ data }) {
             }))}
           />
         </Panel>
-        <Panel title="Listings by type" flush>
+        <Panel title="Listings by type" text="Average price of those that are live">
           <Table
             caption="Listings by type"
             keepColumns
+            open
             rows={data.listingsByType}
             rowKey={(row) => row.type}
             columns={[
               { label: "Type", main: true, cell: (row) => LISTING_TYPE_LABEL[row.type] },
               { label: "Listings", align: "right", cell: (row) => row.count },
               {
-                label: "Average price, live",
+                label: "Average price",
                 align: "right",
                 cell: (row) => (row.avgPrice ? formatPrice(row.avgPrice, row.type) : "–"),
               },
@@ -149,12 +150,11 @@ export default function Insights({ data }) {
       <Panel
         title="Most wanted homes"
         text="The live homes with the most saves, bookings and conversations"
-        flush
       >
         {data.topListings.length === 0 ? (
-          <p className="px-4 py-4 text-muted sm:px-6">There are no live listings yet.</p>
+          <p className="text-muted">There are no live listings yet.</p>
         ) : (
-          <Table caption="Most wanted homes" columns={homeColumns} rows={data.topListings} />
+          <Table open caption="Most wanted homes" columns={homeColumns} rows={data.topListings} />
         )}
       </Panel>
     </>

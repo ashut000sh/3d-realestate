@@ -54,7 +54,7 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
     // @container: two columns when there is room for them, wherever the calculator stands
     <section
       id="home-loan"
-      className="@container card"
+      className="@container card scroll-mt-24 lg:p-10"
       aria-labelledby={title ? `${id}-title` : undefined}
       aria-label={title ? undefined : "Home loan calculator"}
     >
@@ -148,11 +148,17 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
         {s.loan > 0 ? (
           <Result summary={s} />
         ) : (
-          <p className="self-start rounded-md bg-background p-4 text-muted">
-            {s.price > 0
-              ? "With a 100% down payment there is nothing to borrow."
-              : "Enter a home price to see the monthly payment."}
-          </p>
+          <div className="rounded-md bg-background p-4 sm:p-6">
+            <p className="text-muted">Monthly payment (EMI)</p>
+            <p aria-hidden="true" className="mt-1 text-3xl font-semibold text-control">
+              Rs. –
+            </p>
+            <p className="mt-6 border-t border-border pt-4 text-muted">
+              {s.price > 0
+                ? "With a 100% down payment there is nothing to borrow."
+                : "Enter a home price to see the monthly payment."}
+            </p>
+          </div>
         )}
       </div>
 
@@ -206,12 +212,16 @@ function Result({ summary: s }) {
                 {part.label} <span className="text-sm text-muted">({Math.round(part.share)}%)</span>
               </span>
             </dt>
-            <dd className="font-medium tabular-nums">{formatPrice(part.value)}</dd>
+            <dd className="font-medium whitespace-nowrap tabular-nums">
+              {formatPrice(part.value)}
+            </dd>
           </div>
         ))}
         <div className="flex items-baseline justify-between gap-4 py-2">
           <dt>Total paid to the bank</dt>
-          <dd className="font-semibold tabular-nums">{formatPrice(s.totalPaid)}</dd>
+          <dd className="font-semibold whitespace-nowrap tabular-nums">
+            {formatPrice(s.totalPaid)}
+          </dd>
         </div>
       </dl>
 

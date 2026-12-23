@@ -6,8 +6,7 @@ import { searchFiltersToQuery } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import { Switch } from "../../components/Choice.jsx";
 import { ConfirmDialog } from "../../components/Dialog.jsx";
-import EmptyState from "../../components/EmptyState.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import Panel from "../../components/Panel.jsx";
 import Table from "../../components/Table.jsx";
@@ -121,22 +120,19 @@ export default function SavedSearches() {
   ];
 
   return (
-    <Panel title="Saved searches" flush className="mt-8">
+    <Panel title="Saved searches" className="mt-16">
       <LoadState
         of={searches}
-        plain
         errorTitle="Your saved searches could not be loaded"
-        waiting={<RowsSkeleton plain rows={2} />}
+        waiting={<Skeleton className="h-32" />}
         empty={
-          <EmptyState
-            plain
-            icon="search"
-            title="You have not saved a search yet"
-            text="Choose filters in Explore and press “Save search”. We can tell you when a new home matches."
-          />
+          <p className="max-w-xl text-muted">
+            You have not saved a search yet. Choose filters in Explore and press “Save search”. We
+            can tell you when a new home matches.
+          </p>
         }
       >
-        {(items) => <Table caption="Saved searches" columns={columns} rows={items} />}
+        {(items) => <Table open caption="Saved searches" columns={columns} rows={items} />}
       </LoadState>
       {deleting && (
         <DeleteDialog

@@ -45,7 +45,7 @@ export default function PhotoMap({ tour, base, current, onGo }) {
   return (
     <nav
       aria-label="Floor plan of the walkthrough"
-      className="tour-panel absolute top-32 right-edge-2 z-20 w-36 animate-fade-in sm:top-20 sm:right-edge-4 sm:w-48"
+      className="tour-ui tour-panel absolute top-32 right-edge-2 z-20 w-36 animate-fade-in sm:top-20 sm:right-edge-4 sm:w-48"
     >
       <button
         type="button"

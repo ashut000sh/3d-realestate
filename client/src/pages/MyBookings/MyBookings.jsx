@@ -9,11 +9,10 @@ import BookingStatus from "../../components/BookingStatus.jsx";
 import Button from "../../components/Button.jsx";
 import { ConfirmDialog } from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
-import Icon from "../../components/Icon.jsx";
 import { RowsSkeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
-import Photo from "../../components/Photo.jsx";
+import RowPhoto from "../../components/RowPhoto.jsx";
 import Tabs, { tabPanel } from "../../components/Tabs.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { useLoad } from "../../hooks/useLoad.js";
@@ -23,7 +22,6 @@ import { getMyBookings, updateBookingStatus } from "../../services/bookings.serv
 import { bookingWords } from "../../utils/bookingWords.js";
 import { localToday } from "../../utils/dates.js";
 import { formatPrice } from "../../utils/formatPrice.js";
-import { mediaUrl } from "../../utils/mediaUrl.js";
 import PayDialog from "./PayDialog.jsx";
 
 const canCancel = ({ status }) =>
@@ -37,40 +35,29 @@ const isUpcoming = (booking) =>
 function BookingRow({ booking, onCancel, onPay }) {
   const { listing } = booking;
   const { what, when } = bookingWords(booking);
-  const cover = mediaUrl(listing.coverImageUrl);
+  const link = buildRoute(ROUTES.LISTING, { id: booking.listingId });
 
   return (
-    <li className="card flex flex-col gap-4 sm:flex-row sm:gap-6">
-      <div className="aspect-3/2 shrink-0 self-start overflow-hidden rounded-md bg-subtle max-sm:w-full sm:w-52">
-        {cover ? (
-          <Photo src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <span className="flex h-full items-center justify-center text-muted">
-            <Icon name="image" className="h-6 w-6" />
-          </span>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <h2 className="text-lg font-semibold">
-            <Link
-              to={buildRoute(ROUTES.LISTING, { id: booking.listingId })}
-              className="underline-offset-4 hover:text-primary hover:underline"
-            >
-              {listing.title}
-            </Link>
-          </h2>
-          <BookingStatus booking={booking} />
-        </div>
+    <li className="grid gap-x-8 gap-y-5 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
+      <RowPhoto listing={listing} to={link} />
+      <div className="min-w-0">
+        <h2 className="text-xl font-semibold tracking-tight">
+          <Link to={link} className="underline-offset-4 hover:text-primary hover:underline">
+            {listing.title}
+          </Link>
+        </h2>
         <p className="mt-1 text-muted">{listing.district}</p>
-        <p className="mt-3 font-medium">{when}</p>
+        <p className="mt-4 text-lg font-medium">{when}</p>
         <p className="text-muted">
           {what}
           {typeof booking.totalPrice === "number" && `, ${formatPrice(booking.totalPrice)}`}
         </p>
-        {booking.message && <p className="mt-3 text-muted">Your message: “{booking.message}”</p>}
+        {booking.message && <p className="mt-4 text-muted">Your message: “{booking.message}”</p>}
+      </div>
+      <div className="flex items-start justify-between gap-4 max-xl:flex-wrap max-xl:sm:col-start-2 xl:flex-col xl:items-end">
+        <BookingStatus booking={booking} />
         {canCancel(booking) && (
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+          <div className="flex flex-wrap gap-2 xl:flex-col xl:items-end">
             {mustPay(booking) && (
               <Button size="sm" onClick={() => onPay(booking)}>
                 Pay {formatPrice(booking.totalPrice)}
@@ -134,12 +121,7 @@ export default function MyBookings() {
       <LoadState
         of={bookings}
         errorTitle="Your bookings could not be loaded"
-        waiting={
-          <div className="grid gap-4">
-            <RowsSkeleton rows={1} picture />
-            <RowsSkeleton rows={1} picture />
-          </div>
-        }
+        waiting={<RowsSkeleton rows={2} picture />}
         empty={
           <EmptyState
             icon="calendar"
@@ -168,9 +150,9 @@ export default function MyBookings() {
                   { value: "past", label: "Past and cancelled", count: lists.past.length },
                 ]}
               />
-              <div {...tabPanel("bookings", tab)} className="mt-6">
+              <div {...tabPanel("bookings", tab)}>
                 {lists[tab].length > 0 ? (
-                  <ul className="grid gap-4">
+                  <ul className="divide-y divide-border">
                     {lists[tab].map((booking) => (
                       <BookingRow
                         key={booking.id}

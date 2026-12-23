@@ -17,7 +17,7 @@ export default function ConversationList({ conversations, selectedId, onSelect }
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border p-4">
+      <div className="border-b border-border p-4 pt-6 lg:p-6 lg:pt-8">
         <h1 className="page-title-sm">Messages</h1>
         <Input
           type="search"
@@ -27,7 +27,7 @@ export default function ConversationList({ conversations, selectedId, onSelect }
           placeholder="Search people or homes"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="mt-4"
+          className="mt-5"
         />
       </div>
       {shown.length === 0 && (
@@ -42,7 +42,7 @@ export default function ConversationList({ conversations, selectedId, onSelect }
               type="button"
               onClick={() => onSelect(id)}
               aria-current={id === selectedId || undefined}
-              className={`flex w-full gap-3 p-4 text-left transition-colors -outline-offset-2 ${
+              className={`flex w-full gap-4 p-4 text-left lg:px-6 lg:py-5 transition-colors -outline-offset-2 ${
                 id === selectedId ? "bg-primary-soft" : "hover:bg-subtle"
               }`}
             >

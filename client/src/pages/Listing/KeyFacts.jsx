@@ -1,4 +1,4 @@
-// The row under the photos: price, bedrooms, bathrooms, floors and area.
+// Beside the title: the price, bedrooms, bathrooms, floors and area, in one row on computers.
 // <KeyFacts listing={listing} />
 // The area is given in sq ft, in the local unit (ropani-aana or bigha-kattha-dhur, by district)
 // and in square metres (shared/area.js).
@@ -18,12 +18,19 @@ const PRICE_LABEL = {
   [LISTING_TYPE.SHORT_STAY]: "Price",
 };
 
-function Fact({ label, value, note, className = "" }) {
+function Fact({ label, value, note, large = false, className = "" }) {
   return (
-    <div className={`flex min-w-0 flex-col bg-surface p-4 sm:flex-1 ${className}`}>
+    <div className={`flex min-w-0 flex-col ${className}`}>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
-      {note && <dd className="text-sm text-muted">{note}</dd>}
+      <dd
+        className={`mt-1 font-semibold whitespace-nowrap tabular-nums ${
+          large ? "text-3xl tracking-tight lg:text-2xl xl:text-3xl" : "text-xl leading-10"
+        }`}
+      >
+        {value}
+      </dd>
+      {/* Always a line high, so the values stand level */}
+      <dd className="min-h-5 text-sm text-muted">{note}</dd>
     </div>
   );
 }
@@ -46,14 +53,14 @@ export default function KeyFacts({ listing }) {
   ].filter((fact) => fact.value > 0);
 
   return (
-    // The 1px gaps show the grey behind as thin lines between the facts
-    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:flex">
+    <dl className="grid grid-cols-3 gap-x-4 gap-y-5 sm:flex sm:gap-x-10">
       <Fact
+        large
         label={PRICE_LABEL[type] ?? "Price"}
         value={
           <>
-            <span className="text-xl">{amount}</span>
-            {period && <span className="text-sm font-normal text-muted">{period}</span>}
+            {amount}
+            {period && <span className="text-base font-normal text-muted">{period}</span>}
           </>
         }
         note={
@@ -63,17 +70,21 @@ export default function KeyFacts({ listing }) {
             </a>
           )
         }
-        className="col-span-2 sm:flex-[2.4]"
+        className="max-sm:col-span-3 sm:border-r sm:border-border sm:pr-10"
       />
       {counts.map((fact) => (
-        <Fact key={fact.label} {...fact} />
+        <Fact
+          key={fact.label}
+          {...fact}
+          className="max-sm:border-t max-sm:border-border max-sm:pt-4"
+        />
       ))}
       {areaSqft > 0 && (
         <Fact
           label="Area"
           value={formatSqft(areaSqft)}
           note={`${formatLocalArea(areaSqft, district)}, ${Math.round(sqftToM2(areaSqft))} m²`}
-          className={`sm:flex-[1.8] ${counts.length % 2 ? "" : "col-span-2"}`}
+          className="max-sm:col-span-3 max-sm:border-t max-sm:border-border max-sm:pt-4"
         />
       )}
     </dl>

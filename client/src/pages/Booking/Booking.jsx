@@ -134,7 +134,7 @@ function BookingForm({ listing, onBooked }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="card space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-8 border-t border-border pt-8">
       {ready && !user && (
         <Notice
           title="Log in to send your request"
@@ -238,7 +238,7 @@ export default function Booking() {
     return (
       <main className="page">
         <Skeleton className="h-10 w-64" />
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
           <Skeleton className="h-96" />
           <Skeleton className="h-28 max-lg:order-first lg:h-80" />
         </div>
@@ -304,7 +304,7 @@ export default function Booking() {
             : "Choose a day to visit. The seller confirms it."
         }
       />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
         <BookingForm listing={listing} onBooked={setBooking} />
         <HomeSummary listing={listing} />
       </div>

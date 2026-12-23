@@ -146,12 +146,12 @@ export default function ListingMap({
   const start = route?.coordinates?.[0];
   return (
     // z-0: the map's own layers stay below the header and the pop-ups
-    <div className="relative z-0 overflow-hidden rounded-card border border-border">
+    <div className="relative z-0 overflow-hidden rounded-md border border-border">
       <MapContainer
         center={[lat, lng]}
         zoom={15}
         scrollWheelZoom={false}
-        className={`w-full ${showNearby ? "h-[26rem]" : "h-72"} ${onMapClick ? "cursor-crosshair" : ""}`}
+        className={`w-full ${showNearby ? "h-[26rem] lg:h-[36rem]" : "h-72 lg:h-[36rem]"} ${onMapClick ? "cursor-crosshair" : ""}`}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'

@@ -130,7 +130,7 @@ export default function Login() {
       </form>
 
       {import.meta.env.DEV && (
-        <div className="mt-6 border-t border-border pt-4">
+        <div className="mt-8">
           <p className="text-sm text-muted">Test accounts, shown during development only</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {DEMO_ACCOUNTS.map((account) => (

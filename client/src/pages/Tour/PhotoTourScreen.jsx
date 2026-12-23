@@ -12,6 +12,7 @@ import TourHeader from "./TourHeader.jsx";
 import { TourLoading, TourProblem } from "./TourScreens.jsx";
 import TourStatus from "./TourStatus.jsx";
 import { PhotoTour } from "./photoTour.js";
+import { useQuiet } from "./useQuiet.js";
 
 const VIEWS = [
   { value: "inside", label: "Inside" },
@@ -30,6 +31,10 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
   const [info, setInfo] = useState(null);
   const [showHelp, setShowHelp] = useState(true);
   const [mode, setMode] = useState("inside"); // inside | dollhouse | plan
+  const [covered, setCovered] = useState(true); // the loading picture is still over the tour
+  const inside = mode === "inside";
+  const ready = state === "ready";
+  const quiet = useQuiet(ready && inside && !info);
 
   useEffect(() => {
     if (!containerRef.current) return undefined;
@@ -105,22 +110,30 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
     );
   }
 
-  const inside = mode === "inside";
-  const ready = state === "ready";
   const base = url.slice(0, url.lastIndexOf("/") + 1);
 
   return (
     // tour-dark: the same panels as on the 3D tour, in dark (index.css)
-    <main className="tour-dark fixed inset-0 overflow-hidden bg-background text-text">
+    <main
+      className="tour-dark fixed inset-0 overflow-hidden bg-background text-text"
+      data-quiet={quiet || undefined}
+    >
       <div
         ref={containerRef}
         className="absolute inset-0"
         onPointerDown={() => setShowHelp(false)}
       />
 
-      {!ready && <TourLoading dark label="Loading the tour" sample={listing.sampleTour} />}
+      {covered && (
+        <TourLoading
+          listing={listing}
+          backTo={backTo}
+          done={ready}
+          onGone={() => setCovered(false)}
+        />
+      )}
 
-      <TourHeader listing={listing} backTo={backTo} />
+      {ready && <TourHeader listing={listing} backTo={backTo} />}
 
       {/* Where you are */}
       {ready && here && (
@@ -151,7 +164,7 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
       {tour && (
         <nav
           aria-label="Stops of the walkthrough"
-          className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-border bg-surface pt-2 pr-edge-2 pb-edge-2 pl-edge-2 sm:pr-edge-4 sm:pl-edge-4 md:flex-row md:items-end md:gap-4"
+          className="tour-ui absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-border bg-surface pt-2 pr-edge-2 pb-edge-2 pl-edge-2 sm:pr-edge-4 sm:pl-edge-4 md:flex-row md:items-end md:gap-4"
         >
           {tour.model && (
             <Segmented label="View" value={mode} onChange={changeMode} options={VIEWS} />

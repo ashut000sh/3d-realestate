@@ -1,5 +1,6 @@
 // Property card used on Home, Search and Saved. Owner: M3.
 // <ListingCard listing={listingSummary} />   (ListingSummary shape: docs/API.md)
+// <ListingCard listing={listingSummary} large />   two in a row: the chosen homes on the home page
 // <ListingCardSkeleton />                     grey placeholder while loading
 //
 // The photo leads: nothing stands on it and the card has no frame. The title is the link, and its
@@ -16,7 +17,7 @@ import { Skeleton } from "./Loader.jsx";
 import Photo from "./Photo.jsx";
 import SaveButton from "./SaveButton.jsx";
 
-export default function ListingCard({ listing }) {
+export default function ListingCard({ listing, large = false }) {
   const cover = mediaUrl(listing.coverImageUrl);
   const { amount, period } = priceParts(listing.price, listing.type);
 
@@ -48,7 +49,9 @@ export default function ListingCard({ listing }) {
               </span>
             )}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-lg font-medium tracking-tight text-text">
+          <h3
+            className={`mt-1 line-clamp-2 font-medium tracking-tight text-text ${large ? "text-xl lg:text-2xl" : "text-lg"}`}
+          >
             <Link
               to={buildRoute(ROUTES.LISTING, { id: listing.id })}
               className="outline-none after:absolute after:inset-0"
@@ -63,7 +66,9 @@ export default function ListingCard({ listing }) {
       {/* mt-auto: price and facts stay at the bottom, level across a row of cards */}
       <div className="mt-auto pt-3">
         <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <span className="text-xl font-semibold tabular-nums">
+          <span
+            className={`font-semibold tabular-nums ${large ? "text-xl lg:text-2xl" : "text-xl"}`}
+          >
             {amount}
             {period && <span className="text-base font-normal text-muted">{period}</span>}
           </span>
@@ -88,14 +93,15 @@ export default function ListingCard({ listing }) {
 }
 
 // The same lines at the same heights as the card, so that nothing jumps when the homes arrive
-export function ListingCardSkeleton() {
+export function ListingCardSkeleton({ large = false }) {
+  const line = large ? "h-5 lg:h-6" : "h-5";
   return (
     <div aria-hidden="true">
       <Skeleton className="aspect-4/3" />
       <div className="pt-5">
         <Skeleton className="my-0.5 h-4 w-2/5" />
-        <Skeleton className="mt-2.5 mb-1 h-5 w-4/5" />
-        <Skeleton className="mt-4 mb-1 h-5 w-1/2" />
+        <Skeleton className={`mt-2.5 mb-1 w-4/5 ${line}`} />
+        <Skeleton className={`mt-4 mb-1 w-1/2 ${line}`} />
         <div className="mt-4 flex justify-between border-t border-border pt-4">
           <Skeleton className="my-0.5 h-4 w-1/4" />
           <Skeleton className="my-0.5 h-4 w-1/3" />

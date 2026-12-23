@@ -12,7 +12,7 @@ const PATHS = {
   calendar: "M4 6h16v15H4V6Zm0 4h16M8 3v4m8-4v4",
   chat: "M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12Z",
   heart: "M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9Z",
-  compare: "M8 3v18M16 3v18M3 8h5M16 16h5",
+  compare: "M4 5h6.5v14H4zM13.5 5H20v14h-6.5zM4 11h6.5M13.5 11H20",
   plus: "M12 5v14M5 12h14",
   check: "m5 12 5 5 9-11",
   x: "M6 6l12 12M18 6 6 18",

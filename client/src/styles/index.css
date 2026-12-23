@@ -75,7 +75,7 @@
   --text-4xl--line-height: 3rem;
   --text-reading: 1.0625rem;
   --text-reading--line-height: 1.75rem;
-  --text-display: clamp(2.375rem, 1.72rem + 2.8vw, 4rem);
+  --text-display: clamp(2.375rem, 0.2rem + 4.2vw, 4rem);
   --text-display--line-height: 1.06;
   --text-display--letter-spacing: -0.02em;
   --text-title: clamp(2.25rem, 1.76rem + 2.1vw, 3.5rem);
@@ -182,6 +182,9 @@
   h3 {
     @apply text-balance;
   }
+  p {
+    @apply text-pretty;
+  }
   ::selection {
     @apply bg-primary-soft text-ink;
   }
@@ -273,6 +276,17 @@
      the screen there, and white panels would be too loud. */
   .tour-panel {
     @apply rounded-card border border-border bg-surface text-text shadow-soft;
+  }
+  /* The bars of a tour. Inside, they fade away while nobody uses them (pages/Tour/useQuiet.js). */
+  .tour-ui {
+    transition: opacity 400ms var(--ease-soft);
+  }
+  [data-quiet] .tour-ui {
+    opacity: 0;
+  }
+  [data-quiet] .tour-ui,
+  [data-quiet] .tour-ui * {
+    pointer-events: none;
   }
   .tour-dark {
     --color-surface: #0e2a23; /* ink */

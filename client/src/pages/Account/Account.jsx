@@ -62,10 +62,10 @@ export default function Account() {
   };
 
   return (
-    <main className="max-w-3xl">
+    <main>
       <PageHeader title="Account settings" />
-      <div className="grid gap-6">
-        <section aria-label="Your account" className="card flex items-center gap-4">
+      <div className="grid gap-12">
+        <section aria-label="Your account" className="flex items-center gap-5">
           <Avatar name={user.fullName} size="lg" />
           <div className="min-w-0">
             <p className="text-lg font-semibold">{user.fullName}</p>
@@ -79,16 +79,16 @@ export default function Account() {
             )}
           </div>
         </section>
-        <Panel title="Profile">
+        <Panel aside title="Profile" text="Your name and how to reach you.">
           <ProfileForm key={user.id} user={user} onSaved={saved(() => "Profile saved.")} />
         </Panel>
-        <Panel title="Notifications">
+        <Panel aside title="Notifications">
           <EmailSwitch
             user={user}
             onSaved={saved((me) => (me.emailNotifications ? "Emails are on." : "Emails are off."))}
           />
         </Panel>
-        <Panel title="Password">
+        <Panel aside title="Password">
           <PasswordForm
             onChanged={saved(() => "Password changed. Your other devices are logged out.")}
           />

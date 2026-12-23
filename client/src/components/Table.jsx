@@ -11,6 +11,7 @@
 // />
 // main: the row's name (a heading on phones). rowKey: when rows have no id.
 // keepColumns: a small table of short values that also fits on a phone as it is.
+// open: straight on the page, its first and last column level with the text around it.
 const STACKED = {
   table: "max-md:block",
   head: "max-md:sr-only",
@@ -27,10 +28,12 @@ export default function Table({
   rows,
   rowKey = (row) => row.id,
   keepColumns = false,
+  open = false,
   className = "",
 }) {
   const on = keepColumns ? COLUMNS : STACKED;
-  const pad = `px-4 sm:first:pl-6 sm:last:pr-6 ${keepColumns ? "py-3" : "py-4"}`;
+  const ends = open ? "first:pl-0 last:pr-0" : "sm:first:pl-6 sm:last:pr-6";
+  const pad = `px-4 ${ends} ${keepColumns ? "py-3" : "py-4"}`;
   return (
     // The roles keep it a table for screen readers although CSS turns it into blocks on phones
     <table role="table" className={`w-full text-left text-sm ${on.table} ${className}`}>
@@ -54,7 +57,9 @@ export default function Table({
           <tr
             key={rowKey(row)}
             role="row"
-            className={`border-b border-border transition-colors last:border-b-0 md:hover:bg-background ${on.row}`}
+            className={`border-b border-border last:border-b-0 ${on.row} ${
+              open ? "max-md:px-0!" : "transition-colors md:hover:bg-background"
+            }`}
           >
             {columns.map((column) => {
               const Cell = column.main ? "th" : "td";

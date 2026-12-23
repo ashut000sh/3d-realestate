@@ -8,7 +8,7 @@ import Button from "../../components/Button.jsx";
 import Dialog from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { RowsSkeleton, Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import ScanVisitForm from "../../components/ScanVisitForm.jsx";
@@ -70,11 +70,10 @@ export default function MyListings() {
         of={listings}
         errorTitle="Your listings could not be loaded"
         waiting={
-          <div className="grid gap-6">
-            <RowsSkeleton rows={1} />
-            <RowsSkeleton rows={1} picture />
-            <RowsSkeleton rows={1} picture />
-          </div>
+          <>
+            <Skeleton className="h-28" />
+            <RowsSkeleton rows={2} picture />
+          </>
         }
         empty={
           <EmptyState
@@ -103,13 +102,13 @@ export default function MyListings() {
                 value={tab}
                 onChange={setTab}
                 items={TABS.map((t) => ({ ...t, count: withStatus(items, t.value).length }))}
-                className="mt-6"
+                className="mt-10"
               />
-              <div {...tabPanel("listings", tab)} className="mt-6">
+              <div {...tabPanel("listings", tab)}>
                 {shown.length === 0 ? (
                   <EmptyState icon="home" title="No listing has this status now" />
                 ) : (
-                  <ul className="grid gap-4">
+                  <ul className="divide-y divide-border">
                     {shown.map((item) => (
                       <ListingRow
                         key={item.id}

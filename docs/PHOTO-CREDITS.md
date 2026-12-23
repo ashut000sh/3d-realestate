@@ -60,6 +60,8 @@ The same goes for **Modern Nepali house in Dhapakhel** (`client/public/tours/mod
 
 ## Newari house in Patan
 
+The carved windows on the log in, sign up and "page not found" pages are a part of the first photo.
+
 | Photo | Photographer | Source | Licence |
 |---|---|---|---|
 | `1.jpg` | Pawan Bhandari | [Pexels](https://www.pexels.com/photo/traditional-nepalese-architecture-at-sunset-40409758/) | Pexels License |

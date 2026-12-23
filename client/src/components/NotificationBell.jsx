@@ -84,7 +84,7 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-subtle"
+        className="relative flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:text-primary"
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}

@@ -101,16 +101,30 @@ An icon never stands alone without a name for screen readers.
 | Listing card | `ListingCard.jsx` | 4:3 photo with nothing on it, no frame. Type and district, title, price, tour, then bedrooms and area under a hairline. Price and facts are level across a row |
 | Badge | `Badge.jsx` | 28 px, outlined, a coloured point and words. Filled only for "someone must act" and "failed" |
 | Trust badge | `TrustBadges.jsx` | Says what Aawas checked; explains it on hover, focus and tap |
-| Table | `Table.jsx` | Hairlines, quiet header, figures to the right. On phones each row becomes a small block |
+| Table | `Table.jsx` | Hairlines, quiet header, figures to the right. On phones each row becomes a small block. `open`: no side space, for a table that stands on the page without a frame |
 | Tabs | `Tabs.jsx` | Chosen: green words and a 2 px green line. Arrow keys move |
 | Page numbers | `Pagination.jsx` | The same green line. On phones "Page 4 of 9" |
 | Pop-up, question, drawer | `Dialog.jsx` | From the bottom on phones, in the middle on computers. Escape closes, focus stays inside and goes back |
 | Message in the page | `Notice.jsx` | White with a hairline; tinted only for warning and danger |
 | Short message | `useToast.jsx` | Only for what the page does not show itself. At most three |
-| Nothing here, error | `EmptyState.jsx` | What it is, why, and one next step |
+| Nothing here, error | `EmptyState.jsx` | What it is, why, and one next step. Open and on the left like the rest of the page; `plain` is centred, for inside a frame |
+| Result of an action | `ResultCard.jsx` | One serif title, one sentence, the next step. Open, not in a box |
 | Loading | `Loader.jsx` | Grey blocks in the exact shape of what comes, so nothing jumps |
 | Numbers | `Stats.jsx` | Between two lines, not in boxes. Real data only |
-| Panel | `Panel.jsx` | White, hairline, for tables and forms |
+| Panel | `Panel.jsx` | A section of a dashboard: open, under a hairline. `flush`: white frame for a table. `aside`: heading on the left, fields on the right |
+| Photo | `Photo.jsx` | Never a broken picture. `loading="lazy"` fetches it 300 px before it shows |
+| Photo in a row | `RowPhoto.jsx` | 3:2, for lists of homes in the dashboards |
+| Photo beside a form | `SidePicture.jsx` | Log in, sign up, not found. Credit below the photo, never on it |
+
+## Pages
+
+- Home: photo across the screen, title in its sky, search bar on its lower edge. Then two large homes, the 3D tour, the latest homes, districts, listing a property.
+- Search: large cards, filters on the left and in a drawer on phones. On the map view the list stands beside the map, and a home and its price tag light up together.
+- Listing: gallery from edge to edge (`Gallery.jsx`), one row with title, price and facts, a bar that stays with the sections, the price and the main button (`SectionBar.jsx`; on phones `BookingBar` at the bottom). Pictures and floor plans open in `PictureViewer.jsx` with zoom.
+- 3D tour: loading screen with the real progress over a picture of the home. Inside, the bars fade after four seconds without use and come back with any movement (`useQuiet.js`, class `tour-ui`).
+- Dashboards: menu on the left, a row of tabs on phones. Lists of homes are open rows with a photo; tables only where columns are compared.
+- Messages: from the header to the lower edge, two panes; phones show the list or one conversation.
+- What costs much data (photos, maps, a video still) waits until it is near the screen: `hooks/useNearScreen.js`.
 
 ## Before a page is done
 

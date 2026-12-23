@@ -5,11 +5,11 @@
 // Job:       What Aawas is, on one page, then Browse homes / Create an account / Log in.
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/Button.jsx";
-import Icon from "../../components/Icon.jsx";
 import Logo from "../../components/Logo.jsx";
-import TourPicture, { TOUR_PICTURE_TITLE } from "../../components/TourPicture.jsx";
+import SidePicture from "../../components/SidePicture.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
+import { tourPreview } from "../../utils/tourPictures.js";
 
 // Remember that onboarding was shown, so Splash skips it next time
 const SEEN_KEY = "aawas:onboarded";
@@ -28,19 +28,23 @@ function markSeen() {
   }
 }
 
+// The same home as on the home page
+const PICTURE = {
+  ...tourPreview("/tours/aawas-nepali-house.glb"),
+  alt: "3D tour of a three-storey brick house with solar panels, seen from above",
+  caption: "Sample tour: a house made in Blender, not a scan of a real property.",
+};
+
 const POINTS = [
   {
-    icon: "cube",
     title: "Look around in 3D",
     text: "Walk through a home from room to room, on a phone or a computer.",
   },
   {
-    icon: "ruler",
     title: "Measure the rooms",
     text: "Choose two points in a tour to see the distance between them.",
   },
   {
-    icon: "compare",
     title: "Compare and book",
     text: "Put up to three homes side by side, write to the seller and book a viewing or a stay.",
   },
@@ -57,36 +61,22 @@ export default function Onboarding() {
   usePageTitle("Welcome");
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <header className="border-b border-border">
-        <div className="wrap flex h-16 items-center justify-between gap-4">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)]">
+      <div className="flex min-h-dvh flex-col">
+        <header className="flex h-header items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
           <Logo />
           <Button variant="ghost" className="-mr-4" onClick={() => go(ROUTES.LOGIN)}>
             Log in
           </Button>
-        </div>
-      </header>
+        </header>
+        <SidePicture {...PICTURE} className="h-72 sm:h-96 lg:hidden" />
 
-      <main className="wrap grid flex-1 items-center gap-12 py-8 lg:grid-cols-2">
-        <div>
-          <h1 className="page-title">See a home in 3D before you visit it</h1>
-          <p className="mt-2 max-w-xl text-muted">
+        <main className="flex flex-1 flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
+          <h1 className="max-w-2xl page-title">See a home in 3D before you visit it</h1>
+          <p className="mt-4 max-w-xl text-lg text-muted">
             Aawas is a property site for Nepal, with homes for sale, for rent and for short stays.
           </p>
-
-          <ul className="mt-6 max-w-xl divide-y divide-border border-y border-border">
-            {POINTS.map((point) => (
-              <li key={point.title} className="flex gap-4 py-4">
-                <Icon name={point.icon} className="h-6 w-6 text-primary" />
-                <div>
-                  <h2 className="font-semibold">{point.title}</h2>
-                  <p className="text-muted">{point.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-6 flex gap-2 max-sm:flex-col">
+          <div className="mt-8 flex gap-2 max-sm:flex-col">
             <Button size="lg" onClick={() => go(ROUTES.HOME)}>
               Browse homes
             </Button>
@@ -97,15 +87,18 @@ export default function Onboarding() {
           <p className="mt-4 text-sm text-muted">
             You can look at homes and open 3D tours without an account.
           </p>
-        </div>
 
-        <figure className="max-lg:hidden">
-          <TourPicture />
-          <figcaption className="mt-3 text-sm text-muted">
-            Sample tour: {TOUR_PICTURE_TITLE}
-          </figcaption>
-        </figure>
-      </main>
+          <dl className="mt-12 max-w-2xl divide-y divide-border border-t border-border">
+            {POINTS.map((point) => (
+              <div key={point.title} className="gap-8 py-5 sm:grid sm:grid-cols-[13rem_1fr]">
+                <dt className="font-medium">{point.title}</dt>
+                <dd className="text-muted">{point.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </main>
+      </div>
+      <SidePicture {...PICTURE} className="sticky top-0 h-dvh max-lg:hidden" />
     </div>
   );
 }

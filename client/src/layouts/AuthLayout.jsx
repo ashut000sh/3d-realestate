@@ -1,15 +1,18 @@
-// One centred form on an otherwise empty page: Login, Sign up, the code and Forgot password.
+// A photo at the left, one form at the right: Log in, Sign up, the code and Forgot password.
+// Phones get a low band of the photo, so that the form is still on the first screen.
 // <AuthLayout title="Log in" text="To save homes and book viewings.">{form}</AuthLayout>
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon.jsx";
 import Logo from "../components/Logo.jsx";
+import SidePicture, { WINDOWS } from "../components/SidePicture.jsx";
 import { ROUTES } from "../constants/routes.js";
 
 export default function AuthLayout({ title, text, children, footer }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-surface">
-        <div className="wrap flex h-16 items-center justify-between gap-4">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]">
+      <SidePicture className="sticky top-0 h-dvh max-lg:hidden" />
+      <div className="flex min-h-dvh flex-col">
+        <header className="flex h-header items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
           <Link
             to={ROUTES.HOME}
             aria-label="Aawas home"
@@ -23,18 +26,24 @@ export default function AuthLayout({ title, text, children, footer }) {
           >
             <Icon name="chevronLeft" className="h-5 w-5" /> Back to the site
           </Link>
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col items-center px-4 py-8 sm:justify-center sm:py-12">
-        <div className="w-full max-w-md">
-          <div className="card p-4 sm:p-8">
+        </header>
+        <img
+          src={WINDOWS.src}
+          srcSet={WINDOWS.srcSet}
+          sizes="100vw"
+          alt=""
+          loading="lazy"
+          className="h-32 w-full bg-subtle object-cover object-[50%_42%] sm:h-48 lg:hidden"
+        />
+        <main className="flex flex-1 flex-col items-center px-4 pt-8 pb-12 sm:justify-center sm:px-8">
+          <div className="w-full max-w-md">
             <h1 className="page-title-sm">{title}</h1>
-            {text && <p className="mt-2 text-muted">{text}</p>}
-            <div className="mt-6">{children}</div>
+            {text && <p className="mt-3 text-muted">{text}</p>}
+            <div className="mt-8">{children}</div>
+            {footer && <p className="mt-8 border-t border-border pt-6">{footer}</p>}
           </div>
-          {footer && <p className="mt-6 text-center">{footer}</p>}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

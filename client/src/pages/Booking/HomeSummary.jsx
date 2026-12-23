@@ -6,15 +6,17 @@ import { mediaUrl } from "../../utils/mediaUrl.js";
 export default function HomeSummary({ listing }) {
   const { amount, period } = priceParts(listing.price, listing.type);
   return (
-    <aside className="flex items-start gap-4 overflow-hidden rounded-card border border-border bg-surface max-lg:order-first max-lg:p-4 lg:sticky lg:top-under-header lg:flex-col lg:gap-0 lg:self-start">
+    <aside className="flex items-start gap-4 max-lg:order-first lg:sticky lg:top-under-header lg:flex-col lg:gap-6 lg:self-start">
       <Photo
         src={mediaUrl(listing.images?.[0])}
-        className="aspect-3/2 w-28 shrink-0 rounded-md object-cover sm:w-40 lg:w-full lg:rounded-none"
+        className="aspect-3/2 w-32 shrink-0 rounded-md object-cover sm:w-52 lg:w-full"
       />
-      <div className="min-w-0 lg:p-6">
-        <h2 className="font-semibold">{listing.title}</h2>
-        <p className="text-muted">{listing.district}</p>
-        <p className="mt-2 text-lg font-semibold tabular-nums">
+      <div className="flex min-w-0 gap-x-6 max-lg:flex-col lg:w-full lg:justify-between">
+        <div className="min-w-0">
+          <h2 className="font-semibold tracking-tight sm:text-lg">{listing.title}</h2>
+          <p className="text-muted">{listing.district}</p>
+        </div>
+        <p className="text-lg font-semibold whitespace-nowrap tabular-nums max-lg:mt-2">
           {amount}
           <span className="text-sm font-normal text-muted">{period}</span>
         </p>

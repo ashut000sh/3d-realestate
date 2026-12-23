@@ -213,11 +213,11 @@ export default function Chat() {
   const threadOpen = Boolean(selectedId) && !unknown; // phones show the list or one conversation
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-page flex-col sm:px-6 sm:py-6 lg:px-8">
+    <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-page flex-col sm:px-6 lg:px-8">
       {(problem || unknown) && (
         <Notice
           tone="danger"
-          className="mb-4 max-sm:m-4"
+          className="my-4 max-sm:mx-4"
           action={
             <Button
               size="sm"
@@ -231,7 +231,7 @@ export default function Chat() {
           {problem || "This conversation was not found."}
         </Notice>
       )}
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 overflow-hidden bg-surface sm:rounded-card sm:border sm:border-border md:grid-cols-[20rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 overflow-hidden border-border bg-surface sm:border-x md:grid-cols-[22rem_minmax(0,1fr)]">
         <div
           className={`min-h-0 md:border-r md:border-border ${threadOpen ? "max-md:hidden" : ""}`}
         >

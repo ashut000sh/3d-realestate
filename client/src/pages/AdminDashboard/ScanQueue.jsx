@@ -13,7 +13,7 @@ import Dialog, { ConfirmDialog, DialogActions } from "../../components/Dialog.js
 import EmptyState from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
 import Input from "../../components/Input.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import Notice from "../../components/Notice.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
@@ -144,10 +144,10 @@ function ScanCard({ request, onChanged }) {
   }
 
   return (
-    <li className="card">
+    <li className="py-8">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-xl font-semibold tracking-tight">
             <Link
               to={buildRoute(ROUTES.LISTING, { id: request.listingId })}
               className="underline-offset-4 hover:text-primary hover:underline"
@@ -155,14 +155,14 @@ function ScanCard({ request, onChanged }) {
               {request.listingTitle}
             </Link>
           </h2>
-          <p className="text-sm text-muted">
+          <p className="mt-1 text-muted">
             Request {request.id}, sent on {momentDay(request.createdAt)}
           </p>
         </div>
         <Badge tone={meta.tone}>{meta.label}</Badge>
       </div>
 
-      <dl className="mt-4 grid gap-4 border-t border-border pt-4 sm:grid-cols-3">
+      <dl className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-3">
         <Fact label="Seller">{request.sellerFullName}</Fact>
         <Fact label="Day the seller asked for">
           {request.preferredDate ? prettyDay(request.preferredDate) : "Any day"}
@@ -184,7 +184,7 @@ function ScanCard({ request, onChanged }) {
       )}
 
       {status !== CANCELLED && (
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+        <div className="mt-6 flex flex-wrap gap-2">
           {status === PENDING && (
             <Button size="sm" onClick={open("visit")}>
               Book a visit
@@ -289,14 +289,14 @@ export default function ScanQueue({ tab, onTab }) {
         text="Sellers who asked our team to visit and scan their home, oldest first."
       />
       <Tabs id="scans" label="Status" value={status} onChange={onTab} items={TABS} />
-      <div {...tabPanel("scans", status)} className="mt-6">
+      <div {...tabPanel("scans", status)}>
         <LoadState
           of={queue}
           errorTitle="The scan requests could not be loaded"
           waiting={
-            <div className="grid gap-4">
-              <RowsSkeleton rows={2} />
-              <RowsSkeleton rows={2} />
+            <div className="grid gap-8 pt-8">
+              <Skeleton className="h-52" />
+              <Skeleton className="h-52" />
             </div>
           }
           empty={
@@ -308,7 +308,7 @@ export default function ScanQueue({ tab, onTab }) {
           }
         >
           {(items) => (
-            <ul className="grid gap-4">
+            <ul className="divide-y divide-border">
               {items.map((request) => (
                 <ScanCard key={request.id} request={request} onChanged={handleChanged} />
               ))}

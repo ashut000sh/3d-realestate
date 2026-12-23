@@ -7,7 +7,7 @@ import Badge from "../../components/Badge.jsx";
 import Button from "../../components/Button.jsx";
 import Dialog, { DialogActions } from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
-import { RowsSkeleton } from "../../components/Loader.jsx";
+import { Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import Notice from "../../components/Notice.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
@@ -83,10 +83,10 @@ function Report({ report, busy, onKeep, onHide }) {
   const result = RESULT[report.status];
 
   return (
-    <li className="card">
+    <li className="py-8">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-xl font-semibold tracking-tight">
             {REPORT_REASON_LABEL[report.reason] ?? report.reason}
           </h2>
           <p>
@@ -108,7 +108,7 @@ function Report({ report, busy, onKeep, onHide }) {
           ` Handled on ${momentDay(report.resolvedAt)}${report.resolvedBy ? ` by ${report.resolvedBy}` : ""}.`}
       </p>
       {open && (
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4">
+        <div className="mt-6 flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" onClick={onKeep} loading={busy}>
             Keep the listing
           </Button>
@@ -158,11 +158,11 @@ export default function Reports({ tab, onTab }) {
         text="Listings that people reported as wrong, no longer available or fake."
       />
       <Tabs id="reports" label="Reports" value={status} onChange={onTab} items={TABS} />
-      <div {...tabPanel("reports", status)} className="mt-6">
+      <div {...tabPanel("reports", status)}>
         <LoadState
           of={reports}
           errorTitle="The reports could not be loaded"
-          waiting={<RowsSkeleton rows={3} />}
+          waiting={<Skeleton className="mt-8 h-52" />}
           empty={
             <EmptyState
               icon="flag"
@@ -176,7 +176,7 @@ export default function Reports({ tab, onTab }) {
           }
         >
           {(items) => (
-            <ul className="grid gap-4">
+            <ul className="divide-y divide-border">
               {items.map((report) => (
                 <Report
                   key={report.id}

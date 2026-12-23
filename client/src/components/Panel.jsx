@@ -1,15 +1,27 @@
-// White box with a heading. flush: the content reaches the edges (tables, lists with lines).
-// <Panel title="Booking requests" text="Viewings and stays on your homes" flush><Table ... /></Panel>
+// A part of a page with a heading, under a hairline.
+// <Panel title="Activity per week" text="The last 8 weeks" action={<Button ...>}>...</Panel>
+// flush: the content is a table or a list with lines and gets a white frame.
+// aside: on computers the heading stands beside the content (settings).
 import { useId } from "react";
 
-export default function Panel({ title, text, action, flush = false, className = "", children }) {
+export default function Panel({
+  title,
+  text,
+  action,
+  flush = false,
+  aside = false,
+  className = "",
+  children,
+}) {
   const titleId = useId();
   return (
     <section
       aria-labelledby={titleId}
-      className={`overflow-hidden rounded-card border border-border bg-surface ${className}`}
+      className={`min-w-0 ${flush ? "" : "border-t border-border pt-8"} ${
+        aside ? "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12" : ""
+      } ${className}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 px-4 py-5 sm:px-6">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h2 id={titleId} className="text-xl font-semibold tracking-tight">
             {title}
@@ -18,7 +30,11 @@ export default function Panel({ title, text, action, flush = false, className = 
         </div>
         {action}
       </div>
-      <div className={flush ? "border-t border-border" : "px-4 pb-4 sm:px-6 sm:pb-6"}>
+      <div
+        className={`${aside ? "max-lg:mt-6" : flush ? "mt-4" : "mt-6"} ${
+          flush ? "overflow-hidden rounded-card border border-border bg-surface" : ""
+        }`}
+      >
         {children}
       </div>
     </section>

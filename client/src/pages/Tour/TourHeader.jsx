@@ -13,7 +13,7 @@ import { shareLink, shareText } from "../../utils/shareLink.js";
 export default function TourHeader({ listing, backTo }) {
   const price = formatPrice(listing.price, listing.type);
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 pt-2 pr-edge-2 pl-edge-2 sm:pt-4 sm:pr-edge-4 sm:pl-edge-4">
+    <header className="tour-ui pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 pt-2 pr-edge-2 pl-edge-2 sm:pt-4 sm:pr-edge-4 sm:pl-edge-4">
       <Link
         to={backTo}
         aria-label={`Back to ${listing.title}`}
@@ -38,7 +38,7 @@ export default function TourHeader({ listing, backTo }) {
             title={`3D tour of ${listing.title}`}
           />
         )}
-        <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })}>
+        <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} className="h-11 px-5">
           <span aria-hidden="true" className="sm:hidden">
             Book
           </span>

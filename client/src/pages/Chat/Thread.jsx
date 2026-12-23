@@ -17,7 +17,7 @@ function Message({ message, mine, from }) {
   return (
     <li className={`flex ${mine ? "justify-end" : ""}`}>
       <div
-        className={`max-w-[85%] rounded-card px-4 py-2 sm:max-w-[70%] ${
+        className={`max-w-[85%] rounded-card px-4 py-3 sm:max-w-[34rem] ${
           mine ? "bg-primary text-white" : "border border-border bg-surface"
         }`}
       >
@@ -43,7 +43,7 @@ function Header({ conversation, onBack }) {
   }, []);
 
   return (
-    <header className="flex items-center gap-3 border-b border-border px-4 py-3">
+    <header className="flex min-h-20 items-center gap-3 border-b border-border px-4 py-3 lg:gap-4 lg:px-8">
       <button
         ref={backRef}
         type="button"
@@ -89,7 +89,7 @@ function Composer({ connected, offline, onSend, onTyping }) {
   }
 
   return (
-    <form onSubmit={submit} className="border-t border-border p-3 pb-edge-3 sm:p-4">
+    <form onSubmit={submit} className="border-t border-border p-3 pb-edge-3 sm:p-4 lg:px-8 lg:py-6">
       {offline && (
         <p role="status" className="mb-2 flex items-center gap-2 text-sm text-warning">
           <Icon name="alert" className="h-4 w-4" />
@@ -176,7 +176,7 @@ export default function Thread({
         role="log"
         tabIndex={0}
         aria-label={`Messages with ${conversation.otherUser.fullName}`}
-        className="min-h-0 flex-1 overflow-y-auto bg-background p-4 -outline-offset-2 [overflow-anchor:none] sm:px-6"
+        className="min-h-0 flex-1 overflow-y-auto bg-background p-4 -outline-offset-2 [overflow-anchor:none] sm:px-6 lg:px-8"
       >
         {!thread && <ThreadSkeleton />}
         {thread?.error && (

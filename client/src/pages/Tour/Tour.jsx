@@ -28,6 +28,7 @@ import TourStatus from "./TourStatus.jsx";
 import TourToolbar, { Tool, ToolGroup, TourChoices } from "./TourToolbar.jsx";
 import { TourViewer } from "./TourViewer.js";
 import { isPhotoTour } from "./photoTour.js";
+import { useQuiet } from "./useQuiet.js";
 
 // Uploaded tours live on the API server (/uploads/tours/...). Anything else that starts
 // with "/" (like the seed data's /test-tour.glb) is a file in client/public on this site.
@@ -47,6 +48,7 @@ export default function Tour() {
 
   const [progress, setProgress] = useState(0);
   const [modelState, setModelState] = useState("loading"); // loading | ready | error
+  const [covered, setCovered] = useState(true); // the loading picture is still over the model
   const [measuring, setMeasuring] = useState(false);
   const [measurements, setMeasurements] = useState([]);
   const [waitingSecondPoint, setWaitingSecondPoint] = useState(false);
@@ -66,6 +68,8 @@ export default function Tour() {
   // 360° walkthrough: null when the model has none, else { active, room, rooms, count, loading }
   const [pano, setPano] = useState(null);
   const inPano = Boolean(pano?.active);
+  const inside = walk.walking || inPano; // measuring, turning and the floors need the outside view
+  const quiet = useQuiet(inside);
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
 
   // Seller stats: count this tour open (the server ignores repeats within the hour and the owner)
@@ -292,7 +296,6 @@ export default function Tour() {
   }
 
   const ready = modelState === "ready" && Boolean(listing);
-  const inside = walk.walking || inPano; // measuring, turning and the floors need the outside view
 
   const keys = [
     ["P", "Walk around inside"],
@@ -306,24 +309,31 @@ export default function Tour() {
   const crowded = 3 + keys.length + (canFullScreen ? 1 : 0) > 7;
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-background">
+    <main className="fixed inset-0 overflow-hidden bg-background" data-quiet={quiet || undefined}>
       <div
         ref={containerRef}
         className="absolute inset-0"
         onPointerDown={() => setShowHelp(false)}
       />
 
-      {!ready && (
-        <TourLoading label="Loading the 3D tour" progress={progress} sample={listing?.sampleTour} />
+      {covered && (
+        <TourLoading
+          listing={listing}
+          backTo={backTo}
+          progress={progress}
+          done={ready}
+          onGone={() => setCovered(false)}
+        />
       )}
 
-      {listing && <TourHeader listing={listing} backTo={backTo} />}
+      {ready && <TourHeader listing={listing} backTo={backTo} />}
 
       {/* Guided walk-through: the room, back / next (it only moves when asked), end */}
       {ready && guide && (
         <TourStatus
           title={guide.moving ? `Next stop: ${guide.room}` : guide.room || "Guided walk-through"}
           hint={guide.room ? `Stop ${guide.number} of ${guide.count}` : "Drag to look around"}
+          stay
         >
           <Button
             variant="secondary"
@@ -507,13 +517,12 @@ export default function Tour() {
                 name={inPano ? "Leave the 360° pictures" : "360° pictures"}
               />
             )}
-            {hasFloors && (
+            {hasFloors && !inside && (
               <Tool
                 icon="floors"
                 label="Floors"
                 active={floors.exploded}
                 onClick={toggleFloors}
-                disabled={inside}
                 shortcut="F"
                 title="Separate the floors (F)"
                 name={floors.exploded ? "Put the floors back together" : "Separate the floors"}
@@ -521,24 +530,33 @@ export default function Tour() {
             )}
           </ToolGroup>
           <ToolGroup label="Tools">
+            {/* From the outside only */}
+            {!inside && (
+              <>
+                <Tool
+                  small
+                  icon="ruler"
+                  label="Measure"
+                  active={measuring}
+                  onClick={toggleMeasure}
+                  disabled={floors.exploded}
+                  title={
+                    floors.exploded ? "Put the floors together to measure" : "Measure a distance"
+                  }
+                  name={floors.exploded ? "Measure (put the floors together first)" : "Measure"}
+                />
+                <Tool
+                  small
+                  icon="rotate"
+                  label="Rotate"
+                  active={autoRotate}
+                  onClick={toggleRotate}
+                  title="Turn the model slowly"
+                />
+              </>
+            )}
             <Tool
-              icon="ruler"
-              label="Measure"
-              active={measuring}
-              onClick={toggleMeasure}
-              disabled={floors.exploded || inside}
-              title={floors.exploded ? "Put the floors together to measure" : "Measure a distance"}
-              name={floors.exploded ? "Measure (put the floors together first)" : "Measure"}
-            />
-            <Tool
-              icon="rotate"
-              label="Rotate"
-              active={autoRotate}
-              onClick={toggleRotate}
-              disabled={inside}
-              title="Turn the model slowly"
-            />
-            <Tool
+              small
               icon="scan"
               label="Reset"
               onClick={() => viewerRef.current?.resetView()}
@@ -547,6 +565,7 @@ export default function Tour() {
             />
             {canFullScreen && (
               <Tool
+                small
                 icon="expand"
                 label="Full"
                 more=" screen"
@@ -555,15 +574,17 @@ export default function Tour() {
                 name="Full screen"
               />
             )}
-            <Tool
-              icon="info"
-              label="Help"
-              active={showHelp && !inside}
-              onClick={() => setShowHelp((now) => !now)}
-              disabled={inside}
-              title="How to look around"
-              className={crowded ? "max-sm:hidden" : ""}
-            />
+            {!inside && (
+              <Tool
+                small
+                icon="info"
+                label="Help"
+                active={showHelp}
+                onClick={() => setShowHelp((now) => !now)}
+                title="How to look around"
+                className={crowded ? "max-sm:hidden" : ""}
+              />
+            )}
           </ToolGroup>
         </TourToolbar>
       )}

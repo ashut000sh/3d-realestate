@@ -3,6 +3,7 @@
 // Elsewhere: a small menu with WhatsApp, Viber, Facebook and "Copy link".
 //
 // <ShareButton url={shareLink(id)} text={shareText(listing)} title={listing.title} />
+// <ShareButton ... variant="words" />  without an edge, for the listing page's row
 // <ShareButton ... variant="tour" />   at the top of a tour (on phones only the icon shows)
 // `url` should be a /share/... link so the chat app shows a preview (utils/shareLink.js).
 import { useCallback, useEffect, useId, useState } from "react";
@@ -35,6 +36,7 @@ async function copyText(value) {
 
 const VARIANTS = {
   labelled: buttonClass({ variant: "secondary", className: "w-full" }),
+  words: buttonClass({ variant: "ghost", size: "sm", className: "px-3" }),
   tour: "tour-panel inline-flex h-11 items-center justify-center gap-2 px-4 font-semibold transition-colors hover:bg-subtle max-sm:w-11 max-sm:px-0",
 };
 

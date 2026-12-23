@@ -6,7 +6,7 @@
 //
 // Everything chosen lives in the URL (the filters of shared/search-filters.js, then sort=, page=
 // and view=map), so a search can be shared as a link and survives a page refresh.
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LIMITS, LISTING_SORT, SEARCH_FILTER_KEYS } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
@@ -21,8 +21,10 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { searchListings } from "../../services/listings.service.js";
 import { activeFilters, describeSearch } from "../../utils/describeSearch.js";
 import FilterPanel from "./FilterPanel.jsx";
-import ResultsMap from "./ResultsMap.jsx";
 import SaveSearchButton from "./SaveSearchButton.jsx";
+
+// Only visitors who open the map fetch the map program
+const ResultsMap = lazy(() => import("./ResultsMap.jsx"));
 
 const SORT_OPTIONS = [
   { value: LISTING_SORT.NEWEST, label: "Newest first" },
@@ -104,19 +106,32 @@ export default function Search() {
     <main className="page">
       <h1 className="page-title">{active.length > 0 ? title : "Homes in Nepal"}</h1>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
-        <aside
-          aria-label="Filters"
-          className="card self-start p-5 max-lg:hidden lg:sticky lg:top-under-header lg:max-h-[calc(100dvh-var(--spacing-under-header)-1.5rem)] lg:overflow-y-auto"
-        >
-          <h2 className="mb-4 text-lg font-semibold">Filters</h2>
-          {filterPanel}
-        </aside>
+      {/* Beside the map there is no room for the filters: there they open in the drawer */}
+      <div
+        className={`mt-8 grid gap-8 lg:mt-12 ${view === "map" ? "" : "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-12"}`}
+      >
+        {view === "list" && (
+          // The small side space keeps the focus rings from being cut off by the scrolling box
+          <aside
+            aria-label="Filters"
+            className="-mx-1 self-start px-1 pb-1 max-lg:hidden lg:sticky lg:top-under-header lg:max-h-[calc(100dvh-var(--spacing-under-header)-1.5rem)] lg:overflow-y-auto"
+          >
+            <h2 className="flex h-12 items-center text-lg font-semibold">Filters</h2>
+            <div className="border-t border-border pt-6">{filterPanel}</div>
+          </aside>
+        )}
 
-        <section aria-label="Results" className="min-w-0">
+        <section aria-labelledby="results-title" className="min-w-0">
+          <h2 id="results-title" className="sr-only">
+            Results
+          </h2>
           {/* Phones: filters and order, then the count and the view. Laptops: all in one row. */}
           <div className="grid grid-cols-2 items-center gap-2 lg:flex lg:gap-4">
-            <Button variant="secondary" onClick={() => setFiltersOpen(true)} className="lg:hidden">
+            <Button
+              variant="secondary"
+              onClick={() => setFiltersOpen(true)}
+              className={view === "list" ? "lg:hidden" : "lg:order-1"}
+            >
               <Icon name="filter" /> Filters
               {active.length > 0 && <span className="tabular-nums">({active.length})</span>}
             </Button>
@@ -146,7 +161,7 @@ export default function Search() {
                 update({ view: value === "map" ? value : "", page: read("page") })
               }
               options={VIEWS}
-              className="justify-self-end"
+              className="justify-self-end lg:order-2"
             />
           </div>
 
@@ -179,7 +194,7 @@ export default function Search() {
             </div>
           )}
 
-          <div className="mt-4 lg:mt-6">
+          <div className="mt-6 border-border lg:mt-4 lg:border-t lg:pt-6">
             <Results
               {...{ loading, error, view }}
               items={result.items}
@@ -189,7 +204,7 @@ export default function Search() {
           </div>
 
           {!loading && !error && totalPages > 1 && (
-            <div className="mt-8">
+            <div className="mt-16">
               <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
             </div>
           )}
@@ -278,10 +293,16 @@ function Results({ loading, error, items, view, onRetry, onClear }) {
       />
     );
   }
-  if (view === "map") return <ResultsMap listings={items} />;
+  if (view === "map") {
+    return (
+      <Suspense fallback={<Skeleton className="h-[60vh] min-h-96" />}>
+        <ResultsMap listings={items} loading={loading} />
+      </Suspense>
+    );
+  }
   return (
     <div
-      className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-x-8 xl:grid-cols-3"
+      className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-x-8 lg:gap-y-16"
       aria-busy={loading}
     >
       {loading

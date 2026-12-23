@@ -2,10 +2,11 @@
 // URL:       ROUTES.HOME  ("/home")
 // Owner:     M3  (see docs/TEAM.md)
 // Wireframe: 4 Home
-// Job:       Property search, the newest homes, what a 3D tour is for, districts, listing a home.
+// Job:       Property search, large homes with a tour, what a 3D tour is, the newest homes,
+//            districts, listing a home.
 //
-// Real content first: the search and the newest homes stand on the first screen. Every number
-// shown is counted by the API.
+// The photo is the first screen: the title stands in its sky, the search at its foot. Every home and
+// every number shown comes from the API.
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { DISTRICTS, LISTING_TYPE, searchFiltersToQuery } from "@realestate/shared";
@@ -14,23 +15,18 @@ import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
 import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
 import Tabs, { tabPanel } from "../../components/Tabs.jsx";
-import TourPicture, { TOUR_PICTURE_TITLE } from "../../components/TourPicture.jsx";
-import { ROUTES, buildRoute } from "../../constants/routes.js";
+import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { searchListings } from "../../services/listings.service.js";
 import { LISTING_TYPE_LABEL } from "../../utils/formatPrice.js";
-import HomeSearch from "./HomeSearch.jsx";
+import HomeHero from "./HomeHero.jsx";
+import TourViews from "./TourViews.jsx";
+import { SHOWN_HOME } from "./shownHome.js";
 
 const ALL = "all";
 const TABS = [
   { value: ALL, label: "All" },
   ...Object.values(LISTING_TYPE).map((value) => ({ value, label: LISTING_TYPE_LABEL[value] })),
-];
-
-const TOUR_POINTS = [
-  { icon: "walk", text: "Walk from room to room, on a phone or a computer" },
-  { icon: "ruler", text: "Measure walls to check that your furniture fits" },
-  { icon: "floors", text: "Look at each floor on its own" },
 ];
 
 const DISTRICT_AREAS = {
@@ -98,45 +94,42 @@ function useDistrictCounts() {
 
 const homes = (count) => `${count} ${count === 1 ? "home" : "homes"}`;
 
+// The two largest homes with a tour, not counting the one in the photo at the top
+const pickLarge = (items) =>
+  items
+    .filter((home) => home.hasTour && home.title !== SHOWN_HOME)
+    .sort((a, b) => b.areaSqft - a.areaSqft)
+    .slice(0, 2);
+
 export default function Home() {
   const [tab, setTab] = useState(ALL);
   const { page, all, retry } = useLatest(tab);
   usePageTitle(null);
+  const shown = all?.items?.find((item) => item.title === SHOWN_HOME);
+  const large = all?.items ? pickLarge(all.items) : null; // null = still loading
 
   return (
-    <main>
-      {/* The photo and its tint lie behind the search, not around it: focus rings stay green */}
-      <section className="relative isolate" aria-labelledby="home-title">
-        <div className="absolute inset-0 -z-10 overflow-hidden bg-ink">
-          {/* Carved windows in Patan, by Pawan Bhandari (docs/PHOTO-CREDITS.md) */}
-          <picture>
-            <source media="(min-width: 640px)" srcSet="/home/hero-wide.webp" />
-            <img
-              src="/home/hero-narrow.webp"
-              alt=""
-              fetchPriority="high"
-              className="h-full w-full object-cover"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-ink/60" />
-        </div>
-        <div className="wrap py-8 sm:py-12">
-          <h1
-            id="home-title"
-            className="font-display text-3xl font-medium tracking-tight text-white sm:text-4xl"
-          >
-            Homes for sale and rent in Nepal
-          </h1>
-          <p className="mt-2 mb-6 max-w-2xl text-lg text-white">
-            Walk through a home in 3D first, then book a viewing.
-          </p>
-          <HomeSearch />
-        </div>
-      </section>
+    <main className="pb-16">
+      <HomeHero home={shown} />
 
-      <section className="wrap py-10 sm:py-12" aria-labelledby="latest-title">
+      {!all?.error && large?.length !== 0 && (
+        <section className="wrap mt-section" aria-labelledby="large-title">
+          <h2 id="large-title" className="section-title">
+            Large homes with a 3D tour
+          </h2>
+          <div className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2" aria-busy={!large}>
+            {large
+              ? large.map((listing) => <ListingCard key={listing.id} listing={listing} large />)
+              : [0, 1].map((i) => <ListingCardSkeleton key={i} large />)}
+          </div>
+        </section>
+      )}
+
+      <TourViews home={shown} />
+
+      <section className="wrap mt-section" aria-labelledby="latest-title">
         <div className="flex flex-wrap items-center justify-between gap-x-8">
-          <h2 id="latest-title" className="text-2xl font-semibold">
+          <h2 id="latest-title" className="section-title">
             Latest homes
           </h2>
           <Link
@@ -147,68 +140,52 @@ export default function Home() {
             <Icon name="chevronRight" className="h-5 w-5" />
           </Link>
         </div>
-        <Tabs id="latest" label="Type of home" value={tab} onChange={setTab} items={TABS} />
-        <div {...tabPanel("latest", tab)} className="mt-6">
-          <LatestHomes page={page} onRetry={retry} />
-        </div>
-      </section>
-
-      <section className="border-y border-border bg-surface" aria-labelledby="tour-title">
-        <div className="wrap grid items-center gap-8 py-10 sm:py-12 lg:grid-cols-2 lg:gap-16">
-          <TourPreview home={all?.items?.find((l) => l.title === TOUR_PICTURE_TITLE)} />
-          <div>
-            <h2 id="tour-title" className="text-2xl font-semibold">
-              See the home before you visit
-            </h2>
-            <p className="mt-2 max-w-xl text-muted">
-              A listing with a 3D tour can be viewed in full in your web browser. There is nothing
-              to install.
-            </p>
-            <ul className="mt-6 space-y-4">
-              {TOUR_POINTS.map((point) => (
-                <li key={point.text} className="flex gap-3">
-                  <Icon name={point.icon} className="h-6 w-6 text-primary" />
-                  {point.text}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <Tabs
+          id="latest"
+          label="Type of home"
+          value={tab}
+          onChange={setTab}
+          items={TABS}
+          className="mt-2"
+        />
+        <div {...tabPanel("latest", tab)} className="mt-8">
+          {/* Under "All", the two large homes above are not shown a second time */}
+          <LatestHomes page={page} skip={tab === ALL ? large : null} onRetry={retry} />
         </div>
       </section>
 
       <Districts />
 
-      <section className="wrap" aria-labelledby="owners-title">
-        <div className="card sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-            <div>
-              <h2 id="owners-title" className="text-2xl font-semibold">
-                List your property
-              </h2>
-              <p className="mt-1 text-muted">Listing is free for owners.</p>
-            </div>
-            <Button to={ROUTES.SCAN_REQUEST}>List your property</Button>
-          </div>
-          <ol className="mt-6 grid gap-6 border-t border-border pt-6 md:grid-cols-3 md:gap-8">
-            {OWNER_STEPS.map((step, i) => (
-              <li key={step.title} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="mt-1 font-semibold">{step.title}</h3>
-                  <p className="mt-1 text-muted">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      <section
+        className="wrap mt-section grid gap-x-8 gap-y-10 lg:grid-cols-12"
+        aria-labelledby="owners-title"
+      >
+        <div className="lg:col-span-4">
+          <h2 id="owners-title" className="section-title">
+            List your property
+          </h2>
+          <p className="mt-3 max-w-sm text-muted">
+            Listing is free for owners. Our team makes the 3D tour.
+          </p>
+          <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="mt-8">
+            List your property
+          </Button>
         </div>
+        <ol className="grid gap-8 md:grid-cols-3 lg:col-span-8">
+          {OWNER_STEPS.map((step, i) => (
+            <li key={step.title} className="border-t border-border pt-5">
+              <p className="text-sm text-muted tabular-nums">Step {i + 1}</p>
+              <h3 className="mt-3 text-lg font-medium tracking-tight">{step.title}</h3>
+              <p className="mt-2 text-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
     </main>
   );
 }
 
-function LatestHomes({ page, onRetry }) {
+function LatestHomes({ page, skip, onRetry }) {
   if (page?.error) {
     return <ErrorState title="The homes could not be loaded" text={page.error} onRetry={onRetry} />;
   }
@@ -228,6 +205,7 @@ function LatestHomes({ page, onRetry }) {
     <div className={grid} aria-busy={!page}>
       {page
         ? page.items
+            .filter((listing) => !skip?.includes(listing))
             .slice(0, 8)
             .map((listing) => <ListingCard key={listing.id} listing={listing} />)
         : Array.from({ length: 8 }, (_, i) => <ListingCardSkeleton key={i} />)}
@@ -235,47 +213,36 @@ function LatestHomes({ page, onRetry }) {
   );
 }
 
-// A picture of a 3D tour. It opens that tour as soon as the home is known.
-function TourPreview({ home }) {
-  const picture = <TourPicture loading="lazy" />;
-  if (!home) return picture;
-  return (
-    <div>
-      {picture}
-      <p className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <span className="text-sm text-muted">Sample tour: {home.title}</span>
-        <Link
-          to={buildRoute(ROUTES.TOUR, { id: home.id })}
-          className="link inline-flex h-11 items-center gap-2 rounded-md"
-        >
-          <Icon name="cube" className="h-5 w-5" /> Open this 3D tour
-        </Link>
-      </p>
-    </div>
-  );
-}
-
+// One row for each district, with the number of live homes there
 function Districts() {
   const counts = useDistrictCounts();
   return (
-    <section className="wrap py-10 sm:py-12" aria-labelledby="districts-title">
-      <h2 id="districts-title" className="text-2xl font-semibold">
+    <section
+      className="wrap mt-section grid gap-x-8 gap-y-6 lg:grid-cols-12"
+      aria-labelledby="districts-title"
+    >
+      <h2 id="districts-title" className="section-title lg:col-span-4">
         Homes by district
       </h2>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <ul className="divide-y divide-border border-y border-border lg:col-span-8">
         {DISTRICTS.map((district) => (
           <li key={district}>
             <Link
               to={`${ROUTES.SEARCH}?district=${district}`}
-              className="flex h-full flex-col rounded-card border border-border bg-surface p-4 transition-colors hover:border-control"
+              className="group/row grid min-h-20 grid-cols-[1fr_auto_auto] items-center gap-x-4 rounded-md py-4 transition-colors hover:text-primary sm:grid-cols-[1fr_1.6fr_4rem_auto] sm:gap-x-8"
             >
-              <span className="text-lg font-semibold">{district}</span>
-              <span className="mt-1 text-sm text-muted">{DISTRICT_AREAS[district]}</span>
-              <span className="mt-auto flex items-center justify-between gap-2 pt-4 font-medium text-primary">
-                {/* Not known (still loading, or the count failed): the link works without it */}
-                {typeof counts?.[district] === "number" ? homes(counts[district]) : "See homes"}
-                <Icon name="chevronRight" className="h-5 w-5" />
+              <span className="text-xl font-medium tracking-tight">{district}</span>
+              <span className="text-muted max-sm:order-last max-sm:col-span-3">
+                {DISTRICT_AREAS[district]}
               </span>
+              <span className="text-right whitespace-nowrap text-muted tabular-nums">
+                {/* Not known (still loading, or the count failed): the link works without it */}
+                {typeof counts?.[district] === "number" && homes(counts[district])}
+              </span>
+              <Icon
+                name="chevronRight"
+                className="h-5 w-5 text-muted transition-transform group-hover/row:translate-x-1 group-hover/row:text-primary"
+              />
             </Link>
           </li>
         ))}

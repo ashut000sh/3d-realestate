@@ -1,4 +1,6 @@
 // The row of tools at the bottom of the 3D tour, and the row of choices that can open above it.
+// Phones: the whole width, a word under each icon. Computers: one slim bar; the ways to look have
+// their word beside the icon, the other tools show it when the mouse or the keyboard is on them.
 // <TourToolbar choices={<TourChoices label="Go to a room" items={[...]} />}>
 //   <ToolGroup> <Tool icon="walk" label="Walk" active={walking} onClick={...} /> </ToolGroup>
 // </TourToolbar>
@@ -10,11 +12,11 @@ export default function TourToolbar({ choices, children }) {
   return (
     <nav
       aria-label="Tour tools"
-      className="tour-panel absolute inset-x-0 bottom-0 z-20 animate-fade-in max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:inset-x-auto sm:bottom-edge-4 sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2"
+      className="tour-ui tour-panel absolute inset-x-0 bottom-0 z-20 animate-fade-in max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:inset-x-auto sm:bottom-edge-4 sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2"
     >
       {choices}
       {/* On a 360px phone eight tools fill the row exactly, 44px or more each */}
-      <div className="scroll-row flex overflow-x-auto py-1 sm:justify-center sm:p-1">
+      <div className="scroll-row flex overflow-x-auto py-1 sm:justify-center sm:p-1 md:overflow-visible">
         {children}
       </div>
     </nav>
@@ -36,20 +38,40 @@ export function ToolGroup({ label, children }) {
 
 // label: the word under the icon ("Full"), more: the rest of it where there is room (" screen")
 // name: what a screen reader says instead, title: shown when the mouse rests on it
-export function Tool({ icon, label, more, name, active, shortcut, className = "", ...props }) {
+// small: on computers only the icon
+export function Tool({
+  icon,
+  label,
+  more,
+  name,
+  title,
+  active,
+  shortcut,
+  small,
+  className = "",
+  ...props
+}) {
   return (
     <button
       type="button"
       aria-pressed={active}
       aria-label={name}
       aria-keyshortcuts={shortcut}
-      className={`flex h-13 min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:w-18 sm:flex-none ${selected(active)} ${className}`}
+      className={`group/tool relative flex h-13 min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:text-control sm:w-18 sm:flex-none md:h-11 md:flex-row md:gap-2 md:text-sm ${
+        small ? "md:w-11" : "md:w-auto md:px-4"
+      } ${selected(active)} ${className}`}
       {...props}
     >
       <Icon name={icon} />
-      <span>
+      <span className={small ? "md:hidden" : ""}>
         {label}
         {more && <span className="max-sm:hidden">{more}</span>}
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-sm bg-ink px-3 py-2 text-sm font-normal text-white opacity-0 transition-opacity group-hover/tool:opacity-100 group-focus-visible/tool:opacity-100 max-md:hidden"
+      >
+        {title ?? name ?? label}
       </span>
     </button>
   );
