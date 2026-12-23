@@ -73,6 +73,7 @@ export default function Tour() {
   // 360° walkthrough: null when the model has none, else { active, room, rooms, count, loading }
   const [pano, setPano] = useState(null);
   const inPano = Boolean(pano?.active);
+  const timeWorks = !inPano || pano.times; // 360° pictures show other times only where there are some
   const inside = walk.walking || inPano; // measuring, turning and the floors need the outside view
   const quiet = useQuiet(inside);
   // Time of day: it is part of the address (?time=evening), so that it can be shared
@@ -311,7 +312,7 @@ export default function Tour() {
       } else if ((event.key === "f" || event.key === "F") && hasFloors && !walk.walking) {
         event.preventDefault();
         toggleFloors();
-      } else if ((event.key === "t" || event.key === "T") && !inPano) {
+      } else if ((event.key === "t" || event.key === "T") && timeWorks) {
         event.preventDefault();
         setShowTime((now) => !now);
       } else if (event.key === "Escape" && floors.exploded) {
@@ -525,12 +526,13 @@ export default function Tour() {
         <TourToolbar
           choices={
             <>
-              {showTime && !inPano && (
+              {showTime && timeWorks && (
                 <TimeOfDay
                   time={time}
                   onTime={changeTime}
                   light={light}
                   directionSet={north !== null}
+                  pictures={inPano}
                   onTurn={user?.id === listing.seller.id ? openCompass : undefined}
                 />
               )}
@@ -628,8 +630,7 @@ export default function Tour() {
                 name={floors.exploded ? "Put the floors back together" : "Separate the floors"}
               />
             )}
-            {/* The 360° pictures were taken by day */}
-            {!inPano && (
+            {timeWorks && (
               <Tool
                 icon="sun"
                 label="Time"

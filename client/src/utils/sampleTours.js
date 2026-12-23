@@ -9,6 +9,11 @@ const SAMPLE_TOUR_EXTRAS = {
     video: "/tours/aawas-scan-style-house-walkthrough.mp4",
     videoPoster: "/tours/aawas-scan-style-house-walkthrough.jpg",
   },
+  "/tours/aawas-nepali-house.glb": {
+    detailed: "/tours/aawas-nepali-house-hd.glb",
+    lit: "/tours/aawas-nepali-house-lit.glb",
+    litDetailed: "/tours/aawas-nepali-house-lit-hd.glb",
+  },
 };
 
 export function sampleTourExtras(tourUrl) {

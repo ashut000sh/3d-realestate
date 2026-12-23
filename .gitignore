@@ -10,6 +10,9 @@ dist/
 # full-detail version for computers (under 50 MB)
 !client/public/tours/aawas-scan-style-house.glb
 !client/public/tours/aawas-scan-style-house-hd.glb
+# The Nepali house: 384 pictures for the 360° walkthrough (48 spots, four times of day, two sizes) and its video
+client/public/tours/nepali-house-360/*.jpg
+client/public/tours/aawas-nepali-house-walkthrough.mp4
 *.obj
 *.usdz
 *.ply

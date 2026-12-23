@@ -2,14 +2,14 @@
 // Plain three.js, no React. TourViewer creates one WalkController after the model loads.
 //
 //   const walk = new WalkController({ camera, domElement, model, onChange });
-//   walk.spawns            // [{ key: "outside" | "ground" | "upstairs", label }] found in the model
+//   walk.spawns            // [{ key: "outside" | "ground" | "upstairs" | "top", label }] found in the model
 //   walk.enter("ground");  walk.teleport("upstairs");  walk.exit();
 //   walk.setMoveInput(x, y)   // on-screen joystick, -1..1 (y = forward)
 //   walk.update(dt)           // every frame while walking
 //   walk.route                // the guided walk-through in the model ({ stops }), or null
 //   walk.startGuide();  walk.guideStep(1);  walk.guideStep(-1);  walk.stopGuide();
 //
-// Start points: empty nodes Spawn_Outside / Spawn_Level_1 / Spawn_Level_2 in the .glb (their
+// Start points: empty nodes Spawn_Outside / Spawn_Level_1 to Spawn_Level_3 in the .glb (their
 // position = the feet on the floor, their rotation = the facing direction, -Z = forward). A model
 // without them starts in the middle of its lowest floor.
 //
@@ -67,6 +67,7 @@ const SPAWNS = [
   { key: "outside", node: "Spawn_Outside", label: "Outside" },
   { key: "ground", node: "Spawn_Level_1", label: "Ground floor" },
   { key: "upstairs", node: "Spawn_Level_2", label: "Upstairs" },
+  { key: "top", node: "Spawn_Level_3", label: "Top floor" },
 ];
 
 // Material names that are never solid (glass, water and the like). Any transparent material is

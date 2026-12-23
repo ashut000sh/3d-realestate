@@ -245,7 +245,7 @@ export class TourViewer {
   }
 
   // Full-detail tours have 4096 px textures (about 1.2 GB of graphics memory as JPEG, about 0.3 GB
-  // as KTX2) and weigh up to 50 MB: only for computers with a mouse, enough memory and no data saver.
+  // as KTX2) and weigh up to 95 MB: only for computers with a mouse, enough memory and no data saver.
   canShowDetailed() {
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const saveData = navigator.connection?.saveData === true;
@@ -542,6 +542,8 @@ export class TourViewer {
     this.time = time;
     if (!this.model) return;
     this.light.setTime(time, { instant });
+    this.panoramas?.setTime(time);
+    this.panoTour?.setTime(time);
     if (time !== TOUR_TIME.DAY && this.litUrl && !this.lit?.shown) {
       if (this.lit) this.showLit(true);
       else if (this.litLoading === null) this.loadLit();
@@ -940,8 +942,8 @@ export class TourViewer {
       this.stepTween(now);
       this.controls.update();
     }
-    // The 360° pictures were taken by day: while walking they come up at that time only
-    const photos = this.walk?.walking && this.time === TOUR_TIME.DAY && !this.lit?.shown;
+    // On the way back to day the picture waits until the scan itself is back
+    const photos = this.walk?.walking && !(this.time === TOUR_TIME.DAY && this.lit?.shown);
     if (!this.panoTour?.active) this.panoramas?.update(dt, Boolean(photos));
     if (this.model) {
       const covered = this.panoTour?.covering;

@@ -17,6 +17,9 @@ The photos of **Newari brick house in Kirtipur** aren't listed either: they are 
 walkthrough (`client/public/tours/newari-brick-house/`), from pictures supplied by the project
 owner for this demo. It is not a real property.
 The same goes for **Modern Nepali house in Dhapakhel** (`client/public/tours/modern-nepali-house/`).
+The photos of **Carved brick Nepali house in Bungamati** are renders of a demo house made in
+Blender for this project (`client/public/tours/aawas-nepali-house.glb`). It is not a real scan
+or a real property.
 
 ## 3BHK house in Budhanilkantha
 

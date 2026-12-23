@@ -130,6 +130,28 @@ straight to a room (`client/src/pages/Tour/panoramaTour.js`, `PanoMap.jsx`). In 
 Spots about 1.5–2.5 m apart through every room feel like walking; one per room feels like a slideshow.
 The walkthrough starts at `Spawn_Outside` when it has a photo, else at the first guided stop.
 
+**The same spot at other times of day (optional).** A picture shows one light only. Put more pictures of
+the same spot in `"panoramaTimes"`, and the **Time of day** button works in the 360° walkthrough and at
+the photo spots of Walk mode too: the picture fades over and the visitor keeps looking the same way.
+
+```json
+{
+  "panorama": "my-house-360/13-2k.jpg",
+  "panoramaDetailed": "my-house-360/13.jpg",
+  "panoramaTimes": {
+    "morning": { "panorama": "my-house-360/13-morning-2k.jpg", "panoramaDetailed": "my-house-360/13-morning.jpg" },
+    "evening": { "panorama": "my-house-360/13-evening-2k.jpg", "panoramaDetailed": "my-house-360/13-evening.jpg" },
+    "night": { "panorama": "my-house-360/13-night-2k.jpg", "panoramaDetailed": "my-house-360/13-night.jpg" }
+  }
+}
+```
+
+- `"panorama"` itself is the day. A time that is missing keeps the day picture in the 360° walkthrough, and
+  shows the 3D model in Walk mode. Without any `"panoramaTimes"` the button is hidden in the 360° walkthrough.
+- Every time must be taken from exactly the same point and in the same direction. Put the sun where it is
+  for that home (`northOffsetDegrees`, see below), so that pictures and model agree.
+- Keep the folder and file names short: Windows allows 260 letters for a whole path.
+
 ### Time of day (optional)
 
 Every tour has a **Time of day** button (`client/src/pages/Tour/tourLight.js`). What it can show depends
@@ -200,17 +222,24 @@ demo (they are git-ignored):
 | `house-two-storey.glb` | 3BHK house in Budhanilkantha | levels **named** `Level_1` / `Level_2`, with `summary` extras |
 | `townhouse.glb` | Newari house in Patan | 3 storeys, **unnamed**: levels are auto-detected |
 
-Two more samples are **not** made by `npm run tours`:
+These samples are **not** made by `npm run tours`:
 
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
 | `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
+| `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3` |
+| `aawas-nepali-house-hd.glb` (93 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
+| `aawas-nepali-house-lit.glb` (16 MB), `aawas-nepali-house-lit-hd.glb` (29 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
 The scan-style house is made in Blender: it is not a real scan or a real property. Its files are
 **committed to git** (exceptions in `.gitignore`), so they work straight after a clone. Its listing
 photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the
 model, not photos of a real home.
+
+The carved brick house is also made in Blender, not a real scan or a real property. Its two files are
+**not in git** (`.gitignore` leaves out `*.glb`, and the full-detail one is close to GitHub's 100 MB limit):
+copy them into `client/public/tours/` by hand after a clone.
 
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
 `<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
