@@ -9,6 +9,7 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Loader from "./components/Loader.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import { ROUTES } from "./constants/routes.js";
+import DashboardLayout from "./layouts/DashboardLayout.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import Splash from "./pages/Splash/Splash.jsx";
 import Onboarding from "./pages/Onboarding/Onboarding.jsx";
@@ -74,54 +75,39 @@ export default function App() {
                 </RequireAuth>
               }
             />
+
+            {/* The user's own pages, with a navigation beside them */}
             <Route
-              path={ROUTES.MY_BOOKINGS}
               element={
                 <RequireAuth>
-                  <MyBookings />
+                  <DashboardLayout />
                 </RequireAuth>
               }
-            />
+            >
+              <Route path={ROUTES.MY_BOOKINGS} element={<MyBookings />} />
+              <Route path={ROUTES.SAVED} element={<Saved />} />
+              <Route path={ROUTES.ACCOUNT} element={<Account />} />
+            </Route>
             <Route
-              path={ROUTES.SAVED}
-              element={
-                <RequireAuth>
-                  <Saved />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={ROUTES.ACCOUNT}
-              element={
-                <RequireAuth>
-                  <Account />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={ROUTES.MY_LISTINGS}
               element={
                 <RequireAuth role={ROLES.SELLER}>
-                  <MyListings />
+                  <DashboardLayout />
                 </RequireAuth>
               }
-            />
+            >
+              <Route path={ROUTES.MY_LISTINGS} element={<MyListings />} />
+              <Route path={ROUTES.SCAN_REQUEST} element={<ScanRequest />} />
+            </Route>
             <Route
-              path={ROUTES.SCAN_REQUEST}
-              element={
-                <RequireAuth role={ROLES.SELLER}>
-                  <ScanRequest />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={ROUTES.ADMIN}
               element={
                 <RequireAuth role={ROLES.ADMIN}>
-                  <AdminDashboard />
+                  <DashboardLayout />
                 </RequireAuth>
               }
-            />
+            >
+              <Route path={ROUTES.ADMIN} element={<AdminDashboard />} />
+            </Route>
+
             <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
           </Route>
         </Routes>

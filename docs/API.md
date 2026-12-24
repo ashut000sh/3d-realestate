@@ -36,8 +36,10 @@ ListingSummary = {             // used in lists and search results (smaller, fas
   district: "Kathmandu",
   coverImageUrl: "https://...",
   hasTour: true,
+  sampleTour: false,            // true = a sample tour that comes with the website, not a scan of this home
+  bedrooms: 3,                  // null = not provided
   areaSqft: 2100,               // null = not provided. Local units: shared/area.js
-  tourVerified: true,           // badge: the listing has a PUBLISHED scan (our team scanned it)
+  tourVerified: true,           // badge: the listing has a PUBLISHED scan (our team scanned it). Never for a sample tour
   sellerVerified: false,        // badge: an admin checked the seller's documents in person
   lat: 27.7654, lng: 85.3651
 }
@@ -46,8 +48,16 @@ Listing = {                     // full details on the Listing screen
   ...ListingSummary,
   description: "...",
   address: "Ward 6, Budhanilkantha",
-  bedrooms: 3, bathrooms: 2, areaSqft: 2100,
+  bathrooms: 2,
   floors: 2,                    // 1-10 (FLOORS), default 1
+  // Property facts, from the seller and unchecked. null = not provided (shared/property-facts.js)
+  roadWidthFt: 13,              // feet, 1-200, one decimal at most
+  roadType: "blacktopped",      // ROAD_TYPE
+  waterSupply: ["municipal", "boring"], // WATER_SUPPLY, one or more
+  facing: "south",              // FACING
+  yearBuiltBs: 2075,            // Bikram Sambat, 1700 to this year
+  carParking: 1, bikeParking: 0, // spaces, 0-50. 0 = none
+  sampleFacts: false,           // true = invented facts of a sample listing: say so wherever they are shown
   status: "live",               // LISTING_STATUS
   tourUrl: "https://.../tour.glb",   // null until a scan is published
   images: ["https://...", "https://..."],
@@ -135,13 +145,13 @@ account's last password change answers `401` everywhere, including the chat sock
 
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
-| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minArea (sq ft; homes with no area are left out), verifiedSeller (true = verified sellers only), page` | `200 { items: ListingSummary[], page, total }` |
+| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total }` |
 | `API.LISTINGS.COMPARE` | `GET /api/listings/compare` | public | `query: ?ids=1,2,3 (max 3)` | `200 { items: Listing[] }` |
 | `API.LISTINGS.MINE` | `GET /api/listings/mine` | seller | `-` | `200 { items: MyListing[] }` every status, newest first. `MyListing` = `ListingSummary` + `status`, `createdAt`, `imagesCount`, `scanStatus` (latest request or `null`), `pendingBookings`, `saves` |
 | `API.LISTINGS.ONE` | `GET /api/listings/:id` | public | `-` | `200 { listing: Listing }` · listings that aren't `live` answer `404` except to their seller and admins (send the token if you have one) |
-| `API.LISTINGS.CREATE` | `POST /api/listings` | seller | `{ title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors? }` (floors 1-10, default 1) | `201 { listing: Listing }` |
+| `API.LISTINGS.CREATE` | `POST /api/listings` | seller | `{ title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors?, roadWidthFt?, roadType?, waterSupply?, facing?, yearBuiltBs?, carParking?, bikeParking? }` (floors 1-10, default 1). A wrong fact answers `400 "<field>: <message>"` | `201 { listing: Listing }` |
 | `API.LISTINGS.UPLOAD_IMAGES` | `POST /api/listings/:id/images` | owner seller | `multipart/form-data: images (1 to 10 .jpg/.png, max 5 MB each)` | `200 { images: string[] }` |
-| `API.LISTINGS.UPDATE` | `PATCH /api/listings/:id` | owner seller | `any CREATE fields` | `200 { listing: Listing }` |
+| `API.LISTINGS.UPDATE` | `PATCH /api/listings/:id` | owner seller | `any CREATE fields`; `null` (or `[]` for `waterSupply`) clears a property fact. Changing a fact sets `sampleFacts` to `false` | `200 { listing: Listing }` |
 
 ## SCANS  ·  owner M5  ·  `server/src/modules/scans/`
 
@@ -215,7 +225,7 @@ SavedSearch = {
 }
 ```
 
-`filters` are read exactly like the `GET /api/listings` query (`readSearchFilters` in `shared/search-filters.js`): `q, type, district, minPrice, maxPrice, minArea, verifiedSeller`. Empty values are dropped, numbers may be sent as text, `verifiedSeller: false` means "any". Open one with `/search?` + `searchFiltersToQuery(filters)`.
+`filters` are read exactly like the `GET /api/listings` query (`readSearchFilters` in `shared/search-filters.js`): `q, type, district, minPrice, maxPrice, minBedrooms, minArea, minRoadWidth, waterSupply, facing, parking, verifiedSeller`. Empty values are dropped, numbers may be sent as text, `verifiedSeller: false` means "any". Open one with `/search?` + `searchFiltersToQuery(filters)`.
 
 | Constant | Method + URL | Who | Send | Get back |
 |---|---|---|---|---|
@@ -237,7 +247,7 @@ Notification = {
   kind: "booking_requested",     // NOTIFICATION_KIND
   title: "New booking request: Sunny Flat in Baneshwor",
   body: "Hari Buyer asked for a viewing on 1 Mar 2027. Confirm or decline it.",
-  link: "/sell/scan-request",    // website path to open, or null
+  link: "/sell/scan-request?view=requests",  // website path to open, or null
   read: false,
   createdAt: "2026-12-12T09:00:00.000Z"
 }
@@ -436,3 +446,5 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-12 | M1 | Listing reports (`API.REPORTS.*`, `Report` shape) and the `listing_hidden` / `report_resolved` notifications |
 | 2026-12-12 | M1 | Khalti / eSewa payments for short stays (`API.PAYMENTS.*`), `totalPrice` / `paymentStatus` / `paidAt` on `Booking`, `booking_paid` / `refund_sent` notifications |
 | 2026-12-12 | M1 | Saved searches (`API.SAVED_SEARCHES.*`, `SavedSearch` shape), the `saved_search_match` notification; `GET /api/listings` limits `q` to 100 characters |
+| 2026-12-23 | redesign | `?minBedrooms` and `?sort` (`LISTING_SORT`) on `API.LISTINGS.LIST`, `bedrooms` and `sampleTour` on ListingSummary. No database change |
+| 2026-12-23 | property facts | Seven optional facts and `sampleFacts` on `Listing` and in `API.LISTINGS.CREATE` / `UPDATE`; `?minRoadWidth`, `?waterSupply`, `?facing`, `?parking` on `API.LISTINGS.LIST` and in saved searches. Migration `013` |

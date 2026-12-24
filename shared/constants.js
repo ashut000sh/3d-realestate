@@ -127,6 +127,14 @@ export const MORTGAGE = {
   MAX_YEARS: 30,
 };
 
+// The order of search results (GET /api/listings ?sort=)
+export const LISTING_SORT = {
+  NEWEST: "newest", // when sort is left out
+  PRICE_LOW: "price_low", // lowest price first
+  PRICE_HIGH: "price_high",
+  AREA_LARGE: "area_large", // largest first, homes without an area last
+};
+
 export const DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur", "Kaski", "Chitwan"];
 
 // How land is measured, by district (shared/area.js does the maths).
@@ -148,6 +156,72 @@ export const DISTRICT_AREA_SYSTEM = {
 
 // Number of floors a listing can have (listings.floors, CHECK in 007_listing_floors.sql)
 export const FLOORS = { MIN: 1, MAX: 10 };
+
+// Property facts (shared/property-facts.js checks them; CHECKs in 013_property_facts.sql).
+// All optional: NULL in the database = the seller has not said.
+export const ROAD_TYPE = {
+  BLACKTOPPED: "blacktopped",
+  GRAVEL: "gravel",
+  EARTHEN: "earthen",
+};
+
+export const ROAD_TYPE_LABEL = {
+  blacktopped: "Blacktopped",
+  gravel: "Gravel",
+  earthen: "Earthen",
+};
+
+// A home can have several
+export const WATER_SUPPLY = {
+  MUNICIPAL: "municipal", // the public pipe; Melamchi in the Kathmandu valley
+  WELL: "well",
+  BORING: "boring",
+  TANKER: "tanker",
+};
+
+export const WATER_SUPPLY_LABEL = {
+  municipal: "Municipal or Melamchi",
+  well: "Well",
+  boring: "Boring",
+  tanker: "Tanker",
+};
+
+// The side of the front of the house
+export const FACING = {
+  NORTH: "north",
+  NORTH_EAST: "north_east",
+  EAST: "east",
+  SOUTH_EAST: "south_east",
+  SOUTH: "south",
+  SOUTH_WEST: "south_west",
+  WEST: "west",
+  NORTH_WEST: "north_west",
+};
+
+export const FACING_LABEL = {
+  north: "North",
+  north_east: "North-east",
+  east: "East",
+  south_east: "South-east",
+  south: "South",
+  south_west: "South-west",
+  west: "West",
+  north_west: "North-west",
+};
+
+export const PROPERTY_FACTS = {
+  ROAD_WIDTH_MIN_FT: 1,
+  ROAD_WIDTH_MAX_FT: 200,
+  YEAR_BUILT_MIN_BS: 1700, // the latest is this year
+  PARKING_MAX: 50, // cars, and bikes
+};
+
+// The "Parking" search filter: at least one space for a car, for a bike, or for each
+export const PARKING_FILTER = {
+  CAR: "car",
+  BIKE: "bike",
+  BOTH: "both",
+};
 
 export const LIMITS = {
   OTP_LENGTH: 6,
