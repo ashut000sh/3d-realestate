@@ -1,119 +1,130 @@
 // Search filters. Owner: M3.
-// Dropdowns apply as soon as they change. Text and prices apply when you press "Apply"
-// (so the page doesn't reload results on every key press).
-import { useState } from "react";
+// Lists and tick boxes apply as soon as they change. Words, prices and the area apply with the
+// "Apply filters" button (so the page doesn't reload the results on every key press).
+import { useId, useState } from "react";
 import { DISTRICTS, LISTING_TYPE, SQFT_PER, aanaToSqft } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
-import Icon from "../../components/Icon.jsx";
+import { Checkbox } from "../../components/Choice.jsx";
 import Input, { Select } from "../../components/Input.jsx";
-import { LISTING_TYPE_LABEL } from "../../utils/formatPrice.js";
+import Segmented from "../../components/Segmented.jsx";
+import { BEDROOM_OPTIONS } from "../../utils/describeSearch.js";
+import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
 
-// filters: { q, type, district, minPrice, maxPrice, minArea, verifiedSeller } as strings ("" = not set)
+const AREA_UNITS = [
+  { value: "sqft", label: "sq ft" },
+  { value: "aana", label: "aana" },
+];
+
+const sqftToAana = (sqft) => Math.round((sqft / SQFT_PER.aana) * 10) / 10;
+const startDraft = ({ q, minPrice, maxPrice, minArea }, areaUnit) => ({
+  q,
+  minPrice,
+  maxPrice,
+  minArea: areaUnit === "aana" && minArea ? String(sqftToAana(Number(minArea))) : minArea,
+  areaUnit,
+});
+
+// "Rs. 50,00,000 to Rs. 2,00,00,000": long numbers are hard to read in the boxes
+function priceHint({ minPrice, maxPrice }) {
+  const words = [
+    minPrice && `from ${formatPrice(minPrice)}`,
+    maxPrice && `up to ${formatPrice(maxPrice)}`,
+  ].filter(Boolean);
+  return words.length ? `Prices ${words.join(" ")}` : "";
+}
+
+function areaHint({ minArea, areaUnit }) {
+  const area = Number(minArea);
+  if (!(area > 0)) return "Homes without a listed area are left out when this is set.";
+  return areaUnit === "aana"
+    ? `About ${new Intl.NumberFormat("en-IN").format(aanaToSqft(area))} sq ft`
+    : `About ${sqftToAana(area)} aana`;
+}
+
+// filters: the Search page's URL filters as strings ("" = not set).
 // minArea is always sq ft in the URL and the API. People may type it in aana instead:
-// the unit toggle only changes how the box is read, and we convert before applying.
+// the unit switch only changes how the box is read, and we convert before applying.
 // onChange(changes): merge these changes into the filters (and go back to page 1)
-export default function FilterPanel({ filters, onChange, onClear }) {
-  const [draft, setDraft] = useState({
-    q: filters.q,
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-    minArea: filters.minArea,
-    areaUnit: "sqft", // "sqft" | "aana"
-  });
-  const [error, setError] = useState("");
-  // When the URL changes (back/forward, "Clear"), Search.jsx gives this panel a new key,
-  // so it starts again with the URL's values. No effect needed to copy them in.
+export default function FilterPanel({ filters, onChange, className = "" }) {
+  const id = useId(); // the panel can stand beside the results and in the phone's drawer
+  const [draft, setDraft] = useState(() => startDraft(filters, "sqft"));
+  const [errors, setErrors] = useState({});
+
+  // Back/forward or removing a filter changes the URL: show the new values in the boxes
+  const applied = [filters.q, filters.minPrice, filters.maxPrice, filters.minArea].join("|");
+  const [seen, setSeen] = useState(applied);
+  if (seen !== applied) {
+    setSeen(applied);
+    setDraft(startDraft(filters, draft.areaUnit));
+    setErrors({});
+  }
+
+  const set = (event) => {
+    setDraft({ ...draft, [event.target.name]: event.target.value });
+    setErrors({});
+  };
 
   function handleApply(event) {
     event.preventDefault();
     const min = draft.minPrice === "" ? null : Number(draft.minPrice);
     const max = draft.maxPrice === "" ? null : Number(draft.maxPrice);
-    if ((min !== null && min < 0) || (max !== null && max < 0)) {
-      return setError("Prices can't be negative");
-    }
-    if (min !== null && max !== null && min > max) {
-      return setError("Min price can't be more than max price");
-    }
     const area = draft.minArea === "" ? null : Number(draft.minArea);
-    if (area !== null && !(area >= 0)) return setError("Area must be a number, 0 or more");
-    setError("");
-    const minAreaSqft =
-      area === null ? "" : String(draft.areaUnit === "aana" ? aanaToSqft(area) : Math.round(area));
+    const found = {};
+    if (min !== null && min < 0) found.minPrice = "Enter 0 or more";
+    if (max !== null && max < 0) found.maxPrice = "Enter 0 or more";
+    if (min !== null && max !== null && min > max) found.maxPrice = "Must be above the first price";
+    if (area !== null && !(area >= 0)) found.minArea = "Enter a number, 0 or more";
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
     onChange({
       q: draft.q.trim(),
       minPrice: draft.minPrice,
       maxPrice: draft.maxPrice,
-      minArea: minAreaSqft,
+      minArea:
+        area === null
+          ? ""
+          : String(draft.areaUnit === "aana" ? aanaToSqft(area) : Math.round(area)),
     });
   }
 
-  const activeCount = [
-    filters.q,
-    filters.type,
-    filters.district,
-    filters.minPrice,
-    filters.maxPrice,
-    filters.minArea,
-    filters.verifiedSeller,
-  ].filter(Boolean).length;
-  const typeOptions = [
-    ["", "Any"],
-    ...Object.values(LISTING_TYPE).map((t) => [t, LISTING_TYPE_LABEL[t]]),
-  ];
+  function switchUnit(areaUnit) {
+    if (areaUnit === draft.areaUnit) return;
+    // Keep the same area when switching: 4 aana <-> 1369 sq ft
+    const value = Number(draft.minArea);
+    const minArea =
+      draft.minArea === "" || Number.isNaN(value)
+        ? draft.minArea
+        : String(areaUnit === "aana" ? sqftToAana(value) : aanaToSqft(value));
+    setDraft({ ...draft, areaUnit, minArea });
+  }
 
   return (
-    <form onSubmit={handleApply} className="card space-y-5">
-      <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 font-semibold text-ink">
-          <Icon name="filter" className="h-4 w-4 text-accent-dark" /> Filters
-          {activeCount > 0 && (
-            <span className="rounded-full bg-primary px-2 text-xs font-bold text-white">
-              {activeCount}
-            </span>
-          )}
-        </p>
-        {activeCount > 0 && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="text-sm font-medium text-muted hover:text-danger"
-          >
-            Clear all
-          </button>
-        )}
-      </div>
-
+    <form onSubmit={handleApply} className={`space-y-6 lg:space-y-4 ${className}`} noValidate>
       <Input
-        label="Keywords"
+        id={`${id}-q`}
+        label="Area or title"
         name="q"
         icon="search"
-        placeholder="Area or title"
+        placeholder="For example Lakeside"
         value={draft.q}
-        onChange={(e) => setDraft({ ...draft, q: e.target.value })}
+        onChange={set}
       />
-
-      <div>
-        <span className="label">Type</span>
-        <div className="grid grid-cols-2 gap-1.5">
-          {typeOptions.map(([value, label]) => (
-            <button
-              key={value || "any"}
-              type="button"
-              onClick={() => onChange({ type: value })}
-              aria-pressed={filters.type === value}
-              className={`rounded-xl border px-3 py-2 text-sm font-medium transition ${
-                filters.type === value
-                  ? "border-primary bg-primary-soft text-primary"
-                  : "border-border text-muted hover:border-muted/40 hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <Select
+        id={`${id}-type`}
+        label="Type"
+        name="type"
+        value={filters.type}
+        onChange={(e) => onChange({ type: e.target.value })}
+      >
+        <option value="">Any type</option>
+        {Object.values(LISTING_TYPE).map((type) => (
+          <option key={type} value={type}>
+            {LISTING_TYPE_LABEL[type]}
+          </option>
+        ))}
+      </Select>
+      <Select
+        id={`${id}-district`}
         label="District"
         name="district"
         value={filters.district}
@@ -121,127 +132,91 @@ export default function FilterPanel({ filters, onChange, onClear }) {
       >
         <option value="">All districts</option>
         {DISTRICTS.map((district) => (
-          <option key={district} value={district}>
-            {district}
+          <option key={district}>{district}</option>
+        ))}
+      </Select>
+      <Select
+        id={`${id}-bedrooms`}
+        label="Bedrooms"
+        name="minBedrooms"
+        value={filters.minBedrooms}
+        onChange={(e) => onChange({ minBedrooms: e.target.value })}
+      >
+        <option value="">Any number</option>
+        {BEDROOM_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </Select>
 
-      <div>
-        <span className="label">Price (Rs.)</span>
-        <div className="grid grid-cols-2 gap-2">
+      <fieldset>
+        <div className="grid grid-cols-2 items-start gap-3">
+          <legend className="sr-only">Price in rupees</legend>
           <Input
+            id={`${id}-min`}
+            label="Price from (Rs.)"
             name="minPrice"
-            aria-label="Min price"
             type="number"
             min="0"
             inputMode="numeric"
-            placeholder="Min"
             value={draft.minPrice}
-            onChange={(e) => setDraft({ ...draft, minPrice: e.target.value })}
+            onChange={set}
+            error={errors.minPrice}
           />
           <Input
+            id={`${id}-max`}
+            label="Price to (Rs.)"
             name="maxPrice"
-            aria-label="Max price"
             type="number"
             min="0"
             inputMode="numeric"
-            placeholder="Max"
             value={draft.maxPrice}
-            onChange={(e) => setDraft({ ...draft, maxPrice: e.target.value })}
+            onChange={set}
+            error={errors.maxPrice}
           />
         </div>
-      </div>
+        {priceHint(draft) && (
+          <p className="mt-2 text-sm text-muted tabular-nums">{priceHint(draft)}</p>
+        )}
+      </fieldset>
 
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label htmlFor="minArea" className="label mb-0">
-            Minimum area
+        <div className="mb-2 flex items-end justify-between gap-2">
+          <label htmlFor={`${id}-area`} className="label mb-0">
+            Smallest area
           </label>
-          {/* Unit toggle: changes how the box is read (and converts what's typed) */}
-          <div
-            className="flex rounded-lg border border-border p-0.5 text-xs font-semibold"
-            role="group"
-            aria-label="Area unit"
-          >
-            {[
-              ["sqft", "sq ft"],
-              ["aana", "aana"],
-            ].map(([unit, label]) => (
-              <button
-                key={unit}
-                type="button"
-                aria-pressed={draft.areaUnit === unit}
-                onClick={() => {
-                  if (unit === draft.areaUnit) return;
-                  // Keep the same area when switching: 4 aana <-> 1369 sq ft
-                  const value = draft.minArea === "" ? "" : Number(draft.minArea);
-                  const converted =
-                    value === "" || Number.isNaN(value)
-                      ? draft.minArea
-                      : unit === "aana"
-                        ? String(Math.round((value / SQFT_PER.aana) * 10) / 10)
-                        : String(aanaToSqft(value));
-                  setDraft({ ...draft, areaUnit: unit, minArea: converted });
-                }}
-                className={`rounded-md px-2 py-1 transition ${
-                  draft.areaUnit === unit ? "bg-primary text-white" : "text-muted hover:text-ink"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Unit of the area"
+            size="sm"
+            value={draft.areaUnit}
+            onChange={switchUnit}
+            options={AREA_UNITS}
+          />
         </div>
         <Input
-          id="minArea"
+          id={`${id}-area`}
           name="minArea"
           type="number"
           min="0"
           step="any"
           inputMode="decimal"
-          placeholder={draft.areaUnit === "aana" ? "e.g. 4 aana" : "e.g. 1,000 sq ft"}
           value={draft.minArea}
-          onChange={(e) => setDraft({ ...draft, minArea: e.target.value })}
-          hint={
-            draft.minArea !== "" && Number(draft.minArea) > 0
-              ? draft.areaUnit === "aana"
-                ? `≈ ${new Intl.NumberFormat("en-IN").format(aanaToSqft(Number(draft.minArea)))} sq ft`
-                : `≈ ${Math.round((Number(draft.minArea) / SQFT_PER.aana) * 10) / 10} aana`
-              : "Homes without an area are hidden when this is set"
-          }
+          onChange={set}
+          error={errors.minArea}
+          hint={areaHint(draft)}
         />
       </div>
 
-      {/* Applies straight away, like the dropdowns */}
-      <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 transition hover:border-muted/40">
-        <input
-          type="checkbox"
-          name="verifiedSeller"
-          checked={filters.verifiedSeller === "true"}
-          onChange={(e) => onChange({ verifiedSeller: e.target.checked ? "true" : "" })}
-          className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]"
-        />
-        <span>
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-            <Icon name="shieldCheck" className="h-4 w-4 text-success" /> Verified sellers only
-          </span>
-          <span className="mt-0.5 block text-xs text-muted">
-            Sellers whose documents our team checked in person
-          </span>
-        </span>
-      </label>
+      <Checkbox
+        name="verifiedSeller"
+        label="Verified sellers only"
+        hint="Our team checked their documents in person"
+        checked={filters.verifiedSeller === "true"}
+        onChange={(e) => onChange({ verifiedSeller: e.target.checked ? "true" : "" })}
+      />
 
-      {error && (
-        <p
-          className="flex items-center gap-2 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger"
-          role="alert"
-        >
-          <Icon name="alert" className="h-4 w-4" /> {error}
-        </p>
-      )}
-
-      <Button type="submit" className="w-full">
+      <Button type="submit" variant="secondary" className="w-full">
         Apply filters
       </Button>
     </form>

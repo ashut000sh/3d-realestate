@@ -16,6 +16,7 @@ export const SEARCH_FILTER_KEYS = [
   "district",
   "minPrice",
   "maxPrice",
+  "minBedrooms",
   "minArea",
   "verifiedSeller",
 ];
@@ -51,7 +52,7 @@ export function readSearchFilters(raw = {}) {
     filters.district = raw.district;
   }
 
-  for (const key of ["minPrice", "maxPrice", "minArea"]) {
+  for (const key of ["minPrice", "maxPrice", "minBedrooms", "minArea"]) {
     if (isEmpty(raw[key])) continue;
     const number = Number(raw[key]);
     if (typeof raw[key] === "boolean" || !Number.isFinite(number) || number < 0) {
@@ -65,6 +66,9 @@ export function readSearchFilters(raw = {}) {
     filters.minPrice > filters.maxPrice
   ) {
     return { error: "minPrice cannot be more than maxPrice" };
+  }
+  if (filters.minBedrooms !== undefined && !Number.isInteger(filters.minBedrooms)) {
+    return { error: "minBedrooms must be a whole number" };
   }
 
   // Only "true" is kept: "false" means the same as not filtering

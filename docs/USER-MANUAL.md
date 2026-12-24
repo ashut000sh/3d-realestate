@@ -71,10 +71,10 @@ To log out, open the account menu (your name, top right; or ☰ on a phone) and 
 | On a laptop | On a phone | What's there |
 |---|---|---|
 | Top menu | ☰ menu | **Home**, **Explore**, **Compare**, **Messages** |
-| Account menu (your name) | ☰ menu → **Your account** | **Saved homes**, **My bookings**, and for sellers **My listings** and **List a property**; for the admin, **Admin dashboard** |
+| Account menu (your name) | ☰ menu → **Your account** | **Saved homes**, **My bookings**, and for sellers **My listings** and **List your property**; for the admin, **Admin dashboard** |
 
-A small gold number on **Compare** shows how many homes you picked. A red number on
-**Messages** shows unread messages.
+A small green number on **Compare** shows how many homes you picked. One on **Messages** shows how
+many messages you have not read.
 
 ---
 
@@ -201,7 +201,7 @@ If the page says **We couldn't open this tour**, check your internet connection 
 
 ### Saved homes
 
-Press the **♥** on any card, or **Save** on a home's page. The heart turns red. Open
+Press the **♥** on any card, or **Save** on a home's page. The heart is filled in. Open
 **Saved homes** from the account menu to see your shortlist. Press the heart again to remove a
 home. You need to be logged in; if you aren't, Aawas asks you to log in and brings you back.
 
@@ -271,7 +271,7 @@ Sign up with **I'm listing** to use these pages.
 
 ### List a property
 
-Open **List a property** from the account menu (or **List your property** in the top bar).
+Open **List your property** from the account menu or the top bar.
 It takes three steps:
 
 1. **Property details**: title, type, price, district, address, rooms, area (in sq ft: the form

@@ -1,6 +1,6 @@
 // LISTINGS service: all database queries for this module live here.
 // Controllers call these functions; nothing else touches the listings tables.
-import { LIMITS, LISTING_STATUS, ROLES, SCAN_STATUS } from "@realestate/shared";
+import { LIMITS, LISTING_SORT, LISTING_STATUS, ROLES, SCAN_STATUS } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
 
@@ -10,13 +10,18 @@ const toNumber = (value) => (value === null || value === undefined ? null : Numb
 // Columns shared by ListingSummary and Listing. "l" is the listings table.
 // The cover image is the photo with the lowest position (0 = cover).
 // Exported for other modules that show listing cards (e.g. saved homes)
-// Trust badges: tour_verified = our team published a scan of it; seller_verified = an admin
-// checked the seller's documents. (SCAN_STATUS.PUBLISHED is a constant, not user input.)
+// sample_tour = one of the sample tours that come with the website (client/public/tours), not a
+// scan of this home. Tours uploaded by our team are in /uploads.
+// Trust badges: tour_verified = our team published a scan of it (so never a sample tour);
+// seller_verified = an admin checked the seller's documents.
+// (SCAN_STATUS.PUBLISHED is a constant, not user input.)
 export const SUMMARY_COLUMNS = `
-  l.id, l.title, l.type, l.price, l.district, l.lat, l.lng, l.area_sqft,
+  l.id, l.title, l.type, l.price, l.district, l.lat, l.lng, l.bedrooms, l.area_sqft,
   (l.tour_url IS NOT NULL) AS has_tour,
-  EXISTS (SELECT 1 FROM scan_requests sr
-           WHERE sr.listing_id = l.id AND sr.status = '${SCAN_STATUS.PUBLISHED}') AS tour_verified,
+  COALESCE(l.tour_url LIKE '/tours/%', false) AS sample_tour,
+  (l.tour_url IS NOT NULL AND l.tour_url NOT LIKE '/tours/%' AND
+   EXISTS (SELECT 1 FROM scan_requests sr
+            WHERE sr.listing_id = l.id AND sr.status = '${SCAN_STATUS.PUBLISHED}')) AS tour_verified,
   EXISTS (SELECT 1 FROM users su
            WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL) AS seller_verified,
   (SELECT url FROM listing_images li
@@ -24,7 +29,7 @@ export const SUMMARY_COLUMNS = `
     ORDER BY li.position, li.id LIMIT 1) AS cover_image_url`;
 
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
-  l.description, l.address, l.bedrooms, l.bathrooms, l.floors, l.status,
+  l.description, l.address, l.bathrooms, l.floors, l.status,
   l.tour_url, l.created_at, l.seller_id,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
@@ -43,6 +48,8 @@ export function toSummary(row) {
     district: row.district,
     coverImageUrl: row.cover_image_url ?? null,
     hasTour: row.has_tour,
+    sampleTour: row.sample_tour,
+    bedrooms: row.bedrooms, // null = not provided
     areaSqft: row.area_sqft, // null = not provided
     tourVerified: row.tour_verified,
     sellerVerified: row.seller_verified,
@@ -57,7 +64,6 @@ function toListing(row) {
     ...toSummary(row),
     description: row.description,
     address: row.address,
-    bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
     floors: row.floors,
     status: row.status,
@@ -73,10 +79,19 @@ function toListing(row) {
   };
 }
 
+// Every order ends with the id, so homes with the same price keep their place from page to page.
+const ORDER_BY = {
+  [LISTING_SORT.NEWEST]: "l.created_at DESC, l.id DESC",
+  [LISTING_SORT.PRICE_LOW]: "l.price ASC NULLS LAST, l.id DESC",
+  [LISTING_SORT.PRICE_HIGH]: "l.price DESC NULLS LAST, l.id DESC",
+  [LISTING_SORT.AREA_LARGE]: "l.area_sqft DESC NULLS LAST, l.id DESC",
+};
+
 // Search. Only live listings are shown to buyers.
-// filters: { q, type, district, minPrice, maxPrice, minArea, verifiedSeller, page }
+// filters: { q, type, district, minPrice, maxPrice, minBedrooms, minArea, verifiedSeller }
 // (read by readSearchFilters in shared/search-filters.js; unset filters are left out)
-export async function listListings({ page, ...filters }) {
+// sort: one of LISTING_SORT (checked by the controller)
+export async function listListings({ page, sort = LISTING_SORT.NEWEST, ...filters }) {
   const { where, params } = searchConditions(filters);
 
   const countResult = await query(
@@ -89,7 +104,7 @@ export async function listListings({ page, ...filters }) {
     `SELECT ${SUMMARY_COLUMNS}
        FROM listings l
       WHERE ${where}
-      ORDER BY l.created_at DESC, l.id DESC
+      ORDER BY ${ORDER_BY[sort]}
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
     [...params, LIMITS.PAGE_SIZE, offset],
   );
@@ -110,7 +125,16 @@ export async function countSearch(filters) {
 // The WHERE text of a home search plus its parameters. Live listings only.
 // Keep in step with MATCHES_NEW_LISTING in saved-searches.service.js, which asks
 // the same questions of one new listing for every saved search at once.
-function searchConditions({ q, type, district, minPrice, maxPrice, minArea, verifiedSeller }) {
+function searchConditions({
+  q,
+  type,
+  district,
+  minPrice,
+  maxPrice,
+  minBedrooms,
+  minArea,
+  verifiedSeller,
+}) {
   // Build "WHERE ... AND ..." with $1, $2 parameters. User input never goes into the SQL text.
   const conditions = ["l.status = $1"];
   const params = [LISTING_STATUS.LIVE];
@@ -125,7 +149,9 @@ function searchConditions({ q, type, district, minPrice, maxPrice, minArea, veri
   if (district) add("l.district = ?", district);
   if (minPrice !== undefined) add("l.price >= ?", minPrice);
   if (maxPrice !== undefined) add("l.price <= ?", maxPrice);
-  if (minArea !== undefined) add("l.area_sqft >= ?", minArea); // listings with no area are left out
+  // Homes that don't say how many bedrooms or how large they are, are left out by these two
+  if (minBedrooms !== undefined) add("l.bedrooms >= ?", minBedrooms);
+  if (minArea !== undefined) add("l.area_sqft >= ?", minArea);
   if (verifiedSeller) {
     conditions.push(
       "EXISTS (SELECT 1 FROM users su WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL)",

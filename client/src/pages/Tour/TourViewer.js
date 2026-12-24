@@ -346,25 +346,19 @@ export class TourViewer {
     );
   }
 
-  // Label beside a level: "LEVEL 2" in gold, a white line under it, a thin grey callout line
+  // Label beside a level: "Level 2", what is on it, and a thin line to the level.
+  // The look is in index.css (.tour-level).
   makeLevelLabel(level) {
     const el = document.createElement("div");
-    el.style.cssText =
-      "position:absolute;display:none;align-items:center;gap:8px;transform:translateY(-50%);" +
-      "pointer-events:none;transition:opacity .2s";
+    el.className = "tour-level";
     const line = document.createElement("span");
-    line.style.cssText = "display:block;width:40px;height:1px;background:rgba(255,255,255,.45)";
+    line.className = "tour-level-line";
     const text = document.createElement("span");
-    text.style.cssText =
-      "display:block;padding:6px 10px;border-radius:10px;background:rgba(14,23,20,.72);" +
-      "backdrop-filter:blur(6px);white-space:nowrap;font-family:Inter,system-ui,sans-serif";
-    const title = document.createElement("span");
-    title.style.cssText =
-      "display:block;font-size:10px;font-weight:700;letter-spacing:.18em;color:#c39a4b";
-    title.textContent = level.isRoof ? "ROOF" : `LEVEL ${level.number}`;
+    text.className = "tour-level-text tour-panel";
+    const title = document.createElement("strong");
+    title.textContent = level.isRoof ? "Roof" : `Level ${level.number}`;
     const sub = document.createElement("span");
-    sub.style.cssText = "display:block;font-size:13px;font-weight:600;color:#fff";
-    sub.textContent = level.summary || (level.isRoof ? "Roof" : floorName(level.number));
+    sub.textContent = level.summary || (level.isRoof ? "" : floorName(level.number));
     text.append(title, sub);
     el.append(line, text);
     this.labelLayer.appendChild(el);
@@ -735,10 +729,7 @@ export class TourViewer {
 
     const meters = a.distanceTo(b);
     const label = document.createElement("div");
-    label.style.cssText =
-      "position:absolute;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;" +
-      "background:#fff;color:#0e2a23;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;" +
-      "box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    label.className = "tour-length tour-panel";
     label.textContent = formatLength(meters);
     this.labelLayer.appendChild(label);
 

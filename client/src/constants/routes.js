@@ -30,3 +30,9 @@ export const ROUTES = {
 export function buildRoute(pattern, params = {}) {
   return pattern.replace(/:(\w+)/g, (_, key) => encodeURIComponent(params[key]));
 }
+
+// Some pages have parts. The address says which one is open, and which tab inside it:
+//   withView(ROUTES.ADMIN, "scans", "scanned")  ->  "/admin?view=scans&tab=scanned"
+export function withView(path, view, tab) {
+  return `${path}?${new URLSearchParams({ view, ...(tab && { tab }) })}`;
+}

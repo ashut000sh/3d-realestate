@@ -127,6 +127,14 @@ export const MORTGAGE = {
   MAX_YEARS: 30,
 };
 
+// The order of search results (GET /api/listings ?sort=)
+export const LISTING_SORT = {
+  NEWEST: "newest", // when sort is left out
+  PRICE_LOW: "price_low", // lowest price first
+  PRICE_HIGH: "price_high",
+  AREA_LARGE: "area_large", // largest first, homes without an area last
+};
+
 export const DISTRICTS = ["Kathmandu", "Lalitpur", "Bhaktapur", "Kaski", "Chitwan"];
 
 // How land is measured, by district (shared/area.js does the maths).
