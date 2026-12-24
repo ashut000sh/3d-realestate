@@ -13,6 +13,7 @@ const PREVIEWS = {
   "/tours/house.glb": "house",
   "/tours/aawas-scan-style-house.glb": "aawas-scan-style-house",
   "/tours/aawas-nepali-house.glb": "aawas-nepali-house",
+  "/tours/aawas-farm-house.glb": "aawas-farm-house",
   "/tours/newari-brick-house/tour.json": "newari-brick-house",
   "/tours/modern-nepali-house/tour.json": "modern-nepali-house",
 };
@@ -28,6 +29,7 @@ const floorPlans = (name, count) =>
 const PLANS = {
   "/tours/aawas-scan-style-house.glb": floorPlans("aawas-scan-style-house", 2),
   "/tours/aawas-nepali-house.glb": floorPlans("aawas-nepali-house", 3),
+  "/tours/aawas-farm-house.glb": floorPlans("aawas-farm-house", 2),
   "/tours/modern-nepali-house/tour.json": [
     { label: "Ground floor", src: "/tours/modern-nepali-house/plan.svg", drawing: true },
   ],

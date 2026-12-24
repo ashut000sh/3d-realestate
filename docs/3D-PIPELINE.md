@@ -241,6 +241,11 @@ The carved brick house is also made in Blender, not a real scan or a real proper
 360° photos (`nepali-house-360/`, 155 MB) and its video are **not in git** (`.gitignore` leaves them out; the
 full-detail model is close to GitHub's 100 MB limit): copy them into `client/public/tours/` by hand after a clone.
 
+The farm house (`aawas-farm-house.glb`, `-hd`, `-lit` and `-lit-hd`, with `farm-house-360/`) is made
+the same way for the Farm house in Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),
+44 spots for the 360° walkthrough and a guided walk with 21 stops. It is not a real scan or a real
+property, and its files are not in git either.
+
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
 `<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
 25 MB / 2048 px rules on purpose, so the viewer only loads it on a computer with a mouse, enough

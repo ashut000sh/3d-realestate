@@ -16,6 +16,11 @@ const SAMPLE_TOUR_EXTRAS = {
     video: "/tours/aawas-nepali-house-walkthrough.mp4",
     videoPoster: "/tours/aawas-nepali-house-walkthrough.jpg",
   },
+  "/tours/aawas-farm-house.glb": {
+    detailed: "/tours/aawas-farm-house-hd.glb",
+    lit: "/tours/aawas-farm-house-lit.glb",
+    litDetailed: "/tours/aawas-farm-house-lit-hd.glb",
+  },
 };
 
 export function sampleTourExtras(tourUrl) {

@@ -62,6 +62,9 @@ const TOUR_BY_KIND = {
   // Scan-style sample, made in Blender, not a real scan or a real property: a carved brick house
   // (nodes Site, Level_1 to Level_4, Level_4 = roofs). Too big for git (docs/3D-PIPELINE.md).
   carvedBrick: "/tours/aawas-nepali-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a clay and timber farm
+  // house round a courtyard (nodes Site, Level_1 to Level_3, Level_3 = roofs). Too big for git.
+  courtyardFarm: "/tours/aawas-farm-house.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -79,7 +82,7 @@ const TOUR_KIND = {
   "Hotel building in Pokhara": "room",
   "Cottage near Sarangkot": "house",
   "Jungle lodge in Sauraha": "room",
-  "Farm house in Bharatpur": "house",
+  "Farm house in Bharatpur": "courtyardFarm",
   "Modern eco house in Jhamsikhel": "scanStyle",
   "Newari brick house in Kirtipur": "photoWalkthrough",
   "Modern Nepali house in Dhapakhel": "photoWalkthroughPlan",
@@ -282,9 +285,20 @@ const LISTINGS = [
     price: 18500000,
     bedrooms: 4,
     bathrooms: 3,
-    areaSqft: 2600,
+    areaSqft: 3850,
     floors: 2,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
     scan: null,
+    description:
+      "Clay and timber farm house of about 358 m² (3,850 sq ft) round a stone courtyard with a " +
+      "lotus pond, with a tiled roof and a veranda on all four sides. Ground floor: an open front " +
+      "hall with the dining table, a living hall up to the roof timbers, a family sitting room, a " +
+      "kitchen, the master bedroom with its bathroom, a guest bedroom, a second bathroom, a " +
+      "washroom, a prayer room and a store. Loft: two bedrooms and an open balcony between them. " +
+      "Bamboo lookout tower, vegetable beds and banana plants. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
   {
     seller: "ram",

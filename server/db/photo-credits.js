@@ -12,6 +12,12 @@ for (const credit of PHOTO_CREDITS) {
   byListing.get(credit.listing).push(credit);
 }
 
+// Where a listing's photo is used on another page too
+const NOTES = {
+  "Newari house in Patan":
+    'The carved windows on the log in, sign up and "page not found" pages are a part of the first photo.',
+};
+
 const photographers = new Set(PHOTO_CREDITS.map((c) => c.photographer));
 const lines = [
   "# Photo credits",
@@ -36,12 +42,15 @@ const lines = [
   "The photos of **Carved brick Nepali house in Bungamati** are renders of a demo house made in",
   "Blender for this project (`client/public/tours/aawas-nepali-house.glb`). It is not a real scan",
   "or a real property.",
+  "The photos of **Farm house in Bharatpur** are renders of a demo house made in Blender for this",
+  "project (`client/public/tours/aawas-farm-house.glb`). It is not a real scan or a real property.",
   "",
 ];
 for (const [listing, credits] of byListing) {
   lines.push(
     `## ${listing}`,
     "",
+    ...(NOTES[listing] ? [NOTES[listing], ""] : []),
     "| Photo | Photographer | Source | Licence |",
     "|---|---|---|---|",
   );
