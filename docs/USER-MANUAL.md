@@ -209,7 +209,7 @@ where the home has pictures for it, otherwise they show the day.
 **360° pictures (homes that have them)**
 
 1. Press **360°** (or the **V** key). You stand in a photo-real picture of the home, outside at first.
-2. Drag to look around and scroll (or pinch) to zoom. Choose a white circle on the floor to go there.
+2. Drag to look around. On a computer, scroll to zoom. Choose a white circle on the floor to go there.
 3. Choose a room in the list, or a spot on the small map, to go straight to it.
 4. The ✕ (or **Esc**) takes you back to the 3D model.
 
