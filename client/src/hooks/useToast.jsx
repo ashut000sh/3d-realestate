@@ -1,18 +1,20 @@
-// Small pop-up messages in the bottom corner ("Saved", "Link copied"...).
+// Short messages: in the bottom corner on computers, under the header on phones, where the bottom of
+// the screen holds the buttons ("Home saved", "Link copied").
 //   const toast = useToast();
-//   toast("Link copied");                       success (default)
-//   toast("Couldn't save", { tone: "error" });  error
+//   toast("Link copied");                                success (default)
+//   toast("The link could not be copied", { tone: "error" });
+// Only for things the page doesn't show by itself. Problems with a form belong in the form (Notice).
 // <ToastProvider> wraps the app in main.jsx.
 import { createContext, useCallback, useContext, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
 
 const ToastContext = createContext(() => {});
-const DURATION_MS = 3200;
+const DURATION_MS = 5000;
 
 const TONES = {
-  success: { icon: "check", dot: "bg-success text-white" },
-  error: { icon: "alert", dot: "bg-danger text-white" },
-  info: { icon: "info", dot: "bg-accent text-ink" },
+  success: { icon: "check", color: "text-success" },
+  error: { icon: "alert", color: "text-danger" },
+  info: { icon: "info", color: "text-info" },
 };
 
 export function ToastProvider({ children }) {
@@ -35,27 +37,25 @@ export function ToastProvider({ children }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-20 z-[1200] flex flex-col items-center gap-2 px-4 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:items-end"
+        className="pointer-events-none fixed inset-x-4 z-[1200] flex flex-col items-center gap-2 max-sm:top-[calc(var(--spacing-header)+0.5rem)] sm:right-edge-6 sm:bottom-edge-6 sm:left-auto sm:items-end"
       >
         {toasts.map((t) => {
-          const tone = TONES[t.tone] ?? TONES.success;
+          const { icon, color } = TONES[t.tone] ?? TONES.success;
           return (
             <div
               key={t.id}
               role="status"
-              className="pointer-events-auto flex max-w-sm animate-fade-up items-center gap-3 rounded-2xl bg-ink py-3 pr-3 pl-3 text-sm font-medium text-white shadow-[var(--shadow-lift)]"
+              className="pointer-events-auto flex w-full max-w-sm items-start max-sm:animate-drop sm:animate-rise gap-3 rounded-card border border-border bg-surface pl-4 shadow-lift"
             >
-              <span className={`flex h-7 w-7 items-center justify-center rounded-full ${tone.dot}`}>
-                <Icon name={tone.icon} className="h-4 w-4" strokeWidth={2.4} />
-              </span>
-              <span className="flex-1">{t.message}</span>
+              <Icon name={icon} className={`mt-3.5 h-5 w-5 ${color}`} />
+              <p className="flex-1 py-3 font-medium">{t.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                aria-label="Dismiss"
-                className="rounded-full p-1 text-white/60 hover:bg-white/10 hover:text-white"
+                aria-label="Close message"
+                className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
               >
-                <Icon name="x" className="h-4 w-4" />
+                <Icon name="x" className="h-5 w-5" />
               </button>
             </div>
           );

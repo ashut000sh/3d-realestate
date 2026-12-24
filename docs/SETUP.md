@@ -79,6 +79,8 @@ Only working on screens? `npm run dev:client` is enough, but API calls fail with
 ```bash
 npm run lint
 npm run format:check      # fix with: npm run format
+npm test                  # the shared rules (no database needed)
+npm run test:server       # the API, on its own temporary database (needs PostgreSQL running)
 npm run build
 ```
 

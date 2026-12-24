@@ -3,10 +3,13 @@
 // Elsewhere: a small menu with WhatsApp, Viber, Facebook and "Copy link".
 //
 // <ShareButton url={shareLink(id)} text={shareText(listing)} title={listing.title} />
-// <ShareButton ... variant="glass" />   for dark screens (the Tour page)
+// <ShareButton ... variant="words" />  without an edge, for the listing page's row
+// <ShareButton ... variant="tour" />   at the top of a tour (on phones only the icon shows)
 // `url` should be a /share/... link so the chat app shows a preview (utils/shareLink.js).
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
+import { useDismiss } from "../hooks/useDismiss.js";
 import { useToast } from "../hooks/useToast.jsx";
+import { buttonClass } from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
 // Clipboard API needs https (or localhost) and a focused page. If it's missing or refuses,
@@ -32,32 +35,24 @@ async function copyText(value) {
 }
 
 const VARIANTS = {
-  labelled:
-    "h-11 w-full gap-2 rounded-xl border border-border bg-surface px-4 text-[15px] text-text hover:border-muted/40 hover:bg-sand/60",
-  glass: "glass h-11 gap-2 rounded-2xl px-4 text-sm text-white hover:bg-white/20",
+  labelled: buttonClass({ variant: "secondary", className: "w-full" }),
+  words: buttonClass({ variant: "ghost", size: "sm", className: "px-3" }),
+  tour: "tour-panel inline-flex h-11 items-center justify-center gap-2 px-4 font-semibold transition-colors hover:bg-subtle max-sm:w-11 max-sm:px-0",
 };
+
+const ROW =
+  "flex h-11 w-full items-center gap-3 rounded-md px-3 font-medium transition-colors hover:bg-subtle";
 
 export default function ShareButton({ url, text, title, variant = "labelled", className = "" }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const boxRef = useRef(null);
+  const close = useCallback(() => setOpen(false), []);
+  const boxRef = useDismiss(open, close);
+  const panelId = useId();
   const message = `${text}: ${url}`;
 
-  // Close the menu on a click outside or Escape
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => !boxRef.current?.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  // "Copied!" on the button for a moment
+  // "Link copied" on the button for a moment
   useEffect(() => {
     if (!copied) return undefined;
     const timer = setTimeout(() => setCopied(false), 2000);
@@ -82,21 +77,20 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
     try {
       await copyText(url);
       setCopied(true);
-      toast("Copied!");
+      toast("Link copied");
     } catch {
-      toast("Couldn't copy the link", { tone: "error" });
+      toast("The link could not be copied", { tone: "error" });
     }
-    setOpen(false);
+    close();
   }
 
   const encoded = encodeURIComponent(message);
   const targets = [
-    { label: "WhatsApp", href: `https://wa.me/?text=${encoded}`, dot: "bg-[#25d366]" },
-    { label: "Viber", href: `viber://forward?text=${encoded}`, dot: "bg-[#7360f2]" },
+    { label: "WhatsApp", href: `https://wa.me/?text=${encoded}` },
+    { label: "Viber", href: `viber://forward?text=${encoded}` },
     {
       label: "Facebook",
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-      dot: "bg-[#1877f2]",
     },
   ];
 
@@ -105,44 +99,37 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
       <button
         type="button"
         onClick={handleClick}
-        aria-haspopup="menu"
         aria-expanded={open}
-        className={`inline-flex items-center justify-center font-semibold transition active:scale-[0.98] ${VARIANTS[variant]}`}
+        aria-controls={open ? panelId : undefined}
+        className={VARIANTS[variant]}
       >
-        <Icon name={copied ? "check" : "share"} className="h-4.5 w-4.5" />
-        {copied ? "Copied!" : "Share"}
+        <Icon name={copied ? "check" : "share"} />
+        <span className={variant === "tour" ? "max-sm:sr-only" : ""}>
+          {copied ? "Copied" : "Share"}
+        </span>
       </button>
 
       {open && (
         <div
-          role="menu"
-          aria-label="Share this home"
-          className="absolute right-0 z-40 mt-2 w-60 animate-scale-in rounded-2xl border border-border bg-surface p-1.5 text-text shadow-[var(--shadow-lift)]"
+          id={panelId}
+          // "words": the button reaches 12 px past the page's edge, its menu does not
+          className={`${variant === "words" ? "right-3" : "right-0"} absolute z-40 mt-2 w-64 animate-fade-in rounded-card border border-border bg-surface p-2 text-text shadow-lift`}
         >
+          <button type="button" onClick={handleCopy} className={ROW}>
+            <Icon name="copy" className="h-5 w-5 text-muted" /> Copy link
+          </button>
           {targets.map((t) => (
             <a
               key={t.label}
-              role="menuitem"
               href={t.href}
               target={t.label === "Viber" ? undefined : "_blank"}
               rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-sand"
+              onClick={close}
+              className={ROW}
             >
-              <span className={`h-2.5 w-2.5 rounded-full ${t.dot}`} /> {t.label}
+              <Icon name="external" className="h-5 w-5 text-muted" /> {t.label}
             </a>
           ))}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={handleCopy}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-sand"
-          >
-            <Icon name="copy" className="h-4 w-4 text-muted" /> Copy link
-          </button>
-          <p className="mx-3 mt-1 mb-1.5 truncate border-t border-border pt-2 text-xs text-muted">
-            {url}
-          </p>
         </div>
       )}
     </div>

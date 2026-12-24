@@ -3,21 +3,23 @@
 // Owner:     M2  (see docs/TEAM.md)
 // Wireframe: 3 Sign Up / Role
 // Job:       6-digit OTP input + resend timer. Calls AUTH.VERIFY_OTP / AUTH.RESEND_OTP.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { LIMITS, ROLES } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
+import Notice from "../../components/Notice.jsx";
+import ResendCode from "../../components/ResendCode.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.jsx";
-import AuthLayout from "../../layouts/AuthLayout.jsx";
+import { usePageTitle } from "../../hooks/usePageTitle.js";
+import AuthLayout, { AuthDone } from "../../layouts/AuthLayout.jsx";
 import { resendOtp } from "../../services/auth.service.js";
 import {
   clearPendingVerification,
   readPendingVerification,
   savePendingVerification,
 } from "./pendingVerification.js";
-import { usePageTitle } from "../../hooks/usePageTitle.js";
 
 const LENGTH = LIMITS.OTP_LENGTH;
 const emptyDigits = () => Array(LENGTH).fill("");
@@ -32,24 +34,15 @@ export default function Otp() {
   const [error, setError] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [done, setDone] = useState(false);
-  // Resend is allowed again at this time (ms). The first code was just sent.
-  const [resendAt, setResendAt] = useState(() => Date.now() + LIMITS.OTP_RESEND_SECONDS * 1000);
-  const [now, setNow] = useState(() => Date.now());
+  const [sentAt, setSentAt] = useState(() => Date.now()); // the first code was just sent
   const [resending, setResending] = useState(false);
   const [resentNote, setResentNote] = useState("");
   const inputs = useRef([]);
 
-  // Tick once a second for the resend countdown
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  usePageTitle("Verify your email");
+  usePageTitle("Confirm your email");
 
   if (!pending?.userId) return <Navigate to={ROUTES.SIGNUP} replace />;
 
-  const secondsLeft = Math.max(0, Math.ceil((resendAt - now) / 1000));
   const code = digits.join("");
 
   async function verify(value) {
@@ -63,7 +56,7 @@ export default function Otp() {
       setTimeout(() => navigate(pending.next ?? home, { replace: true }), 900);
     } catch (err) {
       setError(
-        err.status === 409 ? "This account is already verified. Please log in." : err.message,
+        err.status === 409 ? "This account is already confirmed. Please log in." : err.message,
       );
       setDigits(emptyDigits());
       inputs.current[0]?.focus();
@@ -114,8 +107,8 @@ export default function Otp() {
       const updated = { ...pending, otpSentTo };
       setPending(updated);
       savePendingVerification(updated);
-      setResentNote("A new code is on its way.");
-      setResendAt(Date.now() + LIMITS.OTP_RESEND_SECONDS * 1000);
+      setResentNote("We have sent you a new code.");
+      setSentAt(Date.now());
       setDigits(emptyDigits());
       inputs.current[0]?.focus();
     } catch (err) {
@@ -125,48 +118,45 @@ export default function Otp() {
     }
   }
 
+  if (done) {
+    return (
+      <AuthDone title="Your email is confirmed" text="You are logged in. Opening your account." />
+    );
+  }
+
   return (
     <AuthLayout
-      title={done ? "You're all set" : "Check your email"}
-      subtitle={
-        done ? (
-          "Your account is verified. Taking you in..."
-        ) : (
-          <>
-            We sent a {LENGTH}-digit code to{" "}
-            <span className="font-semibold text-ink">{pending.otpSentTo ?? "your email"}</span>. It
-            expires in {LIMITS.OTP_EXPIRY_MINUTES} minutes.
-          </>
-        )
+      title="Confirm your email"
+      text={
+        <>
+          We sent a <span className="whitespace-nowrap">{LENGTH}-digit</span> code to{" "}
+          <span className="font-medium text-text">{pending.otpSentTo ?? "your email address"}</span>
+          . It expires in {LIMITS.OTP_EXPIRY_MINUTES} minutes.
+        </>
       }
       footer={
         <>
-          Wrong account?{" "}
+          Wrong email address?{" "}
           <Link to={ROUTES.SIGNUP} className="link" onClick={clearPendingVerification}>
             Start again
           </Link>
         </>
       }
     >
-      {done ? (
-        <div className="flex animate-scale-in flex-col items-center py-6">
-          <span className="flex h-20 w-20 items-center justify-center rounded-full bg-success-soft text-success">
-            <Icon name="check" className="h-10 w-10" strokeWidth={2.5} />
-          </span>
-        </div>
-      ) : (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (code.length === LENGTH) verify(code);
-            else setError(`Enter all ${LENGTH} digits`);
-          }}
-          className="space-y-6"
-        >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (code.length === LENGTH) verify(code);
+          else setError(`Enter all ${LENGTH} digits`);
+        }}
+        className="space-y-6"
+      >
+        <div>
           <div
-            className="flex justify-between gap-2 sm:gap-3"
+            className="flex justify-between gap-2"
             role="group"
-            aria-label="Verification code"
+            aria-label="Code from the email"
+            aria-describedby={error ? "code-error" : undefined}
           >
             {digits.map((digit, index) => (
               <input
@@ -181,54 +171,26 @@ export default function Otp() {
                 autoFocus={index === 0}
                 maxLength={LENGTH}
                 aria-label={`Digit ${index + 1}`}
+                aria-invalid={error ? true : undefined}
                 disabled={verifying}
-                className={`h-14 w-full min-w-0 rounded-xl border bg-surface text-center text-2xl font-semibold text-ink transition outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 sm:h-16 ${
-                  error ? "border-danger" : digit ? "border-primary/50" : "border-border"
-                }`}
+                className={`field h-14 min-w-0 px-0 text-center text-xl font-semibold tabular-nums ${error ? "field-error" : ""}`}
               />
             ))}
           </div>
-
           {error && (
-            <p
-              className="flex items-center gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
-              role="alert"
-            >
-              <Icon name="alert" className="h-4 w-4" /> {error}
+            <p id="code-error" role="alert" className="mt-2 flex gap-2 text-sm text-danger">
+              <Icon name="alert" className="mt-0.5 h-4 w-4" /> {error}
             </p>
           )}
-          {resentNote && !error && (
-            <p className="flex items-center gap-2 rounded-xl bg-success-soft px-4 py-3 text-sm text-success">
-              <Icon name="check" className="h-4 w-4" /> {resentNote}
-            </p>
-          )}
+        </div>
 
-          <Button type="submit" size="lg" className="w-full" loading={verifying}>
-            Verify and continue
-          </Button>
+        {resentNote && !error && <Notice tone="success">{resentNote}</Notice>}
 
-          <p className="text-center text-sm text-muted">
-            Didn't get it?{" "}
-            {secondsLeft > 0 ? (
-              <span>
-                Resend in{" "}
-                <span className="font-semibold text-ink tabular-nums">
-                  0:{String(secondsLeft).padStart(2, "0")}
-                </span>
-              </span>
-            ) : (
-              <button type="button" onClick={handleResend} disabled={resending} className="link">
-                {resending ? "Sending..." : "Resend code"}
-              </button>
-            )}
-          </p>
-          {import.meta.env.DEV && (
-            <p className="text-center text-xs text-muted">
-              Developing locally? The code is printed in the server terminal.
-            </p>
-          )}
-        </form>
-      )}
+        <Button type="submit" size="lg" className="w-full" loading={verifying}>
+          Confirm
+        </Button>
+        <ResendCode sentAt={sentAt} onResend={handleResend} busy={resending} />
+      </form>
     </AuthLayout>
   );
 }

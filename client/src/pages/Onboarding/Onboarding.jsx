@@ -2,14 +2,14 @@
 // URL:       ROUTES.ONBOARDING  ("/welcome")
 // Owner:     M2  (see docs/TEAM.md)
 // Wireframe: 2 Onboarding
-// Job:       2-3 intro slides explaining 3D tours, then Sign up / Log in buttons.
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+// Job:       What Aawas is, on one page, then Browse homes / Create an account / Log in.
+import { useNavigate } from "react-router-dom";
 import Button from "../../components/Button.jsx";
-import Icon from "../../components/Icon.jsx";
 import Logo from "../../components/Logo.jsx";
+import SidePicture from "../../components/SidePicture.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
+import { tourPreview } from "../../utils/tourPictures.js";
 
 // Remember that onboarding was shown, so Splash skips it next time
 const SEEN_KEY = "aawas:onboarded";
@@ -28,101 +28,30 @@ function markSeen() {
   }
 }
 
-const SLIDES = [
+// The same home as on the home page
+const PICTURE = {
+  ...tourPreview("/tours/aawas-nepali-house.glb"),
+  alt: "3D tour of a three-storey brick house with solar panels, seen from above",
+  caption: "Sample tour: a house made in Blender, not a scan of a real property.",
+};
+
+const POINTS = [
   {
-    eyebrow: "Step inside",
-    title: "Walk through homes before you visit",
-    text: "Every live listing on Aawas can be explored as an interactive 3D tour, captured on site with LiDAR.",
-    icon: "cube",
+    title: "Look around in 3D",
+    text: "Walk through a home from room to room, on a phone or a computer.",
   },
   {
-    eyebrow: "Know the space",
-    title: "Measure any room from your sofa",
-    text: "Tap two points in the tour to measure walls, doors and ceilings. No more guessing if the sofa fits.",
-    icon: "ruler",
+    title: "Measure the rooms",
+    text: "Choose two points in a tour to see the distance between them.",
   },
   {
-    eyebrow: "Decide faster",
-    title: "Compare, chat and book in one place",
-    text: "Shortlist up to three homes side by side, message the seller and book a viewing or a stay.",
-    icon: "compare",
+    title: "Compare and book",
+    text: "Put up to three homes side by side, write to the seller and book a viewing or a stay.",
   },
 ];
 
-// One decorative illustration per slide
-function Illustration({ index }) {
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-sm">
-      <div className="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-primary to-ink shadow-[var(--shadow-lift)]" />
-      <div className="grain absolute inset-6 rounded-[2.5rem]" />
-      <svg
-        viewBox="0 0 300 300"
-        className="absolute inset-6 h-[calc(100%-3rem)] w-[calc(100%-3rem)]"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {index === 0 && (
-          <g strokeWidth="2">
-            <path d="M70 140 150 80l80 60" stroke="#c39a4b" strokeWidth="3" />
-            <path d="M90 128v92h120v-92" stroke="#fff" />
-            <path d="M135 220v-45h30v45" stroke="#c39a4b" />
-            <path d="M90 220 60 240h180l-30-20" stroke="#ffffff55" />
-            <path d="M150 80V50M150 50l-12 8m12-8 12 8" stroke="#ffffff88" />
-            <circle cx="150" cy="150" r="96" stroke="#ffffff22" strokeDasharray="3 7" />
-          </g>
-        )}
-        {index === 1 && (
-          <g strokeWidth="2">
-            <path d="M60 210h180M60 90h180M60 90v120M240 90v120" stroke="#ffffff55" />
-            <path d="M80 190 220 110" stroke="#c39a4b" strokeWidth="3" strokeDasharray="7 6" />
-            <circle cx="80" cy="190" r="8" fill="#c39a4b" />
-            <circle cx="220" cy="110" r="8" fill="#c39a4b" />
-            <rect x="112" y="128" width="76" height="30" rx="15" fill="#fff" />
-            <text x="150" y="148" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0e2a23">
-              4.82 m
-            </text>
-          </g>
-        )}
-        {index === 2 && (
-          <g strokeWidth="2">
-            {[0, 1, 2].map((i) => (
-              <g key={i} transform={`translate(${48 + i * 72} ${78 + (i === 1 ? -14 : 0)})`}>
-                <rect width="60" height="130" rx="12" fill={i === 1 ? "#fff" : "#ffffff22"} />
-                <rect
-                  x="8"
-                  y="8"
-                  width="44"
-                  height="34"
-                  rx="6"
-                  fill={i === 1 ? "#e6efe9" : "#ffffff22"}
-                />
-                {[54, 70, 86, 102].map((y) => (
-                  <rect
-                    key={y}
-                    x="8"
-                    y={y}
-                    width={y === 54 ? 30 : 44}
-                    height="6"
-                    rx="3"
-                    fill={i === 1 ? "#c39a4b" : "#ffffff44"}
-                  />
-                ))}
-              </g>
-            ))}
-          </g>
-        )}
-      </svg>
-    </div>
-  );
-}
-
 export default function Onboarding() {
   const navigate = useNavigate();
-  const [index, setIndex] = useState(0);
-  const slide = SLIDES[index];
-  const isLast = index === SLIDES.length - 1;
 
   function go(to) {
     markSeen();
@@ -132,80 +61,44 @@ export default function Onboarding() {
   usePageTitle("Welcome");
 
   return (
-    <main className="flex min-h-screen flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <Logo />
-        <button
-          onClick={() => go(ROUTES.HOME)}
-          className="text-sm font-semibold text-muted hover:text-ink"
-        >
-          Skip
-        </button>
-      </header>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)]">
+      <div className="flex min-h-dvh flex-col">
+        <header className="flex h-header items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
+          <Logo />
+          <Button variant="ghost" className="-mr-4" onClick={() => go(ROUTES.LOGIN)}>
+            Log in
+          </Button>
+        </header>
+        <SidePicture {...PICTURE} className="h-72 sm:h-96 lg:hidden" />
 
-      <section className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 pb-10 sm:px-8 lg:grid-cols-2">
-        <div key={index} className="order-2 animate-fade-up lg:order-1">
-          <p className="eyebrow">
-            {String(index + 1).padStart(2, "0")} · {slide.eyebrow}
+        <main className="flex flex-1 flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
+          <h1 className="max-w-2xl page-title">See a home in 3D before you visit it</h1>
+          <p className="mt-4 max-w-xl text-lg text-muted">
+            Aawas is a property site for Nepal, with homes for sale, for rent and for short stays.
           </p>
-          <h1 className="display mt-4 text-4xl leading-[1.1] text-ink sm:text-5xl">
-            {slide.title}
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">{slide.text}</p>
+          <div className="mt-8 flex gap-2 max-sm:flex-col">
+            <Button size="lg" onClick={() => go(ROUTES.HOME)}>
+              Browse homes
+            </Button>
+            <Button size="lg" variant="secondary" onClick={() => go(ROUTES.SIGNUP)}>
+              Create an account
+            </Button>
+          </div>
+          <p className="mt-4 text-sm text-muted">
+            You can look at homes and open 3D tours without an account.
+          </p>
 
-          {/* Dots */}
-          <div className="mt-10 flex items-center gap-2" role="tablist" aria-label="Slides">
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.title}
-                role="tab"
-                aria-selected={i === index}
-                aria-label={`Slide ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={`h-2 rounded-full transition-all duration-500 ${
-                  i === index ? "w-10 bg-primary" : "w-2 bg-border hover:bg-muted/40"
-                }`}
-              />
+          <dl className="mt-12 max-w-2xl divide-y divide-border border-t border-border">
+            {POINTS.map((point) => (
+              <div key={point.title} className="gap-8 py-5 sm:grid sm:grid-cols-[13rem_1fr]">
+                <dt className="font-medium">{point.title}</dt>
+                <dd className="text-muted">{point.text}</dd>
+              </div>
             ))}
-          </div>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            {isLast ? (
-              <>
-                <Button size="lg" onClick={() => go(ROUTES.SIGNUP)}>
-                  Create an account <Icon name="arrowRight" className="h-4 w-4" />
-                </Button>
-                <Button size="lg" variant="secondary" onClick={() => go(ROUTES.LOGIN)}>
-                  I have an account
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button size="lg" onClick={() => setIndex(index + 1)}>
-                  Next <Icon name="arrowRight" className="h-4 w-4" />
-                </Button>
-                {index > 0 && (
-                  <Button size="lg" variant="ghost" onClick={() => setIndex(index - 1)}>
-                    Back
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-          {isLast && (
-            <p className="mt-6 text-sm text-muted">
-              Just looking?{" "}
-              <Link to={ROUTES.HOME} onClick={markSeen} className="link">
-                Browse homes as a guest
-              </Link>
-            </p>
-          )}
-        </div>
-
-        <div key={`art-${index}`} className="order-1 animate-scale-in lg:order-2">
-          <Illustration index={index} />
-        </div>
-      </section>
-    </main>
+          </dl>
+        </main>
+      </div>
+      <SidePicture {...PICTURE} className="sticky top-0 h-dvh max-lg:hidden" />
+    </div>
   );
 }

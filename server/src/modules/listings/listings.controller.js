@@ -1,24 +1,40 @@
 // LISTINGS controllers: read the request, call the service, send the response.
 // No SQL in here. Database work belongs in listings.service.js.
-import { DISTRICTS, FLOORS, LIMITS, LISTING_TYPE, readSearchFilters } from "@realestate/shared";
+import {
+  DISTRICTS,
+  FLOORS,
+  LIMITS,
+  LISTING_SORT,
+  LISTING_TYPE,
+  readPropertyFacts,
+  readSearchFilters,
+} from "@realestate/shared";
 import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
+import { getInterest } from "../stats/stats.service.js";
 import * as listingsService from "./listings.service.js";
 import { listingFileUrl, receiveImages, removeFiles } from "./listings.upload.js";
 
 const LISTING_TYPES = Object.values(LISTING_TYPE);
+const LISTING_SORTS = Object.values(LISTING_SORT);
 
 // GET /api/listings   (public)
-// in:  query: ?q, type, minPrice, maxPrice, district, minArea (sq ft), verifiedSeller (true = verified sellers only), page
+// in:  query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft),
+//             minRoadWidth (feet), waterSupply, facing, parking (PARKING_FILTER), verifiedSeller (true = verified sellers only), sort (LISTING_SORT), page
 // out: 200 { items: ListingSummary[], page, total }
 export async function list(req, res) {
   // The filters are read the same way for saved searches (shared/search-filters.js)
   const { filters, error } = readSearchFilters(req.query);
   if (error) throw httpError(400, error);
   const { page } = req.query;
+  const sort = req.query.sort || LISTING_SORT.NEWEST;
+  if (!LISTING_SORTS.includes(sort)) {
+    throw httpError(400, `sort must be one of: ${LISTING_SORTS.join(", ")}`);
+  }
   res.json(
     await listingsService.listListings({
       ...filters,
+      sort,
       page: page === undefined || page === "" ? 1 : readId(page, "page"),
     }),
   );
@@ -47,16 +63,20 @@ export async function mine(req, res) {
 
 // GET /api/listings/:id   (public)
 // in:  -
-// out: 200 { listing: Listing }
+// out: 200 { listing: Listing, interest: { views, saves, visits } }
+//      interest: totals for everyone to see, null where the number is too small to show
 // Drafts are only shown to their seller and admins (see getVisibleListing).
 // The route is public, so the token is optional here: read it if there is one.
 export async function one(req, res) {
   const viewer = await readViewer(req);
-  res.json(await listingsService.getVisibleListing(readId(req.params.id, "id"), viewer));
+  const id = readId(req.params.id, "id");
+  const { listing } = await listingsService.getVisibleListing(id, viewer);
+  res.json({ listing, interest: await getInterest(id) });
 }
 
 // POST /api/listings   (seller)
-// in:  { title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors }
+// in:  { title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors,
+//        and the optional property facts (shared/property-facts.js) }
 // out: 201 { listing: Listing }
 export async function create(req, res) {
   const fields = readListingFields(req.body ?? {}, { isCreate: true });
@@ -177,6 +197,21 @@ function readListingFields(body, { isCreate }) {
     }
     fields.floors = value;
   }
+
+  // Which way the house stands in its 3D tour: whole degrees 0-359, null = not known
+  if (has("northOffsetDegrees")) {
+    const value = body.northOffsetDegrees;
+    if (value !== null && !(Number.isInteger(value) && value >= 0 && value <= 359)) {
+      throw httpError(400, "northOffsetDegrees must be a whole number from 0 to 359, or null");
+    }
+    fields.northOffsetDegrees = value;
+  }
+
+  // Property facts: all optional, checked by the same code as the form in the browser
+  const { facts, errors } = readPropertyFacts(body);
+  const [wrong] = Object.keys(errors);
+  if (wrong) throw httpError(400, `${wrong}: ${errors[wrong]}`);
+  Object.assign(fields, facts);
 
   if (!isCreate && Object.keys(fields).length === 0) {
     throw httpError(400, "Send at least one field to change");
