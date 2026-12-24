@@ -26,6 +26,8 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `010_listing_reports.sql` | `listing_reports`: "Report this listing" and the admin's decision |
 | `011_payments.sql` | `bookings.total_price`, `payment_status`, `paid_at` and the `payments` table (Khalti / eSewa for stays) |
 | `012_saved_searches.sql` | `saved_searches` and `saved_search_alerts` (new-home alerts for saved searches) |
+| `013_property_facts.sql` | Optional property facts on `listings`: road, water, facing, year built, parking |
+| `014_still_available.sql` | `listings.last_confirmed_at`, `is_sample`, three new listing statuses and `availability_reminders` |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -58,11 +60,12 @@ erDiagram
     users ||--o{ saved_searches : "saves"
     users ||--o{ saved_search_alerts : "was told about"
     listings ||--o{ saved_search_alerts : "was announced"
+    listings ||--o{ availability_reminders : "is asked about"
 ```
 
 Deleting a listing also deletes its photos, scan requests, bookings and conversations
 (`ON DELETE CASCADE`) and its views. Deleting a user deletes their OTP codes, saved homes, saved searches, notifications and the reports they sent.
-Deleting a listing also deletes its reports.
+Deleting a listing also deletes its reports and availability reminders.
 
 ## Tables
 
@@ -107,18 +110,28 @@ Only the newest unused, unexpired code counts, so "Resend" makes older codes use
 | seller_id | INT → users | always taken from the login token, never from the request |
 | title, description | TEXT | |
 | type | TEXT | `sale`, `rent`, `short_stay` (`LISTING_TYPE`) |
-| status | TEXT | `draft`, `awaiting_scan`, `live`, `archived` (`LISTING_STATUS`); see below |
+| status | TEXT | `draft`, `awaiting_scan`, `live`, `unconfirmed`, `paused`, `closed`, `archived` (`LISTING_STATUS`); see below |
 | price | NUMERIC(14,2) | rupees; per month for rent, per night for short stays |
 | district | TEXT | one of `DISTRICTS` |
 | address | TEXT | |
 | lat, lng | DOUBLE PRECISION | for the maps; optional |
 | bedrooms, bathrooms, area_sqft | INT | optional. Area is stored in **sq ft only**; ropani-aana and bigha-kattha-dhur are worked out on the fly (`shared/area.js`) |
 | floors | INT | 1 to 10, default 1 (`FLOORS` in shared/constants.js). Added in `007_listing_floors.sql` |
+| road_width_ft | NUMERIC(4,1) | feet, 1 to 200. This and the facts below are optional: `NULL` = the seller has not said. Added in `013_property_facts.sql`, checked by `shared/property-facts.js` |
+| road_type | TEXT | `blacktopped`, `gravel`, `earthen` (`ROAD_TYPE`) |
+| water_supply | TEXT[] | one or more of `municipal`, `well`, `boring`, `tanker` (`WATER_SUPPLY`); never an empty list |
+| facing | TEXT | one of 8 directions (`FACING`) |
+| year_built_bs | INT | Bikram Sambat. The AD years are worked out on the fly |
+| car_parking, bike_parking | INT | spaces, 0 to 50. 0 = none |
+| sample_facts | BOOLEAN | the facts are invented for a sample listing (`db/sample-facts.js`) and shown as "Sample facts"; `false` as soon as the seller changes one |
 | tour_url | TEXT | `/uploads/tours/<id>.glb`, set when the 3D tour is published |
+| last_confirmed_at | TIMESTAMPTZ | when the seller last said it is available, or our team published its tour. Added in `014_still_available.sql`; listings from before count as confirmed on that day |
+| is_sample | BOOLEAN | a sample listing that comes with the website: its seller is never asked, and it never leaves the search by itself |
 | created_at | TIMESTAMPTZ | |
 
 Index `idx_listings_search (status, type, district, price)` serves the search page.
-Only `live` listings appear in search and compare, and only their seller and admins can open the others.
+Only `live` listings appear in search and compare. `unconfirmed`, `paused` and `closed` ones can still be
+opened by their link; only their seller and admins can open the others.
 
 ### listing_images
 
@@ -173,12 +186,12 @@ server. No new columns or migration.
 | listing_id | INT → listings | `ON DELETE CASCADE` |
 | viewer_id | INT → users | logged-in viewer; `NULL` for anonymous visitors. Set to `NULL` if the user is deleted, so the view still counts |
 | kind | TEXT | `page` or `tour` (`VIEW_KIND`) |
-| session_key | TEXT | random id of an anonymous visitor's browser; `NULL` when `viewer_id` is set |
+| session_key | TEXT | random id of the visitor's browser. Kept for logged-in viewers too, so that someone who logs in later is not counted as a second person |
 | created_at | TIMESTAMPTZ | |
 
-Index `(listing_id, kind, created_at)`: used both for the "already counted this hour?" check and
-for the stats. The API writes at most one row per viewer (or session) per listing per kind per hour,
-and never for the listing's owner. Only `server/src/modules/stats/` writes this table.
+Index `(listing_id, kind, created_at)`: used both for the "already counted today?" check and
+for the stats. The API writes at most one row per person per listing per kind per day (Nepal time),
+and never for the listing's owner, admins or known bots. Only `server/src/modules/stats/` writes this table.
 
 ### saved_listings
 
@@ -270,7 +283,7 @@ Written only by `server/src/modules/payments/`.
 | id | SERIAL | primary key |
 | user_id | INT → users | deleted with the user |
 | name | TEXT | the user's name for it (at most 60 characters) |
-| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minArea, verifiedSeller` (as `shared/search-filters.js` reads them) |
+| filters | JSONB | only the filters that are set: `q, type, district, minPrice, maxPrice, minBedrooms, minArea, minRoadWidth, waterSupply, facing, parking, verifiedSeller` (as `shared/search-filters.js` reads them) |
 | alerts | BOOLEAN | notify about new matching homes (default `true`) |
 | created_at | TIMESTAMPTZ | newest first on the Saved page |
 
@@ -288,6 +301,23 @@ Which new homes each person was already told about, so a listing that goes live 
 
 Both tables are written only by `server/src/modules/saved-searches/`.
 
+### availability_reminders
+
+One row for every "Is this home still available?" that was sent. The row is also the one-time link
+in that email. Only `server/src/modules/still-available/` writes this table.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | SERIAL | primary key; the signed token in the link holds it |
+| listing_id | INT → listings | `ON DELETE CASCADE` |
+| confirmed_at | TIMESTAMPTZ | the `last_confirmed_at` it asks about |
+| stage | TEXT | `first` (day 25), `second` (day 30), `hidden` (day 35) |
+| created_at | TIMESTAMPTZ | when it was sent |
+| expires_at | TIMESTAMPTZ | the link works until then (14 days) |
+| used_at | TIMESTAMPTZ | set when the question was answered in any way; the link is then closed |
+
+`UNIQUE (listing_id, confirmed_at, stage)`: this is what makes the check safe to run twice.
+
 ## Status flows
 
 **Listing and scan request** (the main flow of the app):
@@ -302,6 +332,16 @@ Cancelled at any open step    listing back to draft    request: cancelled
 ```
 
 A request becomes `published` only by uploading its tour, so no listing goes live without a 3D file.
+
+**Still available?** (published homes only; samples are left out)
+
+```
+Nobody confirms it for 35 days    live -> unconfirmed   (reminders on day 25 and 30)
+Seller: "Pause"                   -> paused
+Seller: "Sold" / "Rented"         -> closed
+Seller: "Still available"         any of these three -> live, last_confirmed_at = now
+Admin hides it after a report     -> archived           (the seller can't bring it back)
+```
 
 **Booking:** `requested` → the listing's seller sets `confirmed` or `declined`;
 the person who booked can set `cancelled` while it is `requested` or `confirmed`.

@@ -1,6 +1,16 @@
 // LISTINGS service: all database queries for this module live here.
 // Controllers call these functions; nothing else touches the listings tables.
-import { LIMITS, LISTING_STATUS, ROLES, SCAN_STATUS } from "@realestate/shared";
+import {
+  LIMITS,
+  LISTING_SORT,
+  LISTING_STATUS,
+  MARKET_STATUSES,
+  PARKING_FILTER,
+  PROPERTY_FACT_KEYS,
+  ROLES,
+  SCAN_STATUS,
+  STILL_AVAILABLE,
+} from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
 
@@ -10,13 +20,18 @@ const toNumber = (value) => (value === null || value === undefined ? null : Numb
 // Columns shared by ListingSummary and Listing. "l" is the listings table.
 // The cover image is the photo with the lowest position (0 = cover).
 // Exported for other modules that show listing cards (e.g. saved homes)
-// Trust badges: tour_verified = our team published a scan of it; seller_verified = an admin
-// checked the seller's documents. (SCAN_STATUS.PUBLISHED is a constant, not user input.)
+// sample_tour = one of the sample tours that come with the website (client/public/tours), not a
+// scan of this home. Tours uploaded by our team are in /uploads.
+// Trust badges: tour_verified = our team published a scan of it (so never a sample tour);
+// seller_verified = an admin checked the seller's documents.
+// (SCAN_STATUS.PUBLISHED is a constant, not user input.)
 export const SUMMARY_COLUMNS = `
-  l.id, l.title, l.type, l.price, l.district, l.lat, l.lng, l.area_sqft,
+  l.id, l.title, l.type, l.price, l.district, l.lat, l.lng, l.bedrooms, l.area_sqft,
   (l.tour_url IS NOT NULL) AS has_tour,
-  EXISTS (SELECT 1 FROM scan_requests sr
-           WHERE sr.listing_id = l.id AND sr.status = '${SCAN_STATUS.PUBLISHED}') AS tour_verified,
+  COALESCE(l.tour_url LIKE '/tours/%', false) AS sample_tour,
+  (l.tour_url IS NOT NULL AND l.tour_url NOT LIKE '/tours/%' AND
+   EXISTS (SELECT 1 FROM scan_requests sr
+            WHERE sr.listing_id = l.id AND sr.status = '${SCAN_STATUS.PUBLISHED}')) AS tour_verified,
   EXISTS (SELECT 1 FROM users su
            WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL) AS seller_verified,
   (SELECT url FROM listing_images li
@@ -24,8 +39,10 @@ export const SUMMARY_COLUMNS = `
     ORDER BY li.position, li.id LIMIT 1) AS cover_image_url`;
 
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
-  l.description, l.address, l.bedrooms, l.bathrooms, l.floors, l.status,
-  l.tour_url, l.created_at, l.seller_id,
+  l.description, l.address, l.bathrooms, l.floors, l.status,
+  l.road_width_ft, l.road_type, l.water_supply, l.facing, l.year_built_bs, l.car_parking,
+  l.bike_parking, l.sample_facts,
+  l.tour_url, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
     (SELECT json_agg(li.url ORDER BY li.position, li.id)
@@ -43,6 +60,8 @@ export function toSummary(row) {
     district: row.district,
     coverImageUrl: row.cover_image_url ?? null,
     hasTour: row.has_tour,
+    sampleTour: row.sample_tour,
+    bedrooms: row.bedrooms, // null = not provided
     areaSqft: row.area_sqft, // null = not provided
     tourVerified: row.tour_verified,
     sellerVerified: row.seller_verified,
@@ -57,9 +76,17 @@ function toListing(row) {
     ...toSummary(row),
     description: row.description,
     address: row.address,
-    bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
     floors: row.floors,
+    // Property facts: null = not provided
+    roadWidthFt: toNumber(row.road_width_ft),
+    roadType: row.road_type,
+    waterSupply: row.water_supply,
+    facing: row.facing,
+    yearBuiltBs: row.year_built_bs,
+    carParking: row.car_parking,
+    bikeParking: row.bike_parking,
+    sampleFacts: row.sample_facts, // true = invented for a sample listing
     status: row.status,
     tourUrl: row.tour_url,
     images: row.images,
@@ -70,13 +97,29 @@ function toListing(row) {
       emailVerified: row.seller_email_verified,
     },
     createdAt: row.created_at,
+    lastConfirmedAt: lastConfirmed(row),
   };
 }
 
+// When the seller last said that the home is available. null for a sample listing, which nobody
+// confirms, and for a listing that was not published yet.
+const lastConfirmed = (row) =>
+  row.is_sample || !MARKET_STATUSES.includes(row.status) ? null : row.last_confirmed_at;
+
+// Every order ends with the id, so homes with the same price keep their place from page to page.
+const ORDER_BY = {
+  [LISTING_SORT.NEWEST]: "l.created_at DESC, l.id DESC",
+  [LISTING_SORT.PRICE_LOW]: "l.price ASC NULLS LAST, l.id DESC",
+  [LISTING_SORT.PRICE_HIGH]: "l.price DESC NULLS LAST, l.id DESC",
+  [LISTING_SORT.AREA_LARGE]: "l.area_sqft DESC NULLS LAST, l.id DESC",
+};
+
 // Search. Only live listings are shown to buyers.
-// filters: { q, type, district, minPrice, maxPrice, minArea, verifiedSeller, page }
+// filters: { q, type, district, minPrice, maxPrice, minBedrooms, minArea, minRoadWidth,
+//            waterSupply, facing, parking, verifiedSeller }
 // (read by readSearchFilters in shared/search-filters.js; unset filters are left out)
-export async function listListings({ page, ...filters }) {
+// sort: one of LISTING_SORT (checked by the controller)
+export async function listListings({ page, sort = LISTING_SORT.NEWEST, ...filters }) {
   const { where, params } = searchConditions(filters);
 
   const countResult = await query(
@@ -89,7 +132,7 @@ export async function listListings({ page, ...filters }) {
     `SELECT ${SUMMARY_COLUMNS}
        FROM listings l
       WHERE ${where}
-      ORDER BY l.created_at DESC, l.id DESC
+      ORDER BY ${ORDER_BY[sort]}
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
     [...params, LIMITS.PAGE_SIZE, offset],
   );
@@ -110,7 +153,20 @@ export async function countSearch(filters) {
 // The WHERE text of a home search plus its parameters. Live listings only.
 // Keep in step with MATCHES_NEW_LISTING in saved-searches.service.js, which asks
 // the same questions of one new listing for every saved search at once.
-function searchConditions({ q, type, district, minPrice, maxPrice, minArea, verifiedSeller }) {
+function searchConditions({
+  q,
+  type,
+  district,
+  minPrice,
+  maxPrice,
+  minBedrooms,
+  minArea,
+  minRoadWidth,
+  waterSupply,
+  facing,
+  parking,
+  verifiedSeller,
+}) {
   // Build "WHERE ... AND ..." with $1, $2 parameters. User input never goes into the SQL text.
   const conditions = ["l.status = $1"];
   const params = [LISTING_STATUS.LIVE];
@@ -125,7 +181,18 @@ function searchConditions({ q, type, district, minPrice, maxPrice, minArea, veri
   if (district) add("l.district = ?", district);
   if (minPrice !== undefined) add("l.price >= ?", minPrice);
   if (maxPrice !== undefined) add("l.price <= ?", maxPrice);
-  if (minArea !== undefined) add("l.area_sqft >= ?", minArea); // listings with no area are left out
+  // Homes that don't say (NULL) are left out by each of these
+  if (minBedrooms !== undefined) add("l.bedrooms >= ?", minBedrooms);
+  if (minArea !== undefined) add("l.area_sqft >= ?", minArea);
+  if (minRoadWidth !== undefined) add("l.road_width_ft >= ?", minRoadWidth);
+  if (waterSupply) add("? = ANY(l.water_supply)", waterSupply);
+  if (facing) add("l.facing = ?", facing);
+  if (parking === PARKING_FILTER.CAR || parking === PARKING_FILTER.BOTH) {
+    conditions.push("l.car_parking > 0");
+  }
+  if (parking === PARKING_FILTER.BIKE || parking === PARKING_FILTER.BOTH) {
+    conditions.push("l.bike_parking > 0");
+  }
   if (verifiedSeller) {
     conditions.push(
       "EXISTS (SELECT 1 FROM users su WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL)",
@@ -135,11 +202,25 @@ function searchConditions({ q, type, district, minPrice, maxPrice, minArea, veri
   return { where: conditions.join(" AND "), params };
 }
 
+// When a home leaves the search if its seller does not answer: NULL while nobody is asking.
+// The reminders decide too, because they come at least MIN_DAYS_BETWEEN apart.
+const HIDES_AT = `
+  CASE WHEN l.status = '${LISTING_STATUS.LIVE}' AND NOT l.is_sample
+        AND l.last_confirmed_at <= now() - make_interval(days => ${STILL_AVAILABLE.FIRST_REMINDER_DAYS})
+  THEN GREATEST(
+    l.last_confirmed_at + make_interval(days => ${STILL_AVAILABLE.HIDE_DAYS}),
+    (SELECT max(r.created_at + make_interval(
+              days => ${STILL_AVAILABLE.MIN_DAYS_BETWEEN} * CASE r.stage WHEN 'first' THEN 2 ELSE 1 END))
+       FROM availability_reminders r
+      WHERE r.listing_id = l.id AND r.confirmed_at = l.last_confirmed_at)
+  ) END`;
+
 // The seller's own listings in every status, newest first, with what the
 // "My listings" page needs: photo count, the latest scan request and open bookings.
 export async function listMyListings(sellerId) {
   const { rows } = await query(
-    `SELECT ${SUMMARY_COLUMNS}, l.status, l.created_at,
+    `SELECT ${SUMMARY_COLUMNS}, l.status, l.created_at, l.last_confirmed_at, l.is_sample,
+            ${HIDES_AT} AS hides_at,
             (SELECT count(*)::int FROM listing_images li WHERE li.listing_id = l.id) AS images_count,
             (SELECT s.status FROM scan_requests s WHERE s.listing_id = l.id
               ORDER BY s.created_at DESC, s.id DESC LIMIT 1) AS scan_status,
@@ -160,6 +241,8 @@ export async function listMyListings(sellerId) {
       scanStatus: row.scan_status,
       pendingBookings: row.pending_bookings,
       saves: row.saves,
+      lastConfirmedAt: lastConfirmed(row),
+      hidesAt: row.hides_at,
     })),
   };
 }
@@ -182,15 +265,17 @@ export async function getListing(id) {
   return { listing: toListing(row) };
 }
 
-// GET /api/listings/:id. Live listings are public. Drafts and listings waiting for their scan
-// are only shown to their seller and to admins; everyone else gets the same 404 as a
+// GET /api/listings/:id. Live listings are public. So are homes that left the search because nobody
+// confirmed them, or because the seller paused or closed them: links to them were already shared,
+// and the page says what is the matter. Drafts, listings waiting for their scan and listings an
+// admin hid are only shown to their seller and to admins; everyone else gets the same 404 as a
 // missing listing, so nobody can tell an unpublished listing exists.
 // viewer: { id, role } from the token, or null when not logged in.
 export async function getVisibleListing(id, viewer) {
   const row = await findListing(id);
   const canSee =
     row &&
-    (row.status === LISTING_STATUS.LIVE ||
+    (MARKET_STATUSES.includes(row.status) ||
       viewer?.id === row.seller_id ||
       viewer?.role === ROLES.ADMIN);
   if (!canSee) throw httpError(404, "Listing not found");
@@ -226,6 +311,13 @@ const EDITABLE_COLUMNS = {
   bathrooms: "bathrooms",
   areaSqft: "area_sqft",
   floors: "floors",
+  roadWidthFt: "road_width_ft",
+  roadType: "road_type",
+  waterSupply: "water_supply",
+  facing: "facing",
+  yearBuiltBs: "year_built_bs",
+  carParking: "car_parking",
+  bikeParking: "bike_parking",
 };
 
 // sellerId always comes from the logged in user (req.user.id), never from the request body.
@@ -249,6 +341,8 @@ export async function updateListing(listingId, sellerId, fields) {
   const keys = Object.keys(EDITABLE_COLUMNS).filter((key) => fields[key] !== undefined);
   if (keys.length > 0) {
     const sets = keys.map((key, i) => `${EDITABLE_COLUMNS[key]} = $${i + 1}`);
+    // From now on the facts are the seller's own, not the invented ones of a sample listing
+    if (keys.some((key) => PROPERTY_FACT_KEYS.includes(key))) sets.push("sample_facts = false");
     const values = keys.map((key) => fields[key]);
     await query(`UPDATE listings SET ${sets.join(", ")} WHERE id = $${values.length + 1}`, [
       ...values,

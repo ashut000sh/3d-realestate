@@ -23,6 +23,9 @@ export const uploadTour = (id, file) => {
 };
 
 export const getInsights = () => request("GET", API.ADMIN.INSIGHTS);
+// filter: one of ADMIN_LISTING_FILTER
+export const getAllListings = (filter) =>
+  request("GET", API.ADMIN.LISTINGS, { query: { filter } }).then((d) => d.items);
 export const getAllBookings = (status) =>
   request("GET", API.ADMIN.BOOKINGS, { query: { status } }).then((d) => d.items);
 

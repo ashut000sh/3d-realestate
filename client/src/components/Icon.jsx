@@ -1,5 +1,6 @@
-// Small inline icon set (24x24, stroke icons). No icon library needed.
-// <Icon name="search" className="h-5 w-5" />
+// The site's one icon set: simple lines on a 24x24 grid, all with the same line width.
+// <Icon name="search" className="h-5 w-5" />   Sizes: h-4 w-4 in small text, h-5 w-5, h-6 w-6.
+// Icons are decoration (hidden from screen readers): the button or text beside them says it in words.
 const PATHS = {
   search: "M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm10 2-4.35-4.35",
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z",
@@ -11,7 +12,7 @@ const PATHS = {
   calendar: "M4 6h16v15H4V6Zm0 4h16M8 3v4m8-4v4",
   chat: "M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12Z",
   heart: "M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9Z",
-  compare: "M8 3v18M16 3v18M3 8h5M16 16h5",
+  compare: "M4 5h6.5v14H4zM13.5 5H20v14h-6.5zM4 11h6.5M13.5 11H20",
   plus: "M12 5v14M5 12h14",
   check: "m5 12 5 5 9-11",
   x: "M6 6l12 12M18 6 6 18",
@@ -63,6 +64,12 @@ const PATHS = {
   pause: "M9 5v14M15 5v14",
   pano: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9s1.1-6.5 3.5-9Z",
   external: "M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  // Property facts
+  road: "M8 4 4 20M16 4l4 16M12 4v3m0 3.5v3m0 3.5v3",
+  water: "M12 3s6.5 6.8 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.8 12 3 12 3Z",
+  compass: "M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm3.8-12.8-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3Z",
+  car: "M5 11l1.7-4.3A1 1 0 0 1 7.6 6h8.8a1 1 0 0 1 .9.7L19 11M4 11h16a1 1 0 0 1 1 1v5H3v-5a1 1 0 0 1 1-1Zm1 6v2m14-2v2M7 14h.01M17 14h.01",
+  bike: "M5.5 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm13 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5.5 16H11l4-5.5H8L5.5 16M14 6h2.5l2 10",
   // Nearby places
   school: "M2 9l10-5 10 5-10 5L2 9Zm4 2v5c2 2 10 2 12 0v-5M22 9v6",
   health: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z",
@@ -80,20 +87,21 @@ const PATHS = {
 // The raw path data, for places that need an icon outside React (map markers)
 export const ICON_PATHS = PATHS;
 
-export default function Icon({ name, className = "h-5 w-5", strokeWidth = 1.8, ...props }) {
+export default function Icon({ name, className = "h-5 w-5", ...props }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={strokeWidth}
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className={`shrink-0 ${className}`}
       {...props}
     >
-      <path d={PATHS[name] ?? PATHS.info} />
+      {/* The line stays 1.5px thick however large the icon is drawn */}
+      <path d={PATHS[name] ?? PATHS.info} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

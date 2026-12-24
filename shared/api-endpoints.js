@@ -27,6 +27,12 @@ export const API = {
     RECORD_VIEW: "/api/listings/:id/views",
     WALKING_ROUTE: "/api/listings/:id/route", // ?lat=&lng= of the destination
   },
+  STILL_AVAILABLE: {
+    ANSWER: "/api/listings/:id/still-available", // owner seller, from the dashboard
+    // The link in a reminder email: no login, the signed token says which listing it is about
+    LINK_CHECK: "/api/still-available/check", // what is this link about? Changes nothing
+    LINK_ANSWER: "/api/still-available/answer",
+  },
   SCANS: {
     CREATE: "/api/scan-requests",
     MINE: "/api/scan-requests/mine",
@@ -78,6 +84,7 @@ export const API = {
     UNVERIFY_SELLER: "/api/admin/users/:id/unverify-seller",
     INSIGHTS: "/api/admin/insights",
     BOOKINGS: "/api/admin/bookings",
+    LISTINGS: "/api/admin/listings", // ?filter=unconfirmed|off_market|all
   },
 };
 

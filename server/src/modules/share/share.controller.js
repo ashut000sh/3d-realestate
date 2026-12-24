@@ -22,7 +22,7 @@ function sendHtml(res, status, html) {
 // GET /share/listings/:id   (public)
 // in:  query: ?view=tour (open the 3D tour instead of the listing page)
 // out: 200 text/html with Open Graph / Twitter tags, then a redirect to the website
-//      404 text/html if the listing doesn't exist or isn't live
+//      404 text/html if the listing doesn't exist or is not public
 export async function listing(req, res) {
   const id = Number(req.params.id);
   const view = VIEWS.includes(req.query.view) ? req.query.view : "listing";
@@ -30,7 +30,7 @@ export async function listing(req, res) {
   let found;
   try {
     if (!Number.isInteger(id) || id <= 0) throw Object.assign(new Error(), { status: 404 });
-    // No viewer on purpose: only LIVE listings get a public preview, even for their owner
+    // No viewer on purpose: only public listings get a preview, even for their owner
     found = (await getVisibleListing(id, null)).listing;
   } catch (err) {
     if (err.status === 404) return sendHtml(res, 404, shareService.renderNotFoundPage());

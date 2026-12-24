@@ -22,8 +22,12 @@ import {
   startOfMonth,
 } from "../utils/dates.js";
 import Icon from "./Icon.jsx";
+import Notice from "./Notice.jsx";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+const MONTH_BUTTON =
+  "flex h-11 w-11 items-center justify-center rounded-md border border-control transition-colors hover:bg-subtle disabled:pointer-events-none disabled:opacity-40";
 
 export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate, onChange }) {
   const today = localToday();
@@ -61,7 +65,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
     }
     if (firstBooked && d > firstBooked) {
       setNotice(
-        `Your stay can't include booked nights. ${shortDate(firstBooked)} is taken, so check out ` +
+        `Your stay cannot include booked nights. ${shortDate(firstBooked)} is taken, so check out ` +
           `on or before ${shortDate(firstBooked)}, or choose other dates.`,
       );
       return;
@@ -79,8 +83,8 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
   function renderMonth(monthStart, className = "") {
     return (
       <div className={className}>
-        <p className="mb-3 text-center font-semibold text-ink">{monthLabel(monthStart)}</p>
-        <div className="grid grid-cols-7 text-center text-xs font-medium text-muted">
+        <p className="mb-2 text-center font-semibold">{monthLabel(monthStart)}</p>
+        <div className="grid grid-cols-7 text-center text-sm text-muted">
           {WEEKDAYS.map((w) => (
             <span key={w} className="py-1">
               {w}
@@ -97,6 +101,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
                 const isStart = d === checkIn;
                 const isEnd = d === rangeEnd;
                 const inRange = checkIn && rangeEnd && d > checkIn && d < rangeEnd;
+                const tint = previewBlocked ? "bg-danger-soft" : "bg-primary-soft";
                 const label =
                   `${shortDate(d, true)}` +
                   (booked ? ", booked" : "") +
@@ -104,21 +109,13 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
                   (isStart ? ", check-in" : "") +
                   (d === checkOut ? ", check-out" : "");
                 return (
-                  <div
-                    key={d}
-                    role="gridcell"
-                    className={`relative ${
-                      inRange
-                        ? previewBlocked
-                          ? "bg-danger-soft"
-                          : "bg-primary-soft"
-                        : (isStart && rangeEnd) || (isEnd && checkIn)
-                          ? `${previewBlocked ? "from-danger-soft" : "from-primary-soft"} ${
-                              isStart ? "bg-gradient-to-l" : "bg-gradient-to-r"
-                            } via-transparent via-50% to-transparent`
-                          : ""
-                    }`}
-                  >
+                  <div key={d} role="gridcell" className={`relative ${inRange ? tint : ""}`}>
+                    {/* The first and last day join the coloured range on one side only */}
+                    {((isStart && rangeEnd) || (isEnd && checkIn)) && (
+                      <span
+                        className={`absolute inset-y-0 w-1/2 ${tint} ${isStart ? "right-0" : "left-0"}`}
+                      />
+                    )}
                     <button
                       type="button"
                       disabled={disabled}
@@ -134,19 +131,19 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
                       onClick={() => handleClick(d)}
                       onMouseEnter={() => setHovered(d)}
                       onMouseLeave={() => setHovered(null)}
-                      className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-sm transition sm:h-11 sm:w-11 ${
+                      className={`relative mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-md transition-colors ${
                         isStart || (isEnd && checkIn)
                           ? "bg-primary font-semibold text-white"
                           : booked
-                            ? "cursor-not-allowed bg-sand text-muted/60 line-through"
+                            ? "cursor-not-allowed bg-subtle text-muted line-through"
                             : disabled
-                              ? "cursor-not-allowed text-muted/35"
-                              : "font-medium text-ink hover:bg-primary-soft hover:ring-1 hover:ring-primary/40"
-                      } ${d === today && !isStart ? "ring-1 ring-accent" : ""}`}
+                              ? "cursor-not-allowed text-control"
+                              : "font-medium hover:bg-primary-soft"
+                      } ${d === today && !isStart ? "ring-1 ring-control ring-inset" : ""}`}
                     >
                       {Number(d.slice(8))}
                       {isCheckoutOnly(d) && !isEnd && (
-                        <span className="absolute bottom-1 h-1 w-1 rounded-full bg-accent" />
+                        <span className="absolute bottom-1 h-1 w-1 rounded-full bg-primary" />
                       )}
                     </button>
                   </div>
@@ -161,32 +158,32 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-text">
+      <div className="flex items-center justify-between gap-4">
+        <p className="font-medium" aria-live="polite">
           {!checkIn
             ? "Choose your check-in date"
             : pickingCheckOut
-              ? `Check-in ${shortDate(checkIn)} · now choose check-out`
-              : `${shortDate(checkIn)} → ${shortDate(checkOut)}`}
+              ? `Check-in ${shortDate(checkIn)}. Now choose your check-out date`
+              : `${shortDate(checkIn)} to ${shortDate(checkOut)}`}
         </p>
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <button
             type="button"
             aria-label="Previous month"
             disabled={month <= firstMonth}
             onClick={() => setMonth(addMonths(month, -1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink transition hover:bg-sand disabled:opacity-35"
+            className={MONTH_BUTTON}
           >
-            <Icon name="chevronLeft" className="h-4 w-4" />
+            <Icon name="chevronLeft" />
           </button>
           <button
             type="button"
             aria-label="Next month"
             disabled={month >= lastMonth}
             onClick={() => setMonth(addMonths(month, 1))}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-ink transition hover:bg-sand disabled:opacity-35"
+            className={MONTH_BUTTON}
           >
-            <Icon name="chevronRight" className="h-4 w-4" />
+            <Icon name="chevronRight" />
           </button>
         </div>
       </div>
@@ -196,23 +193,21 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
         {renderMonth(addMonths(month, 1), "hidden md:block")}
       </div>
 
-      <div aria-live="polite">
-        {notice && (
-          <p className="mt-4 flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-            <Icon name="alert" className="mt-0.5 h-4 w-4" /> {notice}
-          </p>
-        )}
-      </div>
+      {notice && (
+        <Notice tone="danger" className="mt-4">
+          {notice}
+        </Notice>
+      )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
-        <span className="flex items-center gap-1.5">
-          <span className="h-3.5 w-3.5 rounded-full bg-primary" /> Your dates
+      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 rounded-sm bg-primary" /> Your dates
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-3.5 w-3.5 rounded-full bg-sand ring-1 ring-border" /> Booked
+        <span className="flex items-center gap-2">
+          <span className="h-4 w-4 rounded-sm bg-subtle ring-1 ring-control ring-inset" /> Booked
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Check-out only
+        <span className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Check-out only
         </span>
         {checkIn && (
           <button
@@ -221,7 +216,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
               setNotice("");
               onChange({ checkIn: null, checkOut: null });
             }}
-            className="ml-auto font-semibold text-primary hover:underline"
+            className="link -mr-2 ml-auto h-11 rounded-md px-2"
           >
             Clear dates
           </button>
