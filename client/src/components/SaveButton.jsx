@@ -1,10 +1,13 @@
-// Heart button that saves a listing. Works inside a card link (it doesn't open the listing).
-// <SaveButton listingId={7} />                     round icon button for photos
-// <SaveButton listingId={7} variant="labelled" />  "Save" / "Saved" button for the listing page
+// Heart button that saves a listing. Works on top of a card (it doesn't open the listing).
+// <SaveButton listingId={7} />                     heart in a white square, for photos
+// <SaveButton listingId={7} variant="plain" />     only the heart, beside a title (ListingCard)
+// <SaveButton listingId={7} variant="labelled" />  "Save" / "Saved" button
+// <SaveButton listingId={7} variant="words" />     the same without an edge, for the listing page's row
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "../constants/routes.js";
 import { useSaved } from "../hooks/useSaved.js";
+import { buttonClass } from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
 export default function SaveButton({ listingId, variant = "icon", className = "" }) {
@@ -15,7 +18,7 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
   const saved = isSaved(listingId);
 
   async function handleClick(event) {
-    event.preventDefault(); // inside a card <Link>: don't open the listing
+    event.preventDefault(); // above a card's link: don't open the listing
     event.stopPropagation();
     const result = await toggle(listingId);
     if (result.needsLogin) {
@@ -27,11 +30,27 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
 
   const label = saved ? "Remove from saved homes" : "Save this home";
   const heart = (
-    <Icon
-      name="heart"
-      className={`h-4.5 w-4.5 transition ${saved ? "fill-current text-danger" : ""}`}
-    />
+    <Icon name="heart" className={`h-5 w-5 ${saved ? "fill-current text-primary" : ""}`} />
   );
+
+  if (variant === "words") {
+    return (
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-pressed={saved}
+        title={error || label}
+        className={buttonClass({
+          variant: "ghost",
+          size: "sm",
+          className: `px-3 ${saved ? "text-primary" : ""} ${className}`,
+        })}
+      >
+        {heart}
+        {saved ? "Saved" : "Save"}
+      </button>
+    );
+  }
 
   if (variant === "labelled") {
     return (
@@ -40,10 +59,10 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
         onClick={handleClick}
         aria-pressed={saved}
         title={error || label}
-        className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition active:scale-[0.98] ${
+        className={`inline-flex h-12 items-center justify-center gap-2 rounded-md border px-5 font-medium transition-colors ${
           saved
-            ? "border-danger/30 bg-danger-soft text-danger"
-            : "border-border bg-surface text-text hover:border-muted/40 hover:bg-sand/60"
+            ? "border-primary bg-primary-soft text-primary"
+            : "border-control bg-surface text-text hover:border-text"
         } ${className}`}
       >
         {heart}
@@ -59,9 +78,16 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
       aria-pressed={saved}
       aria-label={label}
       title={error || label}
-      className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-ink shadow-sm backdrop-blur transition hover:scale-110 active:scale-95 ${className}`}
+      className={`group/save flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:text-primary ${className}`}
     >
-      {heart}
+      {variant === "plain" ? (
+        heart
+      ) : (
+        // Looks 36px, but the whole 44px button takes the tap
+        <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text transition-colors group-hover/save:text-primary">
+          {heart}
+        </span>
+      )}
     </button>
   );
 }

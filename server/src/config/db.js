@@ -14,6 +14,12 @@ function getPool() {
 
 export const query = (text, params) => getPool().query(text, params);
 
+// Closes every connection, so that the process (or a test) can end.
+export async function closeDb() {
+  await pool?.end();
+  pool = undefined;
+}
+
 // Runs fn(client) inside BEGIN ... COMMIT on one connection; ROLLBACK if it throws.
 //   await transaction(async (client) => { await client.query(...); await client.query(...); });
 export async function transaction(fn) {

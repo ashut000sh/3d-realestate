@@ -24,5 +24,6 @@ router.patch(
 );
 router.get(API.ADMIN.INSIGHTS, requireAuth, requireRole(ROLES.ADMIN), controller.insights);
 router.get(API.ADMIN.BOOKINGS, requireAuth, requireRole(ROLES.ADMIN), controller.bookings);
+router.get(API.ADMIN.LISTINGS, requireAuth, requireRole(ROLES.ADMIN), controller.listings);
 
 export default router;

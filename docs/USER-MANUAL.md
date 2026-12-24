@@ -71,10 +71,10 @@ To log out, open the account menu (your name, top right; or ☰ on a phone) and 
 | On a laptop | On a phone | What's there |
 |---|---|---|
 | Top menu | ☰ menu | **Home**, **Explore**, **Compare**, **Messages** |
-| Account menu (your name) | ☰ menu → **Your account** | **Saved homes**, **My bookings**, and for sellers **My listings** and **List a property**; for the admin, **Admin dashboard** |
+| Account menu (your name) | ☰ menu → **Your account** | **Saved homes**, **My bookings**, and for sellers **My listings** and **List your property**; for the admin, **Admin dashboard** |
 
-A small gold number on **Compare** shows how many homes you picked. A red number on
-**Messages** shows unread messages.
+A small green number on **Compare** shows how many homes you picked. One on **Messages** shows how
+many messages you have not read.
 
 ---
 
@@ -102,6 +102,9 @@ Open **Explore** to search with filters:
 - **Min / Max price** in rupees
 - **Minimum area**: type it in **sq ft** or switch the little toggle to **aana** (4 aana is about
   1,369 sq ft). Homes that don't list their area are hidden while this is set.
+- **Property facts**: the smallest **road width** (feet and metres), the **water supply**, the
+  **facing** direction and **parking** (car, bike or both). These work as soon as you choose one.
+  Homes whose seller has not given that fact are left out.
 
 Then press **Apply**.
 
@@ -123,6 +126,13 @@ Click any card to open the home. You see:
   outline per floor. Kathmandu, Lalitpur, Bhaktapur and Kaski use **ropani-aana-paisa-daam**;
   Chitwan uses **bigha-kattha-dhur**. For example, 1,250 sq ft is about **3 aana 2 paisa 2 daam**.
   Homes without an area simply don't show the card.
+- **Property facts**: road width and type, water supply, facing direction, year built (BS and AD),
+  car and bike parking. They are **provided by the seller** and not checked by us. A fact the
+  seller left out says **Not provided**. The sample homes show made-up **sample facts**.
+- **Confirmed available 3 days ago**: when the seller last said that the home is still available
+- **Interest in this home**: how many people viewed it in the last 7 days, how many saved it and
+  how many visits were requested in the last 30 days. These are real numbers. Each person counts
+  once, and a number under 3 is not shown. You never see who it was, only how many.
 - a **map** of where it is, with **what's nearby** (schools, clinics, pharmacies, bus stops,
   temples, markets, banks) within 1 km
 - **walking routes**: tap a place in the "What's nearby" list, tap its marker, or tap **any spot on
@@ -135,6 +145,9 @@ Click any card to open the home. You see:
   **Save** and **Add to compare**
 
 If a home has no tour yet, the button says **Tour coming soon**.
+
+An old link can open a home that is **Not confirmed as available**, **Paused**, **Sold** or
+**Rented**. The page says so at the top, and you can't book it.
 
 > 📷 `06-listing.png`: a home's page with the photo gallery and the buttons
 
@@ -179,6 +192,19 @@ show the Floors button.
 3. The small buttons **Outside · Ground floor · Upstairs** take you straight there.
 4. Press **Walk** again (or **Reset**) to leave.
 
+**See the light at another time of day**
+
+1. Press **Time of day** (or the **T** key) and choose **Morning**, **Day**, **Evening** or
+   **Night**. The sun, the sky and the shadows change, and in the evening and at night the lights
+   of the house come on. Your view stays where it is, so you can compare.
+2. It works from outside, in **Walk** and in **Floors**. **Reset** goes back to the day.
+3. **Share** sends the time along: whoever opens your link sees the same light.
+
+It is a simulation: nearby buildings and trees may change the real light. **Direction not set,
+sunlight is approximate** means that the seller has not said yet which way the house stands. Some
+scans have **fixed lighting**: only their colours and the sky change. The 360° pictures always show
+the day.
+
 **Guided walk-through (homes that have one)**
 
 1. Press **Guided** (or the **G** key). The tour walks you through the home room by room and
@@ -201,7 +227,7 @@ If the page says **We couldn't open this tour**, check your internet connection 
 
 ### Saved homes
 
-Press the **♥** on any card, or **Save** on a home's page. The heart turns red. Open
+Press the **♥** on any card, or **Save** on a home's page. The heart is filled in. Open
 **Saved homes** from the account menu to see your shortlist. Press the heart again to remove a
 home. You need to be logged in; if you aren't, Aawas asks you to log in and brings you back.
 
@@ -212,7 +238,7 @@ home. You need to be logged in; if you aren't, Aawas asks you to log in and brin
 1. On a home's page press **Add to compare**.
 2. Do the same for up to **3** homes.
 3. Open **Compare** to see them side by side: price, type, district, rooms, area (sq ft and the
-   local unit, e.g. "1,250 sq ft · 3.7 aana"), floors and 3D tour.
+   local unit, e.g. "1,250 sq ft · 3.7 aana"), floors, property facts and 3D tour.
 
 Press **Remove** to take one out. Your choice stays even if you close the browser.
 
@@ -271,11 +297,14 @@ Sign up with **I'm listing** to use these pages.
 
 ### List a property
 
-Open **List a property** from the account menu (or **List your property** in the top bar).
+Open **List your property** from the account menu or the top bar.
 It takes three steps:
 
 1. **Property details**: title, type, price, district, address, rooms, area (in sq ft: the form
    shows the same size in aana or kattha underneath), number of floors, description.
+   Under **Property facts** you can add the road width in feet, road type, water supply (tick all
+   that apply), facing direction, year built in BS, and car and bike parking spaces. All of them
+   are optional, but buyers can search by them. Enter 0 if there is no parking.
    **Click the map** where the property is. Press **Save and continue**.
 2. **Photos**: up to 10 photos, `.jpg` or `.png`, up to 5 MB each. The first one is the
    cover. Press **Upload and continue** (or **Skip**).
@@ -296,11 +325,20 @@ Open **My listings** from the account menu to manage everything you've listed.
 
 - At the top: how many listings you have, how many are **live**, how many times buyers saved
   them, and how many bookings are **waiting for your answer**.
-- Filter by **All**, **Live**, **Waiting for scan** or **Drafts**.
+- Filter by **All**, **Live**, **Not in the search**, **Waiting for scan** or **Drafts**.
 - On each listing:
-  - **Edit details**: change the title, price, rooms, area, number of floors, description and more
+  - **Edit details**: change the title, price, rooms, area, number of floors, description, property facts and more
   - **Add photos**: up to 10 photos per listing in total
   - **Request 3D scan**: shown when a listing has no tour and no scan in progress
+  - **Statistics**: page views, 3D tour opened, saves and visit requests for each of the last 30
+    days, and all numbers together. Each person counts once a day. Your own visits don't count.
+  - **Availability**: say that the home is still available, sold (or rented), or pause it
+
+**Tell buyers where the sun comes from.** Open the 3D tour of your listing, press **Time of day** and
+then **Set the direction**. You see your house from above with a compass around it. Turn the ring
+until **N** points to north (the compass on your phone or a map shows you where that is) and press
+**Save the direction**. Now the sun in the tour comes through the right windows. If our team uploads a
+new tour, set it again.
 
 > 📷 `14-my-listings.png`: the My listings page with the totals and filters
 
@@ -311,6 +349,22 @@ Open **My listings** from the account menu to manage everything you've listed.
 | Draft | Saved, not visible to buyers |
 | Waiting for scan | A scan is requested or booked |
 | Live | Visible to everyone, with its 3D tour |
+| Not confirmed | Nobody confirmed it for 35 days, so it left the search. Press **Show it again** |
+| Paused, Sold, Rented | You took it out of the search. Press **Show it in the search again** to bring it back |
+| Archived | Our team hid it after a report. Contact the Aawas team |
+
+**Is your home still available?**
+
+Buyers should only see homes they can really visit, so we ask you about once a month:
+
+1. **After 25 days** you get an email and a message in **My listings**. Answer **Still available**,
+   **Sold** (or **Rented**) or **Pause**.
+2. **After 30 days** we ask a second time.
+3. **After 35 days** without an answer the home leaves the search. Nothing is deleted, and one click
+   brings it back.
+
+The buttons in the email open a page where you press **Confirm answer**. You don't have to log in.
+The email works once and for 14 days.
 
 When you open one of your own homes, you see **Manage in My listings** instead of the booking
 and chat buttons.
@@ -341,13 +395,18 @@ Requests are grouped by status: **Pending**, **Scheduled**, **Scanned**, **Publi
 2. **Scheduled**: after the visit, press **Mark scanned**. (**Reschedule** changes the date.)
 3. **Scanned**: press **Upload tour & publish** and choose the finished `.glb` file
    (up to 50 MB). The listing goes **live** with its 3D tour straight away.
+4. **Published**: if the light is painted into the scan, **Add a file for the time of day** takes a
+   second `.glb` of the same home without that light. Then the tour can show sun and shadows.
 
 **Cancel request** stops a request at any open step; the listing goes back to draft.
 
 > 📷 `16-admin-queue.png`: the scan queue with a request ready to publish
 
-### Bookings and people
+### Listings, bookings and people
 
+- **Listings**: every home with its seller and the day it was last confirmed. The first tab, **Not
+  confirmed**, shows homes whose seller was asked and did not answer yet, and homes that left the
+  search because of it. **Paused or closed** shows what sellers took out of the search.
 - **Bookings**: every viewing and stay on Aawas, with the guest, the seller and the status.
 - **People**: every account, filtered by role, showing whether the email is verified.
 
