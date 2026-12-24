@@ -46,6 +46,7 @@ Typo in `SCAN_STATUS.PENDNG` → instant error that points at the line.
 - Used by **two or more screens** → `client/src/components/`
 - Talks to the backend → `client/src/services/<module>.service.js`. Pages never call `fetch` themselves.
 - Pages never hard-code colours. Need a new colour? Add a token to `index.css` and tell M2.
+- How everything looks, and why: `design-system/aawas/MASTER.md`. Read it before you build a page.
 
 **Backend** (every module has the same three files)
 

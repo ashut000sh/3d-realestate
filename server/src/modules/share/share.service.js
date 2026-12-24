@@ -41,10 +41,12 @@ export function formatPrice(price, type) {
 const absolute = (path) => (/^https?:\/\//.test(path) ? path : `${env.PUBLIC_SERVER_URL}${path}`);
 
 // listing: a LIVE Listing (docs/API.md). view: "listing" | "tour".
+// time: the time of day the tour opens at (TOUR_TIME), or null.
 // shareUrl: this page's own address (og:url, so robots don't wander off to the React app).
-export function renderListingPage(listing, { view, shareUrl, forBot }) {
+export function renderListingPage(listing, { view, time = null, shareUrl, forBot }) {
   const tour = view === "tour" && Boolean(listing.tourUrl);
-  const target = `${env.CLIENT_URL}/listings/${listing.id}${tour ? "/tour" : ""}`;
+  const page = tour ? `/tour${time ? `?time=${time}` : ""}` : "";
+  const target = `${env.CLIENT_URL}/listings/${listing.id}${page}`;
   const price = formatPrice(listing.price, listing.type);
   const title = tour ? `${listing.title} · 3D tour` : listing.title;
   const description = [

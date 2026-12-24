@@ -67,25 +67,45 @@ export const uploadTour = [
   },
   receiveTour,
   async function publish(req, res) {
-    const file = req.file;
-    if (!file) throw httpError(400, 'Choose a .glb file (field name "file")');
-
     const { id, listingId } = req.scanRequest;
-    try {
-      if (!(await isGlbFile(file.path))) {
-        throw httpError(400, "This file is not a real .glb 3D model");
-      }
-      await moveIntoPlace(file, listingId);
-    } catch (err) {
-      removeFile(file);
-      throw err;
-    }
-    // ?v= makes browsers load the new file instead of an old cached tour
-    res.json(
-      await scansService.publishTour(id, listingId, `${tourFileUrl(listingId)}?v=${Date.now()}`),
-    );
+    const url = await keepTour(req.file, listingId);
+    res.json(await scansService.publishTour(id, listingId, url));
   },
 ];
+
+// POST /api/scan-requests/:id/tour/lit   (admin)
+// in:  multipart/form-data: file (.glb)
+// out: 200 { tourLitUrl }
+// The same model without its painted light, for the time of day in the tour. Only for a request
+// whose tour is published. Uploading a new tour removes it, because it belongs to the old one.
+export const uploadLitTour = [
+  async function checkRequest(req, _res, next) {
+    req.scanRequest = await scansService.getRequestForLitTour(readId(req.params.id, "id"));
+    next();
+  },
+  receiveTour,
+  async function attach(req, res) {
+    const { listingId } = req.scanRequest;
+    const url = await keepTour(req.file, listingId, { lit: true });
+    res.json(await scansService.attachLitTour(listingId, url));
+  },
+];
+
+// Checks that the saved file is a .glb and gives it its final name. Returns its URL.
+async function keepTour(file, listingId, { lit = false } = {}) {
+  if (!file) throw httpError(400, 'Choose a .glb file (field name "file")');
+  try {
+    if (!(await isGlbFile(file.path))) {
+      throw httpError(400, "This file is not a real .glb 3D model");
+    }
+    await moveIntoPlace(file, listingId, { lit });
+  } catch (err) {
+    removeFile(file);
+    throw err;
+  }
+  // ?v= makes browsers load the new file instead of an old cached tour
+  return `${tourFileUrl(listingId, { lit })}?v=${Date.now()}`;
+}
 
 // ---------- input checks ----------
 

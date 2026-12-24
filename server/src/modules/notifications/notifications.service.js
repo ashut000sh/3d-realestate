@@ -2,7 +2,9 @@
 // Other modules call the "on..." helpers at the bottom after their own work is saved.
 // Notifying NEVER fails the action that caused it: errors are logged and swallowed.
 import {
+  AVAILABILITY_ANSWER,
   BOOKING_KIND,
+  CLOSED_LABEL,
   LISTING_TYPE,
   NOTIFICATION_KIND,
   NOTIFICATIONS,
@@ -16,11 +18,14 @@ import { emailLayout, escapeHtml, sendMail } from "../../utils/mailer.js";
 // Website paths the notifications open. Must match client/src/constants/routes.js.
 const PATHS = {
   myBookings: "/bookings", // ROUTES.MY_BOOKINGS: what I booked
-  sellerDesk: "/sell/scan-request", // ROUTES.SCAN_REQUEST: my scan requests + bookings on my homes
+  sellerDesk: "/sell/scan-request?view=requests", // bookings on my homes + my scan visits
   myListings: "/sell/listings", // ROUTES.MY_LISTINGS
   listing: (id) => `/listings/${id}`, // ROUTES.LISTING
   chat: (id) => `/chat?c=${id}`, // ROUTES.CHAT, opened on one conversation
   account: "/account", // ROUTES.ACCOUNT (where emails are switched off)
+  // ROUTES.STILL_AVAILABLE. The token stands after "#", which browsers never send to a server,
+  // so it does not end up in anyone's log files.
+  stillAvailable: (answer, token) => `/still-available?answer=${answer}#${token}`,
 };
 
 const COLUMNS = "id, kind, title, body, link, read_at, created_at";
@@ -73,22 +78,40 @@ export async function markAllRead(userId) {
 
 // ---- Sending -----------------------------------------------------------------------------
 
-// link may be null: the email button then opens the home page
-function emailHtml({ title, body, link, button }) {
-  const url = escapeHtml(env.CLIENT_URL + (link ?? "/"));
+const BUTTON =
+  "display:inline-block;padding:12px 20px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:15px";
+const MAIN_BUTTON = `${BUTTON};background:#1d5b4c;border:1px solid #1d5b4c;color:#ffffff`;
+const OTHER_BUTTON = `${BUTTON};background:#ffffff;border:1px solid #8b867b;color:#16201d`;
+
+// The buttons of an email, the first one is the main one. link may be null: it then opens the
+// home page. actions: [{ label, link }] in place of the one button.
+const buttonsOf = ({ link, button = "Open Aawas", actions }) =>
+  (actions ?? [{ label: button, link }]).map((action) => ({
+    label: action.label,
+    url: env.CLIENT_URL + (action.link ?? "/"),
+  }));
+
+// note: a line in small print under the buttons
+function emailHtml({ title, body, note, ...content }) {
+  const buttons = buttonsOf(content).map(
+    ({ label, url }, i) =>
+      `<p style="margin:0 0 12px"><a href="${escapeHtml(url)}" style="${i === 0 ? MAIN_BUTTON : OTHER_BUTTON}">${escapeHtml(label)}</a></p>`,
+  );
   return emailLayout(`          <p style="margin:0 0 8px;font-size:17px;font-weight:bold">${escapeHtml(title)}</p>
           <p style="margin:0 0 20px;font-size:15px;line-height:1.5;white-space:pre-line">${escapeHtml(body)}</p>
-          <p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;padding:12px 20px;background:#1d5b4c;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:15px">${escapeHtml(button)}</a></p>
+          ${buttons.join("\n          ")}
+          <p style="margin:12px 0;font-size:13px;line-height:1.5;color:#5b605a">${escapeHtml(note)}</p>
           <p style="margin:0;font-size:12px;color:#6c7470">You get these emails because email notifications are on. <a href="${escapeHtml(env.CLIENT_URL + PATHS.account)}" style="color:#6c7470">Turn them off in Account settings</a>.</p>`);
 }
 
-function emailText({ title, body, link }) {
+function emailText({ title, body, note, ...content }) {
   return [
     title,
     "",
     body,
     "",
-    `Open: ${env.CLIENT_URL}${link ?? "/"}`,
+    ...buttonsOf(content).map(({ label, url }) => `${label}: ${url}`),
+    ...(note ? ["", note] : []),
     "",
     `Turn these emails off in Account settings: ${env.CLIENT_URL}${PATHS.account}`,
   ].join("\n");
@@ -107,7 +130,7 @@ async function emailUser(userId, content) {
     to: user.email,
     subject: content.title,
     text: emailText(content),
-    html: emailHtml({ button: "Open Aawas", ...content }),
+    html: emailHtml(content),
   });
 }
 
@@ -116,13 +139,14 @@ function emailInBackground(userId, content) {
 }
 
 // Saves a bell notification and emails a copy. Never throws.
-export async function notify(userId, kind, { title, body, link }) {
+// email: what only the email has, { actions, note } (see emailHtml)
+export async function notify(userId, kind, { title, body, link, email }) {
   try {
     await query(
       "INSERT INTO notifications (user_id, kind, title, body, link) VALUES ($1, $2, $3, $4, $5)",
       [userId, kind, title, body, link],
     );
-    emailInBackground(userId, { title, body, link });
+    emailInBackground(userId, { title, body, link, ...email });
   } catch (err) {
     console.error("notify failed:", err);
   }
@@ -248,10 +272,15 @@ export function onScanStatusChanged(scanRequest, { rescheduled = false } = {}) {
   });
 }
 
-export function onTourPublished(scanRequest) {
+// live: false when the listing stays out of the search, because it is paused, closed or hidden
+export function onTourPublished(scanRequest, live) {
   return notify(scanRequest.sellerId, NOTIFICATION_KIND.TOUR_PUBLISHED, {
-    title: `Your 3D tour is live: ${scanRequest.listingTitle}`,
-    body: "Your listing is now live with its 3D tour. Buyers can walk through it today.",
+    title: live
+      ? `Your 3D tour is live: ${scanRequest.listingTitle}`
+      : `Your 3D tour is ready: ${scanRequest.listingTitle}`,
+    body: live
+      ? "Your listing is now live with its 3D tour. Buyers can walk through it today."
+      : "The tour is on your listing. The listing itself is still not in the search.",
     link: PATHS.listing(scanRequest.listingId),
   });
 }
@@ -293,6 +322,40 @@ export function onSavedSearchMatch(userId, searchName, listing) {
     body: `${listing.title} in ${listing.district}, ${rupees(listing.price)}${per[listing.type] ?? ""}, just went live and matches your saved search. Turn these alerts off on your Saved page.`,
     link: PATHS.listing(listing.id),
   });
+}
+
+// Asks the seller whether a home is still available, or says that it left the search.
+// stage: "first" | "second" | "hidden". days: since the last confirmation.
+// token: signed, for the buttons in the email (still-available.service.js). It is only in the email:
+// the bell opens the dashboard, where the seller is logged in and gets the same question.
+export function onAvailabilityReminder({ listing, stage, days, daysLeft, token, expiresAt }) {
+  const hidden = stage === "hidden";
+  const title = {
+    first: `Still available? ${listing.title}`,
+    second: `Second reminder: is ${listing.title} still available?`,
+    hidden: `No longer in the search: ${listing.title}`,
+  }[stage];
+  const body = hidden
+    ? `You last confirmed this home ${days} days ago, so buyers can't find it in the search any more. Nothing was deleted. If it is still available, one click brings it back.`
+    : `You last confirmed this home ${days} days ago. Is it still available? Without an answer it leaves the search in ${daysLeft} days. Nothing is deleted.`;
+  const answer = (label, value) => ({ label, link: PATHS.stillAvailable(value, token) });
+  return notify(
+    listing.sellerId,
+    hidden ? NOTIFICATION_KIND.LISTING_UNCONFIRMED : NOTIFICATION_KIND.AVAILABILITY_REMINDER,
+    {
+      title,
+      body,
+      link: PATHS.myListings,
+      email: {
+        actions: [
+          answer("Still available", AVAILABILITY_ANSWER.AVAILABLE),
+          answer(CLOSED_LABEL[listing.type], AVAILABILITY_ANSWER.CLOSED),
+          answer("Pause", AVAILABILITY_ANSWER.PAUSED),
+        ],
+        note: `Each button opens a page where you confirm your answer. You can answer once, until ${dateTime(expiresAt)}. After that, use My listings on Aawas.`,
+      },
+    },
+  );
 }
 
 // ---- Chat messages: email only (the Messages link already has its own unread badge) -------

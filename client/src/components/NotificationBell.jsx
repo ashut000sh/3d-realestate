@@ -1,10 +1,13 @@
 // Bell in the navbar: booking, scan and verification updates for the logged-in user.
 // Clicking one marks it read and opens the page it is about.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { NOTIFICATION_KIND } from "@realestate/shared";
+import { useDismiss } from "../hooks/useDismiss.js";
 import { useNotifications } from "../hooks/useNotifications.js";
+import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
+import Loader from "./Loader.jsx";
 
 const KIND_ICON = {
   [NOTIFICATION_KIND.BOOKING_REQUESTED]: "calendar",
@@ -19,6 +22,8 @@ const KIND_ICON = {
   [NOTIFICATION_KIND.LISTING_HIDDEN]: "alert",
   [NOTIFICATION_KIND.REPORT_RESOLVED]: "flag",
   [NOTIFICATION_KIND.SAVED_SEARCH_MATCH]: "search",
+  [NOTIFICATION_KIND.AVAILABILITY_REMINDER]: "clock",
+  [NOTIFICATION_KIND.LISTING_UNCONFIRMED]: "alert",
 };
 
 // "just now", "5 min ago", "3 h ago", "2 days ago", then the date
@@ -33,105 +38,114 @@ function timeAgo(iso) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-export default function NotificationBell() {
-  const { items, unread, markRead, markAllRead } = useNotifications();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  const navigate = useNavigate();
+// What the panel shows when there is no list: loading, failed or empty
+function PanelMessage({ status, onRetry }) {
+  if (status === "loading") {
+    return (
+      <div className="flex justify-center px-6 py-8">
+        <Loader label="Loading notifications" />
+      </div>
+    );
+  }
+  const failed = status === "failed";
+  return (
+    <div className="px-4 py-6">
+      <p className="font-medium">
+        {failed ? "Notifications could not be loaded" : "No notifications yet"}
+      </p>
+      <p className="mt-1 text-sm text-muted">
+        {failed
+          ? "Please check your connection and try again."
+          : "Booking and 3D scan updates appear here."}
+      </p>
+      {failed && (
+        <Button variant="secondary" onClick={onRetry} className="mt-4">
+          Try again
+        </Button>
+      )}
+    </div>
+  );
+}
 
-  // Close when clicking anywhere else, or on Escape
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (event) => !ref.current?.contains(event.target) && setOpen(false);
-    const escape = (event) => event.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
+export default function NotificationBell() {
+  const { status, items, unread, markRead, markAllRead, retry } = useNotifications();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const panelId = useId();
+  const navigate = useNavigate();
 
   function openOne(notification) {
     markRead(notification.id);
-    setOpen(false);
+    close();
     if (notification.link) navigate(notification.link);
   }
 
   return (
     <div ref={ref} className="relative">
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-muted transition hover:bg-sand hover:text-ink"
+        className="relative flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:text-primary"
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
-        aria-haspopup="dialog"
+        aria-controls={open ? panelId : undefined}
       >
-        <Icon name="bell" className="h-5 w-5" />
+        <Icon name="bell" className="h-6 w-6" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+          <span className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-white tabular-nums ring-2 ring-surface">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
       </button>
       {/* Phones: full width under the navbar. Laptops: drops down from the bell. */}
       {open && (
-        <div
-          role="dialog"
+        <section
+          id={panelId}
           aria-label="Notifications"
-          className="fixed inset-x-4 top-16 origin-top animate-scale-in overflow-hidden rounded-2xl border border-border bg-surface shadow-[var(--shadow-lift)] md:absolute md:inset-x-auto md:top-auto md:right-0 md:mt-2 md:w-96 md:origin-top-right"
+          className="fixed inset-x-4 top-[calc(var(--spacing-header)+0.5rem)] animate-fade-in overflow-hidden rounded-card border border-border bg-surface shadow-lift md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-4.5 md:w-96"
         >
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <p className="font-semibold">Notifications</p>
+          <div className="flex h-12 items-center justify-between border-b border-border px-4">
+            <h2 className="font-semibold">Notifications</h2>
             {unread > 0 && (
               <button
+                type="button"
                 onClick={markAllRead}
-                className="text-sm font-medium text-primary hover:underline"
+                className="-mr-2 h-11 rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
                 Mark all as read
               </button>
             )}
           </div>
           {items.length === 0 ? (
-            <div className="px-6 py-10 text-center">
-              <Icon name="bell" className="mx-auto mb-2 h-8 w-8 text-muted" />
-              <p className="font-medium">No notifications yet</p>
-              <p className="mt-1 text-sm text-muted">
-                Booking and 3D scan updates will show up here.
-              </p>
-            </div>
+            <PanelMessage status={status} onRetry={retry} />
           ) : (
             <ul className="max-h-[min(28rem,70vh)] divide-y divide-border overflow-y-auto">
               {items.map((n) => (
                 <li key={n.id}>
                   <button
+                    type="button"
                     onClick={() => openOne(n)}
-                    className={`flex w-full gap-3 px-4 py-3 text-left transition hover:bg-sand ${
-                      n.read ? "" : "bg-accent-soft/40"
+                    className={`flex w-full gap-3 px-4 py-3 text-left transition-colors -outline-offset-2 hover:bg-subtle ${
+                      n.read ? "" : "bg-primary-soft"
                     }`}
                   >
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand text-accent-dark">
-                      <Icon name={KIND_ICON[n.kind] ?? "info"} className="h-4 w-4" />
-                    </span>
+                    <Icon
+                      name={KIND_ICON[n.kind] ?? "info"}
+                      className="mt-0.5 h-5 w-5 text-muted"
+                    />
                     <span className="min-w-0 flex-1">
-                      <span className={`block text-sm ${n.read ? "" : "font-semibold"}`}>
-                        {n.title}
-                      </span>
+                      <span className={`block ${n.read ? "" : "font-semibold"}`}>{n.title}</span>
                       <span className="mt-0.5 block text-sm text-muted">{n.body}</span>
                       <span className="mt-1 block text-xs text-muted">{timeAgo(n.createdAt)}</span>
                     </span>
-                    {!n.read && (
-                      <span
-                        className="mt-2 h-2 w-2 shrink-0 rounded-full bg-danger"
-                        aria-label="Unread"
-                      />
-                    )}
+                    {!n.read && <span className="sr-only">Unread</span>}
                   </button>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </section>
       )}
     </div>
   );

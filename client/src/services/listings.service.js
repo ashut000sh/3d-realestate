@@ -3,8 +3,12 @@ import { API, buildPath } from "@realestate/shared";
 import { request } from "./api.js";
 
 export const searchListings = (filters) => request("GET", API.LISTINGS.LIST, { query: filters });
+// The Listing, with interest: { views, saves, visits } for the listing page
 export const getListing = (id) =>
-  request("GET", buildPath(API.LISTINGS.ONE, { id })).then((d) => d.listing);
+  request("GET", buildPath(API.LISTINGS.ONE, { id })).then(({ listing, interest }) => ({
+    ...listing,
+    interest,
+  }));
 export const compareListings = (ids) =>
   request("GET", API.LISTINGS.COMPARE, { query: { ids: ids.join(",") } }).then((d) => d.items);
 export const createListing = (form) =>
