@@ -83,7 +83,7 @@ export default function KeyFacts({ listing }) {
         <Fact
           label="Area"
           value={formatSqft(areaSqft)}
-          note={`${formatLocalArea(areaSqft, district)}, ${Math.round(sqftToM2(areaSqft))} m²`}
+          note={`${formatLocalArea(areaSqft, district)}, ${Math.round(sqftToM2(areaSqft))}\u00a0m²`}
           // Phones: beside the last number, or over the whole line when that one is taken
           className="max-sm:border-t max-sm:border-border max-sm:pt-4 max-sm:last:even:col-span-2"
         />

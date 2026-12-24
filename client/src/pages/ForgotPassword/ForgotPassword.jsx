@@ -154,7 +154,8 @@ export default function ForgotPassword() {
       text={
         <>
           If <span className="font-medium text-text">{email.trim()}</span> has an account, we sent
-          it a {LIMITS.OTP_LENGTH}-digit code. It expires in {LIMITS.OTP_EXPIRY_MINUTES} minutes.
+          it a <span className="whitespace-nowrap">{LIMITS.OTP_LENGTH}-digit</span> code. It expires
+          in {LIMITS.OTP_EXPIRY_MINUTES} minutes.
         </>
       }
       footer={footer}

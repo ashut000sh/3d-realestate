@@ -129,7 +129,7 @@ export default function Otp() {
       title="Confirm your email"
       text={
         <>
-          We sent a {LENGTH}-digit code to{" "}
+          We sent a <span className="whitespace-nowrap">{LENGTH}-digit</span> code to{" "}
           <span className="font-medium text-text">{pending.otpSentTo ?? "your email address"}</span>
           . It expires in {LIMITS.OTP_EXPIRY_MINUTES} minutes.
         </>
