@@ -130,6 +130,7 @@ Click any card to open the home. You see:
   car and bike parking. They are **provided by the seller** and not checked by us. A fact the
   seller left out says **Not provided**. The sample homes show made-up **sample facts**.
 - **Confirmed available 3 days ago**: when the seller last said that the home is still available
+- **Video walkthrough** (some homes): a short film through the home. It loads when you press play
 - **Interest in this home**: how many people viewed it in the last 7 days, how many saved it and
   how many visits were requested in the last 30 days. These are real numbers. Each person counts
   once, and a number under 3 is not shown. You never see who it was, only how many.
@@ -202,8 +203,15 @@ show the Floors button.
 
 It is a simulation: nearby buildings and trees may change the real light. **Direction not set,
 sunlight is approximate** means that the seller has not said yet which way the house stands. Some
-scans have **fixed lighting**: only their colours and the sky change. The 360° pictures always show
-the day.
+scans have **fixed lighting**: only their colours and the sky change. 360° pictures change with the time
+where the home has pictures for it, otherwise they show the day.
+
+**360° pictures (homes that have them)**
+
+1. Press **360°** (or the **V** key). You stand in a photo-real picture of the home, outside at first.
+2. Drag to look around and scroll (or pinch) to zoom. Choose a white circle on the floor to go there.
+3. Choose a room in the list, or a spot on the small map, to go straight to it.
+4. The ✕ (or **Esc**) takes you back to the 3D model.
 
 **Guided walk-through (homes that have one)**
 
