@@ -228,7 +228,7 @@ These samples are **not** made by `npm run tours`:
 |---|---|---|
 | `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
 | `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
-| `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3` |
+| `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3`, a guided walk-through (`Walk_*`, 13 stops), floor maps and a 360° walkthrough with 48 spots (`Pano_*`), photos for four times of day in `nepali-house-360/` |
 | `aawas-nepali-house-hd.glb` (93 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
 | `aawas-nepali-house-lit.glb` (16 MB), `aawas-nepali-house-lit-hd.glb` (29 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
@@ -237,9 +237,9 @@ The scan-style house is made in Blender: it is not a real scan or a real propert
 photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the
 model, not photos of a real home.
 
-The carved brick house is also made in Blender, not a real scan or a real property. Its two files are
-**not in git** (`.gitignore` leaves out `*.glb`, and the full-detail one is close to GitHub's 100 MB limit):
-copy them into `client/public/tours/` by hand after a clone.
+The carved brick house is also made in Blender, not a real scan or a real property. Its four models, its
+360° photos (`nepali-house-360/`, 155 MB) and its video are **not in git** (`.gitignore` leaves them out; the
+full-detail model is close to GitHub's 100 MB limit): copy them into `client/public/tours/` by hand after a clone.
 
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
 `<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
@@ -253,8 +253,9 @@ nodes as the normal file. Uploaded tours have no full-detail version.
 "Time of day" above), and a `litDetailed` one for computers.
 
 **Walkthrough video (sample only).** `sampleTours.js` can also give a sample tour a pre-rendered
-walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg`, rendered in
-Blender with Cycles); the listing page then shows it under "Video walkthrough". Keep it under about
+walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg` and
+`aawas-nepali-house-walkthrough.mp4` / `.jpg`, rendered in Blender with Cycles); the listing page then
+shows it under "Video walkthrough". Keep it under about
 25 MB (1080p H.264).
 
 ## Photo walkthrough

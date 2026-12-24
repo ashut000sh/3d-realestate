@@ -13,6 +13,8 @@ const SAMPLE_TOUR_EXTRAS = {
     detailed: "/tours/aawas-nepali-house-hd.glb",
     lit: "/tours/aawas-nepali-house-lit.glb",
     litDetailed: "/tours/aawas-nepali-house-lit-hd.glb",
+    video: "/tours/aawas-nepali-house-walkthrough.mp4",
+    videoPoster: "/tours/aawas-nepali-house-walkthrough.jpg",
   },
 };
 
