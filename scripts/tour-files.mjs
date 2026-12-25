@@ -105,6 +105,27 @@ function check() {
   return console.log("Get them with: npm run tours:get");
 }
 
+// One file in a .tar archive. Written here and not by the tar program, because that adds the name of
+// the computer account of whoever packs the files, and the archives are public.
+function tarEntry(name, bytes, seconds) {
+  const head = Buffer.alloc(512);
+  const octal = (value, at, digits) => head.write(value.toString(8).padStart(digits, "0"), at);
+  if (Buffer.byteLength(name) > 100) throw new Error(`${name}: the name is too long for a .tar`);
+  head.write(name, 0);
+  octal(0o644, 100, 7); // everybody may read it
+  octal(0, 108, 7); // no owner
+  octal(0, 116, 7); // no group
+  octal(bytes.length, 124, 11);
+  octal(seconds, 136, 11);
+  head.write("        ", 148); // the sum below counts its own place as spaces
+  head.write("0", 156); // an ordinary file
+  head.write("ustar\u000000", 257);
+  const sum = head.reduce((total, byte) => total + byte, 0);
+  octal(sum, 148, 6);
+  head[154] = 0;
+  return [head, bytes, Buffer.alloc((512 - (bytes.length % 512)) % 512)];
+}
+
 async function pack(folder, release) {
   if (!folder || !release) throw new Error("pack needs a folder and the name of the new release");
   const out = path.resolve(folder);
@@ -114,11 +135,12 @@ async function pack(folder, release) {
   for (const [name, patterns] of Object.entries(ARCHIVES)) {
     const files = all.filter((file) => patterns.some((pattern) => pattern.test(file))).sort();
     if (files.length === 0) continue;
-    // Written beside the files: some versions of tar take "C:" for the name of another computer
-    execFileSync("tar", ["-cf", name, ...files], { cwd: TOURS, stdio: "inherit" });
-    const bytes = readFileSync(path.join(TOURS, name));
+    const entries = files.flatMap((file) => {
+      const from = path.join(TOURS, file);
+      return tarEntry(file, readFileSync(from), Math.floor(statSync(from).mtimeMs / 1000));
+    });
+    const bytes = Buffer.concat([...entries, Buffer.alloc(1024)]);
     writeFileSync(path.join(out, name), bytes);
-    rmSync(path.join(TOURS, name));
     archives.push({
       name,
       size: bytes.length,

@@ -3,8 +3,8 @@
   "archives": [
     {
       "name": "nepali-house.tar",
-      "size": 85084160,
-      "sha256": "0626d62c63f4055184b4e187f5ee521ff07bc73aaab3fa6989cb0eb9444b94e1",
+      "size": 85078528,
+      "sha256": "ebc96666af4008399a45ede288b1d47356b8ba9a99468b6a80ef304614bb5eb4",
       "files": [
         {
           "name": "aawas-nepali-house-hd.glb",
@@ -30,8 +30,8 @@
     },
     {
       "name": "nepali-house-360.tar",
-      "size": 160819200,
-      "sha256": "2d7581ad2019887a917bd8338bd7e907fa40c9bcda03686a0572905ec2c670de",
+      "size": 160811520,
+      "sha256": "8e1c77e6a2d277b66a694b0a840dfb3a7dbd3057974fe72615a58daa6f567eff",
       "files": [
         {
           "name": "nepali-house-360/00-2k.jpg",
@@ -1573,8 +1573,8 @@
     },
     {
       "name": "farm-house.tar",
-      "size": 81346560,
-      "sha256": "745a83babe77630d4dc72d64584cb00f2876da9907c8be477c8329add9009cea",
+      "size": 81346048,
+      "sha256": "33ba9a5c44608d51941cfd77a36c7fefa84b24494fb2eff4ede904f60ac88a60",
       "files": [
         {
           "name": "aawas-farm-house-hd.glb",
@@ -1596,8 +1596,8 @@
     },
     {
       "name": "farm-house-360.tar",
-      "size": 153651200,
-      "sha256": "a44c4082565740a0ba0fee663e9c071b2b1e76cfff43476c0de6855f3b37261a",
+      "size": 153647616,
+      "sha256": "e884954fd82b90e76bac119d0ba626f8a23bbc3c390b84debf43773e3b970812",
       "files": [
         {
           "name": "farm-house-360/00-2k.jpg",
