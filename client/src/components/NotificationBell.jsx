@@ -49,7 +49,7 @@ function PanelMessage({ status, onRetry }) {
   }
   const failed = status === "failed";
   return (
-    <div className="px-4 py-6">
+    <div className="p-5 pt-2">
       <p className="font-medium">
         {failed ? "Notifications could not be loaded" : "No notifications yet"}
       </p>
@@ -93,7 +93,7 @@ export default function NotificationBell() {
       >
         <Icon name="bell" className="h-6 w-6" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-white tabular-nums ring-2 ring-surface">
+          <span className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brick px-1 text-xs font-semibold text-white tabular-nums ring-2 ring-surface">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -103,10 +103,10 @@ export default function NotificationBell() {
         <section
           id={panelId}
           aria-label="Notifications"
-          className="fixed inset-x-4 top-[calc(var(--spacing-header)+0.5rem)] animate-fade-in overflow-hidden rounded-card border border-border bg-surface shadow-lift md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-4.5 md:w-96"
+          className="fixed inset-x-2 top-[calc(var(--spacing-header)+0.25rem)] animate-drop overflow-hidden rounded-card bg-surface shadow-lift ring-1 ring-ink/5 md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-4 md:w-104"
         >
-          <div className="flex h-12 items-center justify-between border-b border-border px-4">
-            <h2 className="font-semibold">Notifications</h2>
+          <div className="flex min-h-14 items-center justify-between px-5 pt-2">
+            <h2 className="text-lg font-semibold tracking-tight">Notifications</h2>
             {unread > 0 && (
               <button
                 type="button"
@@ -120,20 +120,23 @@ export default function NotificationBell() {
           {items.length === 0 ? (
             <PanelMessage status={status} onRetry={retry} />
           ) : (
-            <ul className="max-h-[min(28rem,70vh)] divide-y divide-border overflow-y-auto">
+            <ul className="max-h-[min(30rem,70vh)] space-y-1 overflow-y-auto p-2">
               {items.map((n) => (
                 <li key={n.id}>
                   <button
                     type="button"
                     onClick={() => openOne(n)}
-                    className={`flex w-full gap-3 px-4 py-3 text-left transition-colors -outline-offset-2 hover:bg-subtle ${
-                      n.read ? "" : "bg-primary-soft"
+                    className={`flex w-full gap-3 rounded-photo p-3 text-left transition-colors -outline-offset-2 ${
+                      n.read ? "hover:bg-background" : "bg-primary-soft/60 hover:bg-primary-soft"
                     }`}
                   >
-                    <Icon
-                      name={KIND_ICON[n.kind] ?? "info"}
-                      className="mt-0.5 h-5 w-5 text-muted"
-                    />
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${
+                        n.read ? "bg-subtle text-muted" : "bg-primary text-white"
+                      }`}
+                    >
+                      <Icon name={KIND_ICON[n.kind] ?? "info"} className="h-5 w-5" />
+                    </span>
                     <span className="min-w-0 flex-1">
                       <span className={`block ${n.read ? "" : "font-semibold"}`}>{n.title}</span>
                       <span className="mt-0.5 block text-sm text-muted">{n.body}</span>

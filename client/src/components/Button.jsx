@@ -2,6 +2,7 @@
 // <Button>Save</Button>   <Button variant="secondary">Cancel</Button>
 // <Button to="/search">Link that looks like a button</Button>   <Button loading>Saving</Button>
 // Variants: primary | secondary | danger, and words without a frame: ghost | link (green) | quiet (grey)
+//           sun (marigold): the one most important button of a page, also on dark ground | light: beside it there
 // Sizes: sm (40px) | md (48px, default) | lg (56px). On phones and touch screens even "sm" is 44px high.
 // One primary button per view. What stands beside it is secondary or ghost.
 // loading: the button keeps its width and its words, a ring turns in the middle.
@@ -9,11 +10,14 @@ import { Link } from "react-router-dom";
 
 const VARIANTS = {
   primary: "bg-primary text-white hover:bg-primary-dark active:bg-ink",
-  secondary: "border border-control bg-surface text-text hover:border-text active:bg-subtle",
+  secondary:
+    "border border-control/60 bg-surface text-text hover:border-text hover:shadow-soft active:bg-subtle",
   ghost: "text-text hover:bg-subtle active:bg-border",
   link: "text-primary hover:bg-primary-soft active:bg-primary-soft",
   quiet: "text-muted hover:bg-subtle hover:text-text active:bg-border",
   danger: "bg-danger text-white hover:bg-danger-dark",
+  light: "border border-white/30 bg-white/10 text-white hover:border-white/60 hover:bg-white/20",
+  sun: "bg-sun text-void hover:bg-void hover:text-white in-[.room]:hover:bg-white in-[.room]:hover:text-void in-[.bg-void]:hover:bg-white in-[.bg-void]:hover:text-void",
 };
 
 const SIZES = {
@@ -24,10 +28,10 @@ const SIZES = {
 
 // Not usable now: a hairline and grey words, whatever the variant. A loading button keeps its colour.
 const OFF =
-  "disabled:pointer-events-none disabled:not-aria-busy:border disabled:not-aria-busy:border-border disabled:not-aria-busy:bg-transparent disabled:not-aria-busy:text-control";
+  "disabled:pointer-events-none disabled:shadow-none disabled:not-aria-busy:border disabled:not-aria-busy:border-border disabled:not-aria-busy:bg-transparent disabled:not-aria-busy:text-control";
 
 export function buttonClass({ variant = "primary", size = "md", className = "" } = {}) {
-  return `inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors ${OFF} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
+  return `inline-flex items-center justify-center gap-2 rounded-md font-semibold whitespace-nowrap transition motion-safe:active:scale-[0.98] ${OFF} ${VARIANTS[variant]} ${SIZES[size]} ${className}`;
 }
 
 export default function Button({

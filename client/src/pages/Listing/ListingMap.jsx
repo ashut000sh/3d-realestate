@@ -21,6 +21,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { NEARBY } from "@realestate/shared";
 import { ICON_PATHS } from "../../components/Icon.jsx";
+import MapName from "../../components/MapName.jsx";
 import { MAP_PIN } from "../../utils/mapPin.js";
 import { CATEGORY_BY_KEY, formatDistance, walkTime } from "./nearbyCategories.js";
 
@@ -148,13 +149,16 @@ export default function ListingMap({
   const start = route?.coordinates?.[0];
   return (
     // z-0: the map's own layers stay below the header and the pop-ups
-    <div className="relative z-0 overflow-hidden rounded-md border border-border">
+    <div className="relative z-0 overflow-hidden rounded-hero shadow-soft">
       <MapContainer
         center={[lat, lng]}
         zoom={15}
         scrollWheelZoom={false}
-        className={`w-full ${showNearby ? "h-[26rem] lg:h-[36rem]" : "h-72 lg:h-[36rem]"} ${onMapClick ? "cursor-crosshair" : ""}`}
+        className={`w-full ${showNearby ? "h-[26rem] lg:h-[40rem]" : "h-72 lg:h-[40rem]"} ${onMapClick ? "cursor-crosshair" : ""}`}
       >
+        <MapName
+          label={showNearby ? "Map with the home and places near it" : "Map with the home"}
+        />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

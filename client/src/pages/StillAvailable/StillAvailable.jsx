@@ -115,7 +115,10 @@ export default function StillAvailable() {
 
   return (
     <main className="page">
-      <form onSubmit={handleSubmit} className="w-full max-w-xl sm:py-4">
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto w-full max-w-2xl rounded-hero bg-surface p-5 shadow-soft ring-1 ring-ink/5 sm:p-10"
+      >
         <h1 className="page-title-sm">Is this home still available?</h1>
         <p className="mt-4 text-lg font-semibold">{listing.title}</p>
         <p className="mt-1 text-muted">

@@ -13,19 +13,19 @@ const BADGES = {
     icon: "scan",
     label: "Verified tour",
     tip: "Our team scanned this property in person. The 3D tour is the real home.",
-    tone: "text-primary",
+    tone: "bg-primary-soft text-primary",
   },
   seller: {
     icon: "shieldCheck",
     label: "Verified seller",
     tip: "Our team checked this seller's documents (lalpurja or citizenship) in person.",
-    tone: "text-success",
+    tone: "bg-success-soft text-success",
   },
   email: {
     icon: "mailCheck",
     label: "Email verified",
     tip: "This person confirmed their email address with a one-time code.",
-    tone: "text-info",
+    tone: "bg-info-soft text-info",
   },
 };
 
@@ -48,7 +48,7 @@ export function VerifiedBadge({ kind, tipSide = "bottom", tipAlign = "start", cl
         // Looks 28px high; the invisible edge (before) makes it 44px for a finger
         className="relative inline-flex h-7 cursor-help items-center gap-1.5 rounded-sm border border-border bg-surface px-2 text-sm font-medium whitespace-nowrap transition-colors before:absolute before:inset-x-0 before:-inset-y-2.5 hover:border-control"
       >
-        <Icon name={badge.icon} className={`h-4 w-4 ${badge.tone}`} />
+        <Icon name={badge.icon} className="h-4 w-4" />
         {badge.label}
       </button>
       {/* Always in the page for screen readers; only shown (and only takes space) when open */}

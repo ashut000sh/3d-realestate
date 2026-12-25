@@ -19,11 +19,14 @@ export default function Interest({ listing, className = "" }) {
       <h3 id="interest-title" className="font-semibold">
         Interest in this home
       </h3>
-      <dl className="mt-3 divide-y divide-border border-y border-border">
+      <dl className="mt-3 grid gap-2">
         {rows.map(([label, count]) => (
-          <div key={label} className="flex items-baseline justify-between gap-4 py-2.5">
+          <div
+            key={label}
+            className="flex items-center justify-between gap-4 rounded-md bg-background px-3.5 py-2.5"
+          >
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="font-semibold tabular-nums">{count}</dd>
+            <dd className="text-lg font-semibold tabular-nums">{count}</dd>
           </div>
         ))}
       </dl>

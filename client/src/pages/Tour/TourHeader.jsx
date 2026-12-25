@@ -17,11 +17,13 @@ export default function TourHeader({ listing, backTo, time }) {
       <Link
         to={backTo}
         aria-label={`Back to ${listing.title}`}
-        className="tour-panel pointer-events-auto flex h-11 min-w-0 items-center gap-2 pr-3 pl-2 transition-colors hover:bg-subtle"
+        className="tour-panel group/back pointer-events-auto flex h-13 min-w-0 items-center gap-3 pr-4 pl-1.5 sm:h-14"
       >
-        <Icon name="arrowLeft" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-photo bg-white/12 transition-colors group-hover/back:bg-brass group-hover/back:text-ink sm:h-11 sm:w-11">
+          <Icon name="arrowLeft" />
+        </span>
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold">{listing.title}</span>
+          <span className="block truncate text-sm font-semibold sm:text-base">{listing.title}</span>
           <span className="block truncate text-xs text-muted">
             {price}
             <span className="max-sm:hidden">, {listing.district}</span>
@@ -38,7 +40,11 @@ export default function TourHeader({ listing, backTo, time }) {
               text={shareText(listing)}
               title={`3D tour of ${listing.title}`}
             />
-            <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} className="h-11! px-5">
+            <Button
+              to={buildRoute(ROUTES.BOOKING, { id: listing.id })}
+              variant="sun"
+              className="h-13! rounded-card! px-5 shadow-lift sm:h-14!"
+            >
               <span aria-hidden="true" className="sm:hidden">
                 Book
               </span>

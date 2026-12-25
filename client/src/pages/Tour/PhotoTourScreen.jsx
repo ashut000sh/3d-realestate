@@ -164,7 +164,7 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
       {tour && (
         <nav
           aria-label="Stops of the walkthrough"
-          className="tour-ui absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 border-t border-border bg-surface pt-2 pr-edge-2 pb-edge-2 pl-edge-2 sm:pr-edge-4 sm:pl-edge-4 md:flex-row md:items-end md:gap-4"
+          className="tour-ui tour-panel absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 pt-2 pr-edge-2 pb-edge-2 pl-edge-2 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 sm:inset-x-4 sm:bottom-edge-4 sm:p-3 md:flex-row md:items-end md:gap-4"
         >
           {tour.model && (
             <Segmented label="View" value={mode} onChange={changeMode} options={VIEWS} />
@@ -201,8 +201,8 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
                       aria-current={current ? "location" : undefined}
                       aria-label={`${view.room}: ${view.name}`}
                       title={view.name}
-                      className={`block h-14 w-24 overflow-hidden rounded-md border-2 transition-opacity -outline-offset-2 ${
-                        current ? "border-white" : "border-transparent opacity-70 hover:opacity-100"
+                      className={`block h-15 w-24 overflow-hidden rounded-photo border-2 transition-opacity -outline-offset-2 ${
+                        current ? "border-brass" : "border-transparent opacity-70 hover:opacity-100"
                       }`}
                     >
                       <img
@@ -236,7 +236,7 @@ export default function PhotoTourScreen({ listing, url, backTo }) {
             <img
               src={info.image}
               alt={info.title}
-              className="mb-4 aspect-video w-full rounded-md object-cover"
+              className="mb-4 aspect-video w-full rounded-card object-cover"
             />
           )}
           <p>{info.text}</p>

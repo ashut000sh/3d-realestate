@@ -79,9 +79,9 @@ export async function markAllRead(userId) {
 // ---- Sending -----------------------------------------------------------------------------
 
 const BUTTON =
-  "display:inline-block;padding:12px 20px;text-decoration:none;border-radius:6px;font-weight:bold;font-size:15px";
-const MAIN_BUTTON = `${BUTTON};background:#1d5b4c;border:1px solid #1d5b4c;color:#ffffff`;
-const OTHER_BUTTON = `${BUTTON};background:#ffffff;border:1px solid #8b867b;color:#16201d`;
+  "display:inline-block;padding:12px 20px;text-decoration:none;border-radius:12px;font-weight:bold;font-size:15px";
+const MAIN_BUTTON = `${BUTTON};background:#ffb01f;border:1px solid #ffb01f;color:#08110f`;
+const OTHER_BUTTON = `${BUTTON};background:#ffffff;border:1px solid #858278;color:#08110f`;
 
 // The buttons of an email, the first one is the main one. link may be null: it then opens the
 // home page. actions: [{ label, link }] in place of the one button.
@@ -100,8 +100,8 @@ function emailHtml({ title, body, note, ...content }) {
   return emailLayout(`          <p style="margin:0 0 8px;font-size:17px;font-weight:bold">${escapeHtml(title)}</p>
           <p style="margin:0 0 20px;font-size:15px;line-height:1.5;white-space:pre-line">${escapeHtml(body)}</p>
           ${buttons.join("\n          ")}
-          <p style="margin:12px 0;font-size:13px;line-height:1.5;color:#5b605a">${escapeHtml(note)}</p>
-          <p style="margin:0;font-size:12px;color:#6c7470">You get these emails because email notifications are on. <a href="${escapeHtml(env.CLIENT_URL + PATHS.account)}" style="color:#6c7470">Turn them off in Account settings</a>.</p>`);
+          <p style="margin:12px 0;font-size:13px;line-height:1.5;color:#55615d">${escapeHtml(note)}</p>
+          <p style="margin:0;font-size:12px;color:#55615d">You get these emails because email notifications are on. <a href="${escapeHtml(env.CLIENT_URL + PATHS.account)}" style="color:#55615d">Turn them off in Account settings</a>.</p>`);
 }
 
 function emailText({ title, body, note, ...content }) {

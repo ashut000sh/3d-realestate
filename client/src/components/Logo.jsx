@@ -36,9 +36,7 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
         />
       </svg>
       {!markOnly && (
-        <span className={`font-display text-[1.45rem] leading-none font-semibold ${word}`}>
-          Aawas
-        </span>
+        <span className={`logo-word text-[1.45rem] leading-none font-semibold ${word}`}>Aawas</span>
       )}
     </span>
   );

@@ -14,7 +14,7 @@ import { useSaved } from "../../hooks/useSaved.js";
 import { getSaved } from "../../services/saved.service.js";
 import SavedSearches from "./SavedSearches.jsx";
 
-const GRID = "grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-x-8 xl:grid-cols-3";
+const GRID = "grid gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-3";
 
 export default function Saved() {
   usePageTitle("Saved homes");

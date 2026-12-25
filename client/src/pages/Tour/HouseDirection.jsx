@@ -126,7 +126,7 @@ export default function HouseDirection({
 
       <section
         aria-label="Direction of the house"
-        className="tour-panel tour-compass-panel absolute inset-x-0 bottom-0 z-30 animate-fade-in p-4 max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:bottom-4 sm:mx-auto sm:max-w-lg xl:top-20 xl:right-auto xl:bottom-auto xl:left-edge-4 xl:mx-0 xl:w-80 xl:p-6"
+        className="tour-panel tour-compass-panel absolute inset-x-0 bottom-0 z-30 animate-fade-in p-4 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:bottom-4 sm:mx-auto sm:max-w-lg xl:top-22 xl:right-auto xl:bottom-auto xl:left-edge-4 xl:mx-0 xl:w-80 xl:p-6"
       >
         <h2 className="text-lg font-semibold tracking-tight">Direction of the house</h2>
         <p className="mt-1 text-sm text-muted">
@@ -144,7 +144,7 @@ export default function HouseDirection({
           </Notice>
         )}
         <div className="mt-4 flex items-center gap-2 max-sm:mb-4">
-          <Button size="sm" loading={busy} onClick={onSave}>
+          <Button size="sm" variant="sun" loading={busy} onClick={onSave}>
             Save the direction
           </Button>
           <Button size="sm" variant="secondary" disabled={busy} onClick={onCancel}>

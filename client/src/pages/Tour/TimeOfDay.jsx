@@ -8,16 +8,19 @@ import Icon from "../../components/Icon.jsx";
 import { TIMES } from "./timeOfDay.js";
 import { TourChoices } from "./TourToolbar.jsx";
 
+const ICON = { morning: "sunrise", day: "sun", evening: "sunset", night: "moon" };
+
 export default function TimeOfDay({ time, onTime, light, directionSet, pictures, onTurn }) {
   const chosen = TIMES.find((item) => item.key === time).label.toLowerCase();
   return (
-    <div className="border-b border-border sm:min-w-88">
+    <div className="border-b border-border sm:min-w-108">
       <TourChoices
         even
         label="Time of day"
         items={TIMES.map(({ key, label }) => ({
           key,
           label,
+          icon: ICON[key],
           active: key === time,
           onClick: () => onTime(key),
         }))}

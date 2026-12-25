@@ -101,9 +101,9 @@ export default function PropertyFields({ form, errors, onChange }) {
       <div
         role="group"
         aria-labelledby="property-facts"
-        className="mt-2 border-t border-border pt-6 sm:col-span-2"
+        className="mt-2 rounded-card bg-background p-4 sm:col-span-2 sm:p-6"
       >
-        <h3 id="property-facts" className="text-lg font-semibold">
+        <h3 id="property-facts" className="text-xl font-semibold tracking-tight">
           Property facts <span className="font-normal text-muted">(optional)</span>
         </h3>
         <p className="mt-1 text-muted">

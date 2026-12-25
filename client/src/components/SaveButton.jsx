@@ -1,8 +1,8 @@
 // Heart button that saves a listing. Works on top of a card (it doesn't open the listing).
-// <SaveButton listingId={7} />                     heart in a white square, for photos
-// <SaveButton listingId={7} variant="plain" />     only the heart, beside a title (ListingCard)
+// <SaveButton listingId={7} />                     heart in a white circle, for photos
+// <SaveButton listingId={7} variant="plain" />     only the heart, beside a title
 // <SaveButton listingId={7} variant="labelled" />  "Save" / "Saved" button
-// <SaveButton listingId={7} variant="words" />     the same without an edge, for the listing page's row
+// <SaveButton listingId={7} variant="words" />     the same without an edge, for the listing page's row (on phones only the heart)
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "../constants/routes.js";
@@ -15,11 +15,13 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState("");
+  const [pressed, setPressed] = useState(false); // the heart jumps once, only after a press
   const saved = isSaved(listingId);
 
   async function handleClick(event) {
     event.preventDefault(); // above a card's link: don't open the listing
     event.stopPropagation();
+    setPressed(true);
     const result = await toggle(listingId);
     if (result.needsLogin) {
       navigate(ROUTES.LOGIN, { state: { from: location.pathname + location.search } });
@@ -30,7 +32,10 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
 
   const label = saved ? "Remove from saved homes" : "Save this home";
   const heart = (
-    <Icon name="heart" className={`h-5 w-5 ${saved ? "fill-current text-primary" : ""}`} />
+    <Icon
+      name="heart"
+      className={`h-5 w-5 ${saved ? `fill-current text-brick ${pressed ? "animate-pop" : ""}` : ""}`}
+    />
   );
 
   if (variant === "words") {
@@ -47,7 +52,7 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
         })}
       >
         {heart}
-        {saved ? "Saved" : "Save"}
+        <span className="max-sm:sr-only">{saved ? "Saved" : "Save"}</span>
       </button>
     );
   }
@@ -59,10 +64,10 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
         onClick={handleClick}
         aria-pressed={saved}
         title={error || label}
-        className={`inline-flex h-12 items-center justify-center gap-2 rounded-md border px-5 font-medium transition-colors ${
+        className={`inline-flex h-12 items-center justify-center gap-2 rounded-md border px-5 font-semibold transition ${
           saved
-            ? "border-primary bg-primary-soft text-primary"
-            : "border-control bg-surface text-text hover:border-text"
+            ? "border-brick/40 bg-brick-soft text-text"
+            : "border-control/60 bg-surface text-text hover:border-text"
         } ${className}`}
       >
         {heart}
@@ -78,13 +83,13 @@ export default function SaveButton({ listingId, variant = "icon", className = ""
       aria-pressed={saved}
       aria-label={label}
       title={error || label}
-      className={`group/save flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:text-primary ${className}`}
+      className={`group/save flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:text-brick ${className}`}
     >
       {variant === "plain" ? (
         heart
       ) : (
-        // Looks 36px, but the whole 44px button takes the tap
-        <span className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-text transition-colors group-hover/save:text-primary">
+        // Looks 38px, but the whole 44px button takes the tap
+        <span className="flex h-9.5 w-9.5 items-center justify-center rounded-full bg-surface text-text shadow-soft transition group-hover/save:text-brick motion-safe:group-hover/save:scale-110">
           {heart}
         </span>
       )}

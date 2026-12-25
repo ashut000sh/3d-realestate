@@ -1,7 +1,7 @@
-// Beside the description: who offers the home, how many people are interested, and everything you
-// can do besides booking.
-// "Book a viewing" itself is the MainAction: it stands in the bar that stays in view (SectionBar on
-// computers, BookingBar on phones and tablets).
+// The card beside the description: the price, "Book a viewing", everything else you can do, who
+// offers the home and how many people are interested. On computers it stays in view.
+// The MainAction ("Book a viewing") also stands in the bar that stays in view: SectionBar on
+// computers once the card is gone, BookingBar on phones and tablets, where the card has none.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { LISTING_STATUS, MARKET_STATUSES } from "@realestate/shared";
@@ -18,6 +18,7 @@ import { bookLabel } from "../../utils/bookLabel.js";
 import { priceParts } from "../../utils/formatPrice.js";
 import { addToCompare, getCompareIds, onCompareChange } from "../Compare/compareStore.js";
 import Interest from "./Interest.jsx";
+import { PriceBlock } from "./KeyFacts.jsx";
 import ReportDialog from "./ReportDialog.jsx";
 
 export default function ContactBox({ listing, isOwner }) {
@@ -66,28 +67,19 @@ export default function ContactBox({ listing, isOwner }) {
   }
 
   return (
-    <div>
-      {seller && (
-        <div className="flex items-start gap-4 border-t border-border pt-6">
-          <Avatar name={seller.fullName} />
-          <div className="min-w-0">
-            <p className="text-sm text-muted">Listed by</p>
-            <p className="text-lg font-medium tracking-tight">{seller.fullName}</p>
-            {(seller.verified || seller.emailVerified) && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {seller.verified && <VerifiedBadge kind="seller" tipAlign="end" />}
-                {seller.emailVerified && <VerifiedBadge kind="email" />}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {live && <Interest listing={listing} className="mt-8" />}
-
-      <div className="mt-6 grid gap-3">
+    <div className="rounded-hero bg-surface p-5 shadow-raise ring-1 ring-ink/5 sm:p-6">
+      <PriceBlock listing={listing} className="mb-5 max-lg:hidden" />
+      {/* Two buttons fit beside each other on tablets */}
+      <div className="grid gap-2.5 sm:max-lg:grid-cols-2">
+        <MainAction
+          listing={listing}
+          isOwner={isOwner}
+          variant="sun"
+          size="lg"
+          className="max-lg:hidden"
+        />
         {isOwner ? (
-          <p className="text-muted">
+          <p className="text-muted sm:max-lg:col-span-2">
             This is your own listing. Other people see the booking and message buttons here.
             {!live && " You can share it once it is live."}
           </p>
@@ -107,8 +99,30 @@ export default function ContactBox({ listing, isOwner }) {
             <Icon name="compare" /> Add to compare
           </Button>
         )}
-        {notice && <Notice tone="warning">{notice}</Notice>}
+        {notice && (
+          <Notice tone="warning" className="sm:max-lg:col-span-2">
+            {notice}
+          </Notice>
+        )}
       </div>
+
+      {seller && (
+        <div className="mt-5 flex items-start gap-4 border-t border-border pt-5">
+          <Avatar name={seller.fullName} size="lg" />
+          <div className="min-w-0">
+            <p className="text-sm text-muted">Listed by</p>
+            <p className="text-lg font-semibold tracking-tight">{seller.fullName}</p>
+            {(seller.verified || seller.emailVerified) && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {seller.verified && <VerifiedBadge kind="seller" />}
+                {seller.emailVerified && <VerifiedBadge kind="email" />}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {live && <Interest listing={listing} className="mt-5 border-t border-border pt-5" />}
 
       {/* Wrong or fake listings go to the admin team */}
       {!isOwner &&
@@ -122,7 +136,7 @@ export default function ContactBox({ listing, isOwner }) {
           <button
             type="button"
             onClick={() => (tokenStore.get() ? setReporting(true) : goToLogin())}
-            className="mt-2 inline-flex h-11 items-center gap-2 rounded-md text-sm font-medium text-muted underline-offset-4 hover:text-danger hover:underline"
+            className="mt-3 -mb-2 inline-flex h-11 items-center gap-2 rounded-md text-sm font-medium text-muted underline-offset-4 hover:text-danger hover:underline"
           >
             <Icon name="flag" className="h-4 w-4" /> Report this listing
           </button>
@@ -144,12 +158,22 @@ export default function ContactBox({ listing, isOwner }) {
 }
 
 // The page's one main button
-export function MainAction({ listing, isOwner }) {
-  if (isOwner) return <Button to={ROUTES.MY_LISTINGS}>Manage listing</Button>;
+export function MainAction({ listing, isOwner, ...button }) {
+  if (isOwner) {
+    return (
+      <Button to={ROUTES.MY_LISTINGS} {...button}>
+        Manage listing
+      </Button>
+    );
+  }
   return MARKET_STATUSES.includes(listing.status) && listing.status !== LISTING_STATUS.LIVE ? (
-    <Button to={ROUTES.SEARCH}>Explore other homes</Button>
+    <Button to={ROUTES.SEARCH} {...button}>
+      Explore other homes
+    </Button>
   ) : (
-    <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })}>{bookLabel(listing)}</Button>
+    <Button to={buildRoute(ROUTES.BOOKING, { id: listing.id })} {...button}>
+      {bookLabel(listing)}
+    </Button>
   );
 }
 
@@ -157,12 +181,14 @@ export function MainAction({ listing, isOwner }) {
 export function BookingBar({ listing, isOwner }) {
   const { amount, period } = priceParts(listing.price, listing.type);
   return (
-    <div className="sticky bottom-0 z-30 mt-section flex items-center justify-between gap-4 border-t border-border bg-surface px-4 pt-3 pb-edge-3 sm:px-6 lg:hidden">
-      <p className="min-w-0 text-lg font-semibold tabular-nums">
-        <span className="whitespace-nowrap">{amount}</span>
-        <span className="inline-block pl-1 text-sm font-normal text-muted">{period}</span>
-      </p>
-      <MainAction listing={listing} isOwner={isOwner} />
+    <div className="pointer-events-none sticky bottom-0 z-30 mt-section px-2 pb-edge-2 sm:px-3 lg:hidden">
+      <div className="pointer-events-auto flex items-center justify-between gap-4 rounded-card bg-ink p-2 pl-5 text-white shadow-lift">
+        <p className="min-w-0 text-lg leading-6 font-semibold tabular-nums">
+          <span className="whitespace-nowrap">{amount}</span>
+          <span className="inline-block pl-1 text-sm font-normal text-white/75">{period}</span>
+        </p>
+        <MainAction listing={listing} isOwner={isOwner} variant="sun" />
+      </div>
     </div>
   );
 }

@@ -120,7 +120,7 @@ export default function SavedSearches() {
   ];
 
   return (
-    <Panel title="Saved searches" className="mt-16">
+    <Panel title="Saved searches" className="mt-10 lg:mt-14">
       <LoadState
         of={searches}
         errorTitle="Your saved searches could not be loaded"

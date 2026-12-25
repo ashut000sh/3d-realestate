@@ -1,7 +1,7 @@
-// Search filters. Owner: M3.
-// Lists and tick boxes apply as soon as they change. Words, prices and the area apply with the
-// "Apply filters" button (so the page doesn't reload the results on every key press).
-import { useId, useState } from "react";
+// Every search filter, in the drawer of the Search page. Owner: M3.
+// Lists and tick boxes apply as soon as they change. Words, prices and the area apply when their box
+// is left (so the page doesn't reload the results on every key press) and with the drawer's button.
+import { useState } from "react";
 import {
   DISTRICTS,
   FACING_LABEL,
@@ -11,7 +11,6 @@ import {
   aanaToSqft,
   formatRoadWidth,
 } from "@realestate/shared";
-import Button from "../../components/Button.jsx";
 import { Checkbox } from "../../components/Choice.jsx";
 import Icon from "../../components/Icon.jsx";
 import Input, { Select } from "../../components/Input.jsx";
@@ -73,8 +72,8 @@ function areaHint({ minArea, areaUnit }) {
 // minArea is always sq ft in the URL and the API. People may type it in aana instead:
 // the unit switch only changes how the box is read, and we convert before applying.
 // onChange(changes): merge these changes into the filters (and go back to page 1)
-export default function FilterPanel({ filters, onChange, className = "" }) {
-  const id = useId(); // the panel can stand beside the results and in the phone's drawer
+// id: for the button that sends the form, which stands outside it. onDone(): sent without a mistake.
+export default function FilterPanel({ id, filters, onChange, onDone }) {
   const [draft, setDraft] = useState(() => startDraft(filters, "sqft"));
   const [errors, setErrors] = useState({});
   const factsChosen = FACT_FILTERS.filter(({ name }) => filters[name]).length;
@@ -94,8 +93,8 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
     setErrors({});
   };
 
-  function handleApply(event) {
-    event.preventDefault();
+  // Takes over what was typed. False when something is wrong with it.
+  function apply() {
     const min = draft.minPrice === "" ? null : Number(draft.minPrice);
     const max = draft.maxPrice === "" ? null : Number(draft.maxPrice);
     const area = draft.minArea === "" ? null : Number(draft.minArea);
@@ -105,8 +104,8 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
     if (min !== null && max !== null && min > max) found.maxPrice = "Must be above the first price";
     if (area !== null && !(area >= 0)) found.minArea = "Enter a number, 0 or more";
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
-    onChange({
+    if (Object.keys(found).length > 0) return false;
+    const typed = {
       q: draft.q.trim(),
       minPrice: draft.minPrice,
       maxPrice: draft.maxPrice,
@@ -114,7 +113,14 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
         area === null
           ? ""
           : String(draft.areaUnit === "aana" ? aanaToSqft(area) : Math.round(area)),
-    });
+    };
+    if (Object.keys(typed).some((key) => typed[key] !== filters[key])) onChange(typed);
+    return true;
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (apply()) onDone();
   }
 
   function switchUnit(areaUnit) {
@@ -129,7 +135,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
   }
 
   return (
-    <form onSubmit={handleApply} className={`space-y-6 lg:space-y-4 ${className}`} noValidate>
+    <form id={id} onSubmit={handleSubmit} className="space-y-6" noValidate>
       <Input
         id={`${id}-q`}
         label="Area or title"
@@ -138,6 +144,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
         placeholder="For example Lakeside"
         value={draft.q}
         onChange={set}
+        onBlur={apply}
       />
       <Select
         id={`${id}-type`}
@@ -193,6 +200,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             placeholder="Any"
             value={draft.minPrice}
             onChange={set}
+            onBlur={apply}
             error={errors.minPrice}
           />
           <Input
@@ -205,6 +213,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             placeholder="Any"
             value={draft.maxPrice}
             onChange={set}
+            onBlur={apply}
             error={errors.maxPrice}
           />
         </div>
@@ -227,6 +236,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             inputMode="decimal"
             value={draft.minArea}
             onChange={set}
+            onBlur={apply}
             error={errors.minArea}
             placeholder="Any"
             aria-describedby={
@@ -248,7 +258,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
         )}
       </div>
 
-      <div className="border-y border-border lg:border-b-0">
+      <div className="rounded-card bg-background px-4">
         <h3>
           <button
             type="button"
@@ -272,7 +282,7 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
             />
           </button>
         </h3>
-        <div id={`${id}-facts`} hidden={!factsOpen} className="space-y-6 pt-2 pb-6 lg:space-y-4">
+        <div id={`${id}-facts`} hidden={!factsOpen} className="space-y-6 pt-2 pb-5">
           <p className="text-sm text-muted">
             Homes whose seller has not given a fact are left out when you choose it.
           </p>
@@ -303,13 +313,6 @@ export default function FilterPanel({ filters, onChange, className = "" }) {
         checked={filters.verifiedSeller === "true"}
         onChange={(e) => onChange({ verifiedSeller: e.target.checked ? "true" : "" })}
       />
-
-      {/* Beside the results the panel scrolls and this button stays in sight */}
-      <div className="lg:sticky lg:bottom-0 lg:border-t lg:border-border lg:bg-background lg:pt-4 lg:pb-1">
-        <Button type="submit" variant="secondary" className="w-full">
-          Apply filters
-        </Button>
-      </div>
     </form>
   );
 }

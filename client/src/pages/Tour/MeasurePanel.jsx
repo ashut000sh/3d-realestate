@@ -14,10 +14,10 @@ export default function MeasurePanel({
   return (
     <section
       aria-label="Measurements"
-      className="tour-panel absolute top-16 right-edge-2 z-20 w-72 animate-fade-in p-4 max-sm:left-2 max-sm:w-auto sm:top-20 sm:right-edge-4"
+      className="tour-panel absolute top-18 right-edge-2 z-20 w-76 animate-fade-in p-5 max-sm:left-2 max-sm:w-auto sm:top-22 sm:right-edge-4"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Measurements</h2>
+        <h2 className="font-semibold">Measurements</h2>
         {measurements.length > 0 && (
           <button type="button" onClick={onClear} className="link -my-3 h-11 text-sm">
             Remove all

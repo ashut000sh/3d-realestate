@@ -26,7 +26,14 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { createBooking, getAvailability } from "../../services/bookings.service.js";
 import { getListing } from "../../services/listings.service.js";
 import { bookLabel } from "../../utils/bookLabel.js";
-import { addMonths, localToday, nightsBetween } from "../../utils/dates.js";
+import {
+  addDays,
+  addMonths,
+  dayParts,
+  localToday,
+  nightsBetween,
+  shortDate,
+} from "../../utils/dates.js";
 import { focusFirstError } from "../../utils/focusFirstError.js";
 import { formatPrice } from "../../utils/formatPrice.js";
 import HomeSummary from "./HomeSummary.jsx";
@@ -69,6 +76,36 @@ function StayDates({ availability, form, maxDate, onChange, error }) {
           <Icon name="alert" className="mt-0.5 h-4 w-4" /> {error}
         </p>
       )}
+    </div>
+  );
+}
+
+// The next days as tiles to press. Any other day: the field below them, which always has the choice.
+function NextDays({ today, value, onChange }) {
+  return (
+    <div role="group" aria-labelledby="next-days">
+      <p id="next-days" className="label">
+        Day of the viewing
+      </p>
+      <div className="scroll-row -m-0.5 flex gap-2 overflow-x-auto p-0.5">
+        {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((iso) => {
+          const { weekday, day, month } = dayParts(iso);
+          return (
+            <button
+              key={iso}
+              type="button"
+              aria-pressed={value === iso}
+              aria-label={shortDate(iso, true)}
+              onClick={() => onChange(iso)}
+              className="flex min-w-17 flex-1 flex-col items-center gap-1 rounded-card border border-control bg-surface px-2 py-3 leading-none transition hover:border-text hover:shadow-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
+            >
+              <span className="text-sm">{weekday}</span>
+              <span className="text-2xl font-semibold tracking-tight tabular-nums">{day}</span>
+              <span className="text-sm">{month}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -136,8 +173,8 @@ function BookingForm({ listing, onBooked }) {
   return (
     <form
       onSubmit={handleSubmit}
-      noValidate // Phones: under the line that ends the home above it
-      className="space-y-8 max-lg:border-t max-lg:border-border max-lg:pt-8"
+      noValidate
+      className="space-y-8 rounded-hero bg-surface p-5 shadow-soft ring-1 ring-ink/5 sm:p-8"
     >
       {ready && !user && (
         <Notice
@@ -164,16 +201,26 @@ function BookingForm({ listing, onBooked }) {
           }}
         />
       ) : (
-        <Input
-          label="Day of the viewing"
-          name="date"
-          type="date"
-          min={today}
-          value={form.date}
-          onChange={(e) => setForm({ ...form, date: e.target.value })}
-          error={errors.date}
-          className="sm:max-w-64"
-        />
+        <div className="space-y-5">
+          <NextDays
+            today={today}
+            value={form.date}
+            onChange={(date) => {
+              setForm({ ...form, date });
+              setErrors((e) => ({ ...e, date: undefined }));
+            }}
+          />
+          <Input
+            label="Another day"
+            name="date"
+            type="date"
+            min={today}
+            value={form.date}
+            onChange={(e) => setForm({ ...form, date: e.target.value })}
+            error={errors.date}
+            className="sm:max-w-64"
+          />
+        </div>
       )}
 
       <Textarea
@@ -195,16 +242,16 @@ function BookingForm({ listing, onBooked }) {
       />
 
       {nights > 0 && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-border pt-6">
+        <div className="flex animate-rise flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-card bg-ink p-5 text-white sm:px-6">
           <p>
             <span className="font-semibold">
               Total for {nights} {nights === 1 ? "night" : "nights"}
             </span>
-            <span className="block text-sm text-muted">
+            <span className="block text-sm text-white/75">
               {formatPrice(listing.price, listing.type)}
             </span>
           </p>
-          <p className="text-xl font-semibold tabular-nums">
+          <p className="text-3xl font-semibold tracking-tight text-brass tabular-nums">
             {formatPrice(Number(listing.price) * nights)}
           </p>
         </div>
@@ -213,7 +260,13 @@ function BookingForm({ listing, onBooked }) {
       {errors.form && <Notice tone="danger">{errors.form}</Notice>}
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button type="submit" size="lg" loading={submitting} className="max-sm:w-full">
+        <Button
+          type="submit"
+          variant="sun"
+          size="lg"
+          loading={submitting}
+          className="max-sm:w-full"
+        >
           Send request
         </Button>
         <p className="min-w-0 flex-1 basis-64 text-sm text-muted">
@@ -246,9 +299,9 @@ export default function Booking() {
     return (
       <main className="page">
         <Skeleton className="h-10 w-64" />
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
-          <Skeleton className="h-96" />
-          <Skeleton className="h-28 max-lg:order-first lg:h-80" />
+        <div className="mt-8 grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">
+          <Skeleton className="h-120 rounded-hero" />
+          <Skeleton className="h-28 rounded-card max-lg:order-first lg:h-96 lg:rounded-hero" />
         </div>
       </main>
     );
@@ -332,7 +385,7 @@ export default function Booking() {
             : "Choose a day to visit. The seller confirms it."
         }
       />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-16">
+      <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">
         <BookingForm listing={listing} onBooked={setBooking} />
         <HomeSummary listing={listing} />
       </div>

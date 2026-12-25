@@ -9,6 +9,7 @@ import BookingStatus from "../../components/BookingStatus.jsx";
 import Button from "../../components/Button.jsx";
 import { ConfirmDialog } from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
+import Icon from "../../components/Icon.jsx";
 import { RowsSkeleton, Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
@@ -20,7 +21,7 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { useToast } from "../../hooks/useToast.jsx";
 import { getMyBookings, updateBookingStatus } from "../../services/bookings.service.js";
 import { bookingWords } from "../../utils/bookingWords.js";
-import { localToday } from "../../utils/dates.js";
+import { dayMonth, localToday } from "../../utils/dates.js";
 import { formatPrice } from "../../utils/formatPrice.js";
 import PayDialog from "./PayDialog.jsx";
 
@@ -32,35 +33,56 @@ const mustPay = ({ status, paymentStatus }) =>
 const isUpcoming = (booking) =>
   canCancel(booking) && (booking.checkOut ?? booking.date) >= localToday();
 
+// The first day, large, as on a calendar. The dates stand in words beside the photo.
+function DayLeaf({ day }) {
+  const [number, month] = dayMonth(day).split(" ");
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute top-2.5 left-2.5 flex w-14 flex-col items-center rounded-photo bg-surface pt-1.5 pb-2 leading-none shadow-raise"
+    >
+      <span className="text-sm font-semibold text-brick">{month}</span>
+      <span className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{number}</span>
+    </span>
+  );
+}
+
 function BookingRow({ booking, onCancel, onPay }) {
   const { listing } = booking;
   const { what, when } = bookingWords(booking);
   const link = buildRoute(ROUTES.LISTING, { id: booking.listingId });
 
   return (
-    <li className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 xl:grid-cols-[15rem_minmax(0,1fr)_auto]">
-      <RowPhoto listing={listing} to={link} className="max-sm:aspect-4/5" />
-      <div className="min-w-0">
-        <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+    <li className="grid gap-x-6 gap-y-4 rounded-card bg-surface p-1.5 shadow-soft ring-1 ring-ink/5 transition-shadow hover:shadow-raise max-sm:pb-5 sm:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_auto]">
+      <div className="relative sm:row-span-2 xl:row-span-1">
+        <RowPhoto
+          listing={listing}
+          to={link}
+          className="h-full w-full max-sm:aspect-2/1 sm:aspect-auto"
+        />
+        <DayLeaf day={booking.date} />
+      </div>
+      <div className="min-w-0 max-sm:px-3.5 sm:pt-4 max-xl:pr-4 xl:py-5">
+        <h2 className="text-xl font-semibold tracking-tight">
           <Link to={link} className="underline-offset-4 hover:text-primary hover:underline">
             {listing.title}
           </Link>
         </h2>
-        <p className="mt-1 text-muted">{listing.district}</p>
-        <p className="mt-3 font-medium sm:mt-4 sm:text-lg">{when}</p>
+        <p className="mt-1 flex items-center gap-1.5 text-muted">
+          <Icon name="pin" className="h-4 w-4" /> {listing.district}
+        </p>
+        <p className="mt-4 text-lg font-semibold">{when}</p>
         <p className="text-muted">
           {what}
           {typeof booking.totalPrice === "number" && `, ${formatPrice(booking.totalPrice)}`}
         </p>
         {booking.message && (
-          <p className="mt-4 text-muted max-sm:hidden">Your message: “{booking.message}”</p>
+          <p className="mt-4 w-fit rounded-photo bg-background px-4 py-3">
+            <span className="text-muted">Your message:</span> “{booking.message}”
+          </p>
         )}
       </div>
-      {/* Phones: under the photo, over the whole width */}
-      {booking.message && (
-        <p className="col-span-full text-muted sm:hidden">Your message: “{booking.message}”</p>
-      )}
-      <div className="flex items-center justify-between gap-4 max-xl:flex-wrap max-sm:col-span-full max-xl:sm:col-start-2 xl:flex-col xl:items-end">
+      <div className="flex items-center justify-between gap-4 max-xl:flex-wrap max-sm:px-3.5 max-xl:sm:col-start-2 max-xl:sm:pr-4 max-xl:sm:pb-4 xl:flex-col xl:items-end xl:py-5 xl:pr-5">
         <BookingStatus booking={booking} />
         {canCancel(booking) && (
           <div className="flex flex-wrap gap-2 xl:flex-col xl:items-end">
@@ -130,10 +152,7 @@ export default function MyBookings() {
         waiting={
           <>
             {/* The line of the tabs */}
-            <div className="flex h-12 items-center gap-8 border-b border-border">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-4 w-32" />
-            </div>
+            <Skeleton className="mb-6 h-13 w-80 max-w-full" />
             <RowsSkeleton rows={2} picture />
           </>
         }
@@ -165,9 +184,9 @@ export default function MyBookings() {
                   { value: "past", label: "Past and cancelled", count: lists.past.length },
                 ]}
               />
-              <div {...tabPanel("bookings", tab)}>
+              <div {...tabPanel("bookings", tab)} className="mt-6">
                 {lists[tab].length > 0 ? (
-                  <ul className="divide-y divide-border">
+                  <ul className="grid gap-4">
                     {lists[tab].map((booking) => (
                       <BookingRow
                         key={booking.id}

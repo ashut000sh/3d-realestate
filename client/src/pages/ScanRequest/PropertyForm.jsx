@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import Button from "../../components/Button.jsx";
+import MapName from "../../components/MapName.jsx";
 import Notice from "../../components/Notice.jsx";
 import PropertyFields from "../../components/PropertyFields.jsx";
 import { focusFirstError } from "../../utils/focusFirstError.js";
@@ -43,8 +44,13 @@ export default function PropertyForm({ onSubmit, busy, error }) {
             ? "The pin marks your property. Click somewhere else to move it."
             : "Click the map where your property is. Buyers then find it more easily."}
         </p>
-        <div className="isolate overflow-hidden rounded-md border border-control">
-          <MapContainer center={KATHMANDU} zoom={12} className="h-80 w-full cursor-crosshair">
+        <div className="isolate overflow-hidden rounded-card ring-1 ring-control/50">
+          <MapContainer
+            center={KATHMANDU}
+            zoom={12}
+            className="h-80 w-full cursor-crosshair lg:h-96"
+          >
+            <MapName label="Map to mark your property" />
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

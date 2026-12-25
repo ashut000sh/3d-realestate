@@ -3,16 +3,16 @@
 //             actions={<Button to={ROUTES.MY_BOOKINGS}>Go to My bookings</Button>}>
 //   {details}
 // </ResultCard>
-// It starts at the left edge like every other page.
+// A white card in the middle of the page, with the state as a large sign above the title.
 // The title takes the focus when it appears, so that screen readers read it out.
 import { useEffect, useRef } from "react";
 import Icon from "./Icon.jsx";
 
 const TONES = {
-  neutral: "text-primary",
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
+  neutral: "bg-primary text-white",
+  success: "bg-success text-white",
+  warning: "bg-brass text-ink",
+  danger: "bg-danger text-white",
 };
 
 export default function ResultCard({ icon, tone = "neutral", title, text, actions, children }) {
@@ -23,12 +23,14 @@ export default function ResultCard({ icon, tone = "neutral", title, text, action
   }, [title]);
 
   return (
-    <section className="w-full max-w-xl sm:py-4">
-      <Icon name={icon} className={`h-10 w-10 ${TONES[tone]}`} />
-      <h1 ref={titleRef} tabIndex={-1} className="page-title-sm mt-8 outline-none">
+    <section className="relative isolate mx-auto w-full max-w-2xl animate-rise overflow-hidden rounded-hero bg-surface p-6 shadow-soft ring-1 ring-ink/5 sm:p-12">
+      <span className={`flex h-16 w-16 items-center justify-center rounded-card ${TONES[tone]}`}>
+        <Icon name={icon} className="h-8 w-8" />
+      </span>
+      <h1 ref={titleRef} tabIndex={-1} className="page-title-sm mt-7 outline-none">
         {title}
       </h1>
-      {text && <p className="mt-4 max-w-md text-lg text-muted">{text}</p>}
+      {text && <p className="mt-3 max-w-md text-lg text-muted">{text}</p>}
       {children && <div className="mt-8">{children}</div>}
       {actions && <div className="mt-8 grid gap-2 sm:flex sm:flex-wrap">{actions}</div>}
     </section>

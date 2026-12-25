@@ -4,10 +4,11 @@
 // Wireframe: 6 Listing
 // Job:       Photos, price, details, 'Open 3D tour', 'Book viewing', 'Message the seller'.
 //
-// The photos run from edge to edge, then title, price and facts stand in one row. The parts of the
-// page follow at full width, below a bar that stays in view with the way to them and the main button.
+// The first photo fills the window, with the title and the price on it (Gallery.jsx). Below, the home is
+// described on the left, and the card with the price and "Book a viewing" stays in view on the right.
+// The 3D tour has its own dark room.
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { LISTING_STATUS, LISTING_TYPE, VIEW_KIND } from "@realestate/shared";
 import Badge from "../../components/Badge.jsx";
 import Button from "../../components/Button.jsx";
@@ -15,6 +16,7 @@ import { ErrorState } from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import MortgageCalculator from "../../components/MortgageCalculator.jsx";
+import { TypeLabel } from "../../components/ListingCard.jsx";
 import Photo from "../../components/Photo.jsx";
 import ResultCard from "../../components/ResultCard.jsx";
 import SaveButton from "../../components/SaveButton.jsx";
@@ -26,7 +28,7 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { getListing } from "../../services/listings.service.js";
 import { recordView } from "../../services/stats.service.js";
 import { dayAgo } from "../../utils/dates.js";
-import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
+import { LISTING_TYPE_LABEL, formatPrice, priceParts } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { shareLink, shareText } from "../../utils/shareLink.js";
@@ -34,18 +36,18 @@ import { tourPlans, tourPreview } from "../../utils/tourPictures.js";
 import ContactBox, { BookingBar, MainAction } from "./ContactBox.jsx";
 import Description from "./Description.jsx";
 import FloorPlans from "./FloorPlans.jsx";
-import Gallery, { GALLERY_HEIGHT } from "./Gallery.jsx";
-import KeyFacts from "./KeyFacts.jsx";
+import Gallery, { GallerySkeleton } from "./Gallery.jsx";
+import KeyFacts, { PriceBlock } from "./KeyFacts.jsx";
 import NearbySection from "./NearbySection.jsx";
 import OffMarketNotice from "./OffMarketNotice.jsx";
 import PropertyFacts from "./PropertyFacts.jsx";
 import SectionBar from "./SectionBar.jsx";
 import VideoWalkthrough from "./VideoWalkthrough.jsx";
 
-// One row on wide screens: the title, then price and facts. Below that the facts go under the title.
-const TITLE_ROW =
-  "wrap grid gap-x-16 gap-y-6 pb-10 lg:pb-8 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end";
-const PART = "wrap mt-section scroll-mt-24";
+// The home's description, and beside it on computers the card with the price
+const BESIDE =
+  "wide mt-10 grid gap-x-12 gap-y-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_23rem] xl:gap-x-16 xl:grid-cols-[minmax(0,1fr)_25rem]";
+const PART = "wide mt-section scroll-mt-24";
 
 // "Jhamsikhel, Lalitpur" already names the district: don't say it twice
 const place = ({ address, district }) =>
@@ -54,7 +56,9 @@ const place = ({ address, district }) =>
 export default function Listing() {
   const { user } = useAuth();
   const { id } = useParams();
+  const { state } = useLocation(); // { cover }: the photo of the card that was pressed
   const titleRef = useRef(null);
+  const cardRef = useRef(null);
   const [attempt, setAttempt] = useState(0); // "Try again" adds one
   // loadedKey = which listing the data/error belong to. While it differs from the current one
   // we are loading (worked out here, not set inside the effect).
@@ -80,7 +84,7 @@ export default function Listing() {
 
   usePageTitle(listing?.title ?? "Home details");
 
-  if (loading) return <ListingSkeleton />;
+  if (loading) return <ListingSkeleton id={id} cover={state?.cover} />;
   if (error?.status === 404) {
     return (
       <main className="page">
@@ -130,117 +134,132 @@ export default function Listing() {
   ].filter(Boolean);
 
   return (
-    <main className="lg:pb-section">
+    <main className="lg:pb-8">
       <Gallery
-        images={listing.images}
-        title={listing.title}
-        start={<Breadcrumb listing={listing} />}
+        key={listing.id}
+        listing={listing}
+        tourLink={listing.tourUrl && tourLink}
+        top={
+          <div className="tour-dark flex flex-wrap items-start justify-between gap-2 pt-1 lg:pt-2">
+            <Breadcrumb listing={listing} />
+            <div className="flex items-center gap-1 rounded-md bg-void/70 ring-1 ring-white/20 ring-inset empty:hidden">
+              {live && !isOwner && <SaveButton listingId={listing.id} variant="words" />}
+              {/* Live homes only, because the preview page (/share/...) only shows live homes */}
+              {live && (
+                <ShareButton
+                  url={shareLink(listing.id)}
+                  text={shareText(listing)}
+                  title={listing.title}
+                  variant="words"
+                />
+              )}
+            </div>
+          </div>
+        }
       >
-        {listing.tourUrl && (
-          <Button to={tourLink} variant="ghost" size="sm" className="px-3 max-md:hidden">
-            <Icon name="cube" /> Open 3D tour
-          </Button>
-        )}
-        {live && !isOwner && <SaveButton listingId={listing.id} variant="words" />}
-        {/* Live homes only, because the preview page (/share/...) only shows live homes */}
-        {live && (
-          <ShareButton
-            url={shareLink(listing.id)}
-            text={shareText(listing)}
-            title={listing.title}
-            variant="words"
-          />
-        )}
-      </Gallery>
-
-      <div className="wrap not-empty:pb-8">
-        <OffMarketNotice listing={listing} />
-      </div>
-      <header ref={titleRef} className={TITLE_ROW}>
-        <div className="min-w-0">
-          <h1 className="page-title-sm">{listing.title}</h1>
-          <p className="mt-2 flex items-center gap-2 text-muted">
-            <Icon name="pin" className="h-5 w-5" /> {place(listing)}
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2 empty:hidden xl:mt-3">
+        <header ref={titleRef}>
+          <div className="mb-4 flex flex-wrap items-center gap-2 lg:mb-5">
+            <TypeLabel type={listing.type} />
             {listing.sampleTour && <Badge tone="primary">Sample tour</Badge>}
             {listing.tourVerified && <VerifiedBadge kind="tour" />}
             {listing.sellerVerified && <VerifiedBadge kind="seller" />}
             {live && listing.lastConfirmedAt && (
-              <p className="flex min-h-7 items-center gap-1.5 text-sm">
-                <Icon name="check" className="h-4 w-4 text-success" />
-                Confirmed available {dayAgo(listing.lastConfirmedAt)}
-              </p>
+              <Badge tone="success">Confirmed available {dayAgo(listing.lastConfirmedAt)}</Badge>
             )}
           </div>
-        </div>
-        <KeyFacts listing={listing} />
-      </header>
+          <h1 className="headline text-white!">{listing.title}</h1>
+          <p className="mt-3 flex items-center gap-2 text-lg font-medium text-white/90 lg:text-xl">
+            <Icon name="pin" className="h-5 w-5 text-sun" /> {place(listing)}
+          </p>
+          <p className="mt-4 text-2xl font-semibold tracking-tight tabular-nums lg:text-3xl">
+            {priceParts(listing.price, listing.type).amount}
+            <span className="text-lg font-normal text-white/85">
+              {priceParts(listing.price, listing.type).period}
+            </span>
+          </p>
+        </header>
+      </Gallery>
 
       <SectionBar
         sections={sections}
         titleRef={titleRef}
+        cardRef={cardRef}
         price={formatPrice(listing.price, listing.type)}
       >
-        <MainAction listing={listing} isOwner={isOwner} />
+        <MainAction listing={listing} isOwner={isOwner} variant="sun" />
       </SectionBar>
 
-      <section
-        id="about"
-        aria-labelledby="about-title"
-        className="wrap grid scroll-mt-24 gap-x-8 gap-y-10 max-lg:border-t max-lg:border-border max-lg:pt-10 lg:mt-20 lg:grid-cols-12"
-      >
-        <div className="lg:col-span-7">
-          <h2 id="about-title" className="section-title">
-            About this home
-          </h2>
-          <Description key={listing.id} text={listing.description} />
-          {!listing.tourUrl && (
-            <p className="mt-6 text-muted">There is no 3D tour of this home yet.</p>
-          )}
+      <div className={BESIDE}>
+        <div className="min-w-0">
+          <div className="not-empty:mb-8">
+            <OffMarketNotice listing={listing} />
+          </div>
+          {/* The price stands on the photo; here is what it would cost a month */}
+          {forSale && <PriceBlock listing={listing} className="mb-7 lg:hidden" />}
+          <KeyFacts listing={listing} />
+
+          <section id="about" aria-labelledby="about-title" className="mt-12 scroll-mt-24">
+            <h2 id="about-title" className="page-title-sm">
+              About this home
+            </h2>
+            <Description key={listing.id} text={listing.description} />
+            {!listing.tourUrl && (
+              <p className="mt-6 text-muted">There is no 3D tour of this home yet.</p>
+            )}
+          </section>
+
+          <PropertyFacts listing={listing} className="mt-12 scroll-mt-24" />
         </div>
-        <aside aria-label="Contact" className="lg:col-span-4 lg:col-start-9">
+        <aside aria-label="Contact" className="self-start lg:sticky lg:top-24" ref={cardRef}>
           <ContactBox key={listing.id} listing={listing} isOwner={isOwner} />
         </aside>
-      </section>
-
-      <PropertyFacts listing={listing} className={PART} />
+      </div>
 
       {listing.tourUrl && (
-        <section id="tour" aria-labelledby="tour-title" className={PART}>
-          <h2 id="tour-title" className="section-title">
-            3D tour
-          </h2>
-          {/* The button below does the same and has a name: this one is for the mouse */}
-          <Link
-            to={tourLink}
-            tabIndex={-1}
-            aria-hidden="true"
-            className="group/tour mt-8 block aspect-4/3 overflow-hidden rounded-md bg-subtle sm:aspect-16/9 lg:aspect-2/1"
-          >
-            <Photo
-              src={mediaUrl(listing.images[0])}
-              {...tourPreview(listing.tourUrl)}
-              alt=""
-              sizes="(min-width: 1344px) 1280px, 100vw"
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-400 motion-safe:group-hover/tour:scale-[1.02]"
-            />
-          </Link>
-          <div className="mt-6 flex flex-wrap items-start justify-between gap-x-12 gap-y-6">
-            <div className="max-w-2xl">
-              <p className="text-lg">
-                Look around every room and measure walls in your web browser.
-              </p>
-              {listing.sampleTour && (
-                <p className="mt-1 text-muted">
-                  This is a sample tour made for demonstration. It is not a scan of a real property.
+        <section
+          id="tour"
+          aria-labelledby="tour-title"
+          className="mt-section scroll-mt-24 px-2 sm:px-3 lg:px-4"
+        >
+          <div className="room mx-auto max-w-[120rem] rounded-[2.5rem]!">
+            <div className="grid items-center gap-x-12 gap-y-8 p-2 pb-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,5fr)] lg:gap-x-16 lg:p-4 xl:pr-16">
+              {/* The button does the same and has a name: this one is for the mouse */}
+              <Link
+                to={tourLink}
+                tabIndex={-1}
+                aria-hidden="true"
+                className="group/tour relative block aspect-4/3 overflow-hidden rounded-card bg-ink-soft lg:aspect-16/11"
+              >
+                <Photo
+                  src={mediaUrl(listing.images[0])}
+                  {...tourPreview(listing.tourUrl)}
+                  alt=""
+                  sizes="(min-width: 1024px) 62vw, 100vw"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover/tour:scale-[1.04]"
+                />
+                <span className="absolute top-1/2 left-1/2 flex h-20 w-20 -translate-1/2 items-center justify-center rounded-full bg-brass text-ink shadow-lift transition-transform duration-300 motion-safe:group-hover/tour:scale-110 lg:h-24 lg:w-24">
+                  <Icon name="cube" className="h-9 w-9 lg:h-10 lg:w-10" />
+                </span>
+              </Link>
+              <div className="max-lg:px-3 sm:max-lg:px-6">
+                <h2 id="tour-title" className="headline text-white!">
+                  See this home in 3D
+                </h2>
+                <p className="mt-4 max-w-md text-lg text-white/80">
+                  Look around every room and measure walls in your web browser.
                 </p>
-              )}
+                <Button to={tourLink} variant="sun" size="lg" className="mt-8 max-sm:w-full">
+                  <Icon name="cube" /> Open 3D tour
+                </Button>
+                {listing.sampleTour && (
+                  <p className="mt-8 max-w-md text-sm text-white/70">
+                    This is a sample tour made for demonstration. It is not a scan of a real
+                    property.
+                  </p>
+                )}
+              </div>
             </div>
-            <Button to={tourLink} variant="secondary" className="max-sm:w-full">
-              <Icon name="cube" /> Open 3D tour
-            </Button>
           </div>
         </section>
       )}
@@ -277,22 +296,25 @@ export default function Listing() {
 function Breadcrumb({ listing }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-x-1 text-sm">
+      <ol className="flex flex-wrap items-center gap-x-1 rounded-md bg-void/70 px-4 text-sm ring-1 ring-white/20 ring-inset">
         <li>
-          <Link to={ROUTES.SEARCH} className="link inline-flex h-11 items-center">
+          <Link
+            to={ROUTES.SEARCH}
+            className="inline-flex h-11 items-center font-medium text-white hover:underline"
+          >
             Explore
           </Link>
         </li>
         <li className="flex items-center gap-1">
-          <Icon name="chevronRight" className="h-4 w-4 text-muted" />
+          <Icon name="chevronRight" className="h-4 w-4 text-white/60" />
           <Link
             to={`${ROUTES.SEARCH}?district=${listing.district}`}
-            className="link inline-flex h-11 min-w-11 items-center"
+            className="inline-flex h-11 min-w-11 items-center font-medium text-white hover:underline"
           >
             {listing.district}
           </Link>
         </li>
-        <li className="flex items-center gap-1 text-muted">
+        <li className="flex items-center gap-1 text-white/80 max-sm:hidden">
           <Icon name="chevronRight" className="h-4 w-4" />
           {LISTING_TYPE_LABEL[listing.type] ?? listing.type}
         </li>
@@ -301,29 +323,21 @@ function Breadcrumb({ listing }) {
   );
 }
 
-// Same shape as the page, so nothing jumps when the listing arrives
-function ListingSkeleton() {
+// Same shape as the page, so nothing jumps when the listing arrives. The photo of the pressed card is
+// there at once.
+function ListingSkeleton({ id, cover }) {
   return (
     <main aria-busy="true">
       <p className="sr-only" role="status">
         Loading this home
       </p>
-      <Skeleton className={`w-full rounded-none ${GALLERY_HEIGHT}`} />
-      <div className="wrap flex h-15 items-center justify-between lg:h-17">
-        <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-5 w-32" />
-      </div>
-      <div className={TITLE_ROW}>
+      <GallerySkeleton id={id} cover={cover} />
+      <div className={BESIDE}>
         <div>
-          <Skeleton className="h-10 w-3/4" />
-          <Skeleton className="mt-4 h-5 w-48" />
+          <Skeleton className="h-28 rounded-hero" />
+          <Skeleton className="mt-12 h-40 rounded-card" />
         </div>
-        <Skeleton className="h-20 xl:w-xl" />
-      </div>
-      <div className="h-18 border-y border-border bg-surface max-lg:hidden" />
-      <div className="wrap mt-20 grid gap-8 lg:grid-cols-12">
-        <Skeleton className="h-64 lg:col-span-7" />
-        <Skeleton className="h-64 lg:col-span-4 lg:col-start-9" />
+        <Skeleton className="h-96 rounded-hero max-lg:hidden" />
       </div>
     </main>
   );

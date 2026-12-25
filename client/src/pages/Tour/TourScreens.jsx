@@ -25,58 +25,65 @@ export function TourLoading({ listing, backTo, progress, done = false, onGone })
   }, [done]);
   return (
     <div
-      className={`absolute inset-0 z-40 flex flex-col bg-ink text-white transition-opacity duration-400 ${
-        done ? "pointer-events-none opacity-0" : ""
+      className={`tour-dark absolute inset-0 z-40 overflow-hidden bg-ink text-white transition duration-400 ${
+        done ? "pointer-events-none scale-[1.03] opacity-0" : ""
       }`}
     >
-      <div className="relative min-h-0 flex-1">
-        {listing && (
-          <Photo
-            src={mediaUrl(listing.coverImageUrl)}
-            {...tourPreview(listing.tourUrl)}
-            alt=""
-            sizes="100vw"
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full animate-fade-in object-cover"
-          />
-        )}
-        <Link
-          to={backTo}
-          className="tour-panel absolute top-2 left-edge-2 flex h-11 items-center gap-2 pr-4 pl-3 text-sm font-semibold transition-colors hover:bg-subtle sm:top-4 sm:left-edge-4"
-        >
-          <Icon name="arrowLeft" /> Back to the listing
-        </Link>
-      </div>
-
-      <div
-        role="progressbar"
-        aria-label="Loading the 3D tour"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progress}
-        className="h-1 overflow-hidden bg-white/20"
-      >
-        <div
-          className={`h-full origin-left bg-white transition-transform duration-300 ${known ? "" : "animate-pulse"}`}
-          style={{ transform: `scaleX(${known ? progress / 100 : 1})` }}
+      {listing && (
+        <Photo
+          src={mediaUrl(listing.coverImageUrl)}
+          {...tourPreview(listing.tourUrl)}
+          alt=""
+          sizes="100vw"
+          fetchPriority="high"
+          className="absolute inset-0 h-full w-full animate-approach object-cover"
         />
-      </div>
+      )}
+      <Link
+        to={backTo}
+        className="tour-panel group/back absolute top-2 left-edge-2 flex h-13 items-center gap-3 pr-5 pl-1.5 text-sm font-semibold sm:top-4 sm:left-edge-4 sm:h-14 sm:text-base"
+      >
+        <span className="flex h-10 w-10 items-center justify-center rounded-photo bg-white/12 transition-colors group-hover/back:bg-brass group-hover/back:text-ink sm:h-11 sm:w-11">
+          <Icon name="arrowLeft" />
+        </span>
+        Back to the listing
+      </Link>
 
-      <div className="wrap flex min-h-44 items-start justify-between gap-8 pt-6 pb-edge-8 sm:pt-8">
-        <div className="min-w-0">
-          <p role="status" className="text-white/80">
-            Loading the 3D tour
-          </p>
-          <h1 className="mt-1 page-title-sm text-white">{listing?.title}</h1>
-          {listing?.sampleTour && (
-            <p className="mt-3 text-sm text-white/80">
-              This is a sample tour made for demonstration. It is not a scan of a real property.
+      <div className="tour-panel absolute inset-x-2 bottom-edge-2 overflow-hidden p-5 sm:right-auto sm:bottom-edge-6 sm:left-edge-6 sm:w-[min(36rem,calc(100vw-3rem))] sm:rounded-hero sm:p-7">
+        <div className="flex items-end justify-between gap-6">
+          <div className="min-w-0">
+            <p role="status" className="text-white/80">
+              Loading the 3D tour
+            </p>
+            <h1 className="mt-1 min-h-9 text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl">
+              {listing?.title}
+            </h1>
+          </div>
+          {known && (
+            <p
+              aria-hidden="true"
+              className="text-3xl font-semibold tracking-tight text-brass tabular-nums sm:text-4xl"
+            >
+              {progress}%
             </p>
           )}
         </div>
-        {known && (
-          <p aria-hidden="true" className="text-3xl font-medium tabular-nums sm:text-4xl">
-            {progress}%
+        <div
+          role="progressbar"
+          aria-label="Loading the 3D tour"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+          className="mt-5 h-2 overflow-hidden rounded-full bg-white/20"
+        >
+          <div
+            className={`h-full origin-left rounded-full bg-brass transition-transform duration-300 ${known ? "" : "animate-pulse"}`}
+            style={{ transform: `scaleX(${known ? progress / 100 : 1})` }}
+          />
+        </div>
+        {listing?.sampleTour && (
+          <p className="mt-4 text-sm text-white/80">
+            This is a sample tour made for demonstration. It is not a scan of a real property.
           </p>
         )}
       </div>

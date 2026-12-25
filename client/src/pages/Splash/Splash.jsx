@@ -27,8 +27,8 @@ export default function Splash() {
 
   if (ready) return <Navigate to={nextPage(user)} replace />;
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-surface">
-      <Logo />
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6">
+      <Logo size={48} />
       <Loader label="Opening Aawas" />
     </main>
   );

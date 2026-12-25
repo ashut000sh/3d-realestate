@@ -83,7 +83,7 @@ function Report({ report, busy, onKeep, onHide }) {
   const result = RESULT[report.status];
 
   return (
-    <li className="py-8">
+    <li className="rounded-card bg-surface p-4 shadow-soft ring-1 ring-ink/5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold tracking-tight">
@@ -101,14 +101,18 @@ function Report({ report, busy, onKeep, onHide }) {
         )}
         {result && <Badge tone={result.tone}>{result.label}</Badge>}
       </div>
-      {report.details && <p className="mt-4 whitespace-pre-line">“{report.details}”</p>}
+      {report.details && (
+        <p className="mt-4 rounded-photo bg-background p-4 whitespace-pre-line">
+          “{report.details}”
+        </p>
+      )}
       <p className="mt-4 text-sm text-muted">
         Sent by {reporter.fullName} ({reporter.email}) on {momentDay(report.createdAt)}.
         {report.resolvedAt &&
           ` Handled on ${momentDay(report.resolvedAt)}${report.resolvedBy ? ` by ${report.resolvedBy}` : ""}.`}
       </p>
       {open && (
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" onClick={onKeep} loading={busy}>
             Keep the listing
           </Button>
@@ -158,11 +162,11 @@ export default function Reports({ tab, onTab }) {
         text="Listings that people reported as wrong, no longer available or fake."
       />
       <Tabs id="reports" label="Reports" value={status} onChange={onTab} items={TABS} />
-      <div {...tabPanel("reports", status)}>
+      <div {...tabPanel("reports", status)} className="mt-5">
         <LoadState
           of={reports}
           errorTitle="The reports could not be loaded"
-          waiting={<Skeleton className="mt-8 h-52" />}
+          waiting={<Skeleton className="h-52 rounded-card" />}
           empty={
             <EmptyState
               icon="flag"
@@ -176,7 +180,7 @@ export default function Reports({ tab, onTab }) {
           }
         >
           {(items) => (
-            <ul className="divide-y divide-border">
+            <ul className="space-y-4">
               {items.map((report) => (
                 <Report
                   key={report.id}

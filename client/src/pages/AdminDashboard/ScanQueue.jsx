@@ -95,7 +95,7 @@ function Fact({ label, className, children }) {
   return (
     <div className={className}>
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-0.5">{children}</dd>
+      <dd className="mt-0.5 font-medium">{children}</dd>
     </div>
   );
 }
@@ -157,7 +157,7 @@ function ScanCard({ request, onChanged }) {
   }
 
   return (
-    <li className="py-8">
+    <li className="rounded-card bg-surface p-4 shadow-soft ring-1 ring-ink/5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold tracking-tight">
@@ -175,7 +175,7 @@ function ScanCard({ request, onChanged }) {
         <Badge tone={meta.tone}>{meta.label}</Badge>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 sm:gap-x-8">
+      <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 rounded-photo bg-background p-4 sm:grid-cols-3 sm:gap-x-8 sm:p-5">
         <Fact label="Seller">{request.sellerFullName}</Fact>
         <Fact label="Day the seller asked for">
           {request.preferredDate ? prettyDay(request.preferredDate) : "Any day"}
@@ -184,7 +184,7 @@ function ScanCard({ request, onChanged }) {
           {request.scheduledFor ? momentTime(request.scheduledFor) : "Not booked yet"}
         </Fact>
         {request.notes && (
-          <Fact label="Notes from the seller" className="sm:col-span-3">
+          <Fact label="Notes from the seller" className="col-span-full">
             {request.notes}
           </Fact>
         )}
@@ -197,7 +197,7 @@ function ScanCard({ request, onChanged }) {
       )}
 
       {status !== CANCELLED && (
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           {status === PENDING && (
             <Button size="sm" onClick={open("visit")}>
               Book a visit
@@ -311,14 +311,14 @@ export default function ScanQueue({ tab, onTab }) {
         text="Sellers who asked our team to visit and scan their home, oldest first."
       />
       <Tabs id="scans" label="Status" value={status} onChange={onTab} items={TABS} />
-      <div {...tabPanel("scans", status)}>
+      <div {...tabPanel("scans", status)} className="mt-5">
         <LoadState
           of={queue}
           errorTitle="The scan requests could not be loaded"
           waiting={
-            <div className="grid gap-8 pt-8">
-              <Skeleton className="h-52" />
-              <Skeleton className="h-52" />
+            <div className="grid gap-4">
+              <Skeleton className="h-64 rounded-card" />
+              <Skeleton className="h-64 rounded-card" />
             </div>
           }
           empty={
@@ -330,7 +330,7 @@ export default function ScanQueue({ tab, onTab }) {
           }
         >
           {(items) => (
-            <ul className="divide-y divide-border">
+            <ul className="space-y-4">
               {items.map((request) => (
                 <ScanCard key={request.id} request={request} onChanged={handleChanged} />
               ))}

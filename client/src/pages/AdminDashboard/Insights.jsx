@@ -51,11 +51,11 @@ function WeeklyActivity({ weeks }) {
           ]}
         />
       ) : (
-        <div className="grid gap-x-12 gap-y-10 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-3 lg:gap-4">
           {ACTIVITY.map(({ key, title, unit }) => (
-            <div key={key}>
-              <h3 className="text-sm text-muted">{title}</h3>
-              <p className="mt-1 mb-6 text-3xl font-medium tracking-tight tabular-nums">
+            <div key={key} className="rounded-photo bg-background p-4 sm:p-5">
+              <h3 className="text-sm font-medium text-muted">{title}</h3>
+              <p className="mt-1 mb-6 text-3xl font-semibold tracking-tight text-ink tabular-nums">
                 {weeks.reduce((sum, week) => sum + week[key], 0)}
               </p>
               <ColumnChart
@@ -104,7 +104,7 @@ export default function Insights({ data }) {
   return (
     <>
       <WeeklyActivity weeks={data.weekly} />
-      <div className="grid gap-x-12 gap-y-12 lg:gap-y-16 xl:grid-cols-2">
+      <div className="grid gap-4 lg:gap-6 xl:grid-cols-2">
         <Panel title="Scan requests">
           <BarList
             rows={data.scanFunnel.map(({ status, count }) => ({

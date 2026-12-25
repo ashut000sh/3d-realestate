@@ -3,7 +3,7 @@
 // <Loader fullScreen />                          in the middle of an empty page
 // <Skeleton className="h-40" />                  grey block in the shape of what is coming
 // <RowsSkeleton rows={4} />                      white box with grey lines: a table or a list
-// <RowsSkeleton rows={2} picture />              open rows with a photo: my listings, my bookings
+// <RowsSkeleton rows={2} picture />              white cards with a photo: my listings, my bookings
 // <RowsSkeleton plain />                         without the box, inside a Panel
 export default function Loader({ label = "Loading", fullScreen = false }) {
   const spinner = (
@@ -26,14 +26,14 @@ export function Skeleton({ className = "" }) {
 export function RowsSkeleton({ rows = 4, picture = false, plain = false }) {
   if (picture) {
     return (
-      <div aria-hidden="true" className="divide-y divide-border">
+      <div aria-hidden="true" className="grid gap-4">
         {Array.from({ length: rows }, (_, i) => (
           <div
             key={i}
-            className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-5 py-8 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8"
+            className="grid rounded-card bg-surface p-1.5 shadow-soft ring-1 ring-ink/5 sm:grid-cols-[14rem_minmax(0,1fr)]"
           >
-            <Skeleton className="aspect-3/2 max-sm:aspect-4/5" />
-            <div>
+            <Skeleton className="aspect-2/1 rounded-photo sm:aspect-auto sm:min-h-48" />
+            <div className="p-3 pt-4 sm:px-6">
               <Skeleton className="h-6 w-3/5" />
               <Skeleton className="mt-4 h-4 w-2/5" />
               <Skeleton className="mt-8 h-4 w-4/5" />
@@ -46,7 +46,9 @@ export function RowsSkeleton({ rows = 4, picture = false, plain = false }) {
   return (
     <div
       aria-hidden="true"
-      className={plain ? "" : "overflow-hidden rounded-card border border-border bg-surface"}
+      className={
+        plain ? "" : "overflow-hidden rounded-card bg-surface shadow-soft ring-1 ring-ink/5"
+      }
     >
       {Array.from({ length: rows }, (_, i) => (
         <div

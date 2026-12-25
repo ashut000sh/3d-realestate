@@ -3,6 +3,7 @@
 import { Link } from "react-router-dom";
 import { formatAreaShort } from "@realestate/shared";
 import Icon from "../../components/Icon.jsx";
+import { TYPE_COLOR } from "../../components/ListingCard.jsx";
 import Photo from "../../components/Photo.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { LISTING_TYPE_LABEL, priceParts } from "../../utils/formatPrice.js";
@@ -17,25 +18,29 @@ export default function ResultRow({ listing, active, onActive }) {
       onMouseLeave={() => onActive(null)}
       onFocus={() => onActive(listing.id)}
       onBlur={() => onActive(null)}
-      className={`flex gap-4 border-l-2 py-4 pr-2 pl-3 transition-colors -outline-offset-2 ${
-        active ? "border-primary bg-subtle" : "border-transparent"
+      className={`flex gap-4 rounded-card bg-surface p-1.5 pr-4 ring-1 transition ${
+        active ? "shadow-raise ring-2 ring-primary" : "shadow-soft ring-ink/5"
       }`}
     >
       <Photo
         src={mediaUrl(listing.coverImageUrl)}
         alt=""
         loading="lazy"
-        className="aspect-4/3 h-20 shrink-0 self-start rounded-md object-cover"
+        className="aspect-square h-28 shrink-0 self-start rounded-photo object-cover"
       />
-      <span className="min-w-0">
-        <span className="block truncate text-sm text-muted">
+      <span className="flex min-w-0 flex-1 flex-col justify-center py-1">
+        <span className="flex items-center gap-2 truncate text-sm text-muted">
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 shrink-0 rounded-full ${TYPE_COLOR[listing.type]}`}
+          />
           {LISTING_TYPE_LABEL[listing.type] ?? listing.type} in {listing.district}
         </span>
-        <span className="line-clamp-2 leading-5 font-medium tracking-tight">{listing.title}</span>
-        <span className="mt-1 block font-semibold tabular-nums">
+        <span className="mt-0.5 block text-lg font-semibold tracking-tight text-ink tabular-nums">
           {amount}
           {period && <span className="text-sm font-normal text-muted">{period}</span>}
         </span>
+        <span className="line-clamp-1 font-medium">{listing.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-muted tabular-nums">
           {formatAreaShort(listing.areaSqft, listing.district)}
           {listing.hasTour && (

@@ -57,7 +57,7 @@ export default function ColumnChart({ label, unit, columns, top }) {
               >
                 <div
                   style={{ height: `${(column.value / end) * 100}%` }}
-                  className={`w-full max-w-6 rounded-t-sm ${at === i ? "bg-ink" : "bg-chart-1"}`}
+                  className={`w-full max-w-6 rounded-t-[6px] transition-colors ${at === i ? "bg-ink" : "bg-chart-1"}`}
                 />
               </div>
             ))}

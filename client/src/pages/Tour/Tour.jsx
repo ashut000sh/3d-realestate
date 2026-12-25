@@ -388,7 +388,11 @@ export default function Tour() {
   const tools = 3 + keys.length + (canFullScreen ? 1 : 0);
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-background" data-quiet={quiet || undefined}>
+    // tour-dark: dark glass over the model, the same as on the photo tours (index.css)
+    <main
+      className="tour-dark fixed inset-0 overflow-hidden bg-background text-text"
+      data-quiet={quiet || undefined}
+    >
       <div
         ref={containerRef}
         className="absolute inset-0"

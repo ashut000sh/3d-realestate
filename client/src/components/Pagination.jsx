@@ -1,6 +1,6 @@
 // Page numbers under a long list. Shows nothing when there is only one page.
 // <Pagination page={2} totalPages={9} onChange={goToPage} />
-// The current page wears the same green line as the chosen tab.
+// The current page is a dark block, like the open page in the side menu.
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
@@ -18,10 +18,7 @@ function pagesToShow(page, totalPages) {
 export default function Pagination({ page, totalPages, onChange }) {
   if (totalPages <= 1) return null;
   return (
-    <nav
-      aria-label="Pages"
-      className="flex items-center justify-between gap-2 border-t border-border pt-6"
-    >
+    <nav aria-label="Pages" className="flex items-center justify-between gap-2">
       <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
         <Icon name="chevronLeft" className="h-5 w-5" /> Previous
       </Button>
@@ -41,10 +38,8 @@ export default function Pagination({ page, totalPages, onChange }) {
                 aria-label={`Page ${p}`}
                 aria-current={p === page ? "page" : undefined}
                 onClick={() => onChange(p)}
-                className={`flex h-12 min-w-11 items-center justify-center border-y-2 border-t-transparent px-2 font-medium tabular-nums transition-colors ${
-                  p === page
-                    ? "border-b-primary text-primary"
-                    : "border-b-transparent text-muted hover:border-b-control hover:text-text"
+                className={`flex h-11 min-w-11 items-center justify-center rounded-md px-2 font-semibold tabular-nums transition-colors ${
+                  p === page ? "bg-ink text-white" : "text-muted hover:bg-ink/6 hover:text-text"
                 }`}
               >
                 {p}

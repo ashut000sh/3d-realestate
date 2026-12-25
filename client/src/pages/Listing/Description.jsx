@@ -10,14 +10,14 @@ export default function Description({ text }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   if (!text) {
-    return <p className="mt-6 text-muted">The seller has not written a description yet.</p>;
+    return <p className="mt-4 text-muted">The seller has not written a description yet.</p>;
   }
   const folds = text.length > LONG;
   return (
     <>
       <p
         id={id}
-        className={`mt-6 max-w-[42rem] text-reading whitespace-pre-line ${
+        className={`mt-4 max-w-[44rem] text-reading whitespace-pre-line ${
           folds && !open ? "max-lg:line-clamp-7" : ""
         }`}
       >

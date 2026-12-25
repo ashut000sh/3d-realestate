@@ -25,27 +25,36 @@ const STEPS = [
 ];
 const DONE = STEPS.length;
 
+// The three steps in a dark room: beside the form on wide screens, else in a row above it
 function Steps({ step }) {
   return (
-    <ol className="mb-8 flex gap-2 sm:gap-4">
-      {STEPS.map(({ label }, i) => (
-        <li
-          key={label}
-          aria-current={i === step ? "step" : undefined}
-          className={`flex flex-1 items-center gap-2 border-t-2 pt-3 text-sm ${
-            i <= step ? "border-primary" : "border-border"
-          } ${i === step ? "font-semibold" : "text-muted"}`}
-        >
-          {i < step ? (
-            <Icon name="check" className="h-4 w-4 text-primary" />
-          ) : (
-            <span className="tabular-nums">{i + 1}.</span>
-          )}
-          {label}
-          {i < step && <span className="sr-only">(done)</span>}
-        </li>
-      ))}
-    </ol>
+    <div className="room rounded-card! p-4 sm:p-5 xl:sticky xl:top-under-header xl:order-last xl:rounded-hero! xl:p-7">
+      <ol className="flex gap-2 xl:flex-col xl:gap-8">
+        {STEPS.map(({ label }, i) => (
+          <li
+            key={label}
+            aria-current={i === step ? "step" : undefined}
+            className={`relative flex flex-1 items-center gap-3 max-sm:flex-col max-sm:gap-2 max-sm:text-sm xl:text-lg xl:not-first:before:absolute xl:not-first:before:bottom-full xl:not-first:before:left-5 xl:not-first:before:mb-1.5 xl:not-first:before:h-5 xl:not-first:before:w-px ${
+              i <= step ? "xl:not-first:before:bg-brass" : "xl:not-first:before:bg-white/25"
+            } ${i === step ? "font-semibold" : "text-white/75"}`}
+          >
+            <span
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold tabular-nums ${
+                i === step
+                  ? "bg-brass text-ink"
+                  : i < step
+                    ? "bg-white/15 text-brass"
+                    : "ring-1 ring-white/35"
+              }`}
+            >
+              {i < step ? <Icon name="check" className="h-5 w-5" /> : i + 1}
+            </span>
+            {label}
+            {i < step && <span className="sr-only">(done)</span>}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -101,27 +110,29 @@ function ListProperty() {
   }
 
   return (
-    <main className="max-w-3xl">
+    <main>
       <PageHeader
         title="List your property"
         text="Listing is free for owners. Your property stays a draft until our team has scanned it."
       />
-      <Steps step={step} />
-      <section className="card">
-        <h2 ref={titleRef} tabIndex={-1} className="section-title mb-4 outline-none">
-          {STEPS[step].title}
-        </h2>
-        {step === 0 && <PropertyForm onSubmit={handleProperty} busy={busy} error={error} />}
-        {step === 1 && <PhotosStep listing={listing} onDone={() => setStep(2)} />}
-        {step === 2 && (
-          <ScanVisitForm
-            listing={listing}
-            cancelLabel="Do this later"
-            onCancel={() => navigate(ROUTES.MY_LISTINGS)}
-            onRequested={() => setStep(DONE)}
-          />
-        )}
-      </section>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-5">
+        <Steps step={step} />
+        <section className="rounded-hero bg-surface p-4 shadow-soft ring-1 ring-ink/5 sm:p-8">
+          <h2 ref={titleRef} tabIndex={-1} className="section-title mb-6 outline-none">
+            {STEPS[step].title}
+          </h2>
+          {step === 0 && <PropertyForm onSubmit={handleProperty} busy={busy} error={error} />}
+          {step === 1 && <PhotosStep listing={listing} onDone={() => setStep(2)} />}
+          {step === 2 && (
+            <ScanVisitForm
+              listing={listing}
+              cancelLabel="Do this later"
+              onCancel={() => navigate(ROUTES.MY_LISTINGS)}
+              onRequested={() => setStep(DONE)}
+            />
+          )}
+        </section>
+      </div>
     </main>
   );
 }

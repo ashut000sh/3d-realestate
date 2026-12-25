@@ -26,27 +26,26 @@ To present it, see `docs/DEMO.md`.
 
 ## 1. Getting started
 
-### Welcome screens
+### Welcome page
 
-The first time you open Aawas you see three short slides:
-**Walk through homes before you visit**, **Measure any room from your sofa** and
-**Compare, chat and book in one place**. Swipe or press **Next**, or **Skip** to go straight in.
+The first time you open Aawas you see one page that says what it is: homes you can walk through in
+3D before you visit them. Press **Browse homes** to go straight in, or **Create an account**.
 
-> 📷 `01-onboarding.png`: the first welcome slide
+> 📷 `01-onboarding.png`: the welcome page
 
 You can look at homes, search and open 3D tours **without an account**. You need one to save
-homes, book, chat or list a property.
+homes, book, write to sellers or list a property.
 
 ### Create an account
 
 1. Press **Sign up** (top right, or in the ☰ menu on a phone).
-2. Under **I want to**, choose **I'm looking** (to buy, rent or stay) or **I'm listing** (to sell
-   or rent out a property). This decides what you can do later.
+2. Under **What would you like to do?** choose **Find a home** (to buy, rent or stay) or **List a
+   property** (to sell it or rent it out). This decides what you can do later.
 3. Fill in your name, email, phone (optional, e.g. `98XXXXXXXX`) and a password of at least
-   8 characters. The bar under the password shows how strong it is, from **Weak** to **Strong**.
-4. Press **Sign up**. We email you a **6-digit code**.
+   8 characters. The bar under the password shows how strong it is.
+4. Press **Create account**. We email you a **6-digit code**.
 
-> 📷 `02-signup.png`: the sign-up form with "I'm looking" chosen
+> 📷 `02-signup.png`: the sign-up form with "Find a home" chosen
 
 ### Verify your email
 
@@ -62,19 +61,22 @@ When the code is right you are logged in.
 ### Log in and out
 
 Press **Log in**, enter your email and password. If you signed up but never entered the code,
-Aawas takes you back to the code screen.
+Aawas takes you back to the code page. **Forgot your password?** sends you a code to choose a new one.
 
 To log out, open the account menu (your name, top right; or ☰ on a phone) and press **Log out**.
 
 ### Finding your way around
 
+The black bar at the top stays with you on every page.
+
 | On a laptop | On a phone | What's there |
 |---|---|---|
-| Top menu | ☰ menu | **Home**, **Explore**, **Compare**, **Messages** |
-| Account menu (your name) | ☰ menu → **Your account** | **Saved homes**, **My bookings**, and for sellers **My listings** and **List your property**; for the admin, **Admin dashboard** |
+| Top bar | ☰ menu | **Explore**, **Compare**, **Messages**, and **List your property** for sellers and visitors |
+| The bell | The bell | News about your bookings, listings and saved searches |
+| Your name | ☰ menu | **Saved homes**, **My bookings**, **Account settings**, and for sellers **My listings** and **Requests**; the admin has **Dashboard** in the top bar |
 
-A small green number on **Compare** shows how many homes you picked. One on **Messages** shows how
-many messages you have not read.
+The logo takes you to the home page. A small number beside **Compare** shows how many homes you
+picked, one beside **Messages** how many messages you have not read.
 
 ---
 
@@ -82,35 +84,47 @@ many messages you have not read.
 
 ### Home page
 
-The home page shows featured homes. Use the **Buy / Rent / Short stay** tabs, or type a place
-(for example *Lalitpur* or *Lakeside*) in the search bar and press **Search**.
+The first picture shows our sample house at the time of day it is in Nepal right now. Move the **sun**
+on its line to see the same house in the morning, by day, in the evening and at night.
 
-Each card shows the price, the district, the type and the size, in sq ft and in the local unit
-("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). "Area not provided" means the seller
-didn't give it. A **3D tour** badge means you can walk
-through it online.
+In the search below it choose **Buy**, **Rent** or **Stay**, type a place (for example *Lalitpur* or
+*Lakeside*) and press **Search**. **District**, **Bedrooms** and **Highest price** open a list of
+choices. On a phone, the button with the filter sign opens them.
 
-> 📷 `04-home.png`: the home page with listing cards
+Scroll down and you stand in the living room of the house. Drag to look around; while you scroll, the
+day passes from morning to night. You can also move the sun yourself. **Walk through the whole house**
+opens the 3D tour.
+
+Further down are the latest homes, the house taken apart floor by floor, the homes by district and how
+to list a property.
+
+Each card shows the price, the title, the district, the bedrooms and the size, in sq ft and in the
+local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D tour** on the photo means that
+you can walk through it online, **Sample tour** that the tour is made for demonstration.
+
+> 📷 `04-home.png`: the home page with the sample house in the evening
 
 ### Explore (search)
 
-Open **Explore** to search with filters:
+Open **Explore** to see every home. The bar above the results has the filters people use most: the type,
+the location, the district, the bedrooms and the highest price. **All filters** opens the rest:
 
-- **Search**: words from the title or address
-- **Type**: for sale, for rent or short stay
-- **District**: Kathmandu, Lalitpur, Bhaktapur, Kaski or Chitwan
-- **Min / Max price** in rupees
-- **Minimum area**: type it in **sq ft** or switch the little toggle to **aana** (4 aana is about
-  1,369 sq ft). Homes that don't list their area are hidden while this is set.
+- the lowest and the highest **price** in rupees
+- the **smallest area**: in **sq ft** or in **aana** (4 aana is about 1,369 sq ft). Homes that don't
+  list their area are hidden while this is set.
+- **Verified sellers only**
 - **Property facts**: the smallest **road width** (feet and metres), the **water supply**, the
-  **facing** direction and **parking** (car, bike or both). These work as soon as you choose one.
-  Homes whose seller has not given that fact are left out.
+  **facing** direction and **parking** (car, bike or both). Homes whose seller has not given that
+  fact are left out.
 
-Then press **Apply**.
+Every filter counts as soon as you choose it, and the number of homes changes with it. What you chose
+stands above the results: press it to take it out, or **Clear all**. The web address changes too, so you
+can copy it to share the same search. **Save search** keeps it under **Saved homes** and can tell you when a
+new home matches.
 
-The results, the map and the web address all update. You can copy the address to share the
-same search. The map shows every result: click a pin to see the price and open the home.
-**Clear** removes all filters.
+**Map** shows the same homes on a map with the list beside it. Point at a home in the list and its price
+lights up on the map. A dark tag such as **6 homes** opens up when you press it. On a phone, **List** and
+**Map** stand at the bottom of the screen.
 
 > 📷 `05-search.png`: results with the map, district "Kaski" chosen
 
@@ -118,9 +132,10 @@ Prices for rent are **per month** and for short stays **per night**.
 
 ### A home's page
 
-Click any card to open the home. You see:
+Click any card to open the home. Once you scroll, the bar at the top holds the parts of the page, the price
+and **Book a viewing**. You see:
 
-- **Photos**: use the arrows or the small pictures underneath
+- **Photos**: press one to see them all in full size, with zoom
 - the **price**, address, bedrooms, bathrooms, floors and description
 - an **Area** card: the size in **sq ft**, the same size in local units and in **m²**, and one
   outline per floor. Kathmandu, Lalitpur, Bhaktapur and Kaski use **ropani-aana-paisa-daam**;
@@ -134,18 +149,20 @@ Click any card to open the home. You see:
 - **Interest in this home**: how many people viewed it in the last 7 days, how many saved it and
   how many visits were requested in the last 30 days. These are real numbers. Each person counts
   once, and a number under 3 is not shown. You never see who it was, only how many.
-- a **map** of where it is, with **what's nearby** (schools, clinics, pharmacies, bus stops,
+- **Floor plans** (some homes): press **Enlarge** to look at the rooms
+- a **map** of where it is, with **nearby places** (schools, clinics, pharmacies, bus stops,
   temples, markets, banks) within 1 km
-- **walking routes**: tap a place in the "What's nearby" list, tap its marker, or tap **any spot on
+- **walking routes**: tap a place in the list, tap its marker, or tap **any spot on
   the map**. The real walking route is drawn on the map with a card like **"8 min · 600 m, From
   this home to Kamalpokhari Bus Stop"**. Tap another place to switch, or **Clear** to remove it.
   Use the **Find a place nearby** box to search the list by name. If the route service is busy,
   the card says **approx.** and shows a straight line instead.
 - who listed it
-- buttons to **Open 3D tour**, **Book a viewing** (or **Book a stay**), **Chat with seller**,
-  **Save** and **Add to compare**
+- buttons to **Open 3D tour**, **Book a viewing** (or **Book a stay**), **Message the seller**,
+  **Save**, **Share** and **Add to compare**
+- **Home loan**: what a bank loan would cost each month (homes for sale)
 
-If a home has no tour yet, the button says **Tour coming soon**.
+A home without a tour says **There is no 3D tour of this home yet**.
 
 An old link can open a home that is **Not confirmed as available**, **Paused**, **Sold** or
 **Rented**. The page says so at the top, and you can't book it.
@@ -223,11 +240,11 @@ where the home has pictures for it, otherwise they show the day.
 3. Want to explore on your own? Just start walking (keys or joystick): you carry on from where
    you are.
 
-When you've seen enough, press **Book a visit** to book a viewing.
+When you've seen enough, press **Book a viewing** at the top.
 
 > 📷 `07-tour.png`: the 3D tour with one measurement shown
 
-If the page says **We couldn't open this tour**, check your internet connection and reload.
+If the tour cannot be opened, check your internet connection and reload the page.
 
 ---
 
@@ -261,7 +278,7 @@ Press **Remove** to take one out. Your choice stays even if you close the browse
 On a home's page press **Book a viewing** (homes for sale or rent) or **Book a stay**
 (short stays).
 
-- **Viewing**: pick a date.
+- **Viewing**: press one of the next seven days, or pick **Another day**.
 - **Stay**: pick **check-in** and **check-out**. Aawas shows the number of nights and the total.
 
 Add a message if you like (for example "two adults, arriving by bus") and press
@@ -276,10 +293,10 @@ You can't book dates in the past, or a stay on dates that are already confirmed 
 Open **My bookings** from the account menu.
 
 - **Upcoming**: your next viewings and stays, soonest first
-- **Past & cancelled**: everything that's over, declined or cancelled
+- **Past and cancelled**: everything that's over, declined or cancelled
 
 Each booking shows its status: **Waiting for the seller**, **Confirmed**, **Declined** or
-**Cancelled**. Press **Cancel** to cancel one that's still waiting or confirmed.
+**Cancelled**. Press **Cancel booking** to cancel one that's still waiting or confirmed.
 
 > 📷 `11-my-bookings.png`: the Upcoming tab
 
@@ -287,8 +304,8 @@ Each booking shows its status: **Waiting for the seller**, **Confirmed**, **Decl
 
 ## 6. Messages
 
-On a home's page press **Chat with seller** to ask a question. You and the seller can then chat
-in **Messages**.
+On a home's page press **Message the seller** to ask a question. You and the seller can then write to
+each other in **Messages**.
 
 - Your conversations are on the left (on a phone, tap one to open it).
 - Type in the box and press **Enter** (or the send button). **Shift + Enter** starts a new line.
@@ -301,12 +318,11 @@ in **Messages**.
 
 ## 7. For sellers
 
-Sign up with **I'm listing** to use these pages.
+Create your account with **List a property** to use these pages.
 
 ### List a property
 
-Open **List your property** from the account menu or the top bar.
-It takes three steps:
+Open **List your property** in the top bar. It takes three steps:
 
 1. **Property details**: title, type, price, district, address, rooms, area (in sq ft: the form
    shows the same size in aana or kattha underneath), number of floors, description.
@@ -315,21 +331,21 @@ It takes three steps:
    are optional, but buyers can search by them. Enter 0 if there is no parking.
    **Click the map** where the property is. Press **Save and continue**.
 2. **Photos**: up to 10 photos, `.jpg` or `.png`, up to 5 MB each. The first one is the
-   cover. Press **Upload and continue** (or **Skip**).
+   cover. Press **Upload and continue** (or **Skip this step**).
 3. **Scan visit**: pick a preferred date and add notes for our team (gate code, who opens the
-   door). Press **Request a scan**.
+   door). Press **Request the scan**.
 
 Your listing is saved as a **draft** and only buyers can see it after the scan, when it goes live
 with its 3D tour.
 
 > 📷 `13-list-property.png`: step 1 with the map pin set
 
-Further down the same page, **Booking requests** shows bookings on your homes: press
-**Confirm** or **Decline**.
+**Requests**, in the menu beside your pages, shows the bookings on your homes: press **Confirm** or
+**Decline**. Your scan visits are there as well.
 
 ### My listings
 
-Open **My listings** from the account menu to manage everything you've listed.
+Open **My listings** from the menu under your name to manage everything you've listed.
 
 - At the top: how many listings you have, how many are **live**, how many times buyers saved
   them, and how many bookings are **waiting for your answer**.
@@ -337,7 +353,7 @@ Open **My listings** from the account menu to manage everything you've listed.
 - On each listing:
   - **Edit details**: change the title, price, rooms, area, number of floors, description, property facts and more
   - **Add photos**: up to 10 photos per listing in total
-  - **Request 3D scan**: shown when a listing has no tour and no scan in progress
+  - **Request a 3D scan**: shown when a listing has no tour and no scan in progress
   - **Statistics**: page views, 3D tour opened, saves and visit requests for each of the last 30
     days, and all numbers together. Each person counts once a day. Your own visits don't count.
   - **Availability**: say that the home is still available, sold (or rented), or pause it
@@ -381,42 +397,47 @@ and chat buttons.
 
 ## 8. For the admin team
 
-Admins log in with an admin account and open **Admin dashboard** (account menu).
+Admins log in with an admin account and press **Dashboard** in the top bar.
 
-### Insights
+### Overview
 
-The numbers and charts at the top show how Aawas is doing:
+The dark box at the top says what is **waiting for the team**: press a line to go there. Below it are the
+numbers of Aawas and the charts:
 
-- **Activity**: new listings, bookings and sign-ups per week, for the last 8 weeks
-- **Scan pipeline**: how many requests are at each step
-- **Listings by district**, **listing mix** by type with average prices, and **bookings** by status
-- **Most wanted homes**: the 5 live homes with the most saves, bookings and chats
+- **Activity per week**: new listings, bookings and new accounts, for the last 8 weeks
+- **Scan requests**: how many requests are at each step
+- **Listings by district** and **Listings by type** with average prices, and **bookings** by status
+- **Most wanted homes**: the 5 live homes with the most saves, bookings and conversations
 
-> 📷 `15-admin-insights.png`: the Insights charts
+Every chart can be shown as a table.
 
-### Scan queue: from request to live 3D tour
+> 📷 `15-admin-insights.png`: the overview with its charts
 
-Requests are grouped by status: **Pending**, **Scheduled**, **Scanned**, **Published**,
+### Scan requests: from request to live 3D tour
+
+Requests are grouped by status: **Requested**, **Visit booked**, **Scanned**, **Tour published**,
 **Cancelled**.
 
-1. **Pending**: call the seller, then press **Schedule visit** and set the date and time.
-2. **Scheduled**: after the visit, press **Mark scanned**. (**Reschedule** changes the date.)
-3. **Scanned**: press **Upload tour & publish** and choose the finished `.glb` file
+1. **Requested**: call the seller, then press **Book a visit** and set the date and time.
+2. **Visit booked**: after the visit, press **Mark as scanned**. (**Change the visit** changes the date.)
+3. **Scanned**: choose the finished `.glb` file under **Upload the tour and publish**
    (up to 50 MB). The listing goes **live** with its 3D tour straight away.
-4. **Published**: if the light is painted into the scan, **Add a file for the time of day** takes a
+4. **Tour published**: if the light is painted into the scan, **Add a file for the time of day** takes a
    second `.glb` of the same home without that light. Then the tour can show sun and shadows.
 
 **Cancel request** stops a request at any open step; the listing goes back to draft.
 
-> 📷 `16-admin-queue.png`: the scan queue with a request ready to publish
+> 📷 `16-admin-queue.png`: the scan requests with one ready to publish
 
-### Listings, bookings and people
+### Listings, reports, bookings and people
 
 - **Listings**: every home with its seller and the day it was last confirmed. The first tab, **Not
   confirmed**, shows homes whose seller was asked and did not answer yet, and homes that left the
   search because of it. **Paused or closed** shows what sellers took out of the search.
-- **Bookings**: every viewing and stay on Aawas, with the guest, the seller and the status.
-- **People**: every account, filtered by role, showing whether the email is verified.
+- **Reports**: listings that people reported. Keep the listing, or hide it.
+- **All bookings**: every viewing and stay on Aawas, with the guest, the seller and the status.
+- **People**: every account, by kind. **Verify seller** gives a seller the badge after you have checked their
+  documents in person.
 
 ---
 
@@ -426,10 +447,10 @@ Requests are grouped by status: **Pending**, **Scheduled**, **Scanned**, **Publi
 |---|---|
 | I didn't get the code email | Check spam. Wait 60 seconds and press **Resend**. Make sure the email address is right. |
 | "Too many wrong codes" | Press **Resend** for a new code. |
-| I can't save, book or chat | Log in first. |
-| "This area isn't for your account" | That page is for another kind of account (for example sellers only). |
-| A home says "Property not found" | It was removed, or it isn't live yet. |
+| I can't save, book or write a message | Log in first. |
+| "This page is for sellers" | That page is for another kind of account. |
+| "This home was not found" | It was removed, or it isn't live yet. |
 | A photo shows a grey picture icon | The photo couldn't load. Check your internet connection. |
 | The 3D tour doesn't open | Check your internet connection and reload. Large tours can take a little while. |
 | "These dates are already booked" | Someone has a confirmed stay on those nights. Pick other dates. |
-| "Something went wrong on this page" | Press **Reload**. If it happens again, go **Home** and tell the team. |
+| "This page could not be shown" | Press **Try again**. If it happens again, go to the home page and tell the team. |

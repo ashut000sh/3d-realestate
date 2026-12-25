@@ -1,23 +1,41 @@
-// Key numbers at the top of a dashboard, between two lines instead of in boxes.
-// <Stats items={[{ label: "Live listings", value: 6 }, { label: "Views", value: 120, hint: "Last 30 days" }]} />
+// Key numbers at the top of a dashboard, one white tile for each. Real data only.
+// <Stats items={[{ label: "Live listings", value: 6, icon: "home", tone: "green" },
+//                { label: "Views", value: 120, hint: "Last 30 days", icon: "eye", tone: "brass" }]} />
+// tone: green | brass | brick | dusk: the ground of the icon, so that a tile is found again at a glance.
 // value null = still loading.
+import Icon from "./Icon.jsx";
 import { Skeleton } from "./Loader.jsx";
 
-// The first number of a line starts at the page's edge; an odd last one on phones takes the whole line
-const THREE = {
-  grid: "sm:grid-cols-3",
-  cell: "max-sm:odd:pl-0 max-sm:last:odd:col-span-2 sm:nth-[3n+1]:pl-0",
+const TONES = {
+  green: "bg-primary-soft text-primary",
+  brass: "bg-brass-soft text-warning",
+  brick: "bg-brick-soft text-brick",
+  dusk: "bg-dusk-soft text-dusk",
 };
-const FOUR = { grid: "md:grid-cols-4", cell: "max-md:odd:pl-0 md:nth-[4n+1]:pl-0" };
+const ORDER = ["green", "brass", "brick", "dusk"];
 
 export default function Stats({ items, className = "" }) {
-  const { grid, cell } = items.length === 3 ? THREE : FOUR;
+  // An odd last tile on phones takes the whole line
+  const grid =
+    items.length === 3 ? "sm:grid-cols-3 max-sm:[&>*:last-child]:col-span-2" : "md:grid-cols-4";
   return (
-    <dl className={`grid grid-cols-2 gap-px border-y border-border bg-border ${grid} ${className}`}>
-      {items.map((item) => (
-        <div key={item.label} className={`flex flex-col bg-background px-4 py-5 xl:px-6 ${cell}`}>
-          <dt className="text-sm text-muted">{item.label}</dt>
-          <dd className="mt-2 text-3xl font-medium tracking-tight tabular-nums">
+    <dl className={`grid grid-cols-2 gap-3 lg:gap-4 ${grid} ${className}`}>
+      {items.map((item, i) => (
+        <div
+          key={item.label}
+          className="flex flex-col rounded-card bg-surface p-4 shadow-soft ring-1 ring-ink/5 lg:p-5"
+        >
+          <dt className="flex items-center gap-3 text-sm leading-tight font-medium text-muted">
+            {item.icon && (
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${TONES[item.tone ?? ORDER[i % 4]]}`}
+              >
+                <Icon name={item.icon} className="h-5 w-5" />
+              </span>
+            )}
+            {item.label}
+          </dt>
+          <dd className="mt-auto pt-3 text-3xl font-semibold tracking-tight text-ink tabular-nums">
             {item.value === null || item.value === undefined ? (
               <Skeleton className="my-1 h-8 w-16" />
             ) : (

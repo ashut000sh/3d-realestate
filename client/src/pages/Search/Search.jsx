@@ -4,6 +4,7 @@
 // Wireframe: 5 Search + Filters
 // Job:       Filters + results as a list or on a Leaflet map. Calls LISTINGS.LIST.
 //
+// The filters people use most stand in a bar above the results, all of them in the drawer.
 // Everything chosen lives in the URL (the filters of shared/search-filters.js, then sort=, page=
 // and view=map), so a search can be shared as a link and survives a page refresh.
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
@@ -16,6 +17,7 @@ import Icon from "../../components/Icon.jsx";
 import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import Pagination from "../../components/Pagination.jsx";
+import SearchDock from "../../components/SearchDock.jsx";
 import Segmented from "../../components/Segmented.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { searchListings } from "../../services/listings.service.js";
@@ -43,7 +45,7 @@ const homes = (count) => `${count} ${count === 1 ? "home" : "homes"}`;
 
 export default function Search() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [filtersOpen, setFiltersOpen] = useState(false); // the drawer on phones and tablets
+  const [filtersOpen, setFiltersOpen] = useState(false); // the drawer with every filter
   const [attempt, setAttempt] = useState(0); // "Try again" adds one
   const countRef = useRef(null);
   // loadedKey = which search the result/error belong to. While it differs from the
@@ -86,6 +88,13 @@ export default function Search() {
     setSearchParams(next);
   }
 
+  function changeView(value) {
+    update({ view: value === "map" ? value : "", page: read("page") });
+    // From far down the list (the switch at the bottom of a phone) the map would open out of sight
+    const count = countRef.current;
+    if (count?.getBoundingClientRect().top < 0) count.scrollIntoView({ behavior: "instant" });
+  }
+
   const clearFilters = () => update(Object.fromEntries(SEARCH_FILTER_KEYS.map((key) => [key, ""])));
 
   function goToPage(newPage) {
@@ -100,73 +109,55 @@ export default function Search() {
 
   usePageTitle(active.length > 0 ? title : "Explore homes");
 
-  const filterPanel = <FilterPanel filters={filters} onChange={update} />;
+  // The map has the width of the window, and on computers the title makes room for it
+  const onMap = view === "map";
+  const frame = onMap ? "mx-auto max-w-[120rem] px-2 sm:px-3 lg:px-4" : "wide";
 
   return (
-    <main className="page">
-      <h1 className="page-title">{active.length > 0 ? title : "Homes in Nepal"}</h1>
+    <main className={`pt-6 pb-16 ${onMap ? "lg:pt-0" : "lg:pt-10"}`}>
+      <div className={frame}>
+        <h1
+          className={`${onMap ? "page-title" : "headline"} ${onMap ? "max-lg:px-2 lg:sr-only" : ""}`}
+        >
+          {active.length > 0 ? title : "Homes in Nepal"}
+        </h1>
+        <div className={onMap ? "mt-6 lg:mt-3" : "mt-6 lg:mt-9"}>
+          <SearchDock
+            key={filters.q}
+            any
+            value={filters}
+            onChange={update}
+            onSubmit={(q) => update({ q })}
+            onAll={() => setFiltersOpen(true)}
+            count={active.length}
+          />
+        </div>
+      </div>
 
-      {/* Beside the map there is no room for the filters: there they open in the drawer */}
-      <div
-        className={`mt-8 grid gap-8 lg:mt-12 ${view === "map" ? "" : "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-12"}`}
-      >
-        {view === "list" && (
-          // The small side space keeps the focus rings from being cut off by the scrolling box
-          <aside
-            aria-label="Filters"
-            className="-mx-1 self-start px-1 max-lg:hidden lg:sticky lg:top-under-header lg:max-h-[calc(100dvh-var(--spacing-under-header)-1.5rem)] lg:overflow-y-auto"
+      <section aria-labelledby="results-title" className={frame}>
+        <h2 id="results-title" className="sr-only">
+          Results
+        </h2>
+        <div
+          className={`flex flex-wrap items-center gap-x-4 gap-y-3 py-5 lg:py-6 ${onMap ? "max-lg:px-2" : ""}`}
+        >
+          <div
+            ref={countRef}
+            tabIndex={-1}
+            role="status"
+            className="text-lg font-semibold outline-none"
           >
-            <h2 className="mb-4 flex h-12 items-center text-lg font-semibold">Filters</h2>
-            <div className="border-t border-border pt-6">{filterPanel}</div>
-          </aside>
-        )}
-
-        <section aria-labelledby="results-title" className="min-w-0">
-          <h2 id="results-title" className="sr-only">
-            Results
-          </h2>
-          {/* Phones: filters and order, then the count and the view. Laptops: all in one row. */}
-          <div className="grid grid-cols-2 items-center gap-x-2 gap-y-4 lg:flex lg:gap-4">
-            <Button
-              variant="secondary"
-              onClick={() => setFiltersOpen(true)}
-              className={view === "list" ? "lg:hidden" : "lg:order-1"}
-            >
-              <Icon name="filter" /> Filters
-              {active.length > 0 && <span className="tabular-nums">({active.length})</span>}
-            </Button>
-            <SortSelect
-              value={sort}
-              onChange={(value) => update({ sort: value === LISTING_SORT.NEWEST ? "" : value })}
-            />
-            <div
-              ref={countRef}
-              tabIndex={-1}
-              role="status"
-              className="font-medium outline-none lg:order-first lg:mr-auto"
-            >
-              {loading ? (
-                <>
-                  <Skeleton className="h-5 w-28" />
-                  <span className="sr-only">Loading homes</span>
-                </>
-              ) : (
-                !error && `${homes(result.total)} found`
-              )}
-            </div>
-            <Segmented
-              label="Show the results as"
-              value={view}
-              onChange={(value) =>
-                update({ view: value === "map" ? value : "", page: read("page") })
-              }
-              options={VIEWS}
-              className="justify-self-end lg:order-2"
-            />
+            {loading ? (
+              <>
+                <Skeleton className="h-6 w-32" />
+                <span className="sr-only">Loading homes</span>
+              </>
+            ) : (
+              !error && `${homes(result.total)} found`
+            )}
           </div>
-
           {active.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 max-lg:order-last max-lg:basis-full">
               <ul className="contents" aria-label="Active filters">
                 {active.map((filter) => (
                   <li key={filter.label}>
@@ -174,7 +165,7 @@ export default function Search() {
                       type="button"
                       onClick={() => update(filter.clear)}
                       aria-label={`Remove filter: ${filter.label}`}
-                      className="inline-flex h-9 items-center gap-1 rounded-md bg-primary-soft pr-2 pl-3 text-sm font-medium text-primary transition-colors hover:bg-subtle max-lg:h-11"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-full bg-primary-soft pr-2.5 pl-4 text-sm font-semibold text-primary transition-colors hover:bg-ink-soft hover:text-white max-lg:h-11"
                     >
                       {filter.label} <Icon name="x" className="h-4 w-4" />
                     </button>
@@ -184,66 +175,86 @@ export default function Search() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="link h-9 rounded-md px-2 text-sm max-lg:h-11"
+                className="link h-10 rounded-md px-2 text-sm max-lg:h-11"
               >
                 Clear all
               </button>
-              <div className="sm:ml-auto">
-                <SaveSearchButton filters={filters} />
-              </div>
+              <SaveSearchButton filters={filters} />
             </div>
           )}
-
-          <div className="mt-6 border-border lg:mt-4 lg:border-t lg:pt-6">
-            <Results
-              {...{ loading, error, view }}
-              items={result.items}
-              onRetry={() => setAttempt((n) => n + 1)}
-              onClear={active.length > 0 ? clearFilters : null}
+          <div className="ml-auto flex items-center gap-2">
+            <SortSelect
+              value={sort}
+              onChange={(value) => update({ sort: value === LISTING_SORT.NEWEST ? "" : value })}
             />
+            <ViewSwitch value={view} onChange={changeView} className="max-sm:hidden" />
           </div>
+        </div>
 
-          {!loading && !error && totalPages > 1 && (
-            <div className="mt-16">
-              <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
-            </div>
-          )}
-        </section>
-      </div>
+        <Results
+          {...{ loading, error, view }}
+          items={result.items}
+          onRetry={() => setAttempt((n) => n + 1)}
+          onClear={active.length > 0 ? clearFilters : null}
+        />
+
+        {!loading && !error && totalPages > 1 && (
+          <div className="mt-12">
+            <Pagination page={page} totalPages={totalPages} onChange={goToPage} />
+          </div>
+        )}
+        {/* On phones at the bottom of the window, until the results end */}
+        {!error && (
+          <ViewSwitch
+            value={view}
+            onChange={changeView}
+            className="sticky bottom-edge-4 z-30 mx-auto mt-6 w-56 bg-ink! shadow-lift sm:hidden [&>[aria-pressed=false]]:text-white!"
+          />
+        )}
+      </section>
 
       {filtersOpen && (
         <Drawer
-          title="Filters"
+          title="All filters"
           onClose={() => setFiltersOpen(false)}
           footer={
             <div className="flex gap-2">
               <Button variant="secondary" onClick={clearFilters} disabled={active.length === 0}>
                 Clear all
               </Button>
-              <Button onClick={() => setFiltersOpen(false)} className="flex-1">
+              <Button type="submit" form="all-filters" className="flex-1">
                 {loading || error ? "Show homes" : `Show ${homes(result.total)}`}
               </Button>
             </div>
           }
         >
-          {filterPanel}
+          <FilterPanel
+            id="all-filters"
+            filters={filters}
+            onChange={update}
+            onDone={() => setFiltersOpen(false)}
+          />
         </Drawer>
       )}
     </main>
   );
 }
 
+function ViewSwitch(props) {
+  return <Segmented label="Show the results as" options={VIEWS} {...props} />;
+}
+
 // Its label stands beside the list, so this is not the Select from Input.jsx
 function SortSelect({ value, onChange }) {
   return (
     <label className="flex items-center gap-2">
-      <span className="text-sm whitespace-nowrap text-muted max-lg:sr-only">Sort by</span>
-      <span className="relative flex-1">
+      <span className="sr-only">Sort by</span>
+      <span className="relative">
         <select
           name="sort"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="field appearance-none pr-10"
+          className="h-12 cursor-pointer appearance-none rounded-md bg-background pr-11 pl-4 font-semibold transition-colors hover:bg-subtle"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -295,14 +306,14 @@ function Results({ loading, error, items, view, onRetry, onClear }) {
   }
   if (view === "map") {
     return (
-      <Suspense fallback={<Skeleton className="h-[60vh] min-h-96" />}>
+      <Suspense fallback={<Skeleton className="h-[70svh] min-h-96 rounded-hero" />}>
         <ResultsMap listings={items} loading={loading} />
       </Suspense>
     );
   }
   return (
     <div
-      className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-x-8 lg:gap-y-16"
+      className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12"
       aria-busy={loading}
     >
       {loading

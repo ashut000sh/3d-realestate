@@ -44,7 +44,7 @@ function Column({ title, links, wide = false }) {
           <li key={link.to}>
             <Link
               to={link.to}
-              className="inline-flex min-h-11 min-w-11 items-center rounded-sm underline-offset-4 hover:underline lg:pointer-fine:min-h-10"
+              className="inline-flex min-h-11 min-w-11 items-center rounded-sm underline-offset-4 transition-colors hover:text-brass lg:pointer-fine:min-h-10"
             >
               {link.label}
             </Link>
@@ -58,8 +58,8 @@ function Column({ title, links, wide = false }) {
 export default function Footer() {
   const { user } = useAuth();
   return (
-    <footer className="mt-8 bg-ink pb-safe-b text-white lg:mt-12">
-      <div className="wrap grid grid-cols-[minmax(11rem,1fr)_minmax(0,1fr)] gap-x-4 gap-y-12 pt-16 pb-12 lg:grid-cols-[minmax(0,1fr)_repeat(3,max-content)] lg:gap-x-16 lg:pt-24 xl:gap-x-24 lg:pb-16">
+    <footer className="relative isolate mx-2 mt-16 mb-2 overflow-hidden rounded-[2.5rem] bg-void pb-safe-b text-white sm:mx-3 sm:mb-3 lg:mt-24">
+      <div className="wide grid grid-cols-[minmax(11rem,1fr)_minmax(0,1fr)] gap-x-4 gap-y-12 pt-16 pb-12 lg:grid-cols-[minmax(0,1fr)_repeat(3,max-content)] lg:gap-x-16 lg:pt-24 xl:gap-x-24 lg:pb-16">
         <div className="max-lg:col-span-2">
           <Link
             to={ROUTES.HOME}
@@ -68,7 +68,7 @@ export default function Footer() {
           >
             <Logo tone="light" size={40} />
           </Link>
-          <p className="mt-5 max-w-sm text-lg text-balance text-white/80">
+          <p className="mt-6 max-w-md text-3xl leading-[1.15] font-semibold tracking-tight text-balance">
             Homes for sale, for rent and for short stays in Nepal. Walk through them in 3D before
             you visit.
           </p>
@@ -81,11 +81,13 @@ export default function Footer() {
           links={accountColumn(user)}
         />
       </div>
-      <div className="wrap">
-        <p className="border-t border-white/20 py-6 text-sm text-white/70">
+      <div className="wide">
+        <p className="border-t border-white/15 py-6 text-sm text-white/70">
           © {new Date().getFullYear()} Aawas. Final Year Project, Presidential Graduate School.
         </p>
       </div>
+      {/* The name once more, as wide as the page: "आवास", drawn in styles/index.css */}
+      <div aria-hidden="true" className="footer-word" />
     </footer>
   );
 }

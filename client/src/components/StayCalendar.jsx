@@ -27,10 +27,10 @@ import Notice from "./Notice.jsx";
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 const MONTH_BUTTON =
-  "flex h-11 w-11 items-center justify-center rounded-md border border-control transition-colors hover:bg-subtle disabled:pointer-events-none disabled:opacity-40";
+  "flex h-11 w-11 items-center justify-center rounded-full bg-background transition-colors hover:bg-ink-soft hover:text-white disabled:pointer-events-none disabled:opacity-40";
 
 // A day in the explanation below the calendar
-const SAMPLE = "relative flex h-7 w-7 items-center justify-center rounded-sm text-xs";
+const SAMPLE = "relative flex h-7 w-7 items-center justify-center rounded-full text-xs";
 
 export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate, onChange }) {
   const today = localToday();
@@ -86,7 +86,9 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
   function renderMonth(monthStart, className = "") {
     return (
       <div className={className}>
-        <p className="mb-2 text-center font-semibold">{monthLabel(monthStart)}</p>
+        <p className="mb-3 text-center text-lg font-semibold tracking-tight">
+          {monthLabel(monthStart)}
+        </p>
         <div className="grid grid-cols-7 text-center text-sm text-muted">
           {WEEKDAYS.map((w) => (
             <span key={w} className="py-1">
@@ -134,7 +136,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
                       onClick={() => handleClick(d)}
                       onMouseEnter={() => setHovered(d)}
                       onMouseLeave={() => setHovered(null)}
-                      className={`relative mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-md transition-colors ${
+                      className={`relative mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-full transition-colors ${
                         isStart || (isEnd && checkIn)
                           ? "bg-primary font-semibold text-white"
                           : booked
@@ -162,7 +164,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <p className="font-medium" aria-live="polite">
+        <p className="text-lg font-semibold tracking-tight" aria-live="polite">
           {!checkIn
             ? "Choose your check-in date"
             : pickingCheckOut
@@ -191,7 +193,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
         </div>
       </div>
 
-      <div className="mt-4 grid gap-8 md:grid-cols-2" onMouseLeave={() => setHovered(null)}>
+      <div className="mt-6 grid gap-10 md:grid-cols-2" onMouseLeave={() => setHovered(null)}>
         {renderMonth(month)}
         {renderMonth(addMonths(month, 1), "hidden md:block")}
       </div>
@@ -202,7 +204,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
         </Notice>
       )}
 
-      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+      <div className="mt-6 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4 text-sm text-muted">
         {/* Small days that look like the ones above */}
         <span className="flex items-center gap-2">
           <span aria-hidden="true" className={`${SAMPLE} bg-primary font-semibold text-white`}>

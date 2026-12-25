@@ -213,13 +213,13 @@ export default function Chat() {
   const threadOpen = Boolean(selectedId) && !unknown; // phones show the list or one conversation
 
   return (
-    <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-page flex-col sm:px-6 lg:px-8">
+    <main className="mx-auto flex h-[calc(100dvh-var(--spacing-header))] min-h-96 w-full max-w-[96rem] flex-col px-2 pb-2 sm:px-3 sm:pb-3 lg:px-4 lg:pb-4">
       {/* Phones hide the list, and the page's title with it */}
       {threadOpen && <h1 className="sr-only md:hidden">Messages</h1>}
       {(problem || unknown) && (
         <Notice
           tone="danger"
-          className="my-4 max-sm:mx-4"
+          className="mb-3"
           action={
             <Button
               size="sm"
@@ -233,7 +233,7 @@ export default function Chat() {
           {problem || "This conversation was not found."}
         </Notice>
       )}
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 overflow-hidden border-border bg-surface sm:border-x md:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 overflow-hidden rounded-hero bg-surface shadow-soft ring-1 ring-ink/5 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[25rem_minmax(0,1fr)]">
         <div
           className={`min-h-0 md:border-r md:border-border ${threadOpen ? "max-md:hidden" : ""}`}
         >
@@ -245,9 +245,9 @@ export default function Chat() {
             />
           ) : (
             <div role="status">
-              <div className="border-b border-border p-4 pt-6 lg:p-6 lg:pt-8">
+              <div className="p-4 pt-6 lg:p-6 lg:pb-3">
                 <h1 className="page-title-sm">Messages</h1>
-                <Skeleton className="mt-5 h-12" />
+                <Skeleton className="mt-4 h-12" />
               </div>
               <span className="sr-only">Loading your messages</span>
               <RowsSkeleton plain rows={5} />

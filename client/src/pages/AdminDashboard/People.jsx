@@ -113,7 +113,7 @@ export default function People({ tab, onTab }) {
     <>
       <PageHeader title="People" text="Everyone with an account on Aawas." />
       <Tabs id="people" label="Kind of account" value={role} onChange={onTab} items={TABS} />
-      <div {...tabPanel("people", role)} className="mt-8">
+      <div {...tabPanel("people", role)} className="mt-5">
         <LoadState
           of={people}
           errorTitle="The list of people could not be loaded"

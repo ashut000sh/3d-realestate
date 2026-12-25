@@ -17,7 +17,7 @@ import { CATEGORIES, formatDistance, walkTime } from "./nearbyCategories.js";
 
 // The map program and its tiles are only fetched when the visitor gets near the map
 const ListingMap = lazy(() => import("./ListingMap.jsx"));
-const MAP_PLACE = <Skeleton className="h-[26rem] lg:h-[36rem]" />;
+const MAP_PLACE = <Skeleton className="h-[26rem] rounded-hero lg:h-[40rem]" />;
 
 const SHOWN_PER_GROUP = 3; // the rest behind "Show all"
 const NO_ROUTE = { status: "idle", target: null, data: null, error: "" };
@@ -101,10 +101,10 @@ export default function NearbySection({ listingId, lat, lng, district }) {
 
   return (
     <section aria-labelledby="map-title">
-      <h2 id="map-title" className="section-title">
+      <h2 id="map-title" className="page-title-sm">
         Location
       </h2>
-      <p className="mt-3 max-w-2xl text-muted">
+      <p className="mt-2 max-w-2xl text-muted">
         {district}, with places within {NEARBY.RADIUS_METERS / 1000} km. Choose a place in the list,
         or any point on the map, to see the walking route.
       </p>
@@ -113,7 +113,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
       {loading && (
         <div className="mt-8 flex flex-wrap gap-2">
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-9 w-28 max-lg:h-11" />
+            <Skeleton key={i} className="h-10 w-28 rounded-full max-lg:h-11" />
           ))}
         </div>
       )}
@@ -127,10 +127,10 @@ export default function NearbySection({ listingId, lat, lng, district }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(setHidden, g.key)}
-                className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors max-lg:h-11 ${
+                className={`inline-flex h-10 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-semibold transition-colors max-lg:h-11 ${
                   on
-                    ? "border-primary bg-primary-soft text-primary"
-                    : "border-control bg-surface text-muted hover:bg-subtle"
+                    ? "bg-ink text-white hover:bg-ink-soft"
+                    : "bg-surface text-muted ring-1 ring-border hover:bg-subtle"
                 }`}
               >
                 <Icon name={on ? g.icon : "eyeOff"} className="h-4 w-4" />
@@ -143,7 +143,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
       )}
 
       {/* Computers: the list has a frame as high as the map and scrolls in it */}
-      <div className="mt-4 grid gap-8 lg:h-[36rem] lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="mt-4 grid gap-4 lg:h-[40rem] lg:grid-cols-[minmax(0,1fr)_25rem]">
         <div ref={mapBox} className="min-w-0">
           {mapNear ? (
             <Suspense fallback={MAP_PLACE}>
@@ -167,9 +167,9 @@ export default function NearbySection({ listingId, lat, lng, district }) {
           )}
         </div>
 
-        <div className="flex min-h-0 min-w-0 flex-col lg:overflow-hidden lg:rounded-md lg:border lg:border-border lg:bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-3 lg:border-b lg:border-border lg:p-4">
-            <h3 className="text-xl font-semibold">Nearby places</h3>
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-hero bg-surface shadow-soft ring-1 ring-ink/5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
+            <h3 className="text-xl font-semibold tracking-tight">Nearby places</h3>
             {!loading && groups.length > 0 && (
               <Input
                 type="search"
@@ -184,7 +184,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
             )}
           </div>
 
-          <div className="max-lg:mt-4 lg:min-h-0 lg:overflow-y-auto lg:p-4">
+          <div className="p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
             {loading ? (
               <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1" aria-busy="true">
                 {[0, 1, 2, 3].map((i) => (
@@ -251,21 +251,24 @@ export default function NearbySection({ listingId, lat, lng, district }) {
 function PlaceGroup({ group, shown, open, onToggle, activeId, onPick }) {
   return (
     <div className="min-w-0">
-      <h4 className="flex items-center gap-2 font-semibold">
-        <Icon name={group.icon} className="h-5 w-5 text-primary" /> {group.label}
+      <h4 className="flex items-center gap-3 font-semibold">
+        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-soft text-primary">
+          <Icon name={group.icon} className="h-5 w-5" />
+        </span>
+        {group.label}
       </h4>
       <ul className="mt-2">
         {shown.map((place) => {
           const active = activeId !== null && activeId === place.id;
           return (
-            <li key={place.id ?? `${place.lat}-${place.lng}`} className="border-t border-border">
+            <li key={place.id ?? `${place.lat}-${place.lng}`}>
               <button
                 type="button"
                 onClick={() => onPick(place)}
                 aria-pressed={active}
                 aria-label={`Show the walking route to ${place.name}, ${formatDistance(place.distanceMeters)} away`}
-                className={`flex min-h-11 w-full items-center justify-between gap-4 py-2 text-left text-sm transition-colors ${
-                  active ? "font-semibold text-primary" : "hover:text-primary"
+                className={`flex min-h-11 w-full items-center justify-between gap-4 rounded-md px-3 py-2 text-left text-sm transition-colors ${
+                  active ? "bg-primary-soft font-semibold text-primary" : "hover:bg-subtle"
                 }`}
               >
                 <span className="min-w-0 truncate" title={place.name}>
@@ -280,7 +283,7 @@ function PlaceGroup({ group, shown, open, onToggle, activeId, onPick }) {
         })}
       </ul>
       {group.places.length > SHOWN_PER_GROUP && onToggle && (
-        <button type="button" onClick={onToggle} className="link -mb-2 h-11 text-sm">
+        <button type="button" onClick={onToggle} className="link -mb-2 h-11 px-3 text-sm">
           {open ? "Show fewer" : `Show all ${group.places.length}`}
         </button>
       )}

@@ -173,7 +173,7 @@ export default function Otp() {
                 aria-label={`Digit ${index + 1}`}
                 aria-invalid={error ? true : undefined}
                 disabled={verifying}
-                className={`field h-14 min-w-0 px-0 text-center text-xl font-semibold tabular-nums ${error ? "field-error" : ""}`}
+                className={`field h-16 min-w-0 px-0 text-center text-2xl font-semibold tabular-nums sm:h-18 ${error ? "field-error" : ""}`}
               />
             ))}
           </div>

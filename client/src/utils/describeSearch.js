@@ -25,6 +25,13 @@ export const BEDROOM_OPTIONS = [1, 2, 3, 4, 5].map((count) => ({
   label: `${count} or more`,
 }));
 
+// The choices for "Highest price" (rent: for a month, short stay: for a night)
+export const MAX_PRICES = {
+  [LISTING_TYPE.SALE]: [1_00_00_000, 2_00_00_000, 3_00_00_000, 5_00_00_000, 10_00_00_000],
+  [LISTING_TYPE.RENT]: [20_000, 35_000, 50_000, 1_00_000, 2_00_000],
+  [LISTING_TYPE.SHORT_STAY]: [3_000, 5_000, 10_000, 20_000],
+};
+
 // The choices for "Road width" on Search: widths that are common in Nepal, in feet
 export const ROAD_WIDTH_OPTIONS = [8, 10, 13, 16, 20, 26].map((feet) => ({
   value: String(feet),

@@ -41,12 +41,12 @@ export default function PayDialog({ booking, onClose }) {
   return (
     <Dialog title="Pay for your stay" onClose={busy ? () => {} : onClose}>
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+        <div className="flex items-center justify-between gap-4 rounded-card bg-background p-5">
           <div className="min-w-0">
             <p className="font-semibold">{booking.listing.title}</p>
             <p className="text-muted">{bookingWords(booking).when}</p>
           </div>
-          <p className="text-xl font-semibold whitespace-nowrap tabular-nums">
+          <p className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
             {formatPrice(booking.totalPrice)}
           </p>
         </div>

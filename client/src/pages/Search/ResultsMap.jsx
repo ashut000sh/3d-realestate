@@ -1,35 +1,46 @@
 // The search results on a map (Leaflet + OpenStreetMap), with the same homes in a list beside it.
 // Owner: M3. One price tag per listing that has lat/lng. The map zooms to fit them.
 // Homes whose tags would cover each other share one ("6 homes"): pressing it moves the map closer.
-// Pointing at a home in the list darkens its price tag, and the other way round.
+// Pointing at a home in the list colours its price tag, and the other way round.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { LISTING_TYPE } from "@realestate/shared";
+import { TYPE_COLOR } from "../../components/ListingCard.jsx";
+import MapName from "../../components/MapName.jsx";
+import Photo from "../../components/Photo.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
-import { formatCompactPrice, formatPrice } from "../../utils/formatPrice.js";
+import { LISTING_TYPE_LABEL, formatCompactPrice, formatPrice } from "../../utils/formatPrice.js";
+import { mediaUrl } from "../../utils/mediaUrl.js";
 import ResultRow from "./ResultRow.jsx";
 
-// Price tags instead of Leaflet's blue pins. Green = the home has a 3D tour.
+// Price tags instead of Leaflet's blue pins: a point in the colour of the type (as on the cards),
+// dark when the home has a 3D tour.
 // data-active is set on the tag's wrapper, see PriceTag.
 const TAG =
-  "origin-bottom rounded-md border px-2 py-1 text-xs font-semibold whitespace-nowrap shadow-soft transition-[background-color,scale] group-data-active/tag:scale-120 group-data-active/tag:border-ink group-data-active/tag:bg-ink group-data-active/tag:text-white";
-const WITH_TOUR = "border-primary bg-primary text-white";
-const NO_TOUR = "border-control bg-surface text-text";
-const TOGETHER = "border-ink bg-ink text-white";
+  "inline-flex origin-bottom items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-xs font-semibold whitespace-nowrap shadow-lift ring-1 transition-[background-color,color,scale] group-data-active/tag:scale-120 group-data-active/tag:bg-brass group-data-active/tag:text-ink";
+const WITH_TOUR = "bg-ink text-white ring-white/25";
+const NO_TOUR = "bg-surface text-ink ring-ink/15";
+const TOGETHER = "bg-primary pl-3 text-white ring-white/25";
+const point = (type) =>
+  `<span class="h-2 w-2 rounded-full ring-1 ring-white/70 ${TYPE_COLOR[type]}"></span>`;
 
 const tagIcon = (text, colours) =>
   L.divIcon({
     className: "group/tag",
     iconSize: null,
-    html: `<div class="inline-block -translate-x-1/2 -translate-y-full tabular-nums ${TAG} ${colours}">${text}</div>`,
+    html: `<div class="-translate-x-1/2 -translate-y-full tabular-nums ${TAG} ${colours}">${text}</div>`,
   });
 const priceIcon = (listing) =>
-  tagIcon(formatCompactPrice(listing.price), listing.hasTour ? WITH_TOUR : NO_TOUR);
+  tagIcon(
+    point(listing.type) + formatCompactPrice(listing.price),
+    listing.hasTour ? WITH_TOUR : NO_TOUR,
+  );
 
 // The room one tag needs on the map, in pixels
-const TAG_SIZE = { x: 84, y: 34 };
+const TAG_SIZE = { x: 100, y: 36 };
 const CLOSEST_ZOOM = 17;
 
 // Puts homes together whose tags would lie on top of each other at this zoom:
@@ -57,7 +68,7 @@ function groupByPlace(listings, map, zoom) {
 }
 
 // On computers the map and the list fill the window together
-const MAP_HEIGHT = "lg:h-[max(30rem,calc(100dvh-var(--spacing-header)-7rem))]";
+const MAP_HEIGHT = "lg:h-[max(32rem,calc(100dvh-var(--spacing-header)-1rem))]";
 
 // Centre of Nepal, used when there are no results to show
 const NEPAL_CENTRE = [28.1, 84.1];
@@ -116,9 +127,16 @@ function PriceTag({ listing, active, onActive, onChoose }) {
         click: () => onChoose(listing.id),
       }}
     >
-      <Popup>
-        <p className="font-semibold">{listing.title}</p>
-        <p className="tabular-nums">{formatPrice(listing.price, listing.type)}</p>
+      <Popup minWidth={240} maxWidth={240}>
+        <Photo
+          src={mediaUrl(listing.coverImageUrl)}
+          alt=""
+          className="mb-3 aspect-16/10 w-full rounded-photo object-cover"
+        />
+        <p className="text-base font-semibold tabular-nums">
+          {formatPrice(listing.price, listing.type)}
+        </p>
+        <p>{listing.title}</p>
         <Link
           to={buildRoute(ROUTES.LISTING, { id: listing.id })}
           className="link inline-flex min-h-11 items-center"
@@ -219,14 +237,15 @@ export default function ResultsMap({ listings, loading }) {
   }
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-x-6">
-      <div>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-4">
+      <div className="relative">
         <MapContainer
           center={NEPAL_CENTRE}
           zoom={NEPAL_ZOOM}
           scrollWheelZoom={false}
-          className={`${MAP_HEIGHT} z-0 h-[60vh] min-h-96 w-full rounded-md border border-border`}
+          className={`${MAP_HEIGHT} z-0 h-[62svh] min-h-96 w-full rounded-hero shadow-soft`}
         >
+          <MapName label="Map with the homes you see in the list" />
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -234,18 +253,18 @@ export default function ResultsMap({ listings, loading }) {
           <FitToMarkers points={points} />
           <Tags listings={located} active={active} onActive={setActive} onChoose={showInList} />
         </MapContainer>
-        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-card bg-surface px-4 py-3 text-sm font-medium max-lg:mt-2 lg:absolute lg:bottom-4 lg:left-4 lg:shadow-lift">
+          {Object.values(LISTING_TYPE).map((type) => (
+            <span key={type} className="flex items-center gap-2">
+              <span className={`h-2.5 w-2.5 rounded-full ${TYPE_COLOR[type]}`} />
+              {LISTING_TYPE_LABEL[type]}
+            </span>
+          ))}
           <span className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded-sm bg-primary" /> With a 3D tour
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded-sm border border-control bg-surface" /> Without a tour
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-4 w-4 rounded-sm bg-ink" /> Several homes close together
+            <span className="h-4 w-7 rounded-full bg-ink" /> With a 3D tour
           </span>
           {missing > 0 && (
-            <span>
+            <span className="text-muted">
               {missing === 1 ? "1 home has" : `${missing} homes have`} no place on the map.
             </span>
           )}
@@ -255,7 +274,7 @@ export default function ResultsMap({ listings, loading }) {
         ref={listRef}
         aria-label="Homes on the map"
         aria-busy={loading}
-        className={`${MAP_HEIGHT} divide-y divide-border border-y border-border max-lg:mt-6 lg:overflow-y-auto`}
+        className={`${MAP_HEIGHT} grid content-start gap-2 max-lg:mt-4 lg:overflow-y-auto lg:p-1`}
       >
         {listings.map((listing) => (
           <li key={listing.id} data-home={listing.id}>

@@ -5,11 +5,11 @@
 // Job:       What Aawas is, on one page, then Browse homes / Create an account / Log in.
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/Button.jsx";
+import HouseCover from "../../components/HouseCover.jsx";
+import Icon from "../../components/Icon.jsx";
 import Logo from "../../components/Logo.jsx";
-import SidePicture from "../../components/SidePicture.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
-import { tourPreview } from "../../utils/tourPictures.js";
 
 // Remember that onboarding was shown, so Splash skips it next time
 const SEEN_KEY = "aawas:onboarded";
@@ -28,25 +28,21 @@ function markSeen() {
   }
 }
 
-// The same home as on the home page
-const PICTURE = {
-  ...tourPreview("/tours/aawas-nepali-house.glb"),
-  alt: "3D tour of a three-storey brick house with solar panels, seen from above",
-  caption: "Sample tour: a house made in Blender, not a scan of a real property.",
-};
-
 const POINTS = [
   {
+    icon: "cube",
     title: "Look around in 3D",
-    text: "Walk through a home from room to room, on a phone or a computer.",
+    text: "From room to room, on any device",
   },
   {
+    icon: "ruler",
     title: "Measure the rooms",
-    text: "Choose two points in a tour to see the distance between them.",
+    text: "Two points show the distance",
   },
   {
+    icon: "calendar",
     title: "Compare and book",
-    text: "Put up to three homes side by side, write to the seller and book a viewing or a stay.",
+    text: "Three homes side by side, then a viewing",
   },
 ];
 
@@ -61,44 +57,61 @@ export default function Onboarding() {
   usePageTitle("Welcome");
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,55fr)_minmax(0,45fr)]">
-      <div className="flex min-h-dvh flex-col">
-        <header className="flex h-header items-center justify-between gap-4 px-4 sm:px-8 lg:px-12">
-          <Logo />
-          <Button variant="ghost" className="-mr-4" onClick={() => go(ROUTES.LOGIN)}>
-            Log in
-          </Button>
-        </header>
-        <SidePicture {...PICTURE} className="h-72 sm:h-96 lg:hidden" />
-
-        <main className="flex flex-1 flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
-          <h1 className="max-w-2xl page-title">See a home in 3D before you visit it</h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">
-            Aawas is a property site for Nepal, with homes for sale, for rent and for short stays.
-          </p>
-          <div className="mt-8 flex gap-2 max-sm:flex-col">
-            <Button size="lg" onClick={() => go(ROUTES.HOME)}>
-              Browse homes
-            </Button>
-            <Button size="lg" variant="secondary" onClick={() => go(ROUTES.SIGNUP)}>
-              Create an account
-            </Button>
-          </div>
-          <p className="mt-4 text-sm text-muted">
-            You can look at homes and open 3D tours without an account.
-          </p>
-
-          <dl className="mt-12 max-w-2xl divide-y divide-border border-t border-border">
-            {POINTS.map((point) => (
-              <div key={point.title} className="gap-8 py-5 sm:grid sm:grid-cols-[13rem_1fr]">
-                <dt className="font-medium">{point.title}</dt>
-                <dd className="text-muted">{point.text}</dd>
+    <main className="inside bg-void!">
+      <HouseCover aria-labelledby="welcome-title" className="pb-4">
+        {() => (
+          <>
+            <header className="absolute inset-x-0 top-0 px-2 pt-2 sm:px-3 lg:px-4 lg:pt-3">
+              <div className="nav-dark mx-auto flex h-14 max-w-[104rem] items-center justify-between rounded-card pr-1.5 pl-3 ring-1 lg:h-16 lg:pr-2.5 lg:pl-4">
+                <Logo tone="light" />
+                <Button variant="light" size="sm" onClick={() => go(ROUTES.LOGIN)}>
+                  Log in
+                </Button>
               </div>
-            ))}
-          </dl>
-        </main>
-      </div>
-      <SidePicture {...PICTURE} className="sticky top-0 h-dvh max-lg:hidden" />
-    </div>
+            </header>
+            <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+              <div className="max-w-3xl">
+                <h1 id="welcome-title" className="poster animate-arrive">
+                  See a home in 3D before you visit it
+                </h1>
+                <p className="mt-4 animate-arrive text-lg font-medium text-white/90 delay-100 lg:text-xl">
+                  Homes for sale, for rent and for short stays in Nepal.
+                </p>
+                <div className="mt-6 flex animate-arrive gap-2 delay-200 max-sm:flex-col">
+                  <Button size="lg" variant="sun" onClick={() => go(ROUTES.HOME)}>
+                    Browse homes <Icon name="arrowRight" className="h-5 w-5" />
+                  </Button>
+                  <Button size="lg" variant="light" onClick={() => go(ROUTES.SIGNUP)}>
+                    Create an account
+                  </Button>
+                </div>
+                <p className="mt-4 animate-arrive text-sm text-white/80 delay-200">
+                  You can look at homes and open 3D tours without an account.
+                </p>
+              </div>
+              <div className="w-full animate-arrive delay-300 sm:w-[24rem]">
+                <ul className="glass px-5 py-2">
+                  {POINTS.map((point) => (
+                    <li
+                      key={point.title}
+                      className="flex items-center gap-4 border-white/15 py-3.5 not-first:border-t"
+                    >
+                      <Icon name={point.icon} className="h-6 w-6 shrink-0 text-sun" />
+                      <span>
+                        <span className="block font-semibold">{point.title}</span>
+                        <span className="block text-sm text-white/80">{point.text}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 px-3 text-sm text-white/75">
+                  Sample home, made in Blender. Not a real scan or a real property.
+                </p>
+              </div>
+            </div>
+          </>
+        )}
+      </HouseCover>
+    </main>
   );
 }

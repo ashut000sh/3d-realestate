@@ -24,7 +24,7 @@ export default function PanoMap({ map, floor, current, onGo }) {
   return (
     <nav
       aria-label="Map of the 360° spots"
-      className="tour-dark tour-ui tour-panel absolute top-20 right-edge-4 z-20 w-48 animate-fade-in p-3 max-sm:hidden"
+      className="tour-ui tour-panel absolute top-22 right-edge-4 z-20 w-52 animate-fade-in p-4 max-sm:hidden"
     >
       <p className="pb-2 text-sm font-medium">{floorName(floor, map.floors)}</p>
       <svg

@@ -5,7 +5,6 @@ import Icon from "../../components/Icon.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
-import Panel from "../../components/Panel.jsx";
 import Stats from "../../components/Stats.jsx";
 import { ROUTES, withView } from "../../constants/routes.js";
 import { useLoad } from "../../hooks/useLoad.js";
@@ -60,28 +59,40 @@ function waitingWork({ insights, reports, refunds }) {
     .map(([count, one, many, to]) => ({ count, text: words(count, one, many), to }));
 }
 
+// The team's own work first, in a dark room, one tile for each thing to do
 function Waiting({ work }) {
-  if (work.length === 0) return <p className="text-muted">Nothing is waiting.</p>;
   return (
-    <ul className="-mt-2 divide-y divide-border border-b border-border">
-      {work.map((item) => (
-        <li key={item.to}>
-          <Link
-            to={item.to}
-            className="group/work flex min-h-16 items-center gap-6 py-2 transition-colors hover:text-primary"
-          >
-            <span className="min-w-8 text-3xl font-medium tracking-tight tabular-nums">
-              {item.count}
-            </span>
-            <span className="flex-1">{item.text}</span>
-            <Icon
-              name="arrowRight"
-              className="h-5 w-5 text-primary transition-transform motion-safe:group-hover/work:translate-x-1"
-            />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <section aria-labelledby="waiting-title" className="room p-4 sm:p-7">
+      <h2 id="waiting-title" className="text-xl font-semibold tracking-tight">
+        Waiting for the team
+      </h2>
+      {work.length === 0 ? (
+        <p className="mt-3 flex items-center gap-2 text-white/75">
+          <Icon name="check" className="h-5 w-5 text-brass" /> Nothing is waiting.
+        </p>
+      ) : (
+        <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3 lg:gap-4">
+          {work.map((item) => (
+            <li key={item.to}>
+              <Link
+                to={item.to}
+                className="group/work flex h-full flex-col gap-5 rounded-card bg-white/8 p-4 ring-1 ring-white/10 transition hover:bg-white/15 sm:p-5"
+              >
+                <span className="flex items-start justify-between gap-4">
+                  <span className="text-4xl leading-none font-semibold tracking-tight text-brass tabular-nums">
+                    {item.count}
+                  </span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition motion-safe:group-hover/work:translate-x-1">
+                    <Icon name="arrowRight" className="h-5 w-5" />
+                  </span>
+                </span>
+                <span className="mt-auto text-pretty">{item.text}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -96,28 +107,34 @@ export default function Overview() {
         of={overview}
         errorTitle="The overview could not be loaded"
         waiting={
-          <div className="grid gap-12">
-            <Skeleton className="h-44" />
-            <Skeleton className="h-52" />
-            <Skeleton className="h-80" />
+          <div className="grid gap-4 lg:gap-6">
+            <Skeleton className="h-52 rounded-hero" />
+            <Skeleton className="h-60 rounded-card" />
+            <Skeleton className="h-80 rounded-card" />
           </div>
         }
       >
         {({ stats, insights, ...rest }) => (
-          <div className="grid gap-12 lg:gap-16">
-            <Panel title="Waiting for the team">
-              <Waiting work={waitingWork({ insights, ...rest })} />
-            </Panel>
+          <div className="grid gap-4 lg:gap-6">
+            <Waiting work={waitingWork({ insights, ...rest })} />
             <Stats
               items={[
-                { label: "Listings", value: stats.listings },
-                { label: "With a 3D tour", value: insights.totals.withTour },
-                { label: "People", value: stats.users },
-                { label: "Email not confirmed", value: insights.totals.unverifiedUsers },
-                { label: "Bookings this week", value: stats.bookingsThisWeek },
-                { label: "Messages this week", value: insights.totals.messagesThisWeek },
-                { label: "Homes saved", value: insights.totals.saves },
-                { label: "Scan visits to arrange", value: stats.pendingScans },
+                { label: "Listings", value: stats.listings, icon: "home" },
+                { label: "With a 3D tour", value: insights.totals.withTour, icon: "cube" },
+                { label: "People", value: stats.users, icon: "users" },
+                {
+                  label: "Email not confirmed",
+                  value: insights.totals.unverifiedUsers,
+                  icon: "mail",
+                },
+                { label: "Bookings this week", value: stats.bookingsThisWeek, icon: "calendar" },
+                {
+                  label: "Messages this week",
+                  value: insights.totals.messagesThisWeek,
+                  icon: "chat",
+                },
+                { label: "Homes saved", value: insights.totals.saves, icon: "heart" },
+                { label: "Scan visits to arrange", value: stats.pendingScans, icon: "scan" },
               ]}
             />
             <Insights data={insights} />

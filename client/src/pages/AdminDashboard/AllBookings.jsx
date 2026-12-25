@@ -115,7 +115,7 @@ export default function AllBookings({ tab, onTab }) {
     <>
       <PageHeader title="All bookings" text="Every viewing and stay, newest first." />
       <Tabs id="bookings" label="Status" value={status} onChange={onTab} items={TABS} />
-      <div {...tabPanel("bookings", status)} className="mt-8">
+      <div {...tabPanel("bookings", status)} className="mt-5">
         <LoadState
           of={bookings}
           errorTitle="The bookings could not be loaded"

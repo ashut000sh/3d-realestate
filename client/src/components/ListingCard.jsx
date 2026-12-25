@@ -1,117 +1,136 @@
 // Property card used on Home, Search and Saved. Owner: M3.
+// The photo fills the card, the facts stand under it. Under the pointer the photo comes closer and
+// "Step inside" rises.
 // <ListingCard listing={listingSummary} />   (ListingSummary shape: docs/API.md)
-// <ListingCard listing={listingSummary} large />   two in a row: the chosen homes on the home page
-// <ListingCardSkeleton />                     grey placeholder while loading
+// <ListingCard listing={listingSummary} large />   a wide picture, title and price beside each other
+// <ListingCard listing={listingSummary} tall />    an upright picture, for a row of four
+// <ListingCardSkeleton />                     grey placeholder while loading, takes large and tall too
 //
-// The photo leads: nothing stands on it and the card has no frame. The title is the link, and its
-// click area covers the whole card (after:inset-0). The save button is not inside that link, because
-// a button inside a link confuses screen readers. It comes after the title so that it lies on top,
-// and so that the Tab key reaches the home first and "save" after it.
+// The title is the link, and its click area covers the whole card (after:inset-0). The save button is
+// not inside that link, because a button inside a link confuses screen readers. It comes after the
+// title so that it lies on top, and so that the Tab key reaches the home first and "save" after it.
+import { ViewTransition, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatAreaShort } from "@realestate/shared";
-import { ROUTES, buildRoute } from "../constants/routes.js";
-import { LISTING_TYPE_LABEL, priceParts } from "../utils/formatPrice.js";
-import { mediaUrl } from "../utils/mediaUrl.js";
+import { LISTING_TYPE, formatAreaShort } from "@realestate/shared";
 import Icon from "./Icon.jsx";
 import { Skeleton } from "./Loader.jsx";
 import Photo from "./Photo.jsx";
 import SaveButton from "./SaveButton.jsx";
+import { ROUTES, buildRoute } from "../constants/routes.js";
+import { LISTING_TYPE_LABEL, priceParts } from "../utils/formatPrice.js";
+import { mediaUrl } from "../utils/mediaUrl.js";
 
-export default function ListingCard({ listing, large = false }) {
+// Every type of offer has its own colour, here and on the map
+export const TYPE_COLOR = {
+  [LISTING_TYPE.SALE]: "bg-primary",
+  [LISTING_TYPE.RENT]: "bg-brick",
+  [LISTING_TYPE.SHORT_STAY]: "bg-dusk",
+};
+
+export function TypeLabel({ type, className = "" }) {
+  return (
+    <span
+      className={`inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-text ${className}`}
+    >
+      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${TYPE_COLOR[type]}`} />
+      {LISTING_TYPE_LABEL[type] ?? type}
+    </span>
+  );
+}
+
+const FRAME = "relative overflow-hidden rounded-hero bg-subtle";
+function shape(large, tall) {
+  if (large) return "aspect-4/3 sm:aspect-16/9";
+  return tall ? "aspect-4/3 sm:aspect-4/5" : "aspect-4/3";
+}
+
+export default function ListingCard({ listing, large = false, tall = false }) {
   const cover = mediaUrl(listing.coverImageUrl);
   const { amount, period } = priceParts(listing.price, listing.type);
+  // Only the pressed card lends its photo to the next page (names must be unique on a page)
+  const [opening, setOpening] = useState(false);
 
   return (
-    <article className="group/card relative flex h-full flex-col rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-primary">
-      <div className="aspect-4/3 shrink-0 overflow-hidden rounded-md bg-subtle">
-        {cover ? (
+    <article className="group/home relative flex flex-col rounded-hero has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-primary">
+      <div className={`${FRAME} ${shape(large, tall)}`}>
+        <ViewTransition
+          name={opening ? `home-${listing.id}` : undefined}
+          share="home-photo"
+          default="none"
+        >
           <Photo
             src={cover}
-            alt={listing.title}
+            alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-400 motion-safe:group-hover/card:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-soft motion-safe:group-hover/home:scale-[1.07]"
           />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted">
-            <Icon name="image" className="h-8 w-8" />
-            No photo yet
-          </div>
-        )}
+        </ViewTransition>
+        <div className="absolute inset-x-4 top-4 flex items-start gap-2">
+          <span className="chip">{LISTING_TYPE_LABEL[listing.type] ?? listing.type}</span>
+          {listing.hasTour && (
+            <span className="chip bg-void! text-white!">
+              <Icon name="cube" className="h-4 w-4 text-sun" />
+              {listing.sampleTour ? "Sample tour" : "3D tour"}
+            </span>
+          )}
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute right-4 bottom-4 left-4 flex h-14 translate-y-20 items-center justify-between rounded-card bg-sun pr-4 pl-5 font-semibold text-void transition-transform duration-500 ease-soft group-hover/home:translate-y-0 group-focus-within/home:translate-y-0"
+        >
+          {listing.hasTour ? "Step inside" : "See this home"}
+          <Icon name="arrowRight" className="h-5 w-5" />
+        </span>
       </div>
-
-      {/* The heart is level with the first line */}
-      <div className="mt-4 flex items-start justify-between gap-2">
-        <div className="min-w-0 pt-1">
-          <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
-            {LISTING_TYPE_LABEL[listing.type] ?? listing.type} in {listing.district}
-            {listing.sellerVerified && (
-              <span className="flex items-center gap-1 text-success">
-                <Icon name="shieldCheck" className="h-4 w-4" /> Verified seller
-              </span>
-            )}
-          </p>
+      <div
+        className={`flex pt-5 ${large ? "items-start justify-between gap-6 max-sm:flex-col-reverse max-sm:justify-end max-sm:gap-1" : "flex-col-reverse justify-end gap-1"}`}
+      >
+        <div className="min-w-0">
           <h3
-            className={`mt-1 line-clamp-2 font-medium tracking-tight text-text ${large ? "text-xl lg:text-2xl" : "text-lg"}`}
+            className={`tracking-tight text-void ${large ? "text-xl font-semibold" : "text-lg font-medium"}`}
           >
             <Link
               to={buildRoute(ROUTES.LISTING, { id: listing.id })}
-              className="outline-none after:absolute after:inset-0"
+              state={{ cover }}
+              onClick={() => setOpening(true)}
+              className="line-clamp-2 outline-none after:absolute after:inset-0 after:rounded-hero"
             >
               {listing.title}
             </Link>
           </h3>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted tabular-nums">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="pin" className="h-4 w-4" />
+              {listing.district}
+            </span>
+            {listing.bedrooms > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="bed" className="h-4 w-4" />
+                {listing.bedrooms} <span className="sr-only">bedrooms</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="area" className="h-4 w-4" />
+              {formatAreaShort(listing.areaSqft, listing.district)}
+            </span>
+          </p>
         </div>
-        <SaveButton
-          listingId={listing.id}
-          variant="plain"
-          className="relative -mt-2 -mr-3 shrink-0"
-        />
-      </div>
-
-      {/* mt-auto: price and facts stay at the bottom, level across a row of cards */}
-      <div className="mt-auto pt-3">
-        <p className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <span
-            className={`font-semibold tabular-nums ${large ? "text-xl lg:text-2xl" : "text-xl"}`}
-          >
-            {amount}
-            {period && <span className="text-base font-normal text-muted">{period}</span>}
-          </span>
-          {listing.hasTour && (
-            <span className="flex items-center gap-1.5 text-sm font-medium text-primary">
-              <Icon name="cube" className="h-4 w-4" />
-              {listing.sampleTour ? "Sample tour" : "3D tour"}
-            </span>
-          )}
-        </p>
-        <p className="mt-4 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-border pt-4 text-sm text-muted tabular-nums">
-          {listing.bedrooms > 0 && (
-            <span>
-              {listing.bedrooms} {listing.bedrooms === 1 ? "bedroom" : "bedrooms"}
-            </span>
-          )}
-          <span>{formatAreaShort(listing.areaSqft, listing.district)}</span>
+        <p className="shrink-0 text-xl font-semibold tracking-tight text-void tabular-nums">
+          {amount}
+          {period && <span className="text-base font-normal text-muted">{period}</span>}
         </p>
       </div>
+      <SaveButton listingId={listing.id} className="absolute top-3 right-3" />
     </article>
   );
 }
 
-// The same lines at the same heights as the card, so that nothing jumps when the homes arrive
-export function ListingCardSkeleton({ large = false }) {
-  const line = large ? "h-5 lg:h-6" : "h-5";
+export function ListingCardSkeleton({ large = false, tall = false }) {
   return (
     <div aria-hidden="true">
-      <Skeleton className="aspect-4/3" />
-      <div className="pt-5">
-        <Skeleton className="my-0.5 h-4 w-2/5" />
-        <Skeleton className={`mt-2.5 mb-1 w-4/5 ${line}`} />
-        <Skeleton className={`mt-4 mb-1 w-1/2 ${line}`} />
-        <div className="mt-4 flex justify-between border-t border-border pt-4">
-          <Skeleton className="my-0.5 h-4 w-1/4" />
-          <Skeleton className="my-0.5 h-4 w-1/3" />
-        </div>
-      </div>
+      <Skeleton className={`rounded-hero! ${shape(large, tall)}`} />
+      <Skeleton className="mt-6 h-5 w-3/5" />
+      <Skeleton className="mt-3 h-4 w-2/5" />
     </div>
   );
 }

@@ -64,20 +64,26 @@ export default function Account() {
   return (
     <main>
       <PageHeader title="Account settings" />
-      <div className="grid gap-12">
-        <section aria-label="Your account" className="flex items-center gap-5">
-          <Avatar name={user.fullName} size="lg" />
-          <div className="min-w-0">
-            <p className="text-lg font-semibold">{user.fullName}</p>
-            <p className="text-muted">
+      <div className="grid gap-4 lg:gap-5">
+        <section
+          aria-label="Your account"
+          className="room flex flex-wrap items-center gap-x-6 gap-y-4 p-5 sm:p-8"
+        >
+          <Avatar name={user.fullName} size="xl" className="ring-4 ring-white/15" />
+          {/* The width it keeps sends the mark behind it to the next line on phones */}
+          <div className="min-w-44 flex-1">
+            <p className="text-2xl font-semibold tracking-tight wrap-anywhere sm:text-3xl">
+              {user.fullName}
+            </p>
+            <p className="mt-1 text-white/75">
               {ACCOUNT_KIND[user.role]}, since {monthLabel(user.createdAt.slice(0, 10))}
             </p>
-            {user.isVerified && (
-              <p className="mt-1 flex items-center gap-2 text-sm font-medium text-success">
-                <Icon name="mailCheck" className="h-4 w-4" /> Email confirmed
-              </p>
-            )}
           </div>
+          {user.isVerified && (
+            <p className="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-sm font-medium">
+              <Icon name="mailCheck" className="h-5 w-5 text-brass" /> Email confirmed
+            </p>
+          )}
         </section>
         <Panel aside title="Profile" text="Your name and how to reach you.">
           <ProfileForm key={user.id} user={user} onSaved={saved(() => "Profile saved.")} />

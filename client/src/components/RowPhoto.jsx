@@ -13,14 +13,14 @@ export default function RowPhoto({ listing, to, className = "" }) {
       to={to}
       tabIndex={-1}
       aria-hidden="true"
-      className={`group/photo block aspect-3/2 self-start overflow-hidden rounded-md bg-subtle ${className}`}
+      className={`group/photo block aspect-3/2 self-start overflow-hidden rounded-photo bg-subtle ${className}`}
     >
       {cover ? (
         <Photo
           src={cover}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-400 motion-safe:group-hover/photo:scale-[1.04]"
+          className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover/photo:scale-[1.06]"
         />
       ) : (
         <span className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted">

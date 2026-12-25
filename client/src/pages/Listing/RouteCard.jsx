@@ -7,11 +7,7 @@ import { formatDistance } from "./nearbyCategories.js";
 export default function RouteCard({ state, onClear }) {
   const { status, target, data, error } = state;
   return (
-    <div
-      className="rounded-card border border-border bg-surface pb-4 pl-4 shadow-lift"
-      role="status"
-      aria-live="polite"
-    >
+    <div className="rounded-card bg-surface pb-4 pl-4 shadow-lift" role="status" aria-live="polite">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-medium">
           <Icon name="walk" /> On foot

@@ -1,6 +1,6 @@
 // The logged-in user's own pages (listings, bookings, saved homes, account, admin) with a
-// navigation beside them, on phones and tablets a row of links above them. The open page is a soft
-// green block in both, so that this row is not taken for the tabs (Tabs.jsx) of the page below it.
+// navigation card beside them, on phones and tablets a row of links that stays under the header. The
+// open page is a dark block in both, so that this row is not taken for the tabs (Tabs.jsx) below it.
 // The links come from constants/navigation.js. The page itself renders in <Outlet />.
 import { useEffect, useRef } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
@@ -29,15 +29,16 @@ function SideNavigation() {
   return (
     <nav
       aria-label="Your pages"
-      className="border-border bg-surface max-lg:border-b lg:bg-transparent"
+      className="max-lg:sticky max-lg:top-header max-lg:z-20 max-lg:px-2 max-lg:pb-2 sm:max-lg:px-3"
     >
+      <span aria-hidden="true" className="veil lg:hidden" />
       <div
         ref={rowRef}
-        className="scroll-row relative flex px-1 max-lg:overflow-x-auto max-lg:py-1.5 sm:px-3 lg:sticky lg:top-under-header lg:flex-col lg:gap-6 lg:p-0"
+        className="scroll-row relative flex rounded-card bg-ink p-1 text-white max-lg:overflow-x-auto lg:sticky lg:top-under-header lg:flex-col lg:gap-5 lg:rounded-hero lg:p-4 lg:pt-5"
       >
         {accountGroups(user.role).map((group) => (
           <div key={group.title}>
-            <h2 className="mb-2 px-3 text-sm font-semibold text-muted max-lg:hidden">
+            <h2 className="mb-1.5 px-3 text-sm font-medium text-white/70 max-lg:hidden">
               {group.title}
             </h2>
             <ul className="flex lg:flex-col lg:gap-1">
@@ -49,9 +50,7 @@ function SideNavigation() {
                       to={link.to}
                       aria-current={current ? "page" : undefined}
                       className={`flex h-11 items-center gap-3 rounded-md px-3 font-medium whitespace-nowrap transition-colors max-lg:-outline-offset-2 ${
-                        current
-                          ? "bg-primary-soft text-primary"
-                          : "text-text hover:bg-subtle hover:text-primary"
+                        current ? "bg-sun text-void" : "text-white/90 hover:bg-white/12"
                       }`}
                     >
                       <Icon name={link.icon} className="h-5 w-5 max-lg:hidden" />
@@ -71,9 +70,9 @@ function SideNavigation() {
 
 export default function DashboardLayout() {
   return (
-    <div className="mx-auto lg:grid lg:max-w-page lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:py-14">
+    <div className="own-pages mx-auto lg:grid lg:max-w-[88rem] lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:px-4 lg:pt-4 lg:pb-14">
       <SideNavigation />
-      <div className="min-w-0 px-4 pt-8 pb-16 sm:px-6 lg:px-0 lg:pt-0 lg:pb-8">
+      <div className="min-w-0 px-4 pt-6 pb-16 sm:px-6 lg:px-0 lg:pt-4 lg:pb-8 lg:pr-4">
         <Outlet />
       </div>
     </div>

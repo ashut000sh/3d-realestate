@@ -17,8 +17,8 @@ function Message({ message, mine, from }) {
   return (
     <li className={`flex ${mine ? "justify-end" : ""}`}>
       <div
-        className={`max-w-[85%] rounded-card px-4 py-3 sm:max-w-[34rem] ${
-          mine ? "bg-primary text-white" : "border border-border bg-surface"
+        className={`max-w-[85%] rounded-card px-4 py-3 shadow-soft sm:max-w-[34rem] ${
+          mine ? "rounded-br-sm bg-primary text-white" : "rounded-bl-sm bg-surface"
         }`}
       >
         <span className="sr-only">{from}: </span>
@@ -43,17 +43,17 @@ function Header({ conversation, onBack }) {
   }, []);
 
   return (
-    <header className="flex min-h-20 items-center gap-3 border-b border-border px-4 py-3 lg:gap-4 lg:px-8">
+    <header className="flex min-h-20 items-center gap-3 px-4 py-3 lg:gap-4 lg:px-8 lg:py-4">
       <button
         ref={backRef}
         type="button"
         onClick={onBack}
         aria-label="Back to all messages"
-        className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-subtle md:hidden"
+        className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-background hover:bg-subtle md:hidden"
       >
         <Icon name="arrowLeft" />
       </button>
-      <Avatar name={otherUser.fullName} className="max-sm:hidden" />
+      <Avatar name={otherUser.fullName} size="lg" className="max-sm:hidden" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 ref={nameRef} tabIndex={-1} className="truncate text-lg font-semibold outline-none">
@@ -89,17 +89,14 @@ function Composer({ connected, offline, onSend, onTyping }) {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="border-t border-border p-4 pb-edge-4 sm:px-6 lg:px-8 lg:py-6"
-    >
+    <form onSubmit={submit} className="p-2 pb-edge-2 sm:p-3 lg:p-4">
       {offline && (
-        <p role="status" className="mb-2 flex items-center gap-2 text-sm text-warning">
+        <p role="status" className="mb-2 flex items-center gap-2 px-2 text-sm text-warning">
           <Icon name="alert" className="h-4 w-4" />
           No connection. You can send your message as soon as it is back.
         </p>
       )}
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-2 rounded-card bg-background p-1.5 ring-1 ring-control transition-shadow has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-primary">
         <textarea
           rows={1}
           maxLength={MAX_LENGTH}
@@ -115,13 +112,13 @@ function Composer({ connected, offline, onSend, onTyping }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
           }}
-          className="field field-sizing-content max-h-36 min-h-12 flex-1 resize-none py-2.75!"
+          className="field-sizing-content max-h-36 min-h-12 flex-1 resize-none bg-transparent px-3 py-3 leading-normal outline-none placeholder:text-muted"
         />
         <Button type="submit" disabled={!draft.trim() || !connected}>
           <Icon name="send" /> <span className="max-sm:sr-only">Send</span>
         </Button>
       </div>
-      {left < 200 && <p className="mt-2 text-sm text-muted">{left} characters left</p>}
+      {left < 200 && <p className="mt-2 px-2 text-sm text-muted">{left} characters left</p>}
     </form>
   );
 }
@@ -179,7 +176,7 @@ export default function Thread({
         role="log"
         tabIndex={0}
         aria-label={`Messages with ${conversation.otherUser.fullName}`}
-        className="min-h-0 flex-1 overflow-y-auto bg-background p-4 -outline-offset-2 [overflow-anchor:none] sm:px-6 lg:px-8"
+        className="mx-2 min-h-0 flex-1 overflow-y-auto rounded-card bg-background p-3 -outline-offset-2 [overflow-anchor:none] sm:mx-3 sm:px-6 lg:mx-4 lg:px-8"
       >
         {!thread && <ThreadSkeleton />}
         {thread?.error && (
@@ -212,7 +209,9 @@ export default function Thread({
         )}
         {byDay(items ?? []).map(({ day, items: messages }) => (
           <section key={day}>
-            <h3 className="my-4 text-center text-sm font-medium text-muted">{day}</h3>
+            <h3 className="mx-auto my-5 w-fit rounded-full bg-ink/6 px-3 py-1 text-sm font-medium text-muted">
+              {day}
+            </h3>
             <ul className="space-y-2">
               {messages.map((message) => {
                 const mine = message.senderId === myId;

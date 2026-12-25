@@ -145,7 +145,7 @@ export default function Requests() {
         title="Requests"
         text="People who want to visit or stay in your homes, and the scan visits you asked for."
       />
-      <div className="grid gap-12 lg:gap-16">
+      <div className="grid gap-4 lg:gap-6">
         <Panel title="Booking requests" flush>
           <LoadState
             of={bookings}

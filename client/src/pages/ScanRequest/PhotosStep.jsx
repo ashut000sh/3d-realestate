@@ -17,10 +17,10 @@ function Preview({ file, isCover, onRemove }) {
         src={url}
         onLoad={() => URL.revokeObjectURL(url)} // it is on the screen: free the memory
         alt={file.name}
-        className="aspect-3/2 w-full rounded-md bg-subtle object-cover"
+        className="aspect-4/3 w-full animate-fade-in rounded-photo bg-subtle object-cover"
       />
       {isCover && (
-        <span className="absolute bottom-2 left-2 rounded-md bg-surface px-2 py-1 text-xs font-semibold">
+        <span className="absolute bottom-2 left-2 rounded-full bg-surface px-3 py-1 text-xs font-semibold shadow-soft">
           Cover
         </span>
       )}
@@ -30,7 +30,7 @@ function Preview({ file, isCover, onRemove }) {
         aria-label={`Remove ${file.name}`}
         className="group absolute top-0 right-0 flex h-11 w-11 items-center justify-center rounded-md"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-surface transition-colors group-hover:text-danger">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface shadow-soft transition-colors group-hover:text-danger">
           <Icon name="x" className="h-4 w-4" />
         </span>
       </button>
@@ -85,12 +85,16 @@ export default function PhotosStep({ listing, onDone }) {
           event.preventDefault();
           add(event.dataTransfer.files);
         }}
-        className={`flex cursor-pointer flex-col items-center rounded-md border border-dashed px-4 py-10 text-center transition-colors hover:bg-subtle has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${
-          dragging ? "border-primary bg-primary-soft" : "border-control"
+        className={`flex cursor-pointer flex-col items-center rounded-card border-2 border-dashed px-4 py-12 text-center transition-colors hover:border-primary hover:bg-primary-soft/50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${
+          dragging ? "border-primary bg-primary-soft" : "border-control/60 bg-background"
         }`}
       >
-        <Icon name="upload" className="h-6 w-6 text-muted" />
-        <span className="mt-3 font-medium">Choose photos or drop them here</span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-card bg-primary text-white">
+          <Icon name="upload" className="h-6 w-6" />
+        </span>
+        <span className="mt-4 text-lg font-semibold tracking-tight">
+          Choose photos or drop them here
+        </span>
         <span className="mt-1 text-sm text-muted">JPG or PNG, up to {MAX_PHOTO_MB} MB each</span>
         <input
           type="file"

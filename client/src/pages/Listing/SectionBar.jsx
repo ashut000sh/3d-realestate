@@ -1,13 +1,16 @@
-// Computers: the bar under the title. It stays at the top of the window while the page scrolls, with
-// links to the parts of the page and the main button. The price joins it once the title is gone.
+// Computers: the bar that takes the header's place once the title is gone, with links to the parts of
+// the page. The price and the main button join it when the card that shows them is gone too.
 // Phones and tablets have the BookingBar at the bottom instead (ContactBox.jsx).
-// <SectionBar sections={[{ id: "about", label: "Description" }]} priceFrom={ref} price="Rs. ...">button</SectionBar>
+// <SectionBar sections={[{ id: "about", label: "Description" }]} titleRef={ref} cardRef={ref}
+//             price="Rs. ...">button</SectionBar>
 import { useEffect, useState } from "react";
 
-// The part that fills the middle of the window, and whether the title row is out of sight
-function useReading(sections, titleRef) {
+// The part that fills the middle of the window, and whether the title and the card with the price
+// have gone past the top of it
+function useReading(sections, titleRef, cardRef) {
   const [current, setCurrent] = useState(null);
   const [past, setPast] = useState(false);
+  const [cardPast, setCardPast] = useState(false);
   const ids = sections.map((s) => s.id).join(",");
 
   useEffect(() => {
@@ -24,33 +27,42 @@ function useReading(sections, titleRef) {
       const part = document.getElementById(id);
       if (part) middle.observe(part);
     });
-    const title = new IntersectionObserver(([entry]) => setPast(!entry.isIntersecting));
+    const above = ([entry]) => !entry.isIntersecting && entry.boundingClientRect.top < 0;
+    const title = new IntersectionObserver((entries) => setPast(above(entries)));
+    const card = new IntersectionObserver((entries) => setCardPast(above(entries)));
     if (titleRef.current) title.observe(titleRef.current);
+    if (cardRef.current) card.observe(cardRef.current);
     return () => {
       middle.disconnect();
       title.disconnect();
+      card.disconnect();
     };
-  }, [ids, titleRef]);
+  }, [ids, titleRef, cardRef]);
 
-  return { current, past };
+  return { current, past, cardPast };
 }
 
-export default function SectionBar({ sections, titleRef, price, children }) {
-  const { current, past } = useReading(sections, titleRef);
+export default function SectionBar({ sections, titleRef, cardRef, price, children }) {
+  const { current, past, cardPast } = useReading(sections, titleRef, cardRef);
   return (
-    <div className="sticky top-0 z-30 border-y border-border bg-surface max-lg:hidden">
-      <div className="wrap flex h-18 items-center gap-8">
-        <nav aria-label="On this page" className="-ml-3 h-full">
-          <ul className="flex h-full">
+    <div
+      inert={!past}
+      className={`pointer-events-none fixed inset-x-0 top-0 z-30 px-4 pt-3 transition duration-300 max-lg:hidden ${
+        past ? "" : "-translate-y-full opacity-0"
+      }`}
+    >
+      <div className="nav-dark pointer-events-auto mx-auto flex h-16 max-w-[104rem] items-center gap-4 rounded-card pr-2.5 pl-2.5 ring-1">
+        <nav aria-label="On this page">
+          <ul className="flex gap-1">
             {sections.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
                   aria-current={current === section.id ? "true" : undefined}
-                  className={`relative flex h-full items-center px-3 font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 ${
+                  className={`flex h-11 items-center rounded-md px-3.5 font-medium whitespace-nowrap transition-colors ${
                     current === section.id
-                      ? "text-primary after:bg-primary"
-                      : "text-text hover:text-primary"
+                      ? "bg-primary-soft text-primary"
+                      : "text-text hover:bg-subtle"
                   }`}
                 >
                   {section.label}
@@ -59,13 +71,13 @@ export default function SectionBar({ sections, titleRef, price, children }) {
             ))}
           </ul>
         </nav>
-        <p
-          aria-hidden={!past}
-          className={`ml-auto text-lg font-semibold tabular-nums transition-opacity ${past ? "" : "opacity-0"}`}
+        <div
+          inert={!cardPast}
+          className={`ml-auto flex items-center gap-4 transition-opacity ${cardPast ? "" : "opacity-0"}`}
         >
-          {price}
-        </p>
-        {children}
+          <p className="text-lg font-semibold whitespace-nowrap tabular-nums">{price}</p>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -2,10 +2,32 @@
 // <Checkbox name="alerts" label="Tell me about new homes" hint="By email" checked={on} onChange={...} />
 // <Radio name="reason" value="fake" label="Fake listing" checked={reason === "fake"} onChange={...} />
 // Several Radios with the same name belong in a <fieldset> with a <legend>.
-function Choice({ type, label, hint, className = "", ...props }) {
+// icon: a large sign above the text, for two or three choices beside each other
+import Icon from "./Icon.jsx";
+
+function Choice({ type, icon, label, hint, className = "", ...props }) {
+  if (icon) {
+    return (
+      <label
+        className={`group/choice relative flex cursor-pointer flex-col gap-4 rounded-card border-2 border-transparent bg-surface p-4 shadow-soft ring-1 ring-ink/8 transition hover:shadow-raise has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${className}`}
+      >
+        <input type={type} className="tick absolute top-4 right-4 outline-none" {...props} />
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 items-center justify-center rounded-photo bg-primary-soft text-primary transition-colors group-has-checked/choice:bg-primary group-has-checked/choice:text-white"
+        >
+          <Icon name={icon} />
+        </span>
+        <span>
+          <span className="block text-lg font-semibold tracking-tight">{label}</span>
+          {hint && <span className="block text-sm text-muted">{hint}</span>}
+        </span>
+      </label>
+    );
+  }
   return (
     <label
-      className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-control bg-surface px-4 py-3 transition-colors hover:border-text has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-default has-disabled:opacity-60 ${className}`}
+      className={`flex min-h-13 cursor-pointer items-start gap-3 rounded-photo border border-control/50 bg-surface px-4 py-3.5 transition-colors hover:border-text has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary has-disabled:cursor-default has-disabled:opacity-60 ${className}`}
     >
       <input type={type} className="tick mt-0.5 outline-none" {...props} />
       <span className="min-w-0">

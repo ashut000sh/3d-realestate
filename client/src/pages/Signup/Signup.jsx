@@ -19,8 +19,8 @@ import { focusFirstError } from "../../utils/focusFirstError.js";
 import { savePendingVerification } from "../Otp/pendingVerification.js";
 
 const ROLE_OPTIONS = [
-  { role: ROLES.BUYER, label: "Find a home", hint: "Buy, rent or book a short stay" },
-  { role: ROLES.SELLER, label: "List a property", hint: "Sell it or rent it out" },
+  { role: ROLES.BUYER, icon: "search", label: "Find a home", hint: "Buy, rent or book a stay" },
+  { role: ROLES.SELLER, icon: "key", label: "List a property", hint: "Sell it or rent it out" },
 ];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -103,12 +103,13 @@ export default function Signup() {
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         <fieldset>
           <legend className="label">What would you like to do?</legend>
-          <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-3">
             {ROLE_OPTIONS.map((option) => (
               <Radio
                 key={option.role}
                 name="role"
                 value={option.role}
+                icon={option.icon}
                 label={option.label}
                 hint={option.hint}
                 checked={form.role === option.role}

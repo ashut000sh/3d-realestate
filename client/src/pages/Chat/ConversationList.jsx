@@ -17,7 +17,7 @@ export default function ConversationList({ conversations, selectedId, onSelect }
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border p-4 pt-6 lg:p-6 lg:pt-8">
+      <div className="p-4 pt-6 lg:p-6 lg:pb-3">
         <h1 className="page-title-sm">Messages</h1>
         <Input
           type="search"
@@ -27,7 +27,7 @@ export default function ConversationList({ conversations, selectedId, onSelect }
           placeholder="Search people or homes"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="mt-5"
+          className="mt-4 [&_input]:border-transparent [&_input]:bg-background"
         />
       </div>
       {shown.length === 0 && (
@@ -35,21 +35,18 @@ export default function ConversationList({ conversations, selectedId, onSelect }
           No conversation matches “{filter.trim()}”.
         </p>
       )}
-      <ul className="min-h-0 flex-1 overflow-y-auto">
+      <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-2 lg:px-3">
         {shown.map(({ id, otherUser, listing, lastMessage, unreadCount }) => (
-          <li key={id} className="border-b border-border">
+          <li key={id}>
             <button
               type="button"
               onClick={() => onSelect(id)}
               aria-current={id === selectedId || undefined}
-              className={`flex w-full gap-4 p-4 text-left lg:px-6 lg:py-5 transition-colors -outline-offset-2 ${
-                id === selectedId ? "bg-primary-soft" : "hover:bg-subtle"
+              className={`flex w-full gap-4 rounded-card p-3 text-left transition-colors -outline-offset-2 lg:p-4 ${
+                id === selectedId ? "bg-primary-soft" : "hover:bg-background"
               }`}
             >
-              <Avatar
-                name={otherUser.fullName}
-                className={id === selectedId ? "bg-surface!" : ""}
-              />
+              <Avatar name={otherUser.fullName} size="lg" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate font-semibold">{otherUser.fullName}</span>

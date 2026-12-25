@@ -4,7 +4,7 @@
 export default function TourStatus({ title, hint, stay = false, children }) {
   return (
     <div
-      className={`${stay ? "" : "tour-ui"} tour-panel absolute top-16 left-1/2 z-20 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 animate-fade-in items-center gap-1 sm:top-20 ${children ? "p-1 pl-4" : "px-4 py-1"}`}
+      className={`${stay ? "" : "tour-ui"} tour-panel absolute top-18 left-1/2 z-20 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 animate-fade-in items-center gap-1 sm:top-22 ${children ? "p-1.5 pl-5" : "px-5 py-1.5"}`}
     >
       <p role="status" className="min-w-0 py-1 pr-2">
         <span className="block truncate text-sm font-semibold">{title}</span>

@@ -9,7 +9,7 @@ import Photo from "../../components/Photo.jsx";
 import { useModal } from "../../hooks/useModal.js";
 
 const BUTTON =
-  "flex h-11 shrink-0 items-center justify-center gap-2 rounded-md text-white transition-colors hover:bg-white/15";
+  "flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white/10 text-white transition-colors hover:bg-white/25";
 const DRAG_START = 4; // pixels: less than this is a click
 
 export default function PictureViewer({ pictures, name, title, start, onClose }) {
@@ -50,19 +50,19 @@ export default function PictureViewer({ pictures, name, title, start, onClose })
     <div
       ref={ref}
       tabIndex={-1}
-      className="fixed inset-0 z-[2000] flex animate-fade-in flex-col bg-ink pr-safe-r pb-safe-b pl-safe-l text-white outline-none"
+      className="fixed inset-0 z-[2000] flex animate-fade-in flex-col bg-night pr-safe-r pb-safe-b pl-safe-l text-white outline-none"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="flex items-center gap-1 py-2 pr-2 pl-4 sm:px-6">
-        <p className="mr-auto min-w-0 truncate font-medium tabular-nums" aria-live="polite">
+      <div className="flex items-center gap-2 py-3 pr-3 pl-4 sm:px-6 sm:py-4">
+        <p className="mr-auto min-w-0 truncate text-lg font-medium tabular-nums" aria-live="polite">
           {picture.label ?? `${name} ${index + 1} of ${pictures.length}`}
         </p>
         <button
           type="button"
           onClick={() => setZoom(zoom ? null : { x: 0.5, y: 0.5 })}
-          className={`${BUTTON} px-3 font-medium`}
+          className={`${BUTTON} px-5 font-medium`}
         >
           <Icon name={zoom ? "x" : "search"} /> {zoom ? "Zoom out" : "Zoom in"}
         </button>
@@ -78,7 +78,7 @@ export default function PictureViewer({ pictures, name, title, start, onClose })
       {many ? (
         <div className="flex items-center justify-center gap-2 p-4">
           {step(-1, "sm:hidden")}
-          <div className="scroll-row flex gap-2 overflow-x-auto max-sm:flex-1 max-sm:justify-center">
+          <div className="scroll-row flex gap-3 overflow-x-auto p-1 max-sm:flex-1 max-sm:justify-center-safe max-sm:gap-2">
             {pictures.map((p, i) => (
               <button
                 key={p.src}
@@ -86,8 +86,8 @@ export default function PictureViewer({ pictures, name, title, start, onClose })
                 onClick={() => show(i)}
                 aria-label={`Show ${p.label ?? `${name.toLowerCase()} ${i + 1}`}`}
                 aria-current={i === index ? "true" : undefined}
-                className={`h-14 w-20 shrink-0 overflow-hidden rounded-md border-2 -outline-offset-2 transition-opacity ${
-                  i === index ? "border-white" : "border-transparent opacity-60 hover:opacity-100"
+                className={`h-13 w-18 shrink-0 overflow-hidden rounded-photo transition sm:h-16 sm:w-24 ${
+                  i === index ? "ring-2 ring-brass" : "opacity-60 hover:opacity-100"
                 }`}
               >
                 <Photo src={p.src} alt="" className="h-full w-full object-cover" />

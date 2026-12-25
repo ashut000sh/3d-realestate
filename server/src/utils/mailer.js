@@ -57,11 +57,11 @@ export function emailLayout(innerHtml) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
   </head>
-  <body style="margin:0;padding:24px;background:#faf8f3;font-family:Arial,Helvetica,sans-serif;color:#16201d">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #e8e3d8;border-radius:8px">
+  <body style="margin:0;padding:24px;background:#f1f4f3;font-family:Arial,Helvetica,sans-serif;color:#08110f">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#ffffff;border:1px solid #dce3e0;border-radius:20px">
       <tr>
         <td style="padding:28px 28px 8px">
-          <p style="margin:0;font-size:20px;font-weight:bold;color:#0e2a23">Aawas</p>
+          <p style="margin:0;font-size:20px;font-weight:bold;color:#08110f">Aawas</p>
         </td>
       </tr>
       <tr>

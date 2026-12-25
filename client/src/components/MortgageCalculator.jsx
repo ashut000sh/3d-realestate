@@ -15,6 +15,11 @@ const DOWN_PAYMENT_STEPS = { min: 0, max: 90, step: 5 };
 const RATE_RANGE = { min: 1, max: MORTGAGE.MAX_RATE, step: 0.25 };
 const YEAR_RANGE = { min: 1, max: MORTGAGE.MAX_YEARS, step: 1 };
 
+// How far a slider stands from its left end, from 0 to 1: the rail is filled up to there
+const filled = ({ value, min, max }) => ({
+  "--at": Math.min(1, Math.max(0, (value - min) / (max - min))),
+});
+
 // A slider with its label on the left and the chosen value on the right
 function Slider({ id, label, valueText, hint, ...props }) {
   return (
@@ -29,7 +34,8 @@ function Slider({ id, label, valueText, hint, ...props }) {
         id={id}
         type="range"
         aria-valuetext={valueText}
-        className="mt-1 h-11 w-full cursor-pointer accent-primary"
+        className="range mt-1"
+        style={filled(props)}
         {...props}
       />
       {hint && <p className="text-sm text-muted">{hint}</p>}
@@ -37,9 +43,8 @@ function Slider({ id, label, valueText, hint, ...props }) {
   );
 }
 
-// Computers: a quiet panel beside the fields. Phones: under a line, because the frame is close by.
-const RESULT =
-  "sm:rounded-md sm:bg-background sm:p-6 max-sm:border-t max-sm:border-border max-sm:pt-6";
+// The answer stands in a dark room beside the fields
+const RESULT = "room rounded-card! p-5 sm:p-7";
 
 export default function MortgageCalculator({ initialPrice = "", title = "Home loan estimate" }) {
   const id = useId();
@@ -53,12 +58,13 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
   const s = loanSummary({ price, downPaymentPct, ratePct: rate, years });
   const rateNumber = Number(rate);
   const rateInvalid = rate === "" || !Number.isFinite(rateNumber) || rateNumber < 0;
+  const rateOnSlider = Number.isFinite(rateNumber) ? rateNumber : MORTGAGE.DEFAULT_RATE;
 
   return (
     // @container: two columns when there is room for them, wherever the calculator stands
     <section
       id="home-loan"
-      className="@container card scroll-mt-24 lg:p-10"
+      className="@container scroll-mt-24 rounded-hero bg-surface p-4 shadow-soft ring-1 ring-ink/5 sm:p-6 lg:p-10"
       aria-labelledby={title ? `${id}-title` : undefined}
       aria-label={title ? undefined : "Home loan calculator"}
     >
@@ -67,7 +73,7 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
           <h2 id={`${id}-title`} className="section-title">
             {title}
           </h2>
-          <p className="mt-1 text-muted">
+          <p className="mt-2 max-w-2xl text-muted">
             What you would pay each month if you buy with a bank loan. You can change every number.
           </p>
         </div>
@@ -133,10 +139,11 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
             <input
               type="range"
               {...RATE_RANGE}
-              value={Number.isFinite(rateNumber) ? rateNumber : MORTGAGE.DEFAULT_RATE}
+              value={rateOnSlider}
               onChange={(e) => setRate(e.target.value)}
               aria-label="Interest rate slider"
-              className="h-11 w-full cursor-pointer accent-primary"
+              className="range"
+              style={filled({ ...RATE_RANGE, value: rateOnSlider })}
             />
             <p className="col-span-2 mt-2 text-sm text-muted">
               The rate for one year. Ask your bank for its current home loan rate.
@@ -158,14 +165,14 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
         ) : (
           // The same lines as the result, so that nothing moves when the first price is typed
           <div className={RESULT}>
-            <p className="text-muted">Monthly payment (EMI)</p>
-            <p className="mt-1 flex h-10 items-center text-lg font-medium text-balance">
+            <p className="text-white/75">Monthly payment (EMI)</p>
+            <p className="mt-1 flex h-12 items-center text-xl font-medium text-balance">
               {s.price > 0 ? "Nothing to borrow" : "Enter a home price"}
             </p>
-            <div className="mt-6 h-2 rounded-sm bg-border" />
-            <dl className="mt-4 divide-y divide-border text-muted">
+            <div className="mt-6 h-3 rounded-full bg-white/15" />
+            <dl className="mt-5 divide-y divide-white/15 text-white/75">
               {["Loan you repay", "Interest", "Total paid to the bank"].map((label) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 py-2">
+                <div key={label} className="flex items-baseline justify-between gap-4 py-2.5">
                   <dt>{label}</dt>
                   <dd>
                     <span aria-hidden="true">–</span>
@@ -189,43 +196,48 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
 
 function Result({ summary: s }) {
   const loanShare = s.totalPaid > 0 ? (s.loan / s.totalPaid) * 100 : 100;
-  // Loan vs interest in the bar: the two chart colours (styles/index.css)
+  // Loan and interest in the bar: white and brass, far apart in lightness too
   const parts = [
-    { key: "loan", label: "Loan you repay", value: s.loan, color: "bg-chart-1", share: loanShare },
+    { key: "loan", label: "Loan you repay", value: s.loan, color: "bg-white", share: loanShare },
     {
       key: "interest",
       label: "Interest",
       value: s.totalInterest,
-      color: "bg-chart-2",
+      color: "bg-brass",
       share: 100 - loanShare,
     },
   ].filter((part) => part.value > 0.5);
 
   return (
     <div className={RESULT}>
-      <p className="text-muted">Monthly payment (EMI)</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="emi" aria-live="polite">
+      <p className="text-white/75">Monthly payment (EMI)</p>
+      <p
+        className="mt-1 flex flex-wrap items-baseline gap-x-2 text-4xl font-semibold tracking-tight text-brass tabular-nums"
+        data-testid="emi"
+        aria-live="polite"
+      >
         {formatPrice(s.emi)}
-        <span className="text-base font-normal text-muted"> / month</span>
+        <span className="text-base font-normal tracking-normal text-white/75">/ month</span>
       </p>
 
       {/* Where the money goes: loan and interest, with a small gap between them */}
-      <div className="mt-6 flex h-2 w-full gap-0.5" aria-hidden="true">
+      <div className="mt-6 flex h-3 w-full gap-0.5" aria-hidden="true">
         {parts.map((part) => (
           <div
             key={part.key}
-            className={`h-full rounded-sm ${part.color}`}
+            className={`h-full transition-[width] duration-300 first:rounded-l-full last:rounded-r-full ${part.color}`}
             style={{ width: `${part.share}%` }}
           />
         ))}
       </div>
-      <dl className="mt-4 divide-y divide-border">
+      <dl className="mt-5 divide-y divide-white/15">
         {parts.map((part) => (
-          <div key={part.key} className="flex items-baseline justify-between gap-4 py-2">
+          <div key={part.key} className="flex items-baseline justify-between gap-4 py-2.5">
             <dt className="flex items-baseline gap-2">
-              <span className={`h-2.5 w-2.5 rounded-sm ${part.color}`} />
+              <span className={`h-2.5 w-2.5 rounded-full ${part.color}`} />
               <span>
-                {part.label} <span className="text-sm text-muted">({Math.round(part.share)}%)</span>
+                {part.label}{" "}
+                <span className="text-sm text-white/75">({Math.round(part.share)}%)</span>
               </span>
             </dt>
             <dd className="font-medium whitespace-nowrap tabular-nums">
@@ -233,7 +245,7 @@ function Result({ summary: s }) {
             </dd>
           </div>
         ))}
-        <div className="flex items-baseline justify-between gap-4 py-2">
+        <div className="flex items-baseline justify-between gap-4 py-2.5">
           <dt>Total paid to the bank</dt>
           <dd className="font-semibold whitespace-nowrap tabular-nums">
             {formatPrice(s.totalPaid)}
@@ -261,13 +273,13 @@ function YearByYear({ summary: s }) {
   const [open, setOpen] = useState(false);
   return (
     <details onToggle={(e) => setOpen(e.currentTarget.open)} className="group mt-2">
-      <summary className="link inline-flex h-11 cursor-pointer list-none items-center gap-1">
+      <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-1 rounded-md font-medium text-brass underline-offset-4 hover:underline">
         Payments year by year
         <Icon name="chevronDown" className="h-5 w-5 transition-transform group-open:rotate-180" />
       </summary>
       {/* Only built when opened: up to 30 rows */}
       {open && (
-        <div className="max-h-80 overflow-y-auto rounded-md border border-border bg-surface">
+        <div className="mt-1 max-h-80 overflow-y-auto rounded-photo bg-surface text-text">
           <Table
             caption="Loan repaid, interest and what is still owed, for each year"
             columns={YEAR_COLUMNS}

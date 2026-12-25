@@ -85,7 +85,7 @@ export default function MyListings() {
         errorTitle="Your listings could not be loaded"
         waiting={
           <>
-            <Skeleton className="h-28" />
+            <Skeleton className="mb-5 h-28 rounded-card" />
             <RowsSkeleton rows={2} picture />
           </>
         }
@@ -104,10 +104,14 @@ export default function MyListings() {
             <>
               <Stats
                 items={[
-                  { label: "Listings", value: items.length },
-                  { label: "Live", value: inTab(items, "live").length },
-                  { label: "Times saved", value: sum(items, "saves") },
-                  { label: "Bookings to answer", value: sum(items, "pendingBookings") },
+                  { label: "Listings", value: items.length, icon: "home" },
+                  { label: "Live", value: inTab(items, "live").length, icon: "eye" },
+                  { label: "Times saved", value: sum(items, "saves"), icon: "heart" },
+                  {
+                    label: "Bookings to answer",
+                    value: sum(items, "pendingBookings"),
+                    icon: "calendar",
+                  },
                 ]}
               />
               <Tabs
@@ -120,13 +124,13 @@ export default function MyListings() {
                   label,
                   count: inTab(items, value).length,
                 }))}
-                className="mt-10"
+                className="mt-8"
               />
-              <div {...tabPanel("listings", tab)}>
+              <div {...tabPanel("listings", tab)} className="mt-5">
                 {shown.length === 0 ? (
                   <EmptyState icon="home" title="No listing here now" />
                 ) : (
-                  <ul className="divide-y divide-border">
+                  <ul className="space-y-4">
                     {shown.map((item) => (
                       <ListingRow
                         key={item.id}

@@ -97,7 +97,7 @@ export default function Listings({ tab, onTab }) {
         text="Sellers confirm every home about once a month. What nobody confirms for 35 days leaves the search by itself."
       />
       <Tabs id="all-listings" label="Listings" value={filter} onChange={onTab} items={TABS} />
-      <div {...tabPanel("all-listings", filter)} className="mt-8">
+      <div {...tabPanel("all-listings", filter)} className="mt-5">
         <LoadState
           of={listings}
           errorTitle="The listings could not be loaded"

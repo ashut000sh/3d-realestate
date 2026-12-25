@@ -61,6 +61,17 @@ export const shortDate = (iso, withYear = false) =>
     timeZone: "UTC",
   });
 
+// "2026-12-20" -> { weekday: "Sun", day: "20", month: "Dec" }, for a day drawn as a tile
+export function dayParts(iso) {
+  const part = (name, style) =>
+    parse(iso).toLocaleDateString("en-GB", { [name]: style, timeZone: "UTC" });
+  return {
+    weekday: part("weekday", "short"),
+    day: part("day", "numeric"),
+    month: part("month", "short"),
+  };
+}
+
 // "2027-08-10" -> "10 Aug 2027" (no time zone shift: built from the parts)
 export function prettyDay(iso) {
   return parse(iso).toLocaleDateString("en-GB", {

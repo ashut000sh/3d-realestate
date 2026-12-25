@@ -12,9 +12,9 @@ const ToastContext = createContext(() => {});
 const DURATION_MS = 5000;
 
 const TONES = {
-  success: { icon: "check", color: "text-success" },
-  error: { icon: "alert", color: "text-danger" },
-  info: { icon: "info", color: "text-info" },
+  success: { icon: "check", color: "bg-brass text-ink" },
+  error: { icon: "alert", color: "bg-danger text-white" },
+  info: { icon: "info", color: "bg-white/15 text-white" },
 };
 
 export function ToastProvider({ children }) {
@@ -45,15 +45,19 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className="pointer-events-auto flex w-full max-w-sm items-start max-sm:animate-drop sm:animate-rise gap-3 rounded-card border border-border bg-surface pl-4 shadow-lift"
+              className="pointer-events-auto flex w-full max-w-sm items-center max-sm:animate-drop sm:animate-rise gap-3 rounded-card bg-ink p-1.5 text-white shadow-lift"
             >
-              <Icon name={icon} className={`mt-3.5 h-5 w-5 ${color}`} />
-              <p className="flex-1 py-3 font-medium">{t.message}</p>
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-photo ${color}`}
+              >
+                <Icon name={icon} className="h-5 w-5" />
+              </span>
+              <p className="flex-1 py-2 font-medium">{t.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
                 aria-label="Close message"
-                className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-white/70 transition-colors hover:text-white"
               >
                 <Icon name="x" className="h-5 w-5" />
               </button>

@@ -37,7 +37,7 @@ async function copyText(value) {
 const VARIANTS = {
   labelled: buttonClass({ variant: "secondary", className: "w-full" }),
   words: buttonClass({ variant: "ghost", size: "sm", className: "px-3" }),
-  tour: "tour-panel inline-flex h-11 items-center justify-center gap-2 px-4 font-semibold transition-colors hover:bg-subtle max-sm:w-11 max-sm:px-0",
+  tour: "tour-panel inline-flex h-13 items-center justify-center gap-2 px-5 font-semibold max-sm:w-13 max-sm:px-0 sm:h-14",
 };
 
 const ROW =
@@ -104,7 +104,7 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
         className={VARIANTS[variant]}
       >
         <Icon name={copied ? "check" : "share"} />
-        <span className={variant === "tour" ? "max-sm:sr-only" : ""}>
+        <span className={variant === "tour" || variant === "words" ? "max-sm:sr-only" : ""}>
           {copied ? "Copied" : "Share"}
         </span>
       </button>
@@ -113,7 +113,7 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
         <div
           id={panelId}
           // "words": the button reaches 12 px past the page's edge, its menu does not
-          className={`${variant === "words" ? "right-3" : "right-0"} absolute z-40 mt-2 w-64 animate-fade-in rounded-card border border-border bg-surface p-2 text-text shadow-lift`}
+          className={`${variant === "words" ? "right-3" : "right-0"} absolute z-40 mt-2 w-64 origin-top-right animate-drop rounded-card bg-surface p-2 text-text shadow-lift ring-1 ring-ink/5`}
         >
           <button type="button" onClick={handleCopy} className={ROW}>
             <Icon name="copy" className="h-5 w-5 text-muted" /> Copy link

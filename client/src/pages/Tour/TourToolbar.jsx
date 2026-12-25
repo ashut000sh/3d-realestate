@@ -7,7 +7,7 @@
 import { useEffect, useRef } from "react";
 import Icon from "../../components/Icon.jsx";
 
-const selected = (on) => (on ? "bg-primary-soft text-primary" : "enabled:hover:bg-subtle");
+const selected = (on) => (on ? "bg-brass text-ink" : "enabled:hover:bg-white/12");
 
 export default function TourToolbar({ choices, children }) {
   const bar = useRef(null);
@@ -26,11 +26,11 @@ export default function TourToolbar({ choices, children }) {
     <nav
       ref={bar}
       aria-label="Tour tools"
-      className="tour-ui tour-panel absolute inset-x-0 bottom-0 z-20 animate-fade-in max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:inset-x-auto sm:bottom-edge-4 sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2"
+      className="tour-ui tour-panel absolute inset-x-0 bottom-0 z-20 animate-fade-in max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:inset-x-auto sm:bottom-edge-4 sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-2rem)] sm:-translate-x-1/2"
     >
       {choices}
       {/* On a 360px phone eight tools fill the row exactly, 44px or more each */}
-      <div className="scroll-row flex overflow-x-auto py-1 sm:justify-center sm:p-1 md:overflow-visible">
+      <div className="scroll-row flex overflow-x-auto py-1.5 sm:justify-center-safe sm:p-1.5 md:overflow-visible">
         {children}
       </div>
     </nav>
@@ -51,7 +51,8 @@ export function ToolGroup({ label, children }) {
 }
 
 // label: the word under the icon ("Full"), more: the rest of it where there is room (" screen")
-// name: what a screen reader says instead, title: shown when the mouse rests on it
+// name: what a screen reader says instead
+// title: shown when the mouse rests on it, until the tool is on (its panel opens in the same place)
 // small: on computers only the icon
 export function Tool({
   icon,
@@ -83,7 +84,9 @@ export function Tool({
       </span>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-sm bg-ink px-3 py-2 text-sm font-normal text-white opacity-0 transition-opacity group-hover/tool:opacity-100 group-focus-visible/tool:opacity-100 max-md:hidden"
+        className={`pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-sm bg-surface px-3 py-2 text-sm font-normal text-text opacity-0 shadow-lift transition-opacity max-md:hidden ${
+          active ? "" : "group-hover/tool:opacity-100 group-focus-visible/tool:opacity-100"
+        }`}
       >
         {title ?? name ?? label}
       </span>
@@ -92,13 +95,13 @@ export function Tool({
 }
 
 // Levels, rooms or places to jump to
-// items: [{ key, label, name, active, onClick }]. even: a few choices that share the whole width
+// items: [{ key, label, icon, name, active, onClick }]. even: a few choices that share the whole width
 export function TourChoices({ label, items, even = false }) {
   return (
     <div
       role="group"
       aria-label={label}
-      className={`scroll-row flex gap-1 overflow-x-auto border-b border-border p-1 ${even ? "*:flex-1" : ""}`}
+      className={`scroll-row flex gap-1 overflow-x-auto border-b border-border p-1.5 ${even ? "*:flex-1" : ""}`}
     >
       {items.map((item) => (
         <button
@@ -107,8 +110,9 @@ export function TourChoices({ label, items, even = false }) {
           aria-pressed={item.active}
           aria-label={item.name}
           onClick={item.onClick}
-          className={`h-9 shrink-0 rounded-md px-3 text-sm font-medium transition-colors -outline-offset-2 max-lg:h-11 ${selected(item.active)}`}
+          className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md px-3.5 text-sm font-medium transition-colors -outline-offset-2 max-lg:h-11 ${selected(item.active)}`}
         >
+          {item.icon && <Icon name={item.icon} className="h-5 w-5 max-[23rem]:hidden" />}
           {item.label}
         </button>
       ))}

@@ -1,7 +1,7 @@
 // What to show instead of a list or a page: nothing here yet, or it could not be loaded.
 // <EmptyState icon="search" title="No homes match" text="Try fewer filters." action={<Button>..</Button>} />
 // <ErrorState title="Listings could not be loaded" text={error} onRetry={reload} />
-// Open and at the left like the page around it. plain: in the middle, inside a frame or a column.
+// On its own white card. plain: only the words, inside a frame or a column that is already there.
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
@@ -16,14 +16,19 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col ${
-        plain ? "items-center px-4 py-12 text-center" : "items-start pt-6 pb-10 sm:pt-8 sm:pb-14"
+      className={`relative isolate flex flex-col items-center px-5 text-center ${
+        plain
+          ? "py-12"
+          : "overflow-hidden rounded-hero bg-surface py-14 shadow-soft ring-1 ring-ink/5 sm:py-20"
       } ${className}`}
     >
-      <Icon
-        name={icon}
-        className={`h-9 w-9 ${tone === "danger" ? "text-danger" : "text-primary"}`}
-      />
+      <span
+        className={`flex h-16 w-16 items-center justify-center rounded-card ${
+          tone === "danger" ? "bg-danger-soft text-danger" : "bg-primary text-white"
+        }`}
+      >
+        <Icon name={icon} className="h-7 w-7" />
+      </span>
       {title && (
         <h2
           className={`mt-6 font-semibold tracking-tight text-balance ${plain ? "text-xl" : "text-2xl"}`}
@@ -32,9 +37,7 @@ export default function EmptyState({
         </h2>
       )}
       {text && <p className="mt-2 max-w-md text-muted">{text}</p>}
-      {action && (
-        <div className={`mt-8 flex flex-wrap gap-2 ${plain ? "justify-center" : ""}`}>{action}</div>
-      )}
+      {action && <div className="mt-7 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
   );
 }
