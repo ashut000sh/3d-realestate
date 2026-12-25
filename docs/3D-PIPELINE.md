@@ -20,7 +20,19 @@ Export **one binary glTF file (`.glb`)** per property.
 | Textures: JPEG/WebP, 2048 px or smaller | Download size and phone memory |
 | No cameras or lights in the file | The viewer sets its own |
 
-**Compressed files (optional).** The viewer also reads compressed geometry
+**Make it smaller.** As the last step, pack the finished file. It becomes about a third of the size and
+looks the same; node names and extras stay:
+
+```bash
+node scripts/pack-tour.mjs tour.glb tour-small.glb
+```
+
+It packs the shapes with Draco (`KHR_draco_mesh_compression`, exact to 1 mm) and saves the pictures as WebP
+(`EXT_texture_webp`). A third number is the picture quality (84; 90 for a full-detail file). Keep the
+unpacked file: packing twice loses quality. The decoder is a copy of three's
+`examples/jsm/libs/draco/gltf` in `client/public/draco/`: copy it again when `three` is upgraded.
+
+**Other compressed files (optional).** The viewer also reads compressed geometry
 (`EXT_meshopt_compression`) and compressed textures (KTX2 / Basis, `KHR_texture_basisu`). KTX2
 textures stay compressed on the graphics card: about 4–6 times less graphics memory than JPEG,
 so phones cope with bigger tours. Make them with
@@ -229,8 +241,8 @@ These samples are **not** made by `npm run tours`:
 | `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
 | `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
 | `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3`, a guided walk-through (`Walk_*`, 13 stops), floor maps and a 360° walkthrough with 48 spots (`Pano_*`), photos for four times of day in `nepali-house-360/` |
-| `aawas-nepali-house-hd.glb` (93 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
-| `aawas-nepali-house-lit.glb` (16 MB), `aawas-nepali-house-lit-hd.glb` (29 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
+| `aawas-nepali-house-hd.glb` (34 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
+| `aawas-nepali-house-lit.glb` (5 MB), `aawas-nepali-house-lit-hd.glb` (16 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
 The scan-style house is made in Blender: it is not a real scan or a real property. Its files are
 **committed to git** (exceptions in `.gitignore`), so they work straight after a clone. Its listing
@@ -238,8 +250,13 @@ photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are re
 model, not photos of a real home.
 
 The carved brick house is also made in Blender, not a real scan or a real property. Its four models, its
-360° photos (`nepali-house-360/`, 155 MB) and its video are **not in git** (`.gitignore` leaves them out; the
-full-detail model is close to GitHub's 100 MB limit): copy them into `client/public/tours/` by hand after a clone.
+360° photos (`nepali-house-360/`) and its video are **not in git** (`.gitignore` leaves them out).
+
+**Get the files that are not in git.** After a clone, `npm run tours:get` downloads them from the project's
+GitHub release into `client/public/tours/`. What is there already is left alone; `npm run tours:check` only
+lists what is missing. Which files belong to it stands in `scripts/tour-files.json`. After changing one, run
+`node scripts/tour-files.mjs pack <folder> <new release name>`: it writes the archives, the new list and the
+command that publishes them.
 
 The farm house (`aawas-farm-house.glb`, `-hd`, `-lit` and `-lit-hd`, with `farm-house-360/`) is made
 the same way for the Farm house in Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),

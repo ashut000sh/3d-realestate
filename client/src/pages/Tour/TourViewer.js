@@ -35,6 +35,7 @@
 // plain colours: it is loaded the first time another time than day is chosen, and shown instead.
 // Walking and measuring keep using the first one (they are the same house).
 import * as THREE from "three";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -61,6 +62,7 @@ const COMPASS_INSIDE = 0.68; // share of the compass ring's width that the house
 // Decoder for compressed (KTX2 / Basis) textures, fetched only when a tour has them. A copy of
 // three's examples/jsm/libs/basis, kept in client/public/basis: update it when three is upgraded.
 const BASIS_TRANSCODER_PATH = "/basis/";
+const DRACO_DECODER_PATH = "/draco/"; // the same for packed shapes
 const MIN_ZOOM_M = 0.5; // closest the orbit camera gets to its target
 const PUSH_THROUGH_M = 0.35; // per wheel notch once at MIN_ZOOM_M: keep going (through a roof)
 
@@ -171,13 +173,16 @@ export class TourViewer {
   }
 
   // Tours may use compressed textures (KHR_texture_basisu: about 4-6 times less graphics memory
-  // than JPEG once loaded) and compressed geometry (EXT_meshopt_compression); others load as before.
+  // than JPEG once loaded) and compressed geometry (KHR_draco_mesh_compression, as packed by
+  // scripts/pack-tour.mjs, or EXT_meshopt_compression); others load as before.
   makeLoader() {
     this.ktx2Loader ??= new KTX2Loader()
       .setTranscoderPath(BASIS_TRANSCODER_PATH)
       .detectSupport(this.renderer);
+    this.dracoLoader ??= new DRACOLoader().setDecoderPath(DRACO_DECODER_PATH);
     const loader = new GLTFLoader();
     loader.setKTX2Loader(this.ktx2Loader);
+    loader.setDRACOLoader(this.dracoLoader);
     loader.setMeshoptDecoder(MeshoptDecoder);
     return loader;
   }
@@ -998,6 +1003,8 @@ export class TourViewer {
     this.panoTour = null;
     this.ktx2Loader?.dispose(); // stops its decoder workers
     this.ktx2Loader = null;
+    this.dracoLoader?.dispose();
+    this.dracoLoader = null;
     this.controls.dispose();
     this.light.dispose();
     this.environment.dispose();
