@@ -39,10 +39,6 @@ export default function Cover({ homes, districts }) {
               onSubmit={search}
               districts={districts}
             />
-            <p className="mt-3 px-3 text-sm text-white/80">
-              The house in the picture is a sample home, made in Blender. Not a real scan or a real
-              property.
-            </p>
           </div>
         </div>
       )}

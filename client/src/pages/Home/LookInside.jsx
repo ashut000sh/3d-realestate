@@ -1,13 +1,13 @@
 // "Look around": the living room of the shown house as a live 360° view. The day passes while the
 // visitor scrolls, from the first sun to the lamps at night. Whoever takes the sun, keeps it: from
-// then on scrolling does not move it any more. The view itself: roomPano.js.
+// then on scrolling does not move it any more. The view itself: utils/roomPano.js.
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { DAYTIMES } from "../../utils/daytime.js";
 import SunPath from "../../components/SunPath.jsx";
-import { RoomPano, canShowPano } from "./roomPano.js";
+import { RoomPano, canShowPano } from "../../utils/roomPano.js";
 
 const WORDS = [
   { title: "The first sun crosses the floor", text: "See which rooms are bright in the morning." },

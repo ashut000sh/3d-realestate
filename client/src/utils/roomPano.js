@@ -1,9 +1,11 @@
-// A small 360° view for the home page: one room, four times of day, and a sun that can stand anywhere
-// between two of them. Plain WebGL 2 instead of three.js, so that the page does not have to load the
-// tour's code. The pictures: client/public/home/look-<time>.webp, a band of a 360° picture (BAND).
+// A small 360° view for the home page and the listing cards: one room, up to four times of day, and a
+// sun that can stand anywhere between two of them. Plain WebGL 2 instead of three.js, so that the page
+// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp and
+// client/public/tours/peek/*.webp, a band of a 360° picture (BAND).
 //
 //   const view = new RoomPano(canvas, { url: (i) => "/home/look-0.webp", count: 4, yaw: 1.2 });
 //   await view.start(0);  view.setTime(1.4);  view.turn(dx, dy);  view.show(true);  view.destroy();
+//   view.lookTo(yaw, pitch);   glides there and stops (a card that follows the mouse)
 //
 // setTime(1.4): between picture 1 and picture 2. The light of both is added up, as two lamps would.
 
@@ -131,9 +133,16 @@ export class RoomPano {
   // The pointer moved by so many pixels: the room follows it
   turn(dx, dy) {
     this.drifts = false;
+    this.goal = null;
     const angle = (2 * Math.atan(this.reach())) / this.canvas.clientHeight;
     this.speed = { yaw: -dx * angle, pitch: dy * angle };
     this.move();
+    this.changed();
+  }
+
+  lookTo(yaw, pitch) {
+    this.drifts = false;
+    this.goal = { yaw, pitch };
     this.changed();
   }
 
@@ -186,6 +195,13 @@ export class RoomPano {
     if (this.drifts) {
       this.yaw += DRIFT * seconds;
       moving = true;
+    } else if (this.goal) {
+      const [yaw, pitch] = [this.goal.yaw - this.yaw, this.goal.pitch - this.pitch];
+      const part = 1 - Math.exp(-4.5 * seconds);
+      this.speed = { yaw: yaw * part, pitch: pitch * part };
+      this.move();
+      this.speed = { yaw: 0, pitch: 0 };
+      moving = Math.abs(yaw) + Math.abs(pitch) > 0.002;
     } else if (!this.held && Math.abs(this.speed.yaw) + Math.abs(this.speed.pitch) > 0.00005) {
       const calm = Math.exp(-6 * seconds);
       this.speed = { yaw: this.speed.yaw * calm, pitch: this.speed.pitch * calm };

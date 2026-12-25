@@ -46,14 +46,17 @@ function loadingOrder(step) {
 function useScrolledPictures(section, canvas, off) {
   const [scene, setScene] = useState(0);
   useEffect(() => {
+    // Kept here: while the page changes, React has emptied the refs before this effect is cleaned up
+    const box = section.current;
+    const picture = canvas.current;
     if (off) return undefined;
     const small = window.matchMedia("(max-width: 63.99rem)").matches;
-    const context = canvas.current.getContext("2d");
+    const context = picture.getContext("2d");
     const images = new Map();
     let [frame, at, started, gone] = [0, -1, false, false];
 
     const goal = () => {
-      const { top, height } = section.current.getBoundingClientRect();
+      const { top, height } = box.getBoundingClientRect();
       const way = height - window.innerHeight;
       return way > 0 ? Math.min(1, Math.max(0, -top / way)) : 0;
     };
@@ -66,7 +69,7 @@ function useScrolledPictures(section, canvas, off) {
     };
     function draw() {
       const image = nearest(Math.round(at * (FRAMES - 1)));
-      const { width, height } = canvas.current;
+      const { width, height } = picture;
       if (!image || !width) return;
       // On a phone the garden may run out of the picture, so that the house is not too small
       const fit = Math.min(width / image.naturalWidth, height / image.naturalHeight);
@@ -107,18 +110,18 @@ function useScrolledPictures(section, canvas, off) {
     }
     const fit = new ResizeObserver(([{ contentRect }]) => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.current.width = Math.round(contentRect.width * ratio);
-      canvas.current.height = Math.round(contentRect.height * ratio);
+      picture.width = Math.round(contentRect.width * ratio);
+      picture.height = Math.round(contentRect.height * ratio);
       draw();
     });
-    fit.observe(canvas.current);
+    fit.observe(picture);
     const near = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !started) fetchAll();
       },
       { rootMargin: "120% 0px" },
     );
-    near.observe(section.current);
+    near.observe(box);
     window.addEventListener("scroll", next, { passive: true });
     next();
     return () => {
@@ -143,11 +146,6 @@ export default function HouseApart({ home }) {
       Open the sample tour <Icon name="arrowRight" className="h-5 w-5" />
     </Button>
   );
-  const note = (
-    <p className="text-sm text-white/75">
-      Sample home in Bungamati, made in Blender. Not a real scan or a real property.
-    </p>
-  );
 
   if (still) {
     return (
@@ -168,10 +166,7 @@ export default function HouseApart({ home }) {
               </li>
             ))}
           </ol>
-          <div className="mt-12 flex flex-wrap items-center gap-6">
-            {tour}
-            {note}
-          </div>
+          <div className="mt-12 flex flex-wrap items-center gap-6">{tour}</div>
         </div>
       </section>
     );
@@ -220,10 +215,7 @@ export default function HouseApart({ home }) {
               />
             ))}
           </ol>
-          <div className="flex flex-col items-start gap-4">
-            {tour}
-            <div className="max-w-xs">{note}</div>
-          </div>
+          <div className="flex flex-col items-start gap-4">{tour}</div>
         </div>
       </div>
     </section>

@@ -19,9 +19,6 @@ export default function AuthLayout({ title, text, children, footer }) {
         <figcaption className="glass absolute bottom-4 left-4 flex max-w-sm flex-wrap items-baseline gap-x-3 px-5 py-4 text-sm max-lg:hidden">
           <span className="text-lg font-semibold text-sun tabular-nums">{clock}</span>
           <span className="font-medium">in Nepal now</span>
-          <span className="basis-full text-white/75">
-            Sample home, made in Blender. Not a real scan or a real property.
-          </span>
         </figcaption>
       </figure>
       <div className="flex flex-1 flex-col">

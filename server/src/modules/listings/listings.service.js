@@ -32,7 +32,7 @@ const toNumber = (value) => (value === null || value === undefined ? null : Numb
 // seller_verified = an admin checked the seller's documents.
 // (SCAN_STATUS.PUBLISHED is a constant, not user input.)
 export const SUMMARY_COLUMNS = `
-  l.id, l.title, l.type, l.price, l.district, l.lat, l.lng, l.bedrooms, l.area_sqft,
+  l.id, l.title, l.type, l.price, l.district, l.lat, l.lng, l.bedrooms, l.area_sqft, l.tour_url,
   (l.tour_url IS NOT NULL) AS has_tour,
   COALESCE(l.tour_url LIKE '/tours/%', false) AS sample_tour,
   (l.tour_url IS NOT NULL AND l.tour_url NOT LIKE '/tours/%' AND
@@ -48,7 +48,7 @@ const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
   l.description, l.address, l.bathrooms, l.floors, l.status,
   l.road_width_ft, l.road_type, l.water_supply, l.facing, l.year_built_bs, l.car_parking,
   l.bike_parking, l.sample_facts,
-  l.tour_url, l.tour_lit_url, l.north_offset_degrees, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
+  l.tour_lit_url, l.north_offset_degrees, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
     (SELECT json_agg(li.url ORDER BY li.position, li.id)
@@ -67,6 +67,7 @@ export function toSummary(row) {
     coverImageUrl: row.cover_image_url ?? null,
     hasTour: row.has_tour,
     sampleTour: row.sample_tour,
+    tourUrl: row.tour_url,
     bedrooms: row.bedrooms, // null = not provided
     areaSqft: row.area_sqft, // null = not provided
     tourVerified: row.tour_verified,
@@ -94,7 +95,6 @@ function toListing(row) {
     bikeParking: row.bike_parking,
     sampleFacts: row.sample_facts, // true = invented for a sample listing
     status: row.status,
-    tourUrl: row.tour_url,
     tourLitUrl: row.tour_lit_url, // null = no second file for the time of day
     northOffsetDegrees: row.north_offset_degrees, // null = the seller has not set it
     images: row.images,

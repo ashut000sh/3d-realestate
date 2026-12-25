@@ -1,6 +1,6 @@
 // Property card used on Home, Search and Saved. Owner: M3.
 // The photo fills the card, the facts stand under it. Under the pointer the photo comes closer and
-// "Step inside" rises.
+// "Step inside" rises. Homes with a 360° picture show the room itself then (RoomPeek.jsx).
 // <ListingCard listing={listingSummary} />   (ListingSummary shape: docs/API.md)
 // <ListingCard listing={listingSummary} large />   a wide picture, title and price beside each other
 // <ListingCard listing={listingSummary} tall />    an upright picture, for a row of four
@@ -15,10 +15,12 @@ import { LISTING_TYPE, formatAreaShort } from "@realestate/shared";
 import Icon from "./Icon.jsx";
 import { Skeleton } from "./Loader.jsx";
 import Photo from "./Photo.jsx";
+import RoomPeek from "./RoomPeek.jsx";
 import SaveButton from "./SaveButton.jsx";
 import { ROUTES, buildRoute } from "../constants/routes.js";
 import { LISTING_TYPE_LABEL, priceParts } from "../utils/formatPrice.js";
 import { mediaUrl } from "../utils/mediaUrl.js";
+import { sampleTourExtras } from "../utils/sampleTours.js";
 
 // Every type of offer has its own colour, here and on the map
 export const TYPE_COLOR = {
@@ -46,6 +48,7 @@ function shape(large, tall) {
 
 export default function ListingCard({ listing, large = false, tall = false }) {
   const cover = mediaUrl(listing.coverImageUrl);
+  const { peek } = sampleTourExtras(listing.tourUrl);
   const { amount, period } = priceParts(listing.price, listing.type);
   // Only the pressed card lends its photo to the next page (names must be unique on a page)
   const [opening, setOpening] = useState(false);
@@ -65,6 +68,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
             className="h-full w-full object-cover transition-transform duration-[1200ms] ease-soft motion-safe:group-hover/home:scale-[1.07]"
           />
         </ViewTransition>
+        {peek && <RoomPeek {...peek} />}
         <div className="absolute inset-x-4 top-4 flex items-start gap-2">
           <span className="chip">{LISTING_TYPE_LABEL[listing.type] ?? listing.type}</span>
           {listing.hasTour && (
@@ -76,7 +80,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
         </div>
         <span
           aria-hidden="true"
-          className="absolute right-4 bottom-4 left-4 flex h-14 translate-y-20 items-center justify-between rounded-card bg-sun pr-4 pl-5 font-semibold text-void transition-transform duration-500 ease-soft group-hover/home:translate-y-0 group-focus-within/home:translate-y-0"
+          className="absolute right-4 bottom-4 left-4 flex h-14 translate-y-20 items-center justify-between rounded-card bg-sun pr-4 pl-5 font-semibold text-void transition-transform duration-500 ease-soft group-hover/home:translate-y-0 group-focus-within/home:translate-y-0 group-has-data-[peek=button]/home:translate-y-20"
         >
           {listing.hasTour ? "Step inside" : "See this home"}
           <Icon name="arrowRight" className="h-5 w-5" />

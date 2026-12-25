@@ -37,6 +37,7 @@ ListingSummary = {             // used in lists and search results (smaller, fas
   coverImageUrl: "https://...",
   hasTour: true,
   sampleTour: false,            // true = a sample tour that comes with the website, not a scan of this home
+  tourUrl: "https://.../tour.glb", // null until a scan is published
   bedrooms: 3,                  // null = not provided
   areaSqft: 2100,               // null = not provided. Local units: shared/area.js
   tourVerified: true,           // badge: the listing has a PUBLISHED scan (our team scanned it). Never for a sample tour
@@ -60,7 +61,6 @@ Listing = {                     // full details on the Listing screen
   sampleFacts: false,           // true = invented facts of a sample listing: say so wherever they are shown
   status: "live",               // LISTING_STATUS
   lastConfirmedAt: "2026-12-20T05:00:00.000Z", // when the seller last said it is available. null: a sample, or not published yet
-  tourUrl: "https://.../tour.glb",   // null until a scan is published
   tourLitUrl: null,             // a second file of the tour without painted light, for its time of day. null = none
   northOffsetDegrees: 40,       // which way the house stands: degrees clockwise, seen from above, from the model's -Z axis to north. null = not set
   images: ["https://...", "https://..."],
@@ -486,3 +486,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-23 | availability and interest | New module STILL AVAILABLE, `API.ADMIN.LISTINGS`, listing statuses `unconfirmed`, `paused`, `closed`, `lastConfirmedAt` and `hidesAt` on listings, `interest` in `API.LISTINGS.ONE`. **Changed:** views count once a day instead of once an hour, without admins and bots; `daily` replaces `dailyPageViews` in `ListingStats`. Migration `014` |
 | 2026-12-23 | time of day | `northOffsetDegrees` on `Listing` and in `API.LISTINGS.UPDATE` (whole number 0 to 359, or null), `tourLitUrl` on `Listing`, `API.SCANS.UPLOAD_LIT_TOUR`, `&time=` on `SHARE.LISTING`, `TOUR_TIME` in shared/constants.js |
 | 2026-12-25 | first fixes | `q` on `API.LISTINGS.LIST` is read as words, best match first, with `understood` in the answer; saved searches match the same way. New `API.LISTINGS.SUGGEST` and `API.LISTINGS.SIMILAR`. New chat event `READ_CONVERSATION`; joining a conversation no longer marks it as read. No database change |
+| 2026-12-25 | modern touches | `tourUrl` is now part of `ListingSummary` too (for the 360° peek on the cards) |

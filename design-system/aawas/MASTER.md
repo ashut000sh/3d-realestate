@@ -21,8 +21,9 @@ wanted the site clearly more modern.
 4. Marigold is the sun, the one main button and the place where you are. It is never a colour for text on white.
    Red, amber and green only say that something failed, waits or worked.
 5. No glow, floating shapes, gradients as decoration, emoji, stock drawings, or rows of three identical icon cards.
-6. No invented reviews, partners, awards or numbers. A sample tour is always called "Sample tour", and where our
-   Blender house is shown as large as the window, the page says that it is not a real scan or a real property.
+6. No invented reviews, partners, awards or numbers. A sample tour is always called "Sample tour";
+   as long as this is a demo the large pictures of our Blender house carry no note; it comes back before the site goes public
+   (the user's decision, 25 December 2026).
 7. No colour, size or corner outside the tokens.
 8. Movement explains or invites, it never blocks. With "reduce motion" switched on nothing moves, and everything that
    moves with the scrolling has a still version.
@@ -120,7 +121,7 @@ An icon never stands alone without a name for screen readers.
 | Slider | `.range`, `MortgageCalculator.jsx` | Thin rail, black up to the round handle (`--at`), 44 px high to touch. The chosen value stands beside the label |
 | Segmented, tabs | `Segmented.jsx`, `Tabs.jsx` | The chosen one is a white tile on a soft ground. Segmented changes the view, tabs the content. Arrow keys move. On phones a long row scrolls |
 | Search bar | `SearchDock.jsx`, `PlaceInput.jsx` | All, Buy, Rent or Stay, then the place with suggestions while typing (a combobox: arrow keys, Enter, Escape). District, bedrooms and price open their own lists (radio buttons), upwards on the home page, downwards on Explore. Below 1280 px only the place, the filter button and the arrow stand in the bar |
-| Listing card | `ListingCard.jsx` | The photo is the card, the facts stand under it. On the photo: kind of home, 3D tour, heart, each on solid ground. "Step inside" rises under the pointer |
+| Listing card | `ListingCard.jsx`, `RoomPeek.jsx` | The photo is the card, the facts stand under it. On the photo: kind of home, 3D tour, heart, each on solid ground. "Step inside" rises under the pointer Homes with a 360° picture show the room on the photo while the mouse rests on the card, or after the 360° button (`peek` in `utils/sampleTours.js`) |
 | House | `HouseCover.jsx` | Our sample house with "AAWAS" behind the roofs: each picture lies there twice, the upper one cut out with `cover-mask-*.webp`. `HouseStill` for a frame of any size |
 | Sun | `SunPath.jsx` | One day as a line. An ordinary slider lies over the drawing |
 | Badge | `Badge.jsx` | 28 px, round, soft ground, a point and words |

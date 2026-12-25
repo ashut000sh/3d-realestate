@@ -104,9 +104,6 @@ export default function Onboarding() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 px-3 text-sm text-white/75">
-                  Sample home, made in Blender. Not a real scan or a real property.
-                </p>
               </div>
             </div>
           </>

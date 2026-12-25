@@ -103,6 +103,10 @@ Each card shows the price, the title, the district, the bedrooms and the size, i
 local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D tour** on the photo means that
 you can walk through it online, **Sample tour** that the tour is made for demonstration.
 
+Some homes have a **360°** button on the photo. Rest the mouse on such a card and you look around a room of the home
+without opening it: the room turns with the mouse. On a phone, press **360°** and turn the room with your finger;
+press the button again to see the photo.
+
 > 📷 `04-home.png`: the home page with the sample house in the evening
 
 ### Explore (search)
