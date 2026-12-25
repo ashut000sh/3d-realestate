@@ -59,6 +59,9 @@ Listing = {                     // full details on the Listing screen
   facing: "south",              // FACING
   yearBuiltBs: 2075,            // Bikram Sambat, 1700 to this year
   carParking: 1, bikeParking: 0, // spaces, 0-50. 0 = none
+  landAreaSqft: 1711,           // the whole plot, a whole number from 50 (areaSqft is the built-up area)
+  furnishing: "semi_furnished", // FURNISHING
+  amenities: ["kitchen", "garden"], // AMENITIES, one or more
   sampleFacts: false,           // true = invented facts of a sample listing: say so wherever they are shown
   status: "live",               // LISTING_STATUS
   lastConfirmedAt: "2026-12-20T05:00:00.000Z", // when the seller last said it is available. null: a sample, or not published yet
@@ -157,9 +160,9 @@ account's last password change answers `401` everywhere, including the chat sock
 | `API.LISTINGS.COMPARE` | `GET /api/listings/compare` | public | `query: ?ids=1,2,3 (max 3)` | `200 { items: Listing[] }` |
 | `API.LISTINGS.MINE` | `GET /api/listings/mine` | seller | `-` | `200 { items: MyListing[] }` every status, newest first. `MyListing` = `ListingSummary` + `status`, `createdAt`, `imagesCount`, `scanStatus` (latest request or `null`), `pendingBookings`, `saves`, `lastConfirmedAt`, `hidesAt` (the day it leaves the search if the seller does not answer; `null` while nobody is asking) |
 | `API.LISTINGS.ONE` | `GET /api/listings/:id` | public | `-` | `200 { listing: Listing, interest: { views, saves, visits } }` · `interest`: see STATS · `unconfirmed`, `paused` and `closed` homes can be opened too, but not booked. Drafts, homes waiting for a scan and `archived` ones answer `404` except to their seller and admins (send the token if you have one) |
-| `API.LISTINGS.CREATE` | `POST /api/listings` | seller | `{ title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors?, roadWidthFt?, roadType?, waterSupply?, facing?, yearBuiltBs?, carParking?, bikeParking? }` (floors 1-10, default 1). A wrong fact answers `400 "<field>: <message>"` | `201 { listing: Listing }` |
+| `API.LISTINGS.CREATE` | `POST /api/listings` | seller | `{ title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors?, roadWidthFt?, roadType?, waterSupply?, facing?, yearBuiltBs?, carParking?, bikeParking?, landAreaSqft?, furnishing?, amenities? }` (floors 1-10, default 1). A wrong fact answers `400 "<field>: <message>"` | `201 { listing: Listing }` |
 | `API.LISTINGS.UPLOAD_IMAGES` | `POST /api/listings/:id/images` | owner seller | `multipart/form-data: images (1 to 10 .jpg/.png, max 5 MB each)` | `200 { images: string[] }` |
-| `API.LISTINGS.UPDATE` | `PATCH /api/listings/:id` | owner seller | `any CREATE fields`; `null` (or `[]` for `waterSupply`) clears a property fact. Changing a fact sets `sampleFacts` to `false` | `200 { listing: Listing }` |
+| `API.LISTINGS.UPDATE` | `PATCH /api/listings/:id` | owner seller | `any CREATE fields`; `null` (or `[]` for `waterSupply` and `amenities`) clears a property fact. Changing a fact sets `sampleFacts` to `false` | `200 { listing: Listing }` |
 
 ## SCANS  ·  owner M5  ·  `server/src/modules/scans/`
 
@@ -491,4 +494,5 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-25 | first fixes | `q` on `API.LISTINGS.LIST` is read as words, best match first, with `understood` in the answer; saved searches match the same way. New `API.LISTINGS.SUGGEST` and `API.LISTINGS.SIMILAR`. New chat event `READ_CONVERSATION`; joining a conversation no longer marks it as read. No database change |
 | 2026-12-25 | modern touches | `tourUrl` is now part of `ListingSummary` too (for the 360° peek on the cards) |
 | 2026-12-25 | app, photos, recent | `photoUrls` on `ListingSummary`, new `API.LISTINGS.BY_IDS` |
+| 2026-12-26 | overview and amenities | `landAreaSqft`, `furnishing` and `amenities` on `Listing` and in `API.LISTINGS.CREATE` / `UPDATE`, all optional. Migration `016` |
 | 2026-12-25 | share link | New `API.AUTH.DEMO_LOGIN`. All `API.AUTH` calls that take a password or a code, or send one, answer `429` with `Retry-After` after too many tries (`auth.limits.js`) |

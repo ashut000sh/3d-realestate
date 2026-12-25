@@ -1,6 +1,7 @@
 // Computers: the bar that takes the header's place once the title is gone, with links to the parts of
 // the page. The price and the main button join it when the card that shows them is gone too.
 // Phones and tablets have the BookingBar at the bottom instead (ContactBox.jsx).
+// wideOnly: a link that leaves its place to the price on small laptops.
 // <SectionBar sections={[{ id: "about", label: "Description" }]} titleRef={ref} cardRef={ref}
 //             price="Rs. ...">button</SectionBar>
 import { useEffect, useState } from "react";
@@ -51,18 +52,19 @@ export default function SectionBar({ sections, titleRef, cardRef, price, childre
         past ? "" : "-translate-y-full opacity-0"
       }`}
     >
-      <div className="nav-dark pointer-events-auto mx-auto flex h-16 max-w-[104rem] items-center gap-4 rounded-card pr-2.5 pl-2.5 ring-1">
-        <nav aria-label="On this page">
+      <div className="mx-auto flex max-w-[104rem] items-center justify-between gap-4">
+        <nav
+          aria-label="On this page"
+          className="ios-glass pointer-events-auto flex h-14 items-center px-1.5"
+        >
           <ul className="flex gap-1">
             {sections.map((section) => (
-              <li key={section.id}>
+              <li key={section.id} className={section.wideOnly ? "max-xl:hidden" : undefined}>
                 <a
                   href={`#${section.id}`}
                   aria-current={current === section.id ? "true" : undefined}
-                  className={`flex h-11 items-center rounded-md px-3.5 font-medium whitespace-nowrap transition-colors ${
-                    current === section.id
-                      ? "bg-primary-soft text-primary"
-                      : "text-text hover:bg-subtle"
+                  className={`flex h-11 items-center rounded-full px-4 font-medium whitespace-nowrap transition-colors ${
+                    current === section.id ? "bg-ink/9 text-text" : "text-text hover:bg-ink/6"
                   }`}
                 >
                   {section.label}
@@ -73,7 +75,7 @@ export default function SectionBar({ sections, titleRef, cardRef, price, childre
         </nav>
         <div
           inert={!cardPast}
-          className={`ml-auto flex items-center gap-4 transition-opacity ${cardPast ? "" : "opacity-0"}`}
+          className={`ios-glass flex h-14 items-center gap-4 pr-1.5 pl-5 transition-opacity [&_a]:rounded-full [&_button]:rounded-full ${cardPast ? "pointer-events-auto" : "opacity-0"}`}
         >
           <p className="text-lg font-semibold whitespace-nowrap tabular-nums">{price}</p>
           {children}

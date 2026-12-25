@@ -2,9 +2,11 @@
 // <PropertyFields form={form} errors={errors} onChange={setForm} />
 // form and errors: see utils/propertyForm.js.
 import {
+  AMENITY_LABEL,
   DISTRICTS,
   FACING_LABEL,
   FLOORS,
+  FURNISHING_LABEL,
   LISTING_TYPE,
   ROAD_TYPE_LABEL,
   WATER_SUPPLY_LABEL,
@@ -13,7 +15,7 @@ import {
   formatLocalArea,
 } from "@realestate/shared";
 import { LISTING_TYPE_LABEL, formatPrice } from "../utils/formatPrice.js";
-import { toggleWater } from "../utils/propertyForm.js";
+import { toggleItem } from "../utils/propertyForm.js";
 import { Checkbox } from "./Choice.jsx";
 import Input, { Select, Textarea } from "./Input.jsx";
 
@@ -30,6 +32,30 @@ const options = (labels) =>
     </option>
   ));
 
+// Several to tick, from a list of labels
+function TickList({ name, legend, labels, chosen, onChange, columns }) {
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="label">
+        {legend} <span className="font-normal text-muted">(tick all that apply)</span>
+      </legend>
+      <div className={`grid gap-3 ${columns}`}>
+        {Object.entries(labels).map(([item, label]) => (
+          <Checkbox
+            key={item}
+            name={name}
+            label={label}
+            checked={chosen.includes(item)}
+            onChange={(event) =>
+              onChange(toggleItem(Object.keys(labels), chosen, item, event.target.checked))
+            }
+          />
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function PropertyFields({ form, errors, onChange }) {
   const field = (name) => ({
     name,
@@ -39,6 +65,7 @@ export default function PropertyFields({ form, errors, onChange }) {
   });
   const number = (name) => ({ ...field(name), type: "number", min: "0", inputMode: "numeric" });
   const area = Number(form.areaSqft);
+  const land = Number(form.landAreaSqft);
   const price = Number(form.price);
   const roadWidth = Number(form.roadWidthFt);
   const yearBuilt = Number(form.yearBuiltBs);
@@ -47,7 +74,7 @@ export default function PropertyFields({ form, errors, onChange }) {
     <div className="grid gap-4 sm:grid-cols-2">
       <Input
         label="Title"
-        hint="For example: 3BHK house in Budhanilkantha"
+        hint="For example: Newari brick house in Kirtipur"
         className="sm:col-span-2"
         {...field("title")}
       />
@@ -75,7 +102,7 @@ export default function PropertyFields({ form, errors, onChange }) {
         <Input label="Bedrooms" {...number("bedrooms")} />
         <Input label="Bathrooms" {...number("bathrooms")} />
         <Input
-          label="Area in sq ft"
+          label="Built-up area in sq ft"
           hint={area > 0 ? formatLocalArea(area, form.district) : undefined}
           {...number("areaSqft")}
         />
@@ -112,6 +139,17 @@ export default function PropertyFields({ form, errors, onChange }) {
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <Input
+            label="Land area in sq ft"
+            hint={
+              land > 0 ? formatLocalArea(land, form.district) : "The whole plot, not only the house"
+            }
+            {...number("landAreaSqft")}
+          />
+          <Select label="Furnishing" {...field("furnishing")}>
+            <option value="">Not provided</option>
+            {options(FURNISHING_LABEL)}
+          </Select>
+          <Input
             label="Road width in feet"
             hint={
               roadWidth > 0
@@ -126,27 +164,14 @@ export default function PropertyFields({ form, errors, onChange }) {
             <option value="">Not provided</option>
             {options(ROAD_TYPE_LABEL)}
           </Select>
-          <fieldset className="sm:col-span-2">
-            <legend className="label">
-              Water supply <span className="font-normal text-muted">(tick all that apply)</span>
-            </legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {Object.entries(WATER_SUPPLY_LABEL).map(([kind, label]) => (
-                <Checkbox
-                  key={kind}
-                  name="waterSupply"
-                  label={label}
-                  checked={form.waterSupply.includes(kind)}
-                  onChange={(event) =>
-                    onChange({
-                      ...form,
-                      waterSupply: toggleWater(form.waterSupply, kind, event.target.checked),
-                    })
-                  }
-                />
-              ))}
-            </div>
-          </fieldset>
+          <TickList
+            name="waterSupply"
+            legend="Water supply"
+            labels={WATER_SUPPLY_LABEL}
+            chosen={form.waterSupply}
+            onChange={(waterSupply) => onChange({ ...form, waterSupply })}
+            columns="sm:grid-cols-2"
+          />
           <Select
             label="Facing direction"
             hint="The side of the main entrance"
@@ -171,6 +196,14 @@ export default function PropertyFields({ form, errors, onChange }) {
             label="Bike parking spaces"
             hint="Enter 0 if there are none"
             {...number("bikeParking")}
+          />
+          <TickList
+            name="amenities"
+            legend="Amenities"
+            labels={AMENITY_LABEL}
+            chosen={form.amenities}
+            onChange={(amenities) => onChange({ ...form, amenities })}
+            columns="grid-cols-2 lg:grid-cols-3"
           />
         </div>
       </div>

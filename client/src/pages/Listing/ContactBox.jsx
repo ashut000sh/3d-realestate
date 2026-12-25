@@ -18,7 +18,7 @@ import { bookLabel } from "../../utils/bookLabel.js";
 import { priceParts } from "../../utils/formatPrice.js";
 import { addToCompare, getCompareIds, onCompareChange } from "../Compare/compareStore.js";
 import Interest from "./Interest.jsx";
-import { PriceBlock } from "./KeyFacts.jsx";
+import PriceBlock from "./PriceBlock.jsx";
 import ReportDialog from "./ReportDialog.jsx";
 
 export default function ContactBox({ listing, isOwner }) {

@@ -29,6 +29,7 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `013_property_facts.sql` | Optional property facts on `listings`: road, water, facing, year built, parking |
 | `014_still_available.sql` | `listings.last_confirmed_at`, `is_sample`, three new listing statuses and `availability_reminders` |
 | `015_time_of_day.sql` | `listings.north_offset_degrees` and `tour_lit_url` for the time of day in the 3D tour |
+| `016_home_details.sql` | Optional land area, furnishing and amenities on `listings` |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 
@@ -124,6 +125,9 @@ Only the newest unused, unexpired code counts, so "Resend" makes older codes use
 | facing | TEXT | one of 8 directions (`FACING`) |
 | year_built_bs | INT | Bikram Sambat. The AD years are worked out on the fly |
 | car_parking, bike_parking | INT | spaces, 0 to 50. 0 = none |
+| land_area_sqft | INT | the whole plot in sq ft, from 50; `area_sqft` is the built-up area. Added with the next two in `016_home_details.sql`, `NULL` = not said |
+| furnishing | TEXT | `unfurnished`, `semi_furnished`, `furnished` (`FURNISHING`) |
+| amenities | TEXT[] | one or more of `AMENITIES` (kitchen, garden, lift, ...); never an empty list |
 | sample_facts | BOOLEAN | the facts are invented for a sample listing (`db/sample-facts.js`) and shown as "Sample facts"; `false` as soon as the seller changes one |
 | tour_url | TEXT | `/uploads/tours/<id>.glb`, set when the 3D tour is published |
 | north_offset_degrees | SMALLINT | which way the house stands, 0 to 359: degrees clockwise, seen from above, from the 3D model's −Z axis to true north. `NULL` = the seller has not set it. Added in `015_time_of_day.sql` |

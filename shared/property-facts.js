@@ -1,4 +1,5 @@
-// Property facts: road, water supply, facing, year built and parking of a listing.
+// Property facts: land area, road, water supply, facing, year built, parking, furnishing and amenities
+// of a listing.
 // The one place that checks them, for the form in the browser and for the API, plus the units
 // people in Nepal use: feet and metres, Bikram Sambat (BS) and AD years.
 //
@@ -7,7 +8,14 @@
 //   readPropertyFacts({ yearBuiltBs: 3000 })
 //     -> { facts: {}, errors: { yearBuiltBs: "Enter a year from 1700 to 2083 BS" } }
 //   formatRoadWidth(13) -> "13 ft (4 m)"      formatYearBuilt(2075) -> "2075 BS (2018/19 AD)"
-import { FACING, PROPERTY_FACTS, ROAD_TYPE, WATER_SUPPLY } from "./constants.js";
+import {
+  AMENITIES,
+  FACING,
+  FURNISHING,
+  PROPERTY_FACTS,
+  ROAD_TYPE,
+  WATER_SUPPLY,
+} from "./constants.js";
 
 const METRES_PER_FOOT = 0.3048;
 const oneDecimal = (number) => Math.round(number * 10) / 10;
@@ -53,15 +61,15 @@ function readChoice(value, choices, message) {
   return Object.values(choices).includes(value) ? { value } : { error: message };
 }
 
-function readWaterSupply(value) {
-  const all = Object.values(WATER_SUPPLY);
+// Several of a list: the kinds of water supply, the amenities
+const readSeveral = (all) => (value) => {
   if (!Array.isArray(value) || !value.every((item) => all.includes(item))) {
     return { error: `Choose from: ${all.join(", ")}` };
   }
   // Always in the same order and each once; nothing ticked means "not provided"
   const chosen = all.filter((item) => value.includes(item));
   return { value: chosen.length > 0 ? chosen : null };
-}
+};
 
 const readParking = (value) =>
   readNumber(value, {
@@ -72,6 +80,13 @@ const readParking = (value) =>
   });
 
 const READ = {
+  landAreaSqft: (value) =>
+    readNumber(value, {
+      min: PROPERTY_FACTS.LAND_AREA_MIN_SQFT,
+      max: PROPERTY_FACTS.LAND_AREA_MAX_SQFT,
+      whole: true,
+      message: `Enter a whole number of at least ${PROPERTY_FACTS.LAND_AREA_MIN_SQFT} sq ft`,
+    }),
   roadWidthFt: (value) =>
     readNumber(value, {
       min: PROPERTY_FACTS.ROAD_WIDTH_MIN_FT,
@@ -80,7 +95,7 @@ const READ = {
     }),
   roadType: (value) =>
     readChoice(value, ROAD_TYPE, `Choose from: ${Object.values(ROAD_TYPE).join(", ")}`),
-  waterSupply: readWaterSupply,
+  waterSupply: readSeveral(Object.values(WATER_SUPPLY)),
   facing: (value) => readChoice(value, FACING, `Choose from: ${Object.values(FACING).join(", ")}`),
   yearBuiltBs: (value, today) => {
     const latest = currentBsYear(today);
@@ -93,6 +108,9 @@ const READ = {
   },
   carParking: readParking,
   bikeParking: readParking,
+  furnishing: (value) =>
+    readChoice(value, FURNISHING, `Choose from: ${Object.values(FURNISHING).join(", ")}`),
+  amenities: readSeveral(AMENITIES),
 };
 
 // Also the order in which the website lists them

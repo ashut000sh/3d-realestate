@@ -50,7 +50,7 @@ export const SUMMARY_COLUMNS = `
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
   l.description, l.address, l.bathrooms, l.floors, l.status,
   l.road_width_ft, l.road_type, l.water_supply, l.facing, l.year_built_bs, l.car_parking,
-  l.bike_parking, l.sample_facts,
+  l.bike_parking, l.land_area_sqft, l.furnishing, l.amenities, l.sample_facts,
   l.tour_lit_url, l.north_offset_degrees, l.created_at, l.seller_id, l.last_confirmed_at, l.is_sample,
   u.full_name AS seller_full_name, u.is_verified AS seller_email_verified,
   COALESCE(
@@ -97,6 +97,9 @@ function toListing(row) {
     yearBuiltBs: row.year_built_bs,
     carParking: row.car_parking,
     bikeParking: row.bike_parking,
+    landAreaSqft: row.land_area_sqft, // areaSqft is the built-up area
+    furnishing: row.furnishing,
+    amenities: row.amenities,
     sampleFacts: row.sample_facts, // true = invented for a sample listing
     status: row.status,
     tourLitUrl: row.tour_lit_url, // null = no second file for the time of day
@@ -447,6 +450,9 @@ const EDITABLE_COLUMNS = {
   yearBuiltBs: "year_built_bs",
   carParking: "car_parking",
   bikeParking: "bike_parking",
+  landAreaSqft: "land_area_sqft",
+  furnishing: "furnishing",
+  amenities: "amenities",
   northOffsetDegrees: "north_offset_degrees",
 };
 

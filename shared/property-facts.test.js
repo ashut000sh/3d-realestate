@@ -47,6 +47,38 @@ test("water supply: several, each once, in a fixed order; none means not provide
   assert.equal(read(null), null);
 });
 
+test("land area, furnishing and amenities are read like the other facts", () => {
+  assert.deepEqual(
+    readPropertyFacts({
+      landAreaSqft: "1711",
+      furnishing: "semi_furnished",
+      amenities: ["garden", "kitchen", "garden"],
+    }),
+    {
+      facts: {
+        landAreaSqft: 1711,
+        furnishing: "semi_furnished",
+        amenities: ["kitchen", "garden"],
+      },
+      errors: {},
+    },
+  );
+  assert.deepEqual(readPropertyFacts({ landAreaSqft: "", furnishing: "", amenities: [] }).facts, {
+    landAreaSqft: null,
+    furnishing: null,
+    amenities: null,
+  });
+  const { facts, errors } = readPropertyFacts({
+    landAreaSqft: 12.5,
+    furnishing: "nice",
+    amenities: ["helipad"],
+  });
+  assert.deepEqual(facts, {});
+  assert.equal(errors.landAreaSqft, "Enter a whole number of at least 50 sq ft");
+  assert.match(errors.furnishing, /^Choose from: unfurnished/);
+  assert.match(errors.amenities, /^Choose from: living_room/);
+});
+
 test("every wrong fact gets its own message", () => {
   const { facts, errors } = readPropertyFacts(
     {

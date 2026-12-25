@@ -14,6 +14,9 @@ const FACTS = {
   yearBuiltBs: 2075,
   carParking: 1,
   bikeParking: 0,
+  landAreaSqft: 1711,
+  furnishing: "semi_furnished",
+  amenities: ["living_room", "kitchen", "earthquake_resistant"],
 };
 const NO_FACTS = Object.fromEntries(Object.keys(FACTS).map((key) => [key, null]));
 const factsOf = (listing) =>

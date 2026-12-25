@@ -264,7 +264,52 @@ export const FACING_LABEL = {
   north_west: "North-west",
 };
 
+export const FURNISHING = {
+  UNFURNISHED: "unfurnished",
+  SEMI_FURNISHED: "semi_furnished",
+  FURNISHED: "furnished",
+};
+
+export const FURNISHING_LABEL = {
+  unfurnished: "Unfurnished",
+  semi_furnished: "Semi-furnished",
+  furnished: "Furnished",
+};
+
+// What a home has, in the order in which it is shown. Bedrooms, bathrooms, parking and water are
+// facts of their own and are not repeated here. New ones also go into a migration (016_home_details.sql)
+// and get an icon in client/src/utils/amenities.js.
+export const AMENITY_LABEL = {
+  living_room: "Living room",
+  kitchen: "Kitchen",
+  dining_room: "Dining room",
+  puja_room: "Puja room",
+  study: "Study",
+  laundry: "Laundry",
+  store_room: "Store room",
+  balcony: "Balcony",
+  terrace: "Terrace",
+  garden: "Garden",
+  garage: "Garage",
+  swimming_pool: "Swimming pool",
+  lift: "Lift",
+  air_conditioning: "Air conditioning",
+  hot_water: "Hot water",
+  water_tank: "Water tank",
+  internet: "Internet",
+  security_camera: "Security camera",
+  power_backup: "Power backup",
+  solar_power: "Solar power",
+  rainwater: "Rainwater tank",
+  ev_charger: "EV charger",
+  earthquake_resistant: "Earthquake resistant",
+};
+
+export const AMENITIES = Object.keys(AMENITY_LABEL);
+
 export const PROPERTY_FACTS = {
+  LAND_AREA_MIN_SQFT: 50,
+  LAND_AREA_MAX_SQFT: 10000000,
   ROAD_WIDTH_MIN_FT: 1,
   ROAD_WIDTH_MAX_FT: 200,
   YEAR_BUILT_MIN_BS: 1700, // the latest is this year

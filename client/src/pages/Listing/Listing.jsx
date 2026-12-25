@@ -35,14 +35,15 @@ import { rememberHome } from "../../utils/recentHomes.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { shareLink, shareText } from "../../utils/shareLink.js";
 import { tourPlans, tourPreview } from "../../utils/tourPictures.js";
+import Amenities from "./Amenities.jsx";
 import ContactBox, { BookingBar, MainAction } from "./ContactBox.jsx";
 import Description from "./Description.jsx";
 import FloorPlans from "./FloorPlans.jsx";
 import Gallery, { GallerySkeleton } from "./Gallery.jsx";
-import KeyFacts, { PriceBlock } from "./KeyFacts.jsx";
 import NearbySection from "./NearbySection.jsx";
 import OffMarketNotice from "./OffMarketNotice.jsx";
-import PropertyFacts from "./PropertyFacts.jsx";
+import Overview from "./Overview.jsx";
+import PriceBlock from "./PriceBlock.jsx";
 import SectionBar from "./SectionBar.jsx";
 import SimilarHomes from "./SimilarHomes.jsx";
 import VideoWalkthrough from "./VideoWalkthrough.jsx";
@@ -134,8 +135,9 @@ export default function Listing() {
   const forSale = listing.type === LISTING_TYPE.SALE;
 
   const sections = [
+    { id: "overview", label: "Overview" },
     { id: "about", label: "Description" },
-    { id: "facts", label: "Property facts" },
+    listing.amenities?.length > 0 && { id: "amenities", label: "Amenities", wideOnly: true },
     listing.tourUrl && { id: "tour", label: "3D tour" },
     plans.length > 0 && { id: "plans", label: plans.length === 1 ? "Floor plan" : "Floor plans" },
     hasLocation && { id: "location", label: "Location" },
@@ -216,11 +218,11 @@ export default function Listing() {
           </div>
           {/* The price stands on the photo; here is what it would cost a month */}
           {forSale && <PriceBlock listing={listing} className="mb-7 lg:hidden" />}
-          <KeyFacts listing={listing} />
+          <Overview listing={listing} className="scroll-mt-24" />
 
-          <section id="about" aria-labelledby="about-title" className="mt-12 scroll-mt-24">
+          <section id="about" aria-labelledby="about-title" className="mt-12 scroll-mt-24 lg:mt-14">
             <h2 id="about-title" className="page-title-sm">
-              About this home
+              Description
             </h2>
             <Description key={listing.id} text={listing.description} />
             {!listing.tourUrl && (
@@ -228,7 +230,11 @@ export default function Listing() {
             )}
           </section>
 
-          <PropertyFacts listing={listing} className="mt-12 scroll-mt-24" />
+          <Amenities
+            key={`amenities-${listing.id}`}
+            listing={listing}
+            className="mt-12 scroll-mt-24 lg:mt-14"
+          />
         </div>
         <aside aria-label="Contact" className="self-start lg:sticky lg:top-24" ref={cardRef}>
           <ContactBox key={listing.id} listing={listing} isOwner={isOwner} />
