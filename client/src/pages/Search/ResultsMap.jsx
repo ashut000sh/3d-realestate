@@ -1,81 +1,19 @@
-// The search results on a map (Leaflet + OpenStreetMap), with the same homes in a list beside it.
-// Owner: M3. One price tag per listing that has lat/lng. The map zooms to fit them.
-// Homes whose tags would cover each other share one ("6 homes"): pressing it moves the map closer.
+// The search results on a map, with the same homes in a list beside it. The map stands in 3D
+// (ResultsMap3D.jsx); browsers that cannot draw that get a flat one (ResultsMapFlat.jsx).
+// Owner: M3. One price tag per listing that has lat/lng. The map moves to fit them.
 // Pointing at a home in the list colours its price tag, and the other way round.
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
+import { Suspense, lazy, useRef, useState } from "react";
 import { LISTING_TYPE } from "@realestate/shared";
 import { TYPE_COLOR } from "../../components/ListingCard.jsx";
-import MapName from "../../components/MapName.jsx";
-import Photo from "../../components/Photo.jsx";
-import { ROUTES, buildRoute } from "../../constants/routes.js";
-import { LISTING_TYPE_LABEL, formatCompactPrice, formatPrice } from "../../utils/formatPrice.js";
-import { mediaUrl } from "../../utils/mediaUrl.js";
+import { Skeleton } from "../../components/Loader.jsx";
+import { LISTING_TYPE_LABEL } from "../../utils/formatPrice.js";
 import ResultRow from "./ResultRow.jsx";
 
-// Price tags instead of Leaflet's blue pins: a point in the colour of the type (as on the cards),
-// dark when the home has a 3D tour.
-// data-active is set on the tag's wrapper, see PriceTag.
-const TAG =
-  "inline-flex origin-bottom items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-xs font-semibold whitespace-nowrap shadow-lift ring-1 transition-[background-color,color,scale] group-data-active/tag:scale-120 group-data-active/tag:bg-brass group-data-active/tag:text-void";
-const WITH_TOUR = "bg-void text-white ring-white/25";
-const NO_TOUR = "bg-surface text-ink ring-ink/15";
-const TOGETHER = "bg-primary pl-3 text-on-ink ring-white/25";
-const point = (type) =>
-  `<span class="h-2 w-2 rounded-full ring-1 ring-white/70 ${TYPE_COLOR[type]}"></span>`;
-
-const tagIcon = (text, colours) =>
-  L.divIcon({
-    className: "group/tag",
-    iconSize: null,
-    html: `<div class="-translate-x-1/2 -translate-y-full tabular-nums ${TAG} ${colours}">${text}</div>`,
-  });
-const priceIcon = (listing) =>
-  tagIcon(
-    point(listing.type) + formatCompactPrice(listing.price),
-    listing.hasTour ? WITH_TOUR : NO_TOUR,
-  );
-
-// The room one tag needs on the map, in pixels
-const TAG_SIZE = { x: 100, y: 36 };
-const CLOSEST_ZOOM = 17;
-
-// Puts homes together whose tags would lie on top of each other at this zoom:
-// [{ homes: [listing, ...], at: { x, y } }, ...]
-function groupByPlace(listings, map, zoom) {
-  const groups = listings.map((listing) => ({
-    homes: [listing],
-    at: map.project([listing.lat, listing.lng], zoom),
-  }));
-  const covers = (a, b) =>
-    Math.abs(a.at.x - b.at.x) < TAG_SIZE.x && Math.abs(a.at.y - b.at.y) < TAG_SIZE.y;
-  for (let i = 0; i < groups.length; i++) {
-    for (let j = i + 1; j < groups.length; j++) {
-      const [a, b] = [groups[i], groups[j]];
-      if (!covers(a, b)) continue;
-      const all = a.homes.length + b.homes.length;
-      const middle = (axis) => (a.at[axis] * a.homes.length + b.at[axis] * b.homes.length) / all;
-      groups[i] = { homes: [...a.homes, ...b.homes], at: L.point(middle("x"), middle("y")) };
-      groups.splice(j, 1);
-      i = -1; // the shared tag stands elsewhere: look at all of them again
-      break;
-    }
-  }
-  return groups;
-}
+const ResultsMap3D = lazy(() => import("./ResultsMap3D.jsx"));
+const ResultsMapFlat = lazy(() => import("./ResultsMapFlat.jsx"));
 
 // On computers the map and the list fill the window together
 const MAP_HEIGHT = "lg:h-[max(32rem,calc(100dvh-var(--spacing-header)-1rem))]";
-
-// Centre of Nepal, used when there are no results to show
-const NEPAL_CENTRE = [28.1, 84.1];
-const NEPAL_ZOOM = 7;
-
-// Without the zoom animation: Leaflet throws an error when the map closes in the middle of one
-const AT_ONCE = { animate: false };
 
 // The three districts of the Kathmandu valley are one place on a map of Nepal
 const VALLEY = ["Kathmandu", "Lalitpur", "Bhaktapur"];
@@ -95,13 +33,13 @@ function regionsOf(listings) {
 const ALL_REGIONS = "All of Nepal";
 
 // Buttons on the map for the places with homes. On phones one row to swipe.
-function RegionButtons({ regions, total, chosen, onChoose }) {
+function RegionButtons({ regions, total, chosen, onChoose, flat }) {
   if (regions.length < 2) return null;
   return (
     <div
       role="group"
       aria-label="Places on the map"
-      className="scroll-row absolute top-3 right-3 left-16 z-[500] flex gap-1.5 overflow-x-auto"
+      className={`scroll-row absolute top-3 right-3 z-[500] ${flat ? "left-16" : "left-3"} flex gap-1.5 overflow-x-auto`}
     >
       {[...regions, { name: ALL_REGIONS, homes: { length: total } }].map(({ name, homes }) => (
         <button
@@ -119,158 +57,12 @@ function RegionButtons({ regions, total, chosen, onChoose }) {
   );
 }
 
-// Moves the map so every marker is visible
-function FitToMarkers({ points }) {
-  const map = useMap();
-  const key = points.map((p) => p.join(",")).join(";");
-
-  useEffect(() => {
-    if (points.length === 0) {
-      map.setView(NEPAL_CENTRE, NEPAL_ZOOM, AT_ONCE);
-    } else if (points.length === 1) {
-      map.setView(points[0], 14, AT_ONCE);
-    } else {
-      // Room for the buttons above and the legend below
-      map.fitBounds(points, {
-        paddingTopLeft: [48, 104],
-        paddingBottomRight: [48, 72],
-        maxZoom: 15,
-        ...AT_ONCE,
-      });
-    }
-    // key changes only when the markers change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, key]);
-
-  return null;
-}
-
-// Darkens a tag. Not a new icon: that would replace the tag under the mouse and end the pointing
-function useActiveTag(active) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const element = ref.current?.getElement();
-    if (!element) return;
-    if (active) element.dataset.active = "";
-    else delete element.dataset.active;
-    ref.current.setZIndexOffset(active ? 1000 : 0);
-  }, [active]);
-  return ref;
-}
-
-function PriceTag({ listing, active, onActive, onChoose }) {
-  const ref = useActiveTag(active);
-  const [icon] = useState(() => priceIcon(listing));
-
-  return (
-    <Marker
-      ref={ref}
-      position={[listing.lat, listing.lng]}
-      icon={icon}
-      title={`${listing.title}, ${formatPrice(listing.price, listing.type)}`}
-      riseOnHover
-      eventHandlers={{
-        mouseover: () => onActive(listing.id),
-        mouseout: () => onActive(null),
-        click: () => onChoose(listing.id),
-      }}
-    >
-      <Popup minWidth={240} maxWidth={240}>
-        <Photo
-          src={mediaUrl(listing.coverImageUrl)}
-          alt=""
-          className="mb-3 aspect-16/10 w-full rounded-photo object-cover"
-        />
-        <p className="text-base font-semibold tabular-nums">
-          {formatPrice(listing.price, listing.type)}
-        </p>
-        <p>{listing.title}</p>
-        <Link
-          to={buildRoute(ROUTES.LISTING, { id: listing.id })}
-          className="link inline-flex min-h-11 items-center"
-        >
-          View this home
-        </Link>
-      </Popup>
-    </Marker>
-  );
-}
-
-// One tag for several homes that are close together
-function SharedTag({ homes, place, active }) {
-  const map = useMap();
-  const ref = useActiveTag(active);
-  const [icon] = useState(() => tagIcon(`${homes.length} homes`, TOGETHER));
-  // The same address, or nearly: moving closer would never tell them apart, so they are listed
-  const [onePlace] = useState(() => groupByPlace(homes, map, CLOSEST_ZOOM).length === 1);
-
-  function moveCloser() {
-    map.fitBounds(L.latLngBounds(homes.map((home) => [home.lat, home.lng])), {
-      padding: [64, 64],
-      maxZoom: CLOSEST_ZOOM,
-      ...AT_ONCE,
-    });
-    map.getContainer().focus({ preventScroll: true }); // the pressed tag is gone
-  }
-
-  return (
-    <Marker
-      ref={ref}
-      position={place}
-      icon={icon}
-      title={`${homes.length} homes close together`}
-      riseOnHover
-      eventHandlers={onePlace ? undefined : { click: moveCloser }}
-    >
-      {onePlace && (
-        <Popup>
-          <ul>
-            {homes.map((home) => (
-              <li key={home.id}>
-                <Link
-                  to={buildRoute(ROUTES.LISTING, { id: home.id })}
-                  className="link inline-flex min-h-11 items-center"
-                >
-                  {home.title}, {formatPrice(home.price, home.type)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Popup>
-      )}
-    </Marker>
-  );
-}
-
-// Every home's tag, put together again after each change of the zoom
-function Tags({ listings, active, onActive, onChoose }) {
-  const map = useMap();
-  const [zoom, setZoom] = useState(() => map.getZoom());
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
-
-  return groupByPlace(listings, map, zoom).map(({ homes, at }) =>
-    homes.length === 1 ? (
-      <PriceTag
-        key={homes[0].id}
-        listing={homes[0]}
-        active={active === homes[0].id}
-        onActive={onActive}
-        onChoose={onChoose}
-      />
-    ) : (
-      <SharedTag
-        key={homes.map((home) => home.id).join("-")}
-        homes={homes}
-        place={map.unproject(at, zoom)}
-        active={homes.some((home) => home.id === active)}
-      />
-    ),
-  );
-}
-
 export default function ResultsMap({ listings, loading }) {
   const [active, setActive] = useState(null); // the home pointed at, in the list or on the map
   const listRef = useRef(null);
+  const [flat, setFlat] = useState(false); // the 3D map could not be drawn
+  const TheMap = flat ? ResultsMapFlat : ResultsMap3D;
+  const place = `${MAP_HEIGHT} h-[62svh] min-h-96 w-full rounded-hero shadow-soft`;
   const located = listings.filter(
     (listing) => typeof listing.lat === "number" && typeof listing.lng === "number",
   );
@@ -281,7 +73,6 @@ export default function ResultsMap({ listings, loading }) {
   const [choice, setChoice] = useState({ key: null, name: null }); // kept until the results change
   const region = choice.key === key ? choice.name : first;
   const inView = regions.find(({ name }) => name === region)?.homes ?? located;
-  const points = inView.map((listing) => [listing.lat, listing.lng]);
   const missing = listings.length - located.length;
 
   // A price tag was pressed: bring its home into the list's view. Only the list moves, not the page.
@@ -294,25 +85,22 @@ export default function ResultsMap({ listings, loading }) {
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-x-4">
       <div className="relative">
-        <MapContainer
-          center={NEPAL_CENTRE}
-          zoom={NEPAL_ZOOM}
-          scrollWheelZoom={false}
-          className={`${MAP_HEIGHT} z-0 h-[62svh] min-h-96 w-full rounded-hero shadow-soft`}
-        >
-          <MapName label="Map with the homes you see in the list" />
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        <Suspense fallback={<Skeleton className={place} />}>
+          <TheMap
+            listings={located}
+            points={inView}
+            active={active}
+            onActive={setActive}
+            onChoose={showInList}
+            onFail={() => setFlat(true)}
+            className={place}
           />
-          <Tags listings={located} active={active} onActive={setActive} onChoose={showInList} />
-          {/* After Tags: they have to listen already when the map moves for the first time */}
-          <FitToMarkers points={points} />
-        </MapContainer>
+        </Suspense>
         <RegionButtons
           regions={regions}
           total={located.length}
           chosen={region}
+          flat={flat}
           onChoose={(name) => setChoice({ key, name })}
         />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-card bg-surface px-4 py-3 text-sm font-medium max-lg:mt-2 lg:absolute lg:bottom-4 lg:left-4 lg:shadow-lift">

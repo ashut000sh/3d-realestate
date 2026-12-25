@@ -15,7 +15,9 @@ import { getNearbyPlaces, getWalkingRoute } from "../../services/listings.servic
 import RouteCard from "./RouteCard.jsx";
 import { CATEGORIES, formatDistance, walkTime } from "./nearbyCategories.js";
 
-// The map program and its tiles are only fetched when the visitor gets near the map
+// The map program and its tiles are only fetched when the visitor gets near the map.
+// The flat one is for browsers that cannot draw the 3D map
+const ListingMap3D = lazy(() => import("./ListingMap3D.jsx"));
 const ListingMap = lazy(() => import("./ListingMap.jsx"));
 const MAP_PLACE = <Skeleton className="h-[26rem] rounded-hero lg:h-[40rem]" />;
 
@@ -32,6 +34,8 @@ export default function NearbySection({ listingId, lat, lng, district }) {
   const [route, setRoute] = useState(NO_ROUTE);
   const routeTicket = useRef(0); // only the newest route answer is shown
   const [mapBox, mapNear] = useNearScreen();
+  const [flat, setFlat] = useState(false); // the 3D map could not be drawn
+  const NearbyMap = flat ? ListingMap : ListingMap3D;
   const loading = loaded.loadedId !== listingId;
 
   useEffect(() => {
@@ -147,7 +151,8 @@ export default function NearbySection({ listingId, lat, lng, district }) {
         <div ref={mapBox} className="min-w-0">
           {mapNear ? (
             <Suspense fallback={MAP_PLACE}>
-              <ListingMap
+              <NearbyMap
+                onFail={() => setFlat(true)}
                 lat={lat}
                 lng={lng}
                 places={loading ? [] : visiblePlaces}
