@@ -6,95 +6,230 @@
     --color-primary  ->  bg-primary, text-primary, border-primary
   Never paste a hex code into a component. Add a token here instead.
 
-  Look: "quiet luxury". Deep forest green + warm gold on an ivory page,
-  a serif display face for headings and Inter for everything else.
+  Look "Step inside": the visitor stands in the home before reading about it. Near-black, pure white and one
+  marigold; large pictures, few large words, things that move with the scrolling. The reasons and the
+  rules for every part: design-system/aawas/MASTER.md. Change a value here and there together.
+    Type     Geist for everything. Poppins only for the giant आवास behind the house
+    Colour   primary and ink are the same near-black; brass and sun the same marigold, for the one main
+             button of a view and for the sun. Text on marigold is always ink
+    Corners  10px (rounded-sm) small blocks, 14px (rounded-md) buttons and fields, 22px (rounded-card)
+             controls and small cards, 32px (rounded-hero) cards and large pictures, 40px whole sections
+    Depth    shadow-soft a card at rest, shadow-raise the same under the pointer, shadow-lift what floats
+    Spacing  steps of 8px, so even numbers: gap-2, p-4, p-6, mt-8 (Tailwind counts in 4px)
+    Motion   200ms controls, 500ms photos (duration-500), 700ms what appears while scrolling (.reveal)
+  Every text colour here has a contrast of at least 4.5 on surface, background and subtle.
 */
 @import "tailwindcss";
 
 @theme {
   /* Brand */
-  --color-primary: #1d5b4c;
-  --color-primary-dark: #123d33;
-  --color-primary-soft: #e6efe9;
-  --color-ink: #0e2a23; /* darkest green: hero, footer, dark panels */
-  --color-accent: #c39a4b; /* gold */
-  --color-accent-dark: #a27d34;
-  --color-accent-soft: #f6eedd;
+  --color-primary: #08110f; /* main button, links, the current page */
+  --color-primary-dark: #24332e; /* the same, hovered or pressed */
+  --color-primary-soft: #e3eae7; /* selected, unread */
+  --color-ink: #08110f; /* darkest green: headings, footer, dark panels */
+  --color-ink-soft: #1d2a26; /* a panel on ink */
+  --color-accent: #ffb01f; /* gold of the logo, too pale to read as text */
+
+  /* Materials: brick, brass, clay, dusk and night. The soft ones are grounds for dark text. */
+  --color-brick: #b93a1b;
+  --color-brick-soft: #fde8e0;
+  --color-brass: #ffb01f; /* on dark grounds: the main button, the sun. Text on it is ink */
+  --color-brass-soft: #ffe6b3;
+  --color-dusk: #3a4cc0;
+  --color-dusk-soft: #e7eafc;
+  --color-sand: #e6ecea;
+  --color-night: #050a09;
+
+  /* Look "Step inside": marigold on near-black and pure white */
+  --color-sun: #ffb01f; /* marigold: the main button, the sun. Text on it is void */
+  --color-void: #08110f; /* nearly black, with a little green: pictures and tours lie on it */
+  --color-mist: #f1f4f3; /* cool grey: fields and quiet areas on white */
+
+  /* Charts: told apart also by colour-blind people, 3:1 on white (dataviz palette validator) */
+  --color-chart-1: #c47a00;
+  --color-chart-2: #3a4cc0;
 
   /* Neutrals */
   --color-surface: #ffffff;
-  --color-background: #faf8f3; /* ivory page */
-  --color-sand: #f1ede3; /* subtle panels */
-  --color-text: #16201d;
-  --color-muted: #6c7470;
-  --color-border: #e8e3d8;
+  --color-background: #f1f4f3; /* the page: warm grey, so that white cards stand out */
+  --color-subtle: #e8edeb; /* hover, quiet bands, behind photos while they load */
+  --color-text: #08110f;
+  --color-muted: #55615d; /* second text */
+  --color-border: #dce3e0; /* hairlines */
+  --color-control: #7b8783; /* edge of something you can use (field, button): contrast 3 */
+  --color-track: rgb(8 17 15 / 0.06); /* behind choices that stand side by side ... */
+  --color-chosen: #ffffff; /* ... and the one that is chosen. Text on it is ink */
 
-  /* Status */
-  --color-danger: #b4382c;
-  --color-danger-soft: #fbecea;
-  --color-success: #2f7d55;
-  --color-success-soft: #e5f3ea;
-  --color-warning: #b7791f;
-  --color-warning-soft: #fdf3e1;
-  --color-info: #2c5f8a;
-  --color-info-soft: #e7f0f8;
+  /* Status: only for status, never as decoration */
+  --color-danger: #a32a20;
+  --color-danger-dark: #7f1d15; /* the danger button, hovered */
+  --color-danger-soft: #fbeae8;
+  --color-success: #1e6b45;
+  --color-success-soft: #e2f2e8;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fdf1da;
+  --color-info: #245277;
+  --color-info-soft: #e5eff7;
 
-  /* Type */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  /* Type: only these sizes exist. Body text is base, long reading text is reading.
+     display 44 to 100px (the first words of the home page), headline 34 to 60px (its sections),
+     title 32 to 44px (every other page), title-sm 28 to 36px (narrow boxes). */
+  --text-*: initial;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-nepali: "Poppins", "Nirmala UI", "Kohinoor Devanagari", sans-serif; /* only for आवास */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 3rem;
+  --text-reading: 1.0625rem;
+  --text-reading--line-height: 1.75rem;
+  --text-display: clamp(2.75rem, 1.35rem + 5.1vw, 6.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.05em;
+  --text-headline: clamp(2.125rem, 1.25rem + 3.4vw, 4.75rem);
+  --text-headline--line-height: 0.98;
+  --text-headline--letter-spacing: -0.045em;
+  --text-title: clamp(2.25rem, 1.85rem + 1.7vw, 3.5rem);
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.045em;
+  --text-title-sm: clamp(1.75rem, 1.6rem + 0.9vw, 2.5rem);
+  --text-title-sm--line-height: 1.08;
+  --text-title-sm--letter-spacing: -0.04em;
 
-  /* Shape & depth */
-  --radius-card: 18px;
-  --shadow-soft: 0 1px 2px rgb(14 42 35 / 0.04), 0 8px 24px -12px rgb(14 42 35 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(14 42 35 / 0.05), 0 24px 48px -20px rgb(14 42 35 / 0.28);
+  /* Shape and depth. Only these corners exist: rounded-xl and the like do nothing here. */
+  --radius-*: initial;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-photo: 1.125rem; /* a photo inside a card: the card's corner less its edge of 6px */
+  --radius-card: 1.375rem;
+  --radius-hero: 2rem;
+  --shadow-soft: 0 1px 2px rgb(8 17 15 / 0.04), 0 6px 20px -8px rgb(8 17 15 / 0.1);
+  --shadow-raise: 0 2px 4px rgb(8 17 15 / 0.05), 0 22px 44px -18px rgb(8 17 15 / 0.28);
+  --shadow-lift:
+    0 2px 6px rgb(8 17 15 / 0.06), 0 24px 64px -16px rgb(8 17 15 / 0.3); /* menus, pop-ups */
 
-  /* Motion */
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: fade-in 0.4s ease both;
-  --animate-scale-in: scale-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-shimmer: shimmer 1.6s linear infinite;
+  /* Layout. max-w-page: 1280px of content and its edges. Between two sections of a page: mt-section,
+     72px on phones and 128px on computers. */
+  --container-page: 84rem;
+  --spacing-section: clamp(4.5rem, 2.6rem + 7vw, 8rem);
 
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
+  /* Height of the sticky header with the space around its bar: h-header, top-header.
+     What sticks under it: top-under-header */
+  --spacing-header: 5.25rem;
+  --spacing-under-header: calc(var(--spacing-header) + 0.75rem);
+
+  /* What a phone without a frame covers: the line at the bottom, and on its side the camera.
+     0 on every other screen. For bars and panels at the edge, see also pb-edge-* below. */
+  --spacing-safe-b: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-l: env(safe-area-inset-left, 0px);
+  --spacing-safe-r: env(safe-area-inset-right, 0px);
+
+  /* Motion: every transition-* class takes these unless it says otherwise */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --ease-soft: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --animate-fade-in: fade-in 200ms var(--ease-soft) both;
+  --animate-rise: rise 320ms var(--ease-soft) both; /* pop-ups, messages */
+  --animate-drop: drop 260ms var(--ease-soft) both; /* menus; messages on phones, from the top */
+  --animate-slide-in: slide-in 320ms var(--ease-soft) both; /* the drawer */
+  --animate-pulse: pulse 1.8s ease-in-out infinite; /* loading blocks */
+  --animate-pop: pop 420ms var(--ease-soft); /* the heart, once it is pressed */
+  --animate-approach: approach 9s ease-out both; /* the picture while a tour loads */
+  --animate-arrive: arrive 700ms var(--ease-soft) both; /* the first words and pictures of a page */
+
   @keyframes fade-in {
     from {
       opacity: 0;
     }
-    to {
-      opacity: 1;
-    }
   }
-  @keyframes scale-in {
+  @keyframes rise {
     from {
       opacity: 0;
-      transform: scale(0.96);
-    }
-    to {
-      opacity: 1;
-      transform: none;
+      transform: translateY(1rem) scale(0.985);
     }
   }
-  @keyframes shimmer {
+  @keyframes arrive {
     from {
-      background-position: -400px 0;
+      opacity: 0;
+      transform: translateY(1.75rem);
     }
-    to {
-      background-position: 400px 0;
+  }
+  @keyframes approach {
+    from {
+      opacity: 0;
+      transform: scale(1.09);
+    }
+    4% {
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem) scale(0.985);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.55;
     }
   }
 }
 
+/* The normal distance to the edge of the screen, or more where a phone covers it:
+   pb-edge-4 is 1rem, and on an iPhone as much as its line at the bottom needs */
+@utility pb-edge-* {
+  padding-bottom: max(--spacing(--value(integer)), var(--spacing-safe-b));
+}
+@utility pl-edge-* {
+  padding-left: max(--spacing(--value(integer)), var(--spacing-safe-l));
+}
+@utility pr-edge-* {
+  padding-right: max(--spacing(--value(integer)), var(--spacing-safe-r));
+}
+@utility bottom-edge-* {
+  bottom: max(--spacing(--value(integer)), var(--spacing-safe-b));
+}
+@utility left-edge-* {
+  left: max(--spacing(--value(integer)), var(--spacing-safe-l));
+}
+@utility right-edge-* {
+  right: max(--spacing(--value(integer)), var(--spacing-safe-r));
+}
+
 @layer base {
+  @media (max-width: 63.99rem) {
+    :root {
+      --spacing-header: 4.5rem;
+    }
+  }
   html {
     scroll-behavior: smooth;
+    /* The sticky header must not cover what Tab or a link jumps to */
+    scroll-padding-top: calc(var(--spacing-header) + 1rem);
+    scroll-padding-bottom: 6rem; /* the same for the booking bar on phones (ContactBox.jsx) */
   }
   /* Edge adds its own "show password" eye; ours (PasswordInput) is the only one */
   input::-ms-reveal,
@@ -102,148 +237,691 @@
     display: none;
   }
   body {
-    @apply bg-background text-text font-sans antialiased;
-    font-feature-settings: "cv11", "ss01";
+    @apply bg-background pr-safe-r pl-safe-l text-text font-sans antialiased;
   }
   h1,
   h2,
   h3 {
     @apply text-balance;
   }
+  p {
+    @apply text-pretty;
+  }
   ::selection {
-    @apply bg-accent-soft text-ink;
+    @apply bg-sun text-void;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-accent;
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  /* Green can't be seen on the dark panels */
+  :is(.bg-ink, .bg-void, .bg-night, .room, .glass, .tour-dark) :focus-visible {
+    @apply outline-brass;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important; /* or endless ones flicker */
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 }
 
+/* From one page to the next: the new page fades in, while the navbar and the navigation of the
+   user's own pages stay as they are. Not with <ViewTransition>: what that moves takes no clicks until
+   it is over, and here that would be the whole page. Only the photo of a home uses it, to grow into
+   the page of that home (ListingCard.jsx, Gallery.jsx). */
+#content:not(:has(> .own-pages)),
+.own-pages > :last-child {
+  animation: fade-in 260ms var(--ease-soft);
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-soft);
+}
+::view-transition-old(.home-photo),
+::view-transition-new(.home-photo) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-group(.home-photo) {
+  overflow: clip;
+  border-radius: var(--radius-card);
+  z-index: 2;
+}
+
 /* Shared class names every page can use. Add new ones here, not in pages. */
 @layer components {
+  /* The page's edges, for sections that need their own height or background */
+  .wrap {
+    @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8;
+  }
   .page {
-    @apply mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16;
   }
-  .page-title {
-    @apply font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl;
-  }
-  .eyebrow {
-    @apply text-xs font-semibold tracking-[0.18em] text-accent-dark uppercase;
-  }
+  /* The two largest sizes: the first words of a page, and the headline of a section */
   .display {
-    @apply font-display font-medium tracking-tight;
+    @apply text-display font-semibold;
   }
+  .headline {
+    @apply text-headline font-semibold text-ink;
+  }
+  /* The title of every other page. In a narrow box: page-title-sm */
+  .page-title {
+    @apply text-title font-semibold text-ink;
+  }
+  .page-title-sm {
+    @apply text-title-sm font-semibold text-ink;
+  }
+  /* Every heading below the page title */
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight text-text lg:text-[1.75rem] lg:leading-9;
+  }
+  /* White on the warm grey page, with a soft shadow instead of a line */
   .card {
-    @apply rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--shadow-soft)];
+    @apply rounded-card bg-surface p-4 shadow-soft ring-1 ring-ink/5 sm:p-6;
   }
-  .card-hover {
-    @apply transition duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)];
+  /* A dark green room: the 3D tours, the footer, the first card of a dashboard */
+  .room {
+    @apply relative isolate overflow-hidden rounded-hero bg-ink text-white;
   }
+  /* A large picture or a section that comes in while the page is scrolled. Browsers that cannot do
+     it, and people who asked for less motion, see it at once. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        animation: arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 5% entry 40%;
+      }
+      /* A photo that moves a little slower than its frame */
+      .drift {
+        animation: drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: scale(1.12) translateY(-3%);
+    }
+    to {
+      transform: scale(1.12) translateY(3%);
+    }
+  }
+  /* ---- Look "Step inside" (home page) ---- */
+  .inside {
+    background: #ffffff;
+  }
+  .wide {
+    @apply mx-auto w-full max-w-[110rem] px-4 sm:px-8 lg:px-12;
+  }
+  /* The two sizes of large words */
+  .poster {
+    font-size: clamp(2.75rem, 1.35rem + 5.1vw, 6.5rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .poster-2 {
+    font-size: clamp(2.125rem, 1.25rem + 3.4vw, 4.75rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  /* A panel over a picture. Dark enough for white words on any picture, also where it cannot blur */
+  .glass {
+    @apply rounded-hero bg-void/72 text-white ring-1 ring-white/15 ring-inset;
+  }
+  @media (min-width: 64rem) {
+    .glass {
+      @apply bg-void/60 backdrop-blur-xl backdrop-saturate-150;
+    }
+  }
+  .chip {
+    @apply inline-flex h-9 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-void;
+  }
+  .tile-shade {
+    background: linear-gradient(
+      to top,
+      rgb(8 17 15 / 0.86),
+      rgb(8 17 15 / 0.5) 26%,
+      transparent 58%
+    );
+  }
+
+  /* The first screen: picture, name, picture cut out, shade, words */
+  .cover {
+    @apply relative isolate flex min-h-svh flex-col justify-end overflow-clip bg-void text-white;
+  }
+  .cover-under-header {
+    margin-top: calc(var(--spacing-header) * -1);
+  }
+  .cover-stage {
+    @apply absolute inset-x-0 top-0 -z-10 overflow-hidden;
+    height: max(100%, 40rem);
+    container-type: size;
+  }
+  .cover-scene {
+    @apply absolute inset-0 h-full w-full object-cover;
+    --at: 50% 100%;
+    object-position: var(--at);
+  }
+  .cover-cut {
+    mask: url("/home/cover-mask-wide.webp") var(--at) / cover no-repeat;
+  }
+  /* Under the words on the first photo of a home */
+  .home-shade {
+    background:
+      radial-gradient(
+        90% 90% at 0% 100%,
+        rgb(8 17 15 / 0.9),
+        rgb(8 17 15 / 0.6) 42%,
+        transparent 78%
+      ),
+      linear-gradient(to top, rgb(8 17 15 / 0.82), rgb(8 17 15 / 0.3) 34%, transparent 60%);
+  }
+  /* In a frame that is not the window */
+  .cover-still {
+    height: 100%;
+  }
+  .cover-word {
+    @apply pointer-events-none absolute inset-x-0 text-center whitespace-nowrap text-white select-none;
+    top: 5.5cqh;
+    font: 700 min(29cqw, 47cqh) / 1 var(--font-nepali);
+    letter-spacing: -0.02em;
+    animation: word-rise 1100ms 150ms var(--ease-soft) both;
+  }
+  .cover-shade {
+    @apply absolute inset-0;
+    background:
+      radial-gradient(
+        74% 92% at 0% 100%,
+        rgb(8 17 15 / 0.92),
+        rgb(8 17 15 / 0.68) 40%,
+        rgb(8 17 15 / 0.24) 70%,
+        transparent
+      ),
+      linear-gradient(
+        to top,
+        rgb(8 17 15 / 0.92),
+        rgb(8 17 15 / 0.55) 14%,
+        rgb(8 17 15 / 0.2) 30%,
+        transparent 46%
+      );
+  }
+  .cover-words {
+    @apply mx-auto w-full max-w-[110rem] px-4 pt-[45svh] pb-16 sm:px-8 lg:px-12 lg:pb-[3.4rem];
+  }
+  /* On low windows (laptops) the title gives way, so that the search is always in sight */
+  .cover .poster {
+    font-size: min(clamp(2.75rem, 1.35rem + 5.1vw, 6.5rem), 11.2svh);
+    /* By day the sky behind the first line is bright */
+    text-shadow:
+      0 0 3rem rgb(8 17 15 / 0.7),
+      0 0 0.75rem rgb(8 17 15 / 0.3);
+  }
+  @media not all and (min-width: 48rem) and (orientation: landscape) {
+    .cover-stage {
+      height: min(150vw, 82svh);
+    }
+    .cover-scene {
+      --at: 50% 100%;
+    }
+    .cover-cut {
+      mask-image: url("/home/cover-mask-tall.webp");
+    }
+    .cover-word {
+      top: 24cqh;
+      font-size: 32cqw;
+    }
+    .cover-still {
+      height: 100%;
+      .cover-scene {
+        --at: 50% 58%;
+      }
+      .cover-word {
+        top: -4cqh;
+      }
+    }
+    .cover-shade {
+      background: linear-gradient(
+        to top,
+        var(--color-void),
+        rgb(8 17 15 / 0.7) 18%,
+        transparent 46%
+      );
+    }
+  }
+  @keyframes word-rise {
+    from {
+      opacity: 0;
+      transform: translateY(34%);
+    }
+  }
+
+  /* The header over the picture: dark glass, white words. No blur on phones: the menu inside is
+     placed on the window, and a blurred parent would take that away from it */
+  .nav-dark {
+    --color-surface: #101b18;
+    --color-background: #08110f;
+    --color-subtle: rgb(255 255 255 / 0.12);
+    --color-text: #ffffff;
+    --color-muted: #b9c6c1;
+    --color-border: rgb(255 255 255 / 0.16);
+    --color-control: #8ba098;
+    --color-primary: var(--color-sun);
+    --color-primary-soft: rgb(255 255 255 / 0.14);
+    @apply bg-void/92 text-white ring-white/14;
+    :focus-visible {
+      @apply outline-sun;
+    }
+  }
+  @media (min-width: 64rem) {
+    .nav-dark {
+      @apply bg-void/90 backdrop-blur-xl backdrop-saturate-150;
+    }
+  }
+
+  .logo-word {
+    letter-spacing: -0.045em;
+  }
+
+  .footer-word {
+    @apply -mb-[0.3em] text-center font-nepali text-[31vw] leading-[1.15] font-bold whitespace-nowrap opacity-10 select-none;
+  }
+  .footer-word::before {
+    content: "आवास";
+  }
+
+  /* The live room: comes as a card, fills the screen when it arrives */
+  .look {
+    margin-top: -2.5rem;
+  }
+  .look-frame {
+    border-radius: 2.5rem 2.5rem 0 0;
+  }
+  .look-shade {
+    background:
+      radial-gradient(70% 80% at 0% 100%, rgb(8 17 15 / 0.8), rgb(8 17 15 / 0.5) 45%, transparent),
+      linear-gradient(to top, rgb(8 17 15 / 0.8), rgb(8 17 15 / 0.3) 30%, transparent 56%);
+  }
+  @media (max-width: 63.99rem) {
+    .look-shade {
+      background: linear-gradient(
+        to top,
+        rgb(8 17 15 / 0.94),
+        rgb(8 17 15 / 0.8) 30%,
+        rgb(8 17 15 / 0.52) 46%,
+        transparent 68%
+      );
+    }
+  }
+  /* The model fades into the dark at the edges of its picture */
+  .apart-picture {
+    mask:
+      linear-gradient(to right, transparent, #000 20%, #000 82%, transparent),
+      linear-gradient(transparent, #000 14%, #000 84%, transparent);
+    mask-composite: intersect;
+  }
+  .sun-disc {
+    @apply pointer-events-none absolute h-7 w-7 -translate-1/2 rounded-full;
+    left: var(--x);
+    top: var(--y);
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.16);
+  }
+  /* The slider lies over the drawing. Its handle is as wide as the sun, so both stand together */
+  .sun-input {
+    @apply absolute inset-x-0 -inset-y-2 m-0 w-full cursor-grab appearance-none bg-transparent opacity-0 active:cursor-grabbing;
+    touch-action: pan-y;
+  }
+  .sun-input::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.75rem;
+    height: 5rem;
+  }
+  div:has(> .sun-input:focus-visible) {
+    @apply rounded-md outline-3 outline-offset-4 outline-sun;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* While the first screen leaves, the name climbs and the picture comes closer */
+      .cover {
+        view-timeline: --cover block;
+      }
+      .cover-stage {
+        animation: cover-near linear both;
+        animation-timeline: --cover;
+        animation-range: exit 0% exit 100%;
+      }
+      .cover-words {
+        animation: cover-words linear both;
+        animation-timeline: --cover;
+        animation-range: exit 0% exit 60%;
+      }
+      .look-frame {
+        animation: look-open linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 100%;
+      }
+    }
+  }
+  @keyframes cover-near {
+    to {
+      transform: scale(1.12) translateY(6%);
+    }
+  }
+  @keyframes cover-words {
+    to {
+      opacity: 0;
+      transform: translateY(-3rem);
+    }
+  }
+  @keyframes look-open {
+    from {
+      clip-path: inset(0 4% round 2.5rem);
+    }
+    to {
+      clip-path: inset(0 0 round 0rem);
+    }
+  }
+
+  /* Text boxes and drop-downs: 48px high like the buttons. Use Input.jsx, it adds label and error. */
   .field {
-    @apply w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[15px] text-text transition outline-none placeholder:text-muted/70 hover:border-muted/40 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:bg-sand disabled:text-muted;
+    @apply h-12 w-full rounded-md border border-control bg-surface px-4 text-base text-text transition-colors placeholder:text-muted hover:border-text focus:border-primary focus:outline-2 focus:-outline-offset-1 focus:outline-primary disabled:border-border disabled:bg-transparent disabled:text-muted;
+  }
+  textarea.field {
+    @apply h-auto min-h-32 resize-y py-3;
   }
   .field-error {
-    @apply border-danger focus:border-danger focus:ring-danger/10;
+    @apply border-danger hover:border-danger focus:border-danger focus:outline-danger;
+  }
+  /* Tick boxes and round choices, drawn in our green (Choice.jsx) */
+  .tick {
+    @apply grid h-5 w-5 shrink-0 cursor-[inherit] appearance-none place-content-center rounded-sm border border-control bg-surface transition-colors checked:border-primary checked:bg-primary forced-colors:appearance-auto;
+  }
+  .tick::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    scale: 0;
+    background: var(--color-surface);
+    clip-path: polygon(14% 48%, 5% 58%, 38% 89%, 96% 21%, 86% 12%, 37% 69%);
+    transition: scale 150ms var(--ease-soft);
+  }
+  .tick:checked::before {
+    scale: 1;
+  }
+  .tick[type="radio"] {
+    border-radius: 9999px;
+  }
+  .tick[type="radio"]::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    clip-path: none;
+  }
+  /* A slider: a thin rail with a round handle, filled up to the handle. --at says how far it stands,
+     from 0 to 1 (MortgageCalculator.jsx). The whole 44px take the finger. */
+  .range {
+    --edge: calc(0.875rem + (100% - 1.75rem) * var(--at, 0));
+    --rail:
+      linear-gradient(to right, var(--color-primary) var(--edge), var(--color-sand) var(--edge))
+        padding-box,
+      linear-gradient(to right, var(--color-primary) var(--edge), var(--color-control) var(--edge))
+        border-box;
+    @apply h-11 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: var(--rail);
+  }
+  .range::-moz-range-track {
+    height: 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background: var(--rail);
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc((0.5rem - 2px - 1.75rem) / 2);
+    border-radius: 9999px;
+    border: 0.3rem solid var(--color-primary);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+    transition: scale 150ms var(--ease-soft);
+  }
+  .range::-moz-range-thumb {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 9999px;
+    border: 0.3rem solid var(--color-primary);
+    background: var(--color-surface);
+  }
+  .range:hover::-webkit-slider-thumb {
+    scale: 1.1;
   }
   .label {
-    @apply mb-1.5 block text-sm font-medium text-text;
+    @apply mb-2 block text-sm font-medium text-text;
   }
   .skeleton {
-    @apply rounded-lg bg-sand;
-    background-image: linear-gradient(
-      90deg,
-      transparent 0,
-      rgb(255 255 255 / 0.65) 50%,
-      transparent 100%
-    );
-    background-size: 400px 100%;
-    background-repeat: no-repeat;
-    animation: var(--animate-shimmer);
+    @apply animate-pulse rounded-md bg-border/80;
   }
-  .glass {
-    @apply border border-white/15 bg-white/10 backdrop-blur-xl;
+  /* The tours: panels of dark glass over the picture, so that the home stays the brightest thing on
+     the screen. tour-dark swaps the colours for everything inside. Phones get no blur: it costs
+     them too much while the picture moves. */
+  .tour-panel {
+    @apply rounded-card border border-white/14 text-white shadow-lift;
+    background: rgb(8 17 15 / 0.94);
   }
-  /* The 3D tour has a light sky behind its panels: tint them darker so white text stays readable */
-  .tour-ui .glass {
-    @apply bg-slate-900/45;
+  @media (min-width: 64rem) {
+    .tour-panel {
+      background: rgb(8 17 15 / 0.84);
+      backdrop-filter: blur(16px) saturate(1.4);
+    }
   }
-  /* Rows of chips that scroll sideways on small screens, without a scrollbar (the 3D tour) */
+  /* The bars of a tour. Inside, they fade away while nobody uses them (pages/Tour/useQuiet.js). */
+  .tour-ui {
+    transition: opacity 400ms var(--ease-soft);
+  }
+  [data-quiet] .tour-ui {
+    opacity: 0;
+  }
+  [data-quiet] .tour-ui,
+  [data-quiet] .tour-ui * {
+    pointer-events: none;
+  }
+  .tour-dark {
+    --color-surface: #101b18;
+    --color-background: #08110f;
+    --color-subtle: #1d2a26;
+    --color-text: #ffffff;
+    --color-muted: #b7c4bf;
+    --color-border: #33423d;
+    --color-control: #8ba098;
+    --color-track: rgb(255 255 255 / 0.08);
+    --color-chosen: #ffb01f; /* marigold */
+    --color-primary-soft: #1d2a26;
+  }
+  .tour-dark .link {
+    color: var(--color-brass);
+  }
+  /* Cards beside each other in a grid; on phones one row to swipe, with a piece of the next card in sight */
+  .swipe-row {
+    @apply grid max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-5;
+    @media (width < 40rem) {
+      scrollbar-width: none;
+      & > * {
+        flex: none;
+        width: min(80vw, 21rem);
+        scroll-snap-align: start;
+      }
+    }
+  }
+  /* Behind a bar that floats over the page: what scrolls by goes out of focus there, so that no
+     half words show in the gaps around the bar */
+  .veil {
+    @apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-full backdrop-blur-md;
+    mask-image: linear-gradient(#000 92%, transparent);
+  }
+  /* Rows that scroll sideways on small screens, without a scrollbar (tabs, the 3D tour's rooms) */
   .scroll-row {
     scrollbar-width: none;
   }
   .scroll-row::-webkit-scrollbar {
     display: none;
   }
-  .link {
-    @apply font-medium text-primary underline-offset-4 hover:underline;
+  /* The buttons at the end of a pop-up stay in view while a long form scrolls behind them. A sticky
+     box stops at the padding of what scrolls, so it goes down by as much as that padding. */
+  .dialog-actions {
+    @apply mt-8 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end;
   }
-  .grain {
-    background-image: radial-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px);
-    background-size: 3px 3px;
+  [role="dialog"] .dialog-actions {
+    --edge: max(--spacing(5), var(--spacing-safe-b));
+    @apply sticky z-10 -mx-5 mt-3 bg-surface px-5 pt-5 sm:-mx-7 sm:px-7;
+    bottom: calc(-1 * var(--edge));
+    margin-bottom: calc(-1 * var(--edge));
+    padding-bottom: var(--edge);
+    @variant sm {
+      --edge: --spacing(7);
+    }
+  }
+  [role="dialog"] .dialog-actions::before {
+    @apply pointer-events-none absolute inset-x-0 bottom-full h-6 content-[""];
+    background: linear-gradient(to top, var(--color-surface), transparent);
+  }
+  /* A link in the text: a marigold line under black words */
+  .link {
+    @apply font-medium text-primary underline decoration-sun decoration-2 underline-offset-5 transition-colors hover:decoration-primary;
   }
 }
 
-/* Leaflet: match the map controls and popups to the brand */
-.leaflet-container {
+/* Leaflet: the maps in the site's type, colours and corners. Its own file loads after this one,
+   so these need one name more than the rules they replace. */
+body .leaflet-container {
   font-family: var(--font-sans);
-  border-radius: inherit;
+  font-size: var(--text-sm);
 }
-.leaflet-popup-content-wrapper {
-  border-radius: 14px;
+.leaflet-container .leaflet-popup-content-wrapper {
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-lift);
 }
-.leaflet-bar a {
-  color: var(--color-ink);
+.leaflet-container .leaflet-popup-content {
+  margin: 1rem;
+  line-height: 1.5;
+}
+.leaflet-container .leaflet-popup-content p {
+  margin: 0 0 0.25rem;
+}
+.leaflet-container a.link {
+  color: var(--color-primary);
+}
+.leaflet-container .leaflet-bar a {
+  color: var(--color-text);
 }
 
-/* Walking route start: a gold dot with a soft pulse (ListingMap.jsx) */
-.route-start-dot {
-  position: relative;
-  display: block;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--dot);
-  border: 3px solid #fff;
-  box-shadow: 0 2px 6px rgb(14 42 35 / 0.35);
-}
-.route-start-dot::after {
-  content: "";
+/* Labels over the 3D model (pages/Tour/TourViewer.js): a level's name, a measured length */
+.tour-level {
   position: absolute;
-  inset: -3px;
-  border-radius: 999px;
-  background: var(--dot);
-  opacity: 0.45;
-  animation: route-pulse 1.8s ease-out infinite;
-  z-index: -1;
+  display: none;
+  align-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
-@keyframes route-pulse {
-  from {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  to {
-    transform: scale(3.4);
-    opacity: 0;
-  }
+.tour-level-line {
+  width: 2.5rem;
+  height: 1px;
+  background: var(--color-control);
 }
-@media (prefers-reduced-motion: reduce) {
-  .route-start-dot::after {
-    animation: none;
-    transform: scale(2.2);
-    opacity: 0.25;
-  }
+.tour-level-text {
+  display: grid;
+  padding: 0.25rem 0.75rem;
+  font-size: var(--text-xs);
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+.tour-level-text strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.tour-length {
+  position: absolute;
+  padding: 0.125rem 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
 }
 
-/* Photo walkthrough (pages/Tour/photoTour.js): the gold circles to walk to, the "i" points and the
-   turn arrows at the screen's sides. photoTour.js moves each one to its spot every frame. */
+/* The seller's compass over the house (pages/Tour/HouseDirection.jsx) */
+.tour-compass {
+  /* Below the ring there is room for its panel; on a wide screen the panel stands beside it */
+  --ring: min(88vw, 100dvh - 27rem);
+  width: var(--ring);
+  height: var(--ring);
+  min-width: 13rem;
+  min-height: 13rem;
+  overflow: visible;
+}
+@media (min-width: 80rem) {
+  .tour-compass {
+    --ring: min(86dvh, 100vw - 46rem);
+  }
+}
+/* A phone on its side: beside each other too */
+@media (max-height: 30rem) and (min-width: 40rem) {
+  .tour-compass {
+    --ring: min(88dvh, 100vw - 40rem);
+    min-width: 0;
+    min-height: 0;
+  }
+  .tour-compass-panel {
+    inset: auto auto 1rem 1rem;
+    width: 18rem;
+    margin: 0;
+  }
+}
+.tour-compass-band {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 19;
+  filter: drop-shadow(0 1px 3px rgb(14 42 35 / 0.25));
+}
+.tour-compass-tick {
+  stroke: var(--color-control);
+  stroke-width: 0.6;
+}
+.tour-compass-north {
+  fill: var(--color-primary);
+}
+.tour-compass-letter,
+.tour-compass-n {
+  fill: var(--color-text);
+  font-size: 9px;
+  font-weight: 600;
+  user-select: none;
+}
+.tour-compass-n {
+  fill: white;
+}
+
+/* Photo walkthrough (pages/Tour/photoTour.js): the circles to walk to, the "i" points and the turn
+   buttons at the screen's sides. photoTour.js moves each one to its spot every frame. */
 .photo-tour-spots {
   position: absolute;
   inset: 0;
@@ -255,8 +933,8 @@
   position: absolute;
   top: 0;
   left: 0;
-  transition: opacity 0.25s;
   cursor: pointer;
+  transition: opacity 0.25s;
 }
 /* A walk circle lies on the floor, like the rings of a scanned tour: --s (set per circle) makes the
    far ones smaller. Its name shows under it. */
@@ -272,50 +950,33 @@
   width: var(--ring);
   height: var(--ring);
   border-radius: 9999px;
-  border: 3px solid rgb(255 255 255 / 0.95);
-  background: radial-gradient(circle, rgb(255 255 255 / 0.45) 0 22%, rgb(255 255 255 / 0.16) 24%);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.15),
-    0 6px 16px rgb(0 0 0 / 0.35);
+  border: 3px solid white;
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: 0 0 0 1px rgb(14 42 35 / 0.4);
   transform: perspective(220px) rotateX(64deg);
   /* The tilted ring is hit-tested in 3D and can cover far more than it shows: only the button
      (its flat box) takes the click */
   pointer-events: none;
-  transition:
-    transform 0.2s,
-    background 0.2s,
-    border-color 0.2s;
-}
-.photo-tour-ring::after {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 9999px;
-  border: 2px solid rgb(255 255 255 / 0.7);
-  animation: photo-tour-ripple 2.4s ease-out infinite;
+  transition: background 0.15s;
 }
 .photo-tour-arrow:hover .photo-tour-ring,
 .photo-tour-arrow:focus-visible .photo-tour-ring {
-  border-color: #c39a4b;
-  background: radial-gradient(circle, rgb(195 154 75 / 0.75) 0 22%, rgb(195 154 75 / 0.3) 24%);
-  transform: perspective(220px) rotateX(60deg) scale(1.12);
+  background: rgb(255 255 255 / 0.75);
 }
-@keyframes photo-tour-ripple {
-  from {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  to {
-    transform: scale(1.7);
-    opacity: 0;
-  }
+.photo-tour-label,
+.photo-tour-room,
+.photo-tour-edge {
+  border-radius: var(--radius-md);
+  background: rgb(14 42 35 / 0.9);
+  color: white;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.25rem;
+  white-space: nowrap;
 }
-@media (prefers-reduced-motion: reduce) {
-  .photo-tour-ring::after {
-    animation: none;
-    opacity: 0;
-  }
+.photo-tour-label {
+  margin-top: 2px;
+  padding: 0.125rem 0.5rem;
 }
 /* Room names in the Dollhouse and Floor plan views */
 .photo-tour-room {
@@ -323,83 +984,71 @@
   top: 0;
   left: 0;
   translate: -50% -50%;
-  padding: 2px 9px;
-  border-radius: 9999px;
-  background: rgb(14 23 20 / 0.62);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+  padding: 0.125rem 0.5rem;
   pointer-events: none;
   transition: opacity 0.2s;
 }
-.photo-tour-label {
-  margin-top: 2px;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  background: rgb(14 23 20 / 0.7);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
 .photo-tour-info {
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
   border-radius: 9999px;
-  border: 2px solid #fff;
-  background: rgb(14 23 20 / 0.55);
-  color: #fff;
-  font:
-    italic 700 14px/24px Georgia,
-    serif;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);
+  border: 2px solid white;
+  background: var(--color-primary);
+  color: white;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+/* The area that takes a finger is bigger than the circle */
+.photo-tour-info::after {
+  content: "";
+  position: absolute;
+  inset: -0.625rem;
 }
 .photo-tour-info:hover,
 .photo-tour-info:focus-visible {
-  background: #c39a4b;
-  color: #0e1714;
+  background: var(--color-primary-dark);
 }
 .photo-tour-edge {
   position: absolute;
   top: 50%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border-radius: 9999px;
-  background: rgb(14 23 20 / 0.55);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
   pointer-events: auto;
   cursor: pointer;
-  backdrop-filter: blur(8px);
   transform: translateY(-50%);
 }
 .photo-tour-edge:hover,
 .photo-tour-edge:focus-visible {
-  background: rgb(195 154 75 / 0.9);
-  color: #0e1714;
+  background: var(--color-primary-dark);
 }
 .photo-tour-edge .photo-tour-ring {
   display: none;
 }
-.photo-tour-edge-left {
-  left: 12px;
+.photo-tour-edge .photo-tour-label {
+  margin: 0;
+  padding: 0;
+  background: none;
 }
-.photo-tour-edge-left::before {
-  content: "‹";
-  font-size: 20px;
-  line-height: 1;
+.photo-tour-edge-left {
+  left: 0.5rem;
 }
 .photo-tour-edge-right {
-  right: 12px;
+  right: 0.5rem;
   flex-direction: row-reverse;
 }
+/* The site's chevron icon */
+.photo-tour-edge::before {
+  content: "";
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 6-6 6 6 6'/%3E%3C/svg%3E");
+}
 .photo-tour-edge-right::before {
-  content: "›";
-  font-size: 20px;
-  line-height: 1;
+  transform: scaleX(-1);
 }
