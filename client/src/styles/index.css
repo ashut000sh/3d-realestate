@@ -969,6 +969,11 @@
       display: none !important;
     }
   }
+  /* The dots count the photos: gone while the visitor turns the room (RoomPeek.jsx) */
+  [data-peek="button"] ~ .card-dots,
+  .card-dots:has(~ [data-peek="button"]) {
+    opacity: 0;
+  }
   /* Behind a bar that floats over the page: what scrolls by goes out of focus there, so that no
      half words show in the gaps around the bar */
   .veil {
