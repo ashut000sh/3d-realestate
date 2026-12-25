@@ -9,6 +9,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { tokenStore } from "../services/api.js";
 import * as authService from "../services/auth.service.js";
+import { forgetHomes } from "../utils/recentHomes.js";
 
 const AuthContext = createContext(null);
 
@@ -58,6 +59,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     authService.logout();
+    forgetHomes(); // somebody else may use this computer next
     setUser(null);
   }, []);
 

@@ -125,3 +125,23 @@ test("a saved search understands the same words", async () => {
   assert.equal(await alertNewListing(ids.flat), 0); // once for each home
   assert.equal(await alertNewListing(ids.farm), 0);
 });
+
+test("homes by their numbers: in this order, live ones only", async () => {
+  await api.db.query(
+    "INSERT INTO listing_images (listing_id, url, position) SELECT $1, 'p' || n, n FROM generate_series(1, 7) n",
+    [ids.farm],
+  );
+  const { body } = await api.call(
+    "GET",
+    `/api/listings/by-ids?ids=${ids.farm},${ids.draft},${ids.flat}`,
+  );
+  assert.deepEqual(
+    body.items.map(({ id }) => id),
+    [ids.farm, ids.flat],
+  );
+  assert.deepEqual(body.items[0].photoUrls, ["p1", "p2", "p3", "p4", "p5"]); // for the card
+  assert.deepEqual(body.items[1].photoUrls, []);
+  assert.equal((await api.call("GET", "/api/listings/by-ids")).status, 400);
+  const many = Array.from({ length: 9 }, (_, i) => i + 1);
+  assert.equal((await api.call("GET", `/api/listings/by-ids?ids=${many}`)).status, 400);
+});

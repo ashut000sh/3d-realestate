@@ -1,5 +1,5 @@
 // Property card used on Home, Search and Saved. Owner: M3.
-// The photo fills the card, the facts stand under it. Under the pointer the photo comes closer and
+// The photos fill the card (CardPhotos.jsx), the facts stand under them. Under the pointer the photo comes closer and
 // "Step inside" rises. Homes with a 360° picture show the room itself then (RoomPeek.jsx).
 // <ListingCard listing={listingSummary} />   (ListingSummary shape: docs/API.md)
 // <ListingCard listing={listingSummary} large />   a wide picture, title and price beside each other
@@ -9,9 +9,10 @@
 // The title is the link, and its click area covers the whole card (after:inset-0). The save button is
 // not inside that link, because a button inside a link confuses screen readers. It comes after the
 // title so that it lies on top, and so that the Tab key reaches the home first and "save" after it.
-import { ViewTransition, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { LISTING_TYPE, formatAreaShort } from "@realestate/shared";
+import CardPhotos from "./CardPhotos.jsx";
 import Icon from "./Icon.jsx";
 import { Skeleton } from "./Loader.jsx";
 import Photo from "./Photo.jsx";
@@ -52,24 +53,31 @@ export default function ListingCard({ listing, large = false, tall = false }) {
   const { amount, period } = priceParts(listing.price, listing.type);
   // Only the pressed card lends its photo to the next page (names must be unique on a page)
   const [opening, setOpening] = useState(false);
+  const [photo, setPhoto] = useState(0);
+  // An arrow was pressed: no 360° view over the photos until the mouse has left the card
+  const [browsing, setBrowsing] = useState(false);
+  const link = { to: buildRoute(ROUTES.LISTING, { id: listing.id }), state: { cover } };
 
   return (
-    <article className="group/home relative flex flex-col rounded-hero has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-primary">
+    <article
+      onPointerLeave={() => setBrowsing(false)}
+      className="group/home relative flex flex-col rounded-hero has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-primary"
+    >
       <div className={`${FRAME} ${shape(large, tall)}`}>
-        <ViewTransition
-          name={opening ? `home-${listing.id}` : undefined}
-          share="home-photo"
-          default="none"
-        >
-          <Photo
-            src={cover}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-soft motion-safe:group-hover/home:scale-[1.07]"
+        {listing.photoUrls?.length > 0 ? (
+          <CardPhotos
+            {...link}
+            photos={listing.photoUrls.map(mediaUrl)}
+            name={opening && photo === 0 ? `home-${listing.id}` : undefined}
+            onOpen={() => setOpening(true)}
+            onMove={setPhoto}
+            onBrowse={() => setBrowsing(true)}
           />
-        </ViewTransition>
-        {peek && <RoomPeek {...peek} />}
-        <div className="absolute inset-x-4 top-4 flex items-start gap-2">
+        ) : (
+          <Photo src={null} alt="" className="h-full w-full" />
+        )}
+        {peek && <RoomPeek {...peek} paused={browsing || photo > 0} />}
+        <div className="pointer-events-none absolute inset-x-4 top-4 z-3 flex items-start gap-2">
           <span className="chip">{LISTING_TYPE_LABEL[listing.type] ?? listing.type}</span>
           {listing.hasTour && (
             <span className="chip bg-void! text-white!">
@@ -80,7 +88,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
         </div>
         <span
           aria-hidden="true"
-          className="absolute right-4 bottom-4 left-4 flex h-14 translate-y-20 items-center justify-between rounded-card bg-sun pr-4 pl-5 font-semibold text-void transition-transform duration-500 ease-soft group-hover/home:translate-y-0 group-focus-within/home:translate-y-0 group-has-data-[peek=button]/home:translate-y-20"
+          className="pointer-events-none absolute right-4 bottom-4 left-4 z-3 flex h-14 translate-y-20 items-center justify-between rounded-card bg-sun pr-4 pl-5 font-semibold text-void transition-transform duration-500 ease-soft group-hover/home:translate-y-0 group-focus-within/home:translate-y-0 group-has-data-[peek=button]/home:translate-y-20"
         >
           {listing.hasTour ? "Step inside" : "See this home"}
           <Icon name="arrowRight" className="h-5 w-5" />
@@ -94,8 +102,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
             className={`tracking-tight text-text ${large ? "text-xl font-semibold" : "text-lg font-medium"}`}
           >
             <Link
-              to={buildRoute(ROUTES.LISTING, { id: listing.id })}
-              state={{ cover }}
+              {...link}
               onClick={() => setOpening(true)}
               className="line-clamp-2 outline-none after:absolute after:inset-0 after:rounded-hero"
             >
@@ -124,7 +131,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
           {period && <span className="text-base font-normal text-muted">{period}</span>}
         </p>
       </div>
-      <SaveButton listingId={listing.id} className="absolute top-3 right-3" />
+      <SaveButton listingId={listing.id} className="absolute top-3 right-3 z-3" />
     </article>
   );
 }

@@ -30,6 +30,7 @@ import { recordView } from "../../services/stats.service.js";
 import { dayAgo } from "../../utils/dates.js";
 import { LISTING_TYPE_LABEL, formatPrice, priceParts } from "../../utils/formatPrice.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
+import { rememberHome } from "../../utils/recentHomes.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
 import { shareLink, shareText } from "../../utils/shareLink.js";
 import { tourPlans, tourPreview } from "../../utils/tourPictures.js";
@@ -82,6 +83,12 @@ export default function Listing() {
   useEffect(() => {
     recordView(id, VIEW_KIND.PAGE);
   }, [id]);
+
+  // For "Recently viewed" on the home page. Not the seller's own homes
+  const visitor = listing?.status === LISTING_STATUS.LIVE && listing.seller?.id !== user?.id;
+  useEffect(() => {
+    if (visitor) rememberHome(listing.id);
+  }, [visitor, listing?.id]);
 
   usePageTitle(listing?.title ?? "Home details");
 

@@ -17,18 +17,23 @@ const TILT = 0.2;
 const wants = (query) => window.matchMedia(query).matches;
 const savesData = () => Boolean(navigator.connection?.saveData);
 
-export default function RoomPeek({ room, pictures, yaw = 0 }) {
-  const [by, setBy] = useState(null); // who looks: "mouse", "button" or nobody
-  const [shown, setShown] = useState(false);
+// paused: the visitor looks at other photos of the card
+export default function RoomPeek({ room, pictures, yaw = 0, paused = false }) {
+  const [asked, setBy] = useState(null); // who looks: "mouse", "button" or nobody
+  const [drawn, setShown] = useState(false);
+  const by = paused ? null : asked;
+  const shown = drawn && !paused;
   const boxRef = useRef(null);
   const canvasRef = useRef(null);
   const viewRef = useRef(null);
   const aimRef = useRef({ x: 0, y: 0 }); // where the mouse is on the card, -1 to 1
   const dragRef = useRef(null);
   const byRef = useRef(by);
+  const pausedRef = useRef(paused);
   useEffect(() => {
     byRef.current = by;
-  }, [by]);
+    pausedRef.current = paused;
+  }, [by, paused]);
 
   useEffect(() => {
     const card = boxRef.current.closest("article");
@@ -56,6 +61,7 @@ export default function RoomPeek({ room, pictures, yaw = 0 }) {
     };
     const leave = ({ pointerType }) => {
       clearTimeout(timer);
+      if (pausedRef.current) setBy(null);
       if (pointerType !== "mouse" || byRef.current !== "mouse") return;
       setShown(false);
       timer = setTimeout(() => setBy((now) => (now === "mouse" ? null : now)), FADE_MS);
@@ -132,7 +138,11 @@ export default function RoomPeek({ room, pictures, yaw = 0 }) {
   }
 
   return (
-    <div ref={boxRef} data-peek={by ?? undefined} className="absolute inset-0">
+    <div
+      ref={boxRef}
+      data-peek={by ?? undefined}
+      className="pointer-events-none absolute inset-0 z-2"
+    >
       {by && (
         <canvas
           ref={canvasRef}
@@ -141,7 +151,11 @@ export default function RoomPeek({ room, pictures, yaw = 0 }) {
         />
       )}
       {by === "button" && shown && (
-        <div aria-hidden="true" className="absolute inset-0 z-1 cursor-grab touch-none" {...drag} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-auto absolute inset-0 z-1 cursor-grab touch-none"
+          {...drag}
+        />
       )}
       <span
         aria-hidden="true"
@@ -157,7 +171,7 @@ export default function RoomPeek({ room, pictures, yaw = 0 }) {
         aria-pressed={by === "button"}
         aria-label={`Look around in 360°: ${room}`}
         onClick={toggle}
-        className="absolute top-17 right-3 z-1 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-xs font-bold text-text transition-colors hover:bg-ink hover:text-on-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
+        className="pointer-events-auto absolute top-17 right-3 z-1 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-xs font-bold text-text transition-colors hover:bg-ink hover:text-on-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
       >
         {by === "button" ? <Icon name="x" className="h-5 w-5" /> : "360°"}
       </button>

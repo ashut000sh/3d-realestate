@@ -15,6 +15,7 @@ import { useDismiss } from "../hooks/useDismiss.js";
 import Avatar from "./Avatar.jsx";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
+import InstallButton from "./InstallButton.jsx";
 import Logo from "./Logo.jsx";
 import NavCount from "./NavCount.jsx";
 import NotificationBell from "./NotificationBell.jsx";
@@ -159,6 +160,7 @@ function PhoneMenu({ user, counts, onLogout }) {
           )}
           <div className="mt-auto pt-4">
             <div className="grid grid-cols-2 gap-2 border-t border-border pt-4">
+              <InstallButton variant="secondary" className="col-span-2 *:w-full" />
               {/* Sellers and admins have their own link to this in the list above */}
               {(!user || user.role === ROLES.BUYER) && (
                 <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="col-span-2">

@@ -79,6 +79,13 @@ The black bar at the top stays with you on every page.
 The logo takes you to the home page. A small number beside **Compare** shows how many homes you
 picked, one beside **Messages** how many messages you have not read.
 
+### Install Aawas like an app
+
+Press **Install the app** at the bottom of a page (on a phone also in the ☰ menu). Aawas then gets its own icon
+and opens in its own window. On an iPhone the button shows the three steps in Safari. Without the internet the app says
+so and lets you try again; homes, prices and messages always need a connection. No button? Then the app
+is installed already, or this browser cannot do it.
+
 ---
 
 ## 2. Finding a home
@@ -94,7 +101,8 @@ list shows matching districts, areas and homes: press one, or use the arrow keys
 **Rent** and **Stay** limit the search to one type. **District**, **Bedrooms** and **Price** open a list of
 choices. On a phone, the button with the filter sign opens them.
 
-Right below are the latest homes. After them you stand in the living room of the house. Drag to look
+Right below are the latest homes, and if you have been here before, the homes you **recently viewed**. That
+list stays in your browser only: **Clear the list** or logging out forgets it. After them you stand in the living room of the house. Drag to look
 around; while you scroll, the day passes from morning to night. You can also move the sun yourself.
 **Walk through the whole house** opens the 3D tour.
 
@@ -103,6 +111,9 @@ Further down are the house taken apart floor by floor, the homes by district and
 Each card shows the price, the title, the district, the bedrooms and the size, in sq ft and in the
 local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D tour** on the photo means that
 you can walk through it online, **Sample tour** that the tour is made for demonstration.
+
+Every card shows up to five photos: **swipe** them with your finger, or press the arrows that appear under the
+mouse. (In the rows of the home page a finger moves the row instead.) Press a photo to open the home.
 
 Some homes have a **360°** button on the photo. Rest the mouse on such a card and you look around a room of the home
 without opening it: the room turns with the mouse. On a phone, press **360°** and turn the room with your finger;

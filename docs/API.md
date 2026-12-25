@@ -35,6 +35,7 @@ ListingSummary = {             // used in lists and search results (smaller, fas
   price: 32500000,
   district: "Kathmandu",
   coverImageUrl: "https://...",
+  photoUrls: ["https://...", ...], // the first photos, at most LIMITS.CARD_PHOTOS (5), for the listing card
   hasTour: true,
   sampleTour: false,            // true = a sample tour that comes with the website, not a scan of this home
   tourUrl: "https://.../tour.glb", // null until a scan is published
@@ -149,6 +150,7 @@ account's last password change answers `401` everywhere, including the chat sock
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
 | `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total, understood? }` · `q` is read as words (`shared/search-words.js`): places, kinds of homes, bedrooms, prices, English or Nepali, with small typing mistakes; best match first unless `sort` says otherwise. With `q` there is `understood: { corrected: [{ from, to }], loose (true = nothing fits everything, these come closest), otherTypes: [{ type, total }] (nothing of the chosen type, but of these) }` |
+| `API.LISTINGS.BY_IDS` | `GET /api/listings/by-ids` | public | `query: ?ids=7,3,12`, at most `LIMITS.RECENT_HOMES` (8) | `200 { items: ListingSummary[] }` in this order, live homes only · `400` without ids or with too many |
 | `API.LISTINGS.SUGGEST` | `GET /api/listings/suggest` | public | `query: ?q=what is typed so far` (empty: the districts with homes) | `200 { items: Suggestion[] }`, at most 7. `{ kind: "district", label, total }`, `{ kind: "area", label, district, total }` or `{ kind: "home", label, district, id }` |
 | `API.LISTINGS.SIMILAR` | `GET /api/listings/:id/similar` | public | `-` | `200 { items: ListingSummary[] }` at most `LIMITS.SIMILAR` (4): the same type first, then the district, then the closest price · `404` like `ONE` |
 | `API.LISTINGS.COMPARE` | `GET /api/listings/compare` | public | `query: ?ids=1,2,3 (max 3)` | `200 { items: Listing[] }` |
@@ -487,3 +489,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-23 | time of day | `northOffsetDegrees` on `Listing` and in `API.LISTINGS.UPDATE` (whole number 0 to 359, or null), `tourLitUrl` on `Listing`, `API.SCANS.UPLOAD_LIT_TOUR`, `&time=` on `SHARE.LISTING`, `TOUR_TIME` in shared/constants.js |
 | 2026-12-25 | first fixes | `q` on `API.LISTINGS.LIST` is read as words, best match first, with `understood` in the answer; saved searches match the same way. New `API.LISTINGS.SUGGEST` and `API.LISTINGS.SIMILAR`. New chat event `READ_CONVERSATION`; joining a conversation no longer marks it as read. No database change |
 | 2026-12-25 | modern touches | `tourUrl` is now part of `ListingSummary` too (for the 360° peek on the cards) |
+| 2026-12-25 | app, photos, recent | `photoUrls` on `ListingSummary`, new `API.LISTINGS.BY_IDS` |

@@ -61,14 +61,29 @@ export async function similar(req, res) {
 // in:  query: ?ids=1,2,3 (max 3)
 // out: 200 { items: Listing[] }
 export async function compare(req, res) {
-  const raw = typeof req.query.ids === "string" ? req.query.ids : "";
-  const parts = raw.split(",").filter((part) => part.trim() !== "");
-  if (parts.length === 0) throw httpError(400, "ids is required, for example ?ids=1,2,3");
-  if (parts.length > LIMITS.MAX_COMPARE) {
+  const ids = readIds(req.query.ids);
+  if (ids.length > LIMITS.MAX_COMPARE) {
     throw httpError(400, `You can compare at most ${LIMITS.MAX_COMPARE} listings`);
   }
-  const ids = [...new Set(parts.map((part) => readId(part.trim(), "ids")))];
   res.json(await listingsService.compareListings(ids));
+}
+
+// "7,3,12" -> [7, 3, 12]
+function readIds(value) {
+  const parts = (typeof value === "string" ? value : "").split(",").filter((p) => p.trim() !== "");
+  if (parts.length === 0) throw httpError(400, "ids is required, for example ?ids=1,2,3");
+  return [...new Set(parts.map((part) => readId(part.trim(), "ids")))];
+}
+
+// GET /api/listings/by-ids   (public): the homes a visitor looked at last
+// in:  query: ?ids=7,3,12 (max LIMITS.RECENT_HOMES)
+// out: 200 { items: ListingSummary[] } in this order, live homes only
+export async function byIds(req, res) {
+  const ids = readIds(req.query.ids);
+  if (ids.length > LIMITS.RECENT_HOMES) {
+    throw httpError(400, `At most ${LIMITS.RECENT_HOMES} homes at once`);
+  }
+  res.json(await listingsService.listingsByIds(ids));
 }
 
 // GET /api/listings/mine   (seller)

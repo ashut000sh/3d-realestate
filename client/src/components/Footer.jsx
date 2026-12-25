@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { DISTRICTS, LISTING_TYPE } from "@realestate/shared";
 import { ROUTES } from "../constants/routes.js";
 import { useAuth } from "../hooks/useAuth.jsx";
+import InstallButton from "./InstallButton.jsx";
 import Logo from "./Logo.jsx";
 
 const FIND = [
@@ -72,6 +73,7 @@ export default function Footer() {
             Homes for sale, for rent and for short stays in Nepal. Walk through them in 3D before
             you visit.
           </p>
+          <InstallButton variant="light" className="mt-8" />
         </div>
         <Column title="Find a home" links={FIND} />
         <Column title="Districts" links={BY_DISTRICT} />

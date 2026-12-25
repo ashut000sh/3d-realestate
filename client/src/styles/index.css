@@ -959,6 +959,16 @@
       }
     }
   }
+  /* In such a row a finger moves the row itself, not the photos on a card (CardPhotos.jsx) */
+  @media (width < 40rem) {
+    .swipe-row .card-photos {
+      overflow-x: hidden !important;
+      overscroll-behavior: auto !important;
+    }
+    .swipe-row .card-dots {
+      display: none !important;
+    }
+  }
   /* Behind a bar that floats over the page: what scrolls by goes out of focus there, so that no
      half words show in the gaps around the bar */
   .veil {

@@ -42,7 +42,10 @@ export const SUMMARY_COLUMNS = `
            WHERE su.id = l.seller_id AND su.seller_verified_at IS NOT NULL) AS seller_verified,
   (SELECT url FROM listing_images li
     WHERE li.listing_id = l.id
-    ORDER BY li.position, li.id LIMIT 1) AS cover_image_url`;
+    ORDER BY li.position, li.id LIMIT 1) AS cover_image_url,
+  ARRAY(SELECT url FROM listing_images li
+         WHERE li.listing_id = l.id
+         ORDER BY li.position, li.id LIMIT ${LIMITS.CARD_PHOTOS}) AS photo_urls`;
 
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS},
   l.description, l.address, l.bathrooms, l.floors, l.status,
@@ -65,6 +68,7 @@ export function toSummary(row) {
     price: toNumber(row.price),
     district: row.district,
     coverImageUrl: row.cover_image_url ?? null,
+    photoUrls: row.photo_urls,
     hasTour: row.has_tour,
     sampleTour: row.sample_tour,
     tourUrl: row.tour_url,
@@ -231,6 +235,18 @@ async function listByWords({ page, sort, q, filters }) {
 // While somebody types in the search box (shared/search-words.js)
 export async function suggest(q) {
   return { items: suggestPlaces(await candidates({}), q) };
+}
+
+// These homes in this order, without those that are not live (any more)
+export async function listingsByIds(ids) {
+  const { rows } = await query(
+    `SELECT ${SUMMARY_COLUMNS}
+       FROM listings l
+      WHERE l.id = ANY($1::int[]) AND l.status = $2
+      ORDER BY array_position($1::int[], l.id)`,
+    [ids, LISTING_STATUS.LIVE],
+  );
+  return { items: rows.map(toSummary) };
 }
 
 // Homes like this one: of the same type or in the same district, the same type first, then the

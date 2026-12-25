@@ -12,6 +12,8 @@ export const getListing = (id) =>
 // While somebody types: [{ kind, label, ... }] (docs/API.md -> LISTINGS.SUGGEST)
 export const suggestPlaces = (q) =>
   request("GET", API.LISTINGS.SUGGEST, { query: { q } }).then((d) => d.items);
+export const getListingsByIds = (ids) =>
+  request("GET", API.LISTINGS.BY_IDS, { query: { ids: ids.join(",") } }).then((d) => d.items);
 export const getSimilarListings = (id) =>
   request("GET", buildPath(API.LISTINGS.SIMILAR, { id })).then((d) => d.items);
 export const compareListings = (ids) =>

@@ -17,6 +17,7 @@ export const API = {
     LIST: "/api/listings",
     COMPARE: "/api/listings/compare",
     SUGGEST: "/api/listings/suggest", // ?q= while somebody types
+    BY_IDS: "/api/listings/by-ids", // ?ids=7,3,12
     MINE: "/api/listings/mine",
     MINE_STATS: "/api/listings/mine/stats",
     ONE: "/api/listings/:id",

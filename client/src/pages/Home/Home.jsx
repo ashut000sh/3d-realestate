@@ -2,7 +2,7 @@
 // URL:       ROUTES.HOME  ("/home")
 // Owner:     M3  (see docs/TEAM.md)
 // Wireframe: 4 Home
-// Job:       Property search, the newest homes, a room to look around in, a house that comes apart,
+// Job:       Property search, the newest homes, those a visitor saw last, a room to look around in, a house that comes apart,
 //            districts, listing a home.
 //
 // The house is the first screen (Cover.jsx). Every home and every number shown comes from the API.
@@ -23,6 +23,7 @@ import Districts from "./Districts.jsx";
 import HouseApart from "./HouseApart.jsx";
 import LookInside from "./LookInside.jsx";
 import Owners from "./Owners.jsx";
+import RecentHomes from "./RecentHomes.jsx";
 import { SHOWN_HOME } from "./shownHome.js";
 
 const ALL = "all";
@@ -120,6 +121,7 @@ export default function Home() {
         </div>
       </section>
 
+      <RecentHomes />
       <LookInside home={shown} />
       <HouseApart home={shown} />
       <Districts known={districts} />

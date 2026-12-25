@@ -280,6 +280,8 @@ export const PARKING_FILTER = {
 
 export const LIMITS = {
   SIMILAR: 4, // homes under a listing
+  CARD_PHOTOS: 5, // to swipe through on a listing card
+  RECENT_HOMES: 8, // "Recently viewed" on the home page
   OTP_LENGTH: 6,
   OTP_EXPIRY_MINUTES: 10,
   OTP_RESEND_SECONDS: 60,
