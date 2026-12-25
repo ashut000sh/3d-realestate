@@ -91,7 +91,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
       >
         <div className="min-w-0">
           <h3
-            className={`tracking-tight text-void ${large ? "text-xl font-semibold" : "text-lg font-medium"}`}
+            className={`tracking-tight text-text ${large ? "text-xl font-semibold" : "text-lg font-medium"}`}
           >
             <Link
               to={buildRoute(ROUTES.LISTING, { id: listing.id })}
@@ -119,7 +119,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
             </span>
           </p>
         </div>
-        <p className="shrink-0 text-xl font-semibold tracking-tight text-void tabular-nums">
+        <p className="shrink-0 text-xl font-semibold tracking-tight text-text tabular-nums">
           {amount}
           {period && <span className="text-base font-normal text-muted">{period}</span>}
         </p>

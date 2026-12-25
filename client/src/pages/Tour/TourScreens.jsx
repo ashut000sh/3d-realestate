@@ -25,7 +25,7 @@ export function TourLoading({ listing, backTo, progress, done = false, onGone })
   }, [done]);
   return (
     <div
-      className={`tour-dark absolute inset-0 z-40 overflow-hidden bg-ink text-white transition duration-400 ${
+      className={`tour-dark absolute inset-0 z-40 overflow-hidden bg-void text-white transition duration-400 ${
         done ? "pointer-events-none scale-[1.03] opacity-0" : ""
       }`}
     >

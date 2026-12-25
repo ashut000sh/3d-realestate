@@ -18,6 +18,7 @@ import Icon from "./Icon.jsx";
 import Logo from "./Logo.jsx";
 import NavCount from "./NavCount.jsx";
 import NotificationBell from "./NotificationBell.jsx";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 
 const TOP_LINK = "flex h-11 items-center gap-2 rounded-md px-3.5 font-medium transition-colors";
 // The current page: on a soft green ground
@@ -204,7 +205,7 @@ export default function Navbar({ stays = true }) {
       {/* Only shows when reached with the Tab key. #content is in MainLayout. */}
       <a
         href="#content"
-        className="pointer-events-auto sr-only rounded-md bg-primary font-semibold text-white focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-10 focus:px-4 focus:py-3"
+        className="pointer-events-auto sr-only rounded-md bg-primary font-semibold text-on-ink focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-10 focus:px-4 focus:py-3"
       >
         Skip to main content
       </a>
@@ -244,6 +245,7 @@ export default function Navbar({ stays = true }) {
               </NavLink>
             )}
           </div>
+          <ThemeSwitch />
           {user ? (
             <>
               <NotificationBell />

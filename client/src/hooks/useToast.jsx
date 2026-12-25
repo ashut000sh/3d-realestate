@@ -12,8 +12,8 @@ const ToastContext = createContext(() => {});
 const DURATION_MS = 5000;
 
 const TONES = {
-  success: { icon: "check", color: "bg-brass text-ink" },
-  error: { icon: "alert", color: "bg-danger text-white" },
+  success: { icon: "check", color: "bg-brass text-void" },
+  error: { icon: "alert", color: "bg-danger text-on-ink" },
   info: { icon: "info", color: "bg-white/15 text-white" },
 };
 
@@ -45,7 +45,7 @@ export function ToastProvider({ children }) {
             <div
               key={t.id}
               role="status"
-              className="pointer-events-auto flex w-full max-w-sm items-center max-sm:animate-drop sm:animate-rise gap-3 rounded-card bg-ink p-1.5 text-white shadow-lift"
+              className="pointer-events-auto flex w-full max-w-sm items-center max-sm:animate-drop sm:animate-rise gap-3 rounded-card bg-void p-1.5 text-white shadow-lift"
             >
               <span
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-photo ${color}`}

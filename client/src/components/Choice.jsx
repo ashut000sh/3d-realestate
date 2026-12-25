@@ -14,7 +14,7 @@ function Choice({ type, icon, label, hint, className = "", ...props }) {
         <input type={type} className="tick absolute top-4 right-4 outline-none" {...props} />
         <span
           aria-hidden="true"
-          className="flex h-12 w-12 items-center justify-center rounded-photo bg-primary-soft text-primary transition-colors group-has-checked/choice:bg-primary group-has-checked/choice:text-white"
+          className="flex h-12 w-12 items-center justify-center rounded-photo bg-primary-soft text-primary transition-colors group-has-checked/choice:bg-primary group-has-checked/choice:text-on-ink"
         >
           <Icon name={icon} />
         </span>

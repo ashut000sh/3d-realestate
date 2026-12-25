@@ -18,7 +18,7 @@ export default function MainLayout() {
   }, [pathname]);
 
   return (
-    <div className={`flex min-h-screen flex-col ${white ? "bg-white" : ""}`}>
+    <div className={`flex min-h-screen flex-col ${white ? "bg-surface" : ""}`}>
       {/* A listing has its own bar that stays, with "Book a viewing" */}
       <Navbar stays={!onListing} />
       {/* The navbar's "Skip to main content" link jumps here. At least as high as the window, so

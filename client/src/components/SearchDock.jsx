@@ -71,7 +71,7 @@ function Choices({ legend, name, value, onChange, items, className = "" }) {
         {items.map((item) => (
           <label
             key={item.value}
-            className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md px-4 font-medium ring-1 ring-ink/10 transition ring-inset hover:ring-ink/40 has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-primary"
+            className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-md px-4 font-medium ring-1 ring-ink/10 transition ring-inset hover:ring-ink/40 has-checked:bg-ink has-checked:text-on-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-primary"
           >
             <input
               type="radio"
@@ -148,7 +148,7 @@ export default function SearchDock({
             aria-pressed={value.type === type.value}
             // The prices belong to the type: start again when it changes
             onClick={() => onChange({ type: type.value, maxPrice: "" })}
-            className="h-13 rounded-md px-5 font-semibold text-muted transition-colors hover:text-text aria-pressed:bg-ink aria-pressed:text-white max-xl:h-11 max-xl:flex-1 max-xl:px-0"
+            className="h-13 rounded-md px-5 font-semibold text-muted transition-colors hover:text-text aria-pressed:bg-ink aria-pressed:text-on-ink max-xl:h-11 max-xl:flex-1 max-xl:px-0"
           >
             {type.label}
           </button>
@@ -162,7 +162,7 @@ export default function SearchDock({
           aria-expanded={onAll ? undefined : more}
           aria-label={onAll ? "All filters" : "More choices"}
           onClick={onAll ?? (() => setMore(!more))}
-          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-background transition-colors aria-expanded:bg-ink aria-expanded:text-white xl:hidden"
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-background transition-colors aria-expanded:bg-ink aria-expanded:text-on-ink xl:hidden"
         >
           <Icon name="filter" className="h-5 w-5" />
           <Count value={count} className="absolute -top-1.5 -right-1.5" />
@@ -244,7 +244,7 @@ export default function SearchDock({
       <button
         type="submit"
         aria-label={up ? undefined : "Search"}
-        className={`inline-flex h-16 items-center justify-center gap-3 rounded-card bg-sun text-lg font-semibold text-void transition hover:bg-ink hover:text-white max-xl:hidden motion-safe:active:scale-[0.98] ${up ? "px-8" : "w-16"}`}
+        className={`inline-flex h-16 items-center justify-center gap-3 rounded-card bg-sun text-lg font-semibold text-void transition hover:bg-ink hover:text-on-ink max-xl:hidden motion-safe:active:scale-[0.98] ${up ? "px-8" : "w-16"}`}
       >
         <Icon name="search" className="h-5 w-5" /> {up && "Search"}
       </button>
@@ -256,7 +256,7 @@ function Count({ value, className = "" }) {
   if (!value) return null;
   return (
     <span
-      className={`flex h-6 min-w-6 items-center justify-center rounded-full bg-ink px-1.5 text-sm font-semibold text-white tabular-nums ${className}`}
+      className={`flex h-6 min-w-6 items-center justify-center rounded-full bg-ink px-1.5 text-sm font-semibold text-on-ink tabular-nums ${className}`}
     >
       {value}
     </span>

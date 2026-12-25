@@ -24,7 +24,7 @@ export default function EmptyState({
     >
       <span
         className={`flex h-16 w-16 items-center justify-center rounded-card ${
-          tone === "danger" ? "bg-danger-soft text-danger" : "bg-primary text-white"
+          tone === "danger" ? "bg-danger-soft text-danger" : "bg-primary text-on-ink"
         }`}
       >
         <Icon name={icon} className="h-7 w-7" />

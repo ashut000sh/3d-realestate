@@ -138,7 +138,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
                       onMouseLeave={() => setHovered(null)}
                       className={`relative mx-auto flex h-11 w-full max-w-11 items-center justify-center rounded-full transition-colors ${
                         isStart || (isEnd && checkIn)
-                          ? "bg-primary font-semibold text-white"
+                          ? "bg-primary font-semibold text-on-ink"
                           : booked
                             ? "cursor-not-allowed bg-subtle text-muted line-through"
                             : disabled
@@ -207,7 +207,7 @@ export default function StayCalendar({ blocked = [], checkIn, checkOut, maxDate,
       <div className="mt-6 flex min-h-11 flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-4 text-sm text-muted">
         {/* Small days that look like the ones above */}
         <span className="flex items-center gap-2">
-          <span aria-hidden="true" className={`${SAMPLE} bg-primary font-semibold text-white`}>
+          <span aria-hidden="true" className={`${SAMPLE} bg-primary font-semibold text-on-ink`}>
             8
           </span>
           Your dates

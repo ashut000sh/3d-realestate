@@ -27,7 +27,7 @@ export default function FloorPlans({ plans, title, sample }) {
               className="group/plan block w-full cursor-zoom-in rounded-card bg-surface p-1.5 text-left shadow-soft ring-1 ring-ink/5 transition duration-300 hover:shadow-raise"
             >
               <span
-                className={`block aspect-5/4 overflow-hidden rounded-photo ${plan.drawing ? "bg-ink p-6" : "bg-subtle"}`}
+                className={`block aspect-5/4 overflow-hidden rounded-photo ${plan.drawing ? "bg-void p-6" : "bg-subtle"}`}
               >
                 <Photo
                   src={plan.small ?? plan.src}

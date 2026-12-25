@@ -9,10 +9,10 @@ const SIZES = {
 
 const COLORS = [
   "bg-ink-soft text-white ring-1 ring-white/25 ring-inset",
-  "bg-brick text-white",
-  "bg-dusk text-white",
-  "bg-brass text-ink",
-  "bg-success text-white",
+  "bg-brick text-on-ink",
+  "bg-dusk text-on-ink",
+  "bg-brass text-void",
+  "bg-success text-on-ink",
 ];
 const colorOf = (name) => COLORS[[...name].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 5];
 

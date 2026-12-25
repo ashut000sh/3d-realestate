@@ -16,8 +16,9 @@ export default function PasswordForm({ onChanged }) {
   const [busy, setBusy] = useState(false);
 
   const change = (key) => (event) => {
-    setForm({ ...form, [key]: event.target.value });
-    setErrors({ ...errors, [key]: undefined });
+    const { value } = event.target;
+    setForm((now) => ({ ...now, [key]: value }));
+    setErrors((now) => ({ ...now, [key]: undefined }));
   };
 
   async function handleSubmit(event) {

@@ -9,13 +9,13 @@
 import { Link } from "react-router-dom";
 
 const VARIANTS = {
-  primary: "bg-primary text-white hover:bg-primary-dark active:bg-ink",
+  primary: "bg-primary text-on-ink hover:bg-primary-dark active:bg-ink",
   secondary:
     "border border-control/60 bg-surface text-text hover:border-text hover:shadow-soft active:bg-subtle",
   ghost: "text-text hover:bg-subtle active:bg-border",
   link: "text-primary hover:bg-primary-soft active:bg-primary-soft",
   quiet: "text-muted hover:bg-subtle hover:text-text active:bg-border",
-  danger: "bg-danger text-white hover:bg-danger-dark",
+  danger: "bg-danger text-on-ink hover:bg-danger-dark",
   light: "border border-white/30 bg-white/10 text-white hover:border-white/60 hover:bg-white/20",
   sun: "bg-sun text-void hover:bg-void hover:text-white in-[.room]:hover:bg-white in-[.room]:hover:text-void in-[.bg-void]:hover:bg-white in-[.bg-void]:hover:text-void",
 };

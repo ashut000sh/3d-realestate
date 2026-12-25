@@ -157,7 +157,7 @@ export default function RoomPeek({ room, pictures, yaw = 0 }) {
         aria-pressed={by === "button"}
         aria-label={`Look around in 360°: ${room}`}
         onClick={toggle}
-        className="absolute top-17 right-3 z-1 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-xs font-bold text-text transition-colors hover:bg-ink hover:text-white aria-pressed:bg-ink aria-pressed:text-white"
+        className="absolute top-17 right-3 z-1 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-xs font-bold text-text transition-colors hover:bg-ink hover:text-on-ink aria-pressed:bg-ink aria-pressed:text-on-ink"
       >
         {by === "button" ? <Icon name="x" className="h-5 w-5" /> : "360°"}
       </button>

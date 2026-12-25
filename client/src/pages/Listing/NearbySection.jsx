@@ -129,7 +129,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
                 onClick={() => toggle(setHidden, g.key)}
                 className={`inline-flex h-10 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-semibold transition-colors max-lg:h-11 ${
                   on
-                    ? "bg-ink text-white hover:bg-ink-soft"
+                    ? "bg-ink text-on-ink hover:bg-ink-soft hover:text-white"
                     : "bg-surface text-muted ring-1 ring-border hover:bg-subtle"
                 }`}
               >

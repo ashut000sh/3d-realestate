@@ -182,7 +182,7 @@ export function BookingBar({ listing, isOwner }) {
   const { amount, period } = priceParts(listing.price, listing.type);
   return (
     <div className="pointer-events-none sticky bottom-0 z-30 mt-section px-2 pb-edge-2 sm:px-3 lg:hidden">
-      <div className="pointer-events-auto flex items-center justify-between gap-4 rounded-card bg-ink p-2 pl-5 text-white shadow-lift">
+      <div className="pointer-events-auto flex items-center justify-between gap-4 rounded-card bg-void p-2 pl-5 text-white shadow-lift">
         <p className="min-w-0 text-lg leading-6 font-semibold tabular-nums">
           <span className="whitespace-nowrap">{amount}</span>
           <span className="inline-block pl-1 text-sm font-normal text-white/75">{period}</span>

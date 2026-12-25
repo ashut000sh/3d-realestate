@@ -72,6 +72,7 @@ The black bar at the top stays with you on every page.
 | On a laptop | On a phone | What's there |
 |---|---|---|
 | Top bar | ☰ menu | **Explore**, **Compare**, **Messages**, and **List your property** for sellers and visitors |
+| Moon or sun | the same button | Dark or light colours for the whole website. Your choice stays in this browser |
 | The bell | The bell | News about your bookings, listings and saved searches |
 | Your name | ☰ menu | **Saved homes**, **My bookings**, **Account settings**, and for sellers **My listings** and **Requests**; the admin has **Dashboard** in the top bar |
 

@@ -249,7 +249,7 @@ export default function Listing() {
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover/tour:scale-[1.04]"
                 />
-                <span className="absolute top-1/2 left-1/2 flex h-20 w-20 -translate-1/2 items-center justify-center rounded-full bg-brass text-ink shadow-lift transition-transform duration-300 motion-safe:group-hover/tour:scale-110 lg:h-24 lg:w-24">
+                <span className="absolute top-1/2 left-1/2 flex h-20 w-20 -translate-1/2 items-center justify-center rounded-full bg-brass text-void shadow-lift transition-transform duration-300 motion-safe:group-hover/tour:scale-110 lg:h-24 lg:w-24">
                   <Icon name="cube" className="h-9 w-9 lg:h-10 lg:w-10" />
                 </span>
               </Link>

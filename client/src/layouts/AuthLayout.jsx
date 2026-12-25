@@ -13,7 +13,7 @@ import { nowInNepal } from "../utils/daytime.js";
 export default function AuthLayout({ title, text, children, footer }) {
   const [{ clock }] = useState(() => nowInNepal());
   return (
-    <div className="flex min-h-dvh flex-col bg-white lg:grid lg:grid-cols-2">
+    <div className="flex min-h-dvh flex-col bg-surface lg:grid lg:grid-cols-2">
       <figure className="relative isolate m-2 h-56 shrink-0 overflow-hidden rounded-[2.5rem] bg-void text-white sm:h-72 lg:sticky lg:top-3 lg:m-3 lg:mr-0 lg:h-[calc(100dvh-1.5rem)]">
         <HouseStill />
         <figcaption className="glass absolute bottom-4 left-4 flex max-w-sm flex-wrap items-baseline gap-x-3 px-5 py-4 text-sm max-lg:hidden">
@@ -55,7 +55,7 @@ export function AuthDone({ title, text }) {
   return (
     <AuthLayout title={title}>
       <p role="status" className="flex items-center gap-4 text-lg">
-        <span className="flex h-14 w-14 shrink-0 animate-pop items-center justify-center rounded-card bg-success text-white">
+        <span className="flex h-14 w-14 shrink-0 animate-pop items-center justify-center rounded-card bg-success text-on-ink">
           <Icon name="check" className="h-7 w-7" />
         </span>
         {text}

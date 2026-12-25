@@ -9,10 +9,10 @@ import { useEffect, useRef } from "react";
 import Icon from "./Icon.jsx";
 
 const TONES = {
-  neutral: "bg-primary text-white",
-  success: "bg-success text-white",
-  warning: "bg-brass text-ink",
-  danger: "bg-danger text-white",
+  neutral: "bg-primary text-on-ink",
+  success: "bg-success text-on-ink",
+  warning: "bg-brass text-void",
+  danger: "bg-danger text-on-ink",
 };
 
 export default function ResultCard({ icon, tone = "neutral", title, text, actions, children }) {

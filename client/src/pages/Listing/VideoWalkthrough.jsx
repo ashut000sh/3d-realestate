@@ -10,7 +10,7 @@ export default function VideoWalkthrough({ video, poster, className }) {
       </h2>
       <video
         ref={ref}
-        className="mt-6 aspect-video w-full rounded-hero bg-ink object-cover shadow-soft"
+        className="mt-6 aspect-video w-full rounded-hero bg-void object-cover shadow-soft"
         src={video}
         poster={near ? poster : undefined}
         controls

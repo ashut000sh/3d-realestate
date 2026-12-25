@@ -122,7 +122,7 @@ const GROUPS = [
 const ROW =
   "max-md:grid max-md:grid-cols-[repeat(var(--columns),minmax(0,1fr))] max-md:gap-x-3 max-md:gap-y-2";
 const CELL = "max-md:block md:pl-6";
-const BAR = "bg-ink text-white md:sticky md:top-under-header md:z-10";
+const BAR = "bg-void text-white md:sticky md:top-under-header md:z-10";
 
 // The photo, which a mouse can press too, and the way out of the comparison
 function HomePhoto({ home, onRemove }) {
@@ -144,7 +144,7 @@ function HomePhoto({ home, onRemove }) {
         title="Remove"
         className="absolute top-0 right-0 flex h-11 w-11 items-center justify-center md:top-1.5 md:right-1.5"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text shadow-soft transition-colors hover:bg-ink hover:text-white md:h-10 md:w-10">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text shadow-soft transition-colors hover:bg-ink hover:text-on-ink md:h-10 md:w-10">
           <Icon name="x" className="h-4 w-4 md:h-5 md:w-5" />
         </span>
       </button>
@@ -190,7 +190,7 @@ function NameAndPrice({ home, small, lowest }) {
         )}
       </span>
       {lowest && (
-        <span className="mt-1.5 inline-block rounded-sm bg-brass px-2 py-0.5 text-xs font-semibold text-ink">
+        <span className="mt-1.5 inline-block rounded-sm bg-brass px-2 py-0.5 text-xs font-semibold text-void">
           Lowest price
         </span>
       )}
@@ -238,7 +238,7 @@ export default function CompareTable({ homes, onRemove }) {
           </tr>
           <tr
             role="row"
-            className={`${ROW} max-md:sticky max-md:top-header max-md:z-10 max-md:mt-2 max-md:rounded-md max-md:bg-ink max-md:px-2 max-md:py-3`}
+            className={`${ROW} max-md:sticky max-md:top-header max-md:z-10 max-md:mt-2 max-md:rounded-md max-md:bg-void max-md:px-2 max-md:py-3`}
           >
             <th
               role="columnheader"

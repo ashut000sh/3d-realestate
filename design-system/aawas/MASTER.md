@@ -51,6 +51,18 @@ wanted the site clearly more modern.
 White pages: home, Explore, a listing, Compare, log in. All others are `background` with white cards (`MainLayout.jsx`).
 On black: white, `white/75` or more for second text. `.nav-dark` and `.tour-dark` swap the tokens for everything inside.
 
+### The dark look
+
+The same design with the light off: green-black surfaces, soft white words, marigold only where it is in the light.
+Visitors switch it in the header (`ThemeSwitch.jsx`, `utils/theme.js`); light is the start. The colours are the block
+`[data-theme="dark"]` in `styles/index.css`, so a page needs nothing of its own if it follows these rules:
+
+- Grounds are `bg-surface` or `bg-background`, never `bg-white`.
+- Words on `ink`, `primary`, `brick`, `dusk`, `danger` or `success` are `text-on-ink`, never `text-white`: these colours
+  turn light in the dark. Words on marigold are `text-void`.
+- A panel that is dark in both looks is `bg-void` with white words. The header and the 3D tours keep their colours.
+- Every new pair of colours needs 4.5 (large words and icons 3) in both looks.
+
 ## Type
 Geist for everything, 400 and 500 in running text, 600 for titles, prices and buttons, with tight letter spacing from
 20 px on. The giant "AAWAS" (and "404") behind the house is Geist too, semibold like the headlines and in capitals: soft white with thin sides and a hint of the light in the picture. No strong colours in it: the user wants it calm and part of the site. Figures that are compared are `tabular-nums`.

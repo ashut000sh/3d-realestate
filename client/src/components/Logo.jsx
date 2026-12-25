@@ -9,7 +9,7 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
           width="64"
           height="64"
           rx="12"
-          className={tone === "light" ? "fill-white/10" : "fill-ink"}
+          className={tone === "light" ? "fill-white/10" : "fill-void"}
         />
         <path
           d="M14 34 32 18l18 16"

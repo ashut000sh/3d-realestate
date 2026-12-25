@@ -38,7 +38,7 @@ const HOME_ICON = L.divIcon({
   className: "",
   iconSize: [44, 44],
   iconAnchor: [22, 22],
-  html: `<div class="${round("h-11 w-11", "bg-ink text-white")}">${svgIcon("home", "h-6 w-6")}</div>`,
+  html: `<div class="${round("h-11 w-11", "bg-void text-white")}">${svgIcon("home", "h-6 w-6")}</div>`,
 });
 
 // Route start: a gold dot
@@ -56,7 +56,7 @@ function placeIcon(category) {
     className: "",
     iconSize: [28, 28],
     iconAnchor: [14, 14],
-    html: `<div class="${round("h-7 w-7", "bg-primary text-white")}">${svgIcon(CATEGORY_BY_KEY[category]?.icon ?? "pin", "h-4 w-4")}</div>`,
+    html: `<div class="${round("h-7 w-7", "bg-primary text-on-ink")}">${svgIcon(CATEGORY_BY_KEY[category]?.icon ?? "pin", "h-4 w-4")}</div>`,
   });
   return placeIcons[category];
 }

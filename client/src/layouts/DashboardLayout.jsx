@@ -34,7 +34,7 @@ function SideNavigation() {
       <span aria-hidden="true" className="veil lg:hidden" />
       <div
         ref={rowRef}
-        className="scroll-row relative flex rounded-card bg-ink p-1 text-white max-lg:overflow-x-auto lg:sticky lg:top-under-header lg:flex-col lg:gap-5 lg:rounded-hero lg:p-4 lg:pt-5"
+        className="scroll-row relative flex rounded-card bg-void p-1 text-white max-lg:overflow-x-auto lg:sticky lg:top-under-header lg:flex-col lg:gap-5 lg:rounded-hero lg:p-4 lg:pt-5"
       >
         {accountGroups(user.role).map((group) => (
           <div key={group.title}>

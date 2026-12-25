@@ -219,7 +219,7 @@ export default function Search() {
           <ViewSwitch
             value={view}
             onChange={changeView}
-            className="sticky bottom-edge-4 z-30 mx-auto mt-6 w-56 bg-ink! shadow-lift sm:hidden [&>[aria-pressed=false]]:text-white!"
+            className="sticky bottom-edge-4 z-30 mx-auto mt-6 w-56 bg-void! shadow-lift sm:hidden [&>[aria-pressed=false]]:text-white!"
           />
         )}
       </section>

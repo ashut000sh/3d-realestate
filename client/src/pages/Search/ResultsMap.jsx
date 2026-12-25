@@ -20,10 +20,10 @@ import ResultRow from "./ResultRow.jsx";
 // dark when the home has a 3D tour.
 // data-active is set on the tag's wrapper, see PriceTag.
 const TAG =
-  "inline-flex origin-bottom items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-xs font-semibold whitespace-nowrap shadow-lift ring-1 transition-[background-color,color,scale] group-data-active/tag:scale-120 group-data-active/tag:bg-brass group-data-active/tag:text-ink";
-const WITH_TOUR = "bg-ink text-white ring-white/25";
+  "inline-flex origin-bottom items-center gap-1.5 rounded-full py-1.5 pr-3 pl-2.5 text-xs font-semibold whitespace-nowrap shadow-lift ring-1 transition-[background-color,color,scale] group-data-active/tag:scale-120 group-data-active/tag:bg-brass group-data-active/tag:text-void";
+const WITH_TOUR = "bg-void text-white ring-white/25";
 const NO_TOUR = "bg-surface text-ink ring-ink/15";
-const TOGETHER = "bg-primary pl-3 text-white ring-white/25";
+const TOGETHER = "bg-primary pl-3 text-on-ink ring-white/25";
 const point = (type) =>
   `<span class="h-2 w-2 rounded-full ring-1 ring-white/70 ${TYPE_COLOR[type]}"></span>`;
 
@@ -109,7 +109,7 @@ function RegionButtons({ regions, total, chosen, onChoose }) {
           type="button"
           aria-pressed={chosen === name}
           onClick={() => onChoose(name)}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-md bg-surface px-4 font-semibold whitespace-nowrap shadow-lift transition-colors hover:bg-subtle aria-pressed:bg-ink aria-pressed:text-white"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-md bg-surface px-4 font-semibold whitespace-nowrap shadow-lift transition-colors hover:bg-subtle aria-pressed:bg-ink aria-pressed:text-on-ink"
         >
           {name}
           <span className="text-sm font-medium tabular-nums opacity-75">{homes.length}</span>
@@ -323,7 +323,7 @@ export default function ResultsMap({ listings, loading }) {
             </span>
           ))}
           <span className="flex items-center gap-2">
-            <span className="h-4 w-7 rounded-full bg-ink" /> With a 3D tour
+            <span className="h-4 w-7 rounded-full bg-void ring-1 ring-ink/25" /> With a 3D tour
           </span>
           {missing > 0 && (
             <span className="text-muted">

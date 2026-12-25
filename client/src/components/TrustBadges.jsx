@@ -57,7 +57,7 @@ export function VerifiedBadge({ kind, tipSide = "bottom", tipAlign = "start", cl
         role="tooltip"
         className={
           open
-            ? `absolute z-40 w-60 animate-fade-in rounded-md bg-ink px-4 py-3 text-left text-sm text-white shadow-lift ${
+            ? `absolute z-40 w-60 animate-fade-in rounded-md bg-void px-4 py-3 text-left text-sm text-white shadow-lift ${
                 tipSide === "top" ? "bottom-full mb-2" : "top-full mt-2"
               } ${tipAlign === "end" ? "right-0" : "left-0"}`
             : "sr-only"

@@ -18,12 +18,12 @@ function Message({ message, mine, from }) {
     <li className={`flex ${mine ? "justify-end" : ""}`}>
       <div
         className={`max-w-[85%] rounded-card px-4 py-3 shadow-soft sm:max-w-[34rem] ${
-          mine ? "rounded-br-sm bg-primary text-white" : "rounded-bl-sm bg-surface"
+          mine ? "rounded-br-sm bg-primary text-on-ink" : "rounded-bl-sm bg-surface"
         }`}
       >
         <span className="sr-only">{from}: </span>
         <p className="wrap-anywhere whitespace-pre-wrap">{message.body}</p>
-        <p className={`mt-1 text-right text-xs ${mine ? "text-white/80" : "text-muted"}`}>
+        <p className={`mt-1 text-right text-xs ${mine ? "text-on-ink/75" : "text-muted"}`}>
           {timeOf(message.createdAt)}
         </p>
       </div>

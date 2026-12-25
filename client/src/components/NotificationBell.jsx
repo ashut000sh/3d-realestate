@@ -93,7 +93,7 @@ export default function NotificationBell() {
       >
         <Icon name="bell" className="h-6 w-6" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brick px-1 text-xs font-semibold text-white tabular-nums ring-2 ring-surface">
+          <span className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brick px-1 text-xs font-semibold text-on-ink tabular-nums ring-2 ring-surface">
             {unread > 99 ? "99+" : unread}
           </span>
         )}
@@ -132,7 +132,7 @@ export default function NotificationBell() {
                   >
                     <span
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${
-                        n.read ? "bg-subtle text-muted" : "bg-primary text-white"
+                        n.read ? "bg-subtle text-muted" : "bg-primary text-on-ink"
                       }`}
                     >
                       <Icon name={KIND_ICON[n.kind] ?? "info"} className="h-5 w-5" />

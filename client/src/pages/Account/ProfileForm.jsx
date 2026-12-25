@@ -17,8 +17,8 @@ export default function ProfileForm({ user, onSaved }) {
   const changed = form.fullName.trim() !== user.fullName || form.phone !== (user.phone ?? "");
 
   const change = (key, value) => {
-    setForm({ ...form, [key]: value });
-    setErrors({ ...errors, [key]: undefined });
+    setForm((now) => ({ ...now, [key]: value }));
+    setErrors((now) => ({ ...now, [key]: undefined }));
   };
 
   async function handleSubmit(event) {

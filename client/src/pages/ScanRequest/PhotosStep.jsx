@@ -89,7 +89,7 @@ export default function PhotosStep({ listing, onDone }) {
           dragging ? "border-primary bg-primary-soft" : "border-control/60 bg-background"
         }`}
       >
-        <span className="flex h-14 w-14 items-center justify-center rounded-card bg-primary text-white">
+        <span className="flex h-14 w-14 items-center justify-center rounded-card bg-primary text-on-ink">
           <Icon name="upload" className="h-6 w-6" />
         </span>
         <span className="mt-4 text-lg font-semibold tracking-tight">

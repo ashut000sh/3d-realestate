@@ -53,8 +53,8 @@ export default function Signup() {
 
   // Editing a field clears its error message
   const change = (key, value) => {
-    setForm({ ...form, [key]: value });
-    setErrors({ ...errors, [key]: undefined, form: undefined });
+    setForm((now) => ({ ...now, [key]: value }));
+    setErrors((now) => ({ ...now, [key]: undefined, form: undefined }));
   };
   const set = (event) => change(event.target.name, event.target.value);
 

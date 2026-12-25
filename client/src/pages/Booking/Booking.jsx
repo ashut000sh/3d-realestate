@@ -97,7 +97,7 @@ function NextDays({ today, value, onChange }) {
               aria-pressed={value === iso}
               aria-label={shortDate(iso, true)}
               onClick={() => onChange(iso)}
-              className="flex min-w-17 flex-1 flex-col items-center gap-1 rounded-card border border-control bg-surface px-2 py-3 leading-none transition hover:border-text hover:shadow-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white"
+              className="flex min-w-17 flex-1 flex-col items-center gap-1 rounded-card border border-control bg-surface px-2 py-3 leading-none transition hover:border-text hover:shadow-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-ink"
             >
               <span className="text-sm">{weekday}</span>
               <span className="text-2xl font-semibold tracking-tight tabular-nums">{day}</span>
@@ -242,7 +242,7 @@ function BookingForm({ listing, onBooked }) {
       />
 
       {nights > 0 && (
-        <div className="flex animate-rise flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-card bg-ink p-5 text-white sm:px-6">
+        <div className="flex animate-rise flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-card bg-void p-5 text-white sm:px-6">
           <p>
             <span className="font-semibold">
               Total for {nights} {nights === 1 ? "night" : "nights"}

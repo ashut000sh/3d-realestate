@@ -43,7 +43,7 @@ export default function Login() {
   usePageTitle("Log in");
 
   const fill = (values) => {
-    setForm({ ...form, ...values });
+    setForm((now) => ({ ...now, ...values })); // the newest state: password managers fill both at once
     setErrors({});
   };
   const set = (event) => fill({ [event.target.name]: event.target.value });

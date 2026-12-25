@@ -41,7 +41,7 @@ function Steps({ step }) {
             <span
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-semibold tabular-nums ${
                 i === step
-                  ? "bg-brass text-ink"
+                  ? "bg-brass text-void"
                   : i < step
                     ? "bg-white/15 text-brass"
                     : "ring-1 ring-white/35"

@@ -27,7 +27,8 @@
   --color-primary-dark: #24332e; /* the same, hovered or pressed */
   --color-primary-soft: #e3eae7; /* selected, unread */
   --color-ink: #08110f; /* darkest green: headings, footer, dark panels */
-  --color-ink-soft: #1d2a26; /* a panel on ink */
+  --color-ink-soft: #1d2a26; /* a panel on near-black, with white words */
+  --color-on-ink: #ffffff; /* words on ink, primary and the strong colours below */
   --color-accent: #ffb01f; /* gold of the logo, too pale to read as text */
 
   /* Materials: brick, brass, clay, dusk and night. The soft ones are grounds for dark text. */
@@ -218,6 +219,86 @@
   right: max(--spacing(--value(integer)), var(--spacing-safe-r));
 }
 
+/* The dark look (utils/theme.js): the same design with the light off. Ink and the strong colours turn
+   light, so words on them are on-ink. Panels that are dark anyway use void with white words. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #e8efec;
+  --color-primary-dark: #ffffff;
+  --color-primary-soft: #1f2d28;
+  --color-ink: #e8efec;
+  --color-ink-soft: #2a3a34;
+  --color-on-ink: #08110f;
+  --color-brick: #ff9272;
+  --color-brick-soft: #361b13;
+  --color-brass-soft: #35280c;
+  --color-dusk: #a6b1ff;
+  --color-dusk-soft: #1e254b;
+  --color-sand: #1b2723;
+  --color-chart-1: #eda235;
+  --color-chart-2: #8f9dff;
+  --color-surface: #121b18;
+  --color-background: #0b1311;
+  --color-subtle: #1d2925;
+  --color-text: #e8efec;
+  --color-muted: #a4b2ac;
+  --color-border: #27342f;
+  --color-control: #7f918a;
+  --color-track: rgb(255 255 255 / 0.07);
+  --color-chosen: #2d3c36;
+  --color-danger: #ff9d92;
+  --color-danger-dark: #ffbab2;
+  --color-danger-soft: #371a17;
+  --color-success: #86d6a8;
+  --color-success-soft: #142d20;
+  --color-warning: #ffc878;
+  --color-warning-soft: #342609;
+  --color-info: #97c8ee;
+  --color-info-soft: #132839;
+}
+/* The header and the 3D tours are dark in both looks and drawn once: inside them these colours stay */
+[data-theme="dark"] :is(.nav-dark, .tour-dark) {
+  --color-ink: #08110f;
+  --color-ink-soft: #1d2a26;
+  --color-on-ink: #ffffff;
+  --color-brick: #b93a1b;
+  --color-brick-soft: #fde8e0;
+  --color-brass-soft: #ffe6b3;
+  --color-dusk: #3a4cc0;
+  --color-dusk-soft: #e7eafc;
+  --color-sand: #e6ecea;
+  --color-chart-1: #c47a00;
+  --color-chart-2: #3a4cc0;
+  --color-danger: #a32a20;
+  --color-danger-dark: #7f1d15;
+  --color-danger-soft: #fbeae8;
+  --color-success: #1e6b45;
+  --color-success-soft: #e2f2e8;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fdf1da;
+  --color-info: #245277;
+  --color-info-soft: #e5eff7;
+}
+[data-theme="dark"] .tour-dark {
+  --color-primary: #08110f;
+  --color-primary-dark: #24332e;
+}
+/* The new colours open like a circle from the button */
+[data-switching]::view-transition-old(root) {
+  animation: none;
+}
+[data-switching]::view-transition-new(root) {
+  animation: switch-open 650ms var(--ease-soft);
+}
+@keyframes switch-open {
+  from {
+    clip-path: circle(0 at var(--switch-x) var(--switch-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--switch-x) var(--switch-y));
+  }
+}
+
 @layer base {
   @media (max-width: 63.99rem) {
     :root {
@@ -329,7 +410,7 @@
   }
   /* A dark green room: the 3D tours, the footer, the first card of a dashboard */
   .room {
-    @apply relative isolate overflow-hidden rounded-hero bg-ink text-white;
+    @apply relative isolate overflow-hidden rounded-hero bg-void text-white;
   }
   /* A large picture or a section that comes in while the page is scrolled. Browsers that cannot do
      it, and people who asked for less motion, see it at once. */
@@ -357,7 +438,7 @@
   }
   /* ---- Look "Step inside" (home page) ---- */
   .inside {
-    background: #ffffff;
+    background: var(--color-surface);
   }
   .wide {
     @apply mx-auto w-full max-w-[110rem] px-4 sm:px-8 lg:px-12;
@@ -387,7 +468,7 @@
     }
   }
   .chip {
-    @apply inline-flex h-9 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-void;
+    @apply inline-flex h-9 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-text;
   }
   .tile-shade {
     background: linear-gradient(
@@ -650,7 +731,7 @@
   }
   /* What follows the first screen: a white sheet over its lower edge */
   .after-cover {
-    @apply relative z-10 -mt-10 rounded-t-[2.5rem] bg-white pt-16 lg:pt-20;
+    @apply relative z-10 -mt-10 rounded-t-[2.5rem] bg-surface pt-16 lg:pt-20;
   }
   /* The live room: comes as a card, fills the screen when it arrives */
   .look-frame {
@@ -918,9 +999,28 @@
 
 /* Leaflet: the maps in the site's type, colours and corners. Its own file loads after this one,
    so these need one name more than the rules they replace. */
+/* The map with the light off: turned round, then its colours turned back */
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(1.05) contrast(0.82) saturate(0.55);
+}
+[data-theme="dark"] .leaflet-container {
+  background: var(--color-background);
+}
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution {
+  background: rgb(8 17 15 / 0.7);
+  color: var(--color-muted);
+  a {
+    color: var(--color-text);
+  }
+}
 body .leaflet-container {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
+}
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 .leaflet-container .leaflet-popup-content-wrapper {
   border-radius: var(--radius-card);
@@ -937,6 +1037,8 @@ body .leaflet-container {
   color: var(--color-primary);
 }
 .leaflet-container .leaflet-bar a {
+  border-color: var(--color-border);
+  background: var(--color-surface);
   color: var(--color-text);
 }
 

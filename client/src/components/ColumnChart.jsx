@@ -68,7 +68,7 @@ export default function ColumnChart({ label, unit, columns, top }) {
                 style={{
                   left: `clamp(3.5rem, ${((at + 0.5) / columns.length) * 100}%, 100% - 3.5rem)`,
                 }}
-                className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-md bg-ink px-3 py-2 text-center text-sm whitespace-nowrap text-white shadow-lift"
+                className="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-md bg-void px-3 py-2 text-center text-sm whitespace-nowrap text-white shadow-lift"
               >
                 <p className="font-semibold">{inWords(columns[at].value)}</p>
                 <p className="text-white/80">{columns[at].name ?? columns[at].label}</p>
