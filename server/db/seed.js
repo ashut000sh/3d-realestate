@@ -282,6 +282,10 @@ const LISTINGS = [
     district: "Chitwan",
     title: "Farm house in Bharatpur",
     address: "Bharatpur-10",
+    // A map point in Bharatpur-10 (an area, not a house) so "What's nearby" has places: the middle
+    // of the district is the national park
+    lat: 27.6696,
+    lng: 84.4262,
     price: 18500000,
     bedrooms: 4,
     bathrooms: 3,
