@@ -231,8 +231,8 @@ demo (they are git-ignored):
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `house.glb`, `apartment.glb`, `room.glb`, `office.glb` | most listings | single storey: no Floors button |
-| `house-two-storey.glb` | 3BHK house in Budhanilkantha | levels **named** `Level_1` / `Level_2`, with `summary` extras |
-| `townhouse.glb` | Newari house in Patan | 3 storeys, **unnamed**: levels are auto-detected |
+| `house-two-storey.glb` | no listing at the moment | levels **named** `Level_1` / `Level_2`, with `summary` extras |
+| `townhouse.glb` | no listing at the moment | 3 storeys, **unnamed**: levels are auto-detected |
 
 These samples are **not** made by `npm run tours`:
 

@@ -12,12 +12,6 @@ for (const credit of PHOTO_CREDITS) {
   byListing.get(credit.listing).push(credit);
 }
 
-// Where a listing's photo is used on another page too
-const NOTES = {
-  "Newari house in Patan":
-    'The carved windows on the log in, sign up and "page not found" pages are a part of the first photo.',
-};
-
 const photographers = new Set(PHOTO_CREDITS.map((c) => c.photographer));
 const lines = [
   "# Photo credits",
@@ -50,7 +44,6 @@ for (const [listing, credits] of byListing) {
   lines.push(
     `## ${listing}`,
     "",
-    ...(NOTES[listing] ? [NOTES[listing], ""] : []),
     "| Photo | Photographer | Source | Licence |",
     "|---|---|---|---|",
   );

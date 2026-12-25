@@ -68,17 +68,11 @@ const TOUR_BY_KIND = {
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
-  "3BHK house in Budhanilkantha": "twoStorey",
-  "2BHK flat in Baluwatar": "apartment",
   "Thamel studio for travellers": "room",
   "Bungalow in Bhaisepati": "house",
   "Office floor in Pulchowk": "office",
-  "Newari house in Patan": "townhouse",
-  "Heritage homestay near Durbar Square": "room",
   "Family flat in Suryabinayak": "apartment",
-  "Land with small house in Thimi": "house",
   "Apartment in Sanepa Heights": "apartment",
-  "Lakeside room with Phewa view": "room",
   "Hotel building in Pokhara": "room",
   "Cottage near Sarangkot": "house",
   "Jungle lodge in Sauraha": "room",
@@ -94,32 +88,6 @@ const TOUR_KIND = {
 const { SALE, RENT, SHORT_STAY } = LISTING_TYPE;
 const { PENDING, SCHEDULED, SCANNED, PUBLISHED, CANCELLED } = SCAN_STATUS;
 const LISTINGS = [
-  {
-    seller: "ram",
-    type: SALE,
-    district: "Kathmandu",
-    title: "3BHK house in Budhanilkantha",
-    address: "Ward 6, Budhanilkantha",
-    price: 32500000,
-    bedrooms: 3,
-    bathrooms: 2,
-    areaSqft: 2100,
-    floors: 3, // levels (a flat or a single room counts as 1)
-    scan: PUBLISHED,
-  },
-  {
-    seller: "ram",
-    type: RENT,
-    district: "Kathmandu",
-    title: "2BHK flat in Baluwatar",
-    address: "Baluwatar, near Bhatbhateni",
-    price: 35000,
-    bedrooms: 2,
-    bathrooms: 1,
-    areaSqft: 950,
-    floors: 1,
-    scan: PUBLISHED,
-  },
   {
     seller: "ram",
     type: SHORT_STAY,
@@ -161,32 +129,6 @@ const LISTINGS = [
   },
   {
     seller: "sita",
-    type: SALE,
-    district: "Lalitpur",
-    title: "Newari house in Patan",
-    address: "Mangal Bazar, Patan",
-    price: 27500000,
-    bedrooms: 4,
-    bathrooms: 2,
-    areaSqft: 1800,
-    floors: 4,
-    scan: PUBLISHED,
-  },
-  {
-    seller: "sita",
-    type: SHORT_STAY,
-    district: "Bhaktapur",
-    title: "Heritage homestay near Durbar Square",
-    address: "Taumadhi, Bhaktapur",
-    price: 4500,
-    bedrooms: 2,
-    bathrooms: 1,
-    areaSqft: 900,
-    floors: 3,
-    scan: PUBLISHED,
-  },
-  {
-    seller: "sita",
     type: RENT,
     district: "Bhaktapur",
     title: "Family flat in Suryabinayak",
@@ -201,19 +143,6 @@ const LISTINGS = [
   {
     seller: "sita",
     type: SALE,
-    district: "Bhaktapur",
-    title: "Land with small house in Thimi",
-    address: "Madhyapur Thimi",
-    price: 16000000,
-    bedrooms: 2,
-    bathrooms: 1,
-    areaSqft: 1100,
-    floors: 1,
-    scan: null,
-  },
-  {
-    seller: "sita",
-    type: SALE,
     district: "Kathmandu",
     title: "Apartment in Sanepa Heights",
     address: "Sanepa, Lalitpur border",
@@ -223,19 +152,6 @@ const LISTINGS = [
     areaSqft: 1350,
     floors: 1,
     scan: CANCELLED,
-  },
-  {
-    seller: "hari",
-    type: SHORT_STAY,
-    district: "Kaski",
-    title: "Lakeside room with Phewa view",
-    address: "Lakeside-6, Pokhara",
-    price: 5000,
-    bedrooms: 1,
-    bathrooms: 1,
-    areaSqft: 450,
-    floors: 1,
-    scan: PUBLISHED,
   },
   {
     seller: "hari",
@@ -414,10 +330,10 @@ const LISTINGS = [
   },
 ];
 
-// Bookings: listing index (0-based in LISTINGS), who booked, what.
+// Bookings: title of the listing, who booked, what.
 const BOOKINGS = [
   {
-    listing: 0,
+    listing: "Modern eco house in Jhamsikhel",
     user: "gita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 3,
@@ -425,7 +341,7 @@ const BOOKINGS = [
     message: "Can I come on Saturday morning?",
   },
   {
-    listing: 1,
+    listing: "Newari brick house in Kirtipur",
     user: "bikash",
     kind: BOOKING_KIND.VIEWING,
     inDays: 5,
@@ -433,7 +349,7 @@ const BOOKINGS = [
     message: "Is parking included?",
   },
   {
-    listing: 5,
+    listing: "Modern Nepali house in Dhapakhel",
     user: "anita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 2,
@@ -441,7 +357,7 @@ const BOOKINGS = [
     message: null,
   },
   {
-    listing: 6,
+    listing: "Thamel studio for travellers",
     user: "gita",
     kind: BOOKING_KIND.STAY,
     inDays: 10,
@@ -450,7 +366,7 @@ const BOOKINGS = [
     message: "Two adults, arriving by bus.",
   },
   {
-    listing: 10,
+    listing: "Thamel studio for travellers",
     user: "bikash",
     kind: BOOKING_KIND.STAY,
     inDays: 14,
@@ -459,7 +375,7 @@ const BOOKINGS = [
     message: null,
   },
   {
-    listing: 10,
+    listing: "Thamel studio for travellers",
     user: "anita",
     kind: BOOKING_KIND.STAY,
     inDays: 20,
@@ -469,10 +385,10 @@ const BOOKINGS = [
   },
 ];
 
-// Chats: listing index, buyer, then messages alternating buyer / seller.
+// Chats: title of the listing, buyer, then messages alternating buyer / seller.
 const CHATS = [
   {
-    listing: 0,
+    listing: "Modern eco house in Jhamsikhel",
     buyer: "gita",
     messages: [
       "Hello, is the price negotiable?",
@@ -481,14 +397,14 @@ const CHATS = [
     ],
   },
   {
-    listing: 10,
+    listing: "Thamel studio for travellers",
     buyer: "bikash",
     messages: ["Does the room have hot water?", "Yes, solar and electric."],
   },
   {
-    listing: 5,
+    listing: "Modern Nepali house in Dhapakhel",
     buyer: "anita",
-    messages: ["How old is the house?", "Around 60 years, renovated in 2022.", "Thanks!"],
+    messages: ["How old is the house?", "It was built in 2078 BS.", "Thanks!"],
   },
 ];
 
@@ -520,7 +436,11 @@ function nearby([lat, lng], i) {
 // 1 = cover; credits in seed-photos.js) and copied to where uploaded photos live,
 // server/uploads/listings/<listing id>/, so the demo works offline.
 const SEED_PHOTOS_DIR = path.resolve(import.meta.dirname, "seed-assets/listings");
-const UPLOADED_LISTINGS_DIR = path.resolve(import.meta.dirname, "../uploads/listings");
+// The same folder as the server's (UPLOADS_DIR in src/config/env.js)
+const UPLOADED_LISTINGS_DIR = path.resolve(
+  process.env.UPLOADS_DIR || path.join(import.meta.dirname, "../uploads"),
+  "listings",
+);
 const PHOTO_FILES = ["1.jpg", "2.jpg", "3.jpg"];
 
 const slugOf = (title) =>
@@ -572,7 +492,7 @@ async function seed(client) {
   // Only listings/: uploaded 3D tours in uploads/tours/ are left alone.
   fs.rmSync(UPLOADED_LISTINGS_DIR, { recursive: true, force: true });
 
-  const listingIds = [];
+  const listingIds = {}; // title -> id
   const districtCount = {};
   for (const [i, listing] of LISTINGS.entries()) {
     if (!DISTRICTS.includes(listing.district))
@@ -608,11 +528,11 @@ async function seed(client) {
         listingStatusFor(listing.scan) === LISTING_STATUS.LIVE
           ? TOUR_BY_KIND[TOUR_KIND[listing.title]]
           : null,
-        LISTINGS.length - i, // older listings first, so the newest is listing 15
+        LISTINGS.length - i, // older listings first
       ],
     );
     const listingId = rows[0].id;
-    listingIds.push(listingId);
+    listingIds[listing.title] = listingId;
     await addSampleFacts(client, listingId, listing.title);
 
     for (const [position, url] of copyPhotos(listing, listingId).entries()) {
@@ -661,7 +581,8 @@ async function seed(client) {
   }
 
   for (const chat of CHATS) {
-    const sellerId = userId[LISTINGS[chat.listing].seller];
+    const { seller } = LISTINGS.find((listing) => listing.title === chat.listing);
+    const sellerId = userId[seller];
     const buyerId = userId[chat.buyer];
     const { rows } = await client.query(
       `INSERT INTO conversations (listing_id, buyer_id, seller_id) VALUES ($1, $2, $3) RETURNING id`,
