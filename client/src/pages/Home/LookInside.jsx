@@ -1,10 +1,12 @@
-// "Look around": the living room of the shown house as a live 360° view. The day passes while the
-// visitor scrolls, from the first sun to the lamps at night. Whoever takes the sun, keeps it: from
-// then on scrolling does not move it any more. The view itself: utils/roomPano.js.
+// "Look around": the living room of the shown house as a live 360° view. The day passes by itself while
+// the room is in sight, from the first sun to the lamps at night and on to the next morning
+// (utils/dayClock.js). Whoever takes the sun, keeps it: the day stands still until the play button is
+// pressed. The view itself: utils/roomPano.js.
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
+import { DAY_SECONDS, secondsAt, timeAt } from "../../utils/dayClock.js";
 import { DAYTIMES } from "../../utils/daytime.js";
 import SunPath from "../../components/SunPath.jsx";
 import { RoomPano, canShowPano } from "../../utils/roomPano.js";
@@ -15,6 +17,7 @@ const WORDS = [
   { title: "The lamps go on", text: "The same room, an hour before dinner." },
   { title: "Quiet after dark", text: "Find out how the room feels at night." },
 ];
+const NIGHT = DAYTIMES.length - 1;
 const START = { yaw: 0.68, pitch: 0.02 };
 const TURN = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] };
 const picture = (i) => `/home/look-${i}.webp`;
@@ -26,12 +29,11 @@ export default function LookInside({ home }) {
   const canvas = useRef(null);
   const view = useRef(null);
   const hand = useRef(null); // where the finger was
-  const [time, setTime] = useState(0);
-  const [ownSun, setOwnSun] = useState(false);
+  const [time, setTime] = useState(0); // 0 morning to 3 night, 3 to 4 on to the next morning
   const [touched, setTouched] = useState(false);
   const [ready, setReady] = useState(false);
   const [flat] = useState(() => !canShowPano());
-  const [still] = useState(calm); // less motion: the sun waits for the visitor
+  const [running, setRunning] = useState(() => !calm()); // less motion: the sun waits for the visitor
 
   // The view starts shortly before it comes into sight, and rests while it is out of sight
   useEffect(() => {
@@ -43,6 +45,7 @@ export default function LookInside({ home }) {
             url: picture,
             count: DAYTIMES.length,
             drift: !calm(),
+            round: true,
             ...START,
           });
           view.current = pano;
@@ -68,29 +71,40 @@ export default function LookInside({ home }) {
     view.current?.setTime(time);
   }, [time, ready]);
 
-  // Scrolling moves the sun, until the visitor does
+  // The day passes while most of the room is in sight. It waits for a picture that is still on its way
+  const timeNow = useRef(0);
   useEffect(() => {
-    if (ownSun || still) return undefined;
+    timeNow.current = time;
+  }, [time]);
+  useEffect(() => {
+    if (!running || !(ready || flat)) return undefined;
     let frame = 0;
-    const follow = () => {
-      frame = 0;
-      const { top, height } = section.current.getBoundingClientRect();
-      const way = height - window.innerHeight;
-      if (way <= 0) return;
-      // Still at both ends, so that morning and night can be seen for a moment
-      const passed = Math.min(1, Math.max(0, (-top / way - 0.08) / 0.8));
-      setTime(Math.round(passed * (DAYTIMES.length - 1) * 100) / 100);
+    let before = 0;
+    let seconds = secondsAt(timeNow.current);
+    const tick = (stamp) => {
+      const step = before ? Math.min(0.1, (stamp - before) / 1000) : 0;
+      before = stamp;
+      const next = timeAt((seconds + step) % DAY_SECONDS);
+      if (flat || next % 1 === 0 || view.current?.has(Math.ceil(next) % DAYTIMES.length)) {
+        seconds = (seconds + step) % DAY_SECONDS;
+        setTime(Math.round(next * 200) / 200);
+      }
+      frame = requestAnimationFrame(tick);
     };
-    const onScroll = () => {
-      frame ||= requestAnimationFrame(follow);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    follow();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        cancelAnimationFrame(frame);
+        before = 0;
+        if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(section.current);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [ownSun, still]);
+  }, [running, ready, flat]);
 
   function take(event) {
     if (event.button > 0) return;
@@ -118,15 +132,20 @@ export default function LookInside({ home }) {
     setTouched(true);
   }
 
-  const now = Math.round(time);
+  // From night to the next morning the sun goes out at one end and comes up at the other
+  const dawn = Math.max(0, time - NIGHT); // 0 to 1
+  const sun = dawn >= 0.5 ? 0 : Math.min(NIGHT, time);
+  const sunShown = Math.abs(1 - 2 * dawn);
+  const now = Math.round(sun);
+  const dark = dawn > 0 ? (NIGHT - 1) * (1 - dawn) : Math.max(0, time - 1);
 
   return (
     <section
       ref={section}
       aria-labelledby="look-title"
-      className={`relative mt-section overflow-clip rounded-[2.5rem] ${still ? "" : "h-[300svh]"}`}
+      className="relative mt-section overflow-clip rounded-[2.5rem]"
     >
-      <div className="look-frame sticky top-0 isolate h-svh min-h-[36rem] overflow-clip bg-void text-white">
+      <div className="look-frame relative isolate h-[calc(100svh-var(--spacing-header)-1rem)] min-h-[34rem] overflow-clip bg-void text-white">
         {flat ? (
           <img
             src={picture(now)}
@@ -155,7 +174,7 @@ export default function LookInside({ home }) {
         <div
           aria-hidden="true"
           className="look-shade pointer-events-none absolute inset-0 -z-10"
-          style={{ opacity: 1 - 0.2 * Math.max(0, time - 1) }}
+          style={{ opacity: 1 - 0.2 * dark }}
         />
 
         {!flat && (
@@ -180,7 +199,7 @@ export default function LookInside({ home }) {
                 <div
                   key={words.title}
                   aria-hidden={i !== now}
-                  className={`col-start-1 row-start-1 self-end transition duration-500 ${
+                  className={`col-start-1 row-start-1 self-end transition duration-300 ${
                     i === now
                       ? ""
                       : i < now
@@ -197,23 +216,35 @@ export default function LookInside({ home }) {
           <div className="pointer-events-auto w-full shrink-0 lg:w-[23rem]">
             <div className="glass p-5 pb-4">
               <SunPath
-                value={time}
+                value={sun}
+                shown={sunShown}
                 onChange={(value) => {
-                  setOwnSun(true);
+                  setRunning(false);
                   setTime(value);
                 }}
               />
             </div>
-            {home && (
-              <Button
-                to={buildRoute(ROUTES.TOUR, { id: home.id })}
-                variant="sun"
-                size="lg"
-                className="mt-3 w-full"
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setRunning(!running)}
+                aria-label={running ? "Stop the day" : "Let the day pass"}
+                title={running ? "Stop the day" : "Let the day pass"}
+                className="glass flex h-14 w-14 shrink-0 items-center justify-center rounded-full! transition-colors hover:bg-white/15"
               >
-                Walk through the whole house <Icon name="arrowRight" className="h-5 w-5" />
-              </Button>
-            )}
+                <Icon name={running ? "pause" : "play"} className="h-5 w-5" />
+              </button>
+              {home && (
+                <Button
+                  to={buildRoute(ROUTES.TOUR, { id: home.id })}
+                  variant="sun"
+                  size="lg"
+                  className="min-w-0 flex-1"
+                >
+                  Walk through the whole house <Icon name="arrowRight" className="h-5 w-5" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </div>

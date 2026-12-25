@@ -3,6 +3,7 @@
 // screen readers can use it as well.
 // <SunPath value={1.4} onChange={setTime} />           any moment between two times
 // <SunPath value={2} onChange={setTime} step={1} />    only the four times
+// shown: 0 to 1, how much of the sun and its way can be seen (it fades from night to the next morning)
 import { useId } from "react";
 import { DAYTIMES } from "../utils/daytime.js";
 
@@ -21,7 +22,14 @@ const WAY = Array.from({ length: 61 }, (_, i) => spot((i / 60) * LAST))
   .map(({ x, y }, i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`)
   .join("");
 
-export default function SunPath({ value, onChange, onNear, step = 0.01, className = "" }) {
+export default function SunPath({
+  value,
+  onChange,
+  onNear,
+  step = 0.01,
+  shown = 1,
+  className = "",
+}) {
   const { x, y } = spot(value);
   const passed = useId();
   const nearest = Math.round(value);
@@ -58,6 +66,7 @@ export default function SunPath({ value, onChange, onNear, step = 0.01, classNam
             d={WAY}
             fill="none"
             clipPath={`url(#${passed})`}
+            opacity={shown}
             className="stroke-sun"
             strokeWidth="2.5"
             strokeLinecap="round"
@@ -67,6 +76,7 @@ export default function SunPath({ value, onChange, onNear, step = 0.01, classNam
           aria-hidden="true"
           className={`sun-disc ${step === 1 ? "transition-[left,top,background-color] duration-700 ease-soft" : ""}`}
           style={{
+            opacity: shown,
             backgroundColor: `color-mix(in oklab, var(--color-sun), white ${night * 100}%)`,
           }}
         />

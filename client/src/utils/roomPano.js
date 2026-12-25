@@ -8,6 +8,7 @@
 //   view.lookTo(yaw, pitch);   glides there and stops (a card that follows the mouse)
 //
 // setTime(1.4): between picture 1 and picture 2. The light of both is added up, as two lamps would.
+// round: true: after the last picture comes the first one again, setTime(3.5) of four lies between them.
 
 const BAND = (110 * Math.PI) / 180; // height of the pictures as an angle, the horizon in the middle
 const MAX_PITCH = (13 * Math.PI) / 180;
@@ -40,20 +41,21 @@ export const canShowPano = () => {
 };
 
 export class RoomPano {
-  constructor(canvas, { url, count, yaw = 0, pitch = 0, drift = true }) {
+  constructor(canvas, { url, count, yaw = 0, pitch = 0, drift = true, round = false }) {
     this.canvas = canvas;
     this.url = url;
     this.count = count;
     this.yaw = yaw;
     this.pitch = pitch;
     this.drifts = drift;
+    this.last = round ? count : count - 1;
     this.time = 0;
     this.speed = { yaw: 0, pitch: 0 };
     this.textures = [];
     this.loading = [];
     this.visible = false;
     this.frame = 0;
-    this.last = 0;
+    this.stamp = 0;
     this.tick = this.tick.bind(this);
     const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "low-power" });
     if (!gl) throw new Error("WebGL 2 is not available");
@@ -126,8 +128,12 @@ export class RoomPano {
   }
 
   setTime(time) {
-    this.time = Math.min(this.count - 1, Math.max(0, time));
+    this.time = Math.min(this.last, Math.max(0, time));
     this.changed();
+  }
+
+  has(i) {
+    return Boolean(this.textures[i]);
   }
 
   // The pointer moved by so many pixels: the room follows it
@@ -183,14 +189,14 @@ export class RoomPano {
   // Draws only while something moves
   changed() {
     if (this.gone || this.frame || !this.visible) return;
-    this.last = 0;
+    this.stamp = 0;
     this.frame = requestAnimationFrame(this.tick);
   }
 
   tick(stamp) {
     this.frame = 0;
-    const seconds = this.last ? Math.min(0.05, (stamp - this.last) / 1000) : 0;
-    this.last = stamp;
+    const seconds = this.stamp ? Math.min(0.05, (stamp - this.stamp) / 1000) : 0;
+    this.stamp = stamp;
     let moving = false;
     if (this.drifts) {
       this.yaw += DRIFT * seconds;
@@ -215,8 +221,9 @@ export class RoomPano {
   draw() {
     const { gl, u } = this;
     // Between two pictures; until the second one is here, only the first
-    const first = Math.min(this.count - 1, Math.floor(this.time));
-    const second = Math.min(this.count - 1, first + 1);
+    const whole = Math.floor(this.time);
+    const first = whole % this.count;
+    const second = (first + 1) % this.count;
     const known = this.textures.find(Boolean);
     const now = this.textures[first] ?? this.textures[second] ?? known;
     const next = this.textures[second] ?? now;
@@ -225,7 +232,7 @@ export class RoomPano {
     gl.bindTexture(gl.TEXTURE_2D, now);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, next);
-    gl.uniform1f(u.part, this.time - first);
+    gl.uniform1f(u.part, this.time - whole);
     gl.uniform1f(u.yaw, this.yaw);
     gl.uniform1f(u.pitch, this.pitch);
     gl.uniform1f(u.aspect, this.canvas.width / Math.max(1, this.canvas.height));
