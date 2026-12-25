@@ -2,9 +2,8 @@
 // only that page can give WhatsApp, Viber, Messenger and Facebook a preview with the listing's
 // photo, title and price. It then sends people on to the listing (or its 3D tour).
 import { SHARE, TOUR_TIME, buildPath } from "@realestate/shared";
+import { API_URL } from "./apiUrl.js";
 import { formatPrice } from "./formatPrice.js";
-
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 // shareLink(7) -> "http://localhost:4000/share/listings/7"; { tour: true } adds ?view=tour,
 // { tour: true, time: "evening" } opens the tour at that time of day

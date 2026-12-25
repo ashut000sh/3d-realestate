@@ -8,6 +8,7 @@ export const API = {
     VERIFY_OTP: "/api/auth/verify-otp",
     RESEND_OTP: "/api/auth/resend-otp",
     LOGIN: "/api/auth/login",
+    DEMO_LOGIN: "/api/auth/demo-login", // only on a demo server (DEMO_BUYER, DEMO_SELLER)
     ME: "/api/auth/me", // GET who am I · PATCH update my profile
     FORGOT_PASSWORD: "/api/auth/forgot-password",
     RESET_PASSWORD: "/api/auth/reset-password",

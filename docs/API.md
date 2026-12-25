@@ -136,6 +136,7 @@ NearbyPlace = {          // from OpenStreetMap, within NEARBY.RADIUS_METERS (100
 | `API.AUTH.VERIFY_OTP` | `POST /api/auth/verify-otp` | public | `{ userId, otp }` | `200 { token, user: User }` · wrong code `400` (says how many tries are left) · 5 wrong codes use the code up: `429`, ask for a new one |
 | `API.AUTH.RESEND_OTP` | `POST /api/auth/resend-otp` | public | `{ userId }` | `200 { otpSentTo }` |
 | `API.AUTH.LOGIN` | `POST /api/auth/login` | public | `{ email, password }` | `200 { token, user: User }` · `401` wrong email or password · `403 { error, userId }` email not verified |
+| `API.AUTH.DEMO_LOGIN` | `POST /api/auth/demo-login` | public, only on a demo server | `{ role: "buyer" \| "seller" }` | `200 { token, user: User }` · `404` this server has no demo accounts (`DEMO_BUYER`, `DEMO_SELLER` in `server/.env`) |
 | `API.AUTH.ME` | `GET /api/auth/me` | logged in | `-` | `200 { user: User }` |
 | `API.AUTH.ME` | `PATCH /api/auth/me` | logged in | any of `{ fullName, phone, emailNotifications }`; a field left out stays the same (phone 10 digits, or `""` / `null` to remove it; `emailNotifications` true/false; email and role can't be changed) | `200 { user: User }` · `400` if nothing to change |
 | `API.AUTH.CHANGE_PASSWORD` | `POST /api/auth/change-password` | logged in | `{ currentPassword, newPassword }` | `200 { token, user: User }` · `400` wrong current password. Every other device is logged out: keep the new token |
@@ -490,3 +491,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-25 | first fixes | `q` on `API.LISTINGS.LIST` is read as words, best match first, with `understood` in the answer; saved searches match the same way. New `API.LISTINGS.SUGGEST` and `API.LISTINGS.SIMILAR`. New chat event `READ_CONVERSATION`; joining a conversation no longer marks it as read. No database change |
 | 2026-12-25 | modern touches | `tourUrl` is now part of `ListingSummary` too (for the 360° peek on the cards) |
 | 2026-12-25 | app, photos, recent | `photoUrls` on `ListingSummary`, new `API.LISTINGS.BY_IDS` |
+| 2026-12-25 | share link | New `API.AUTH.DEMO_LOGIN`. All `API.AUTH` calls that take a password or a code, or send one, answer `429` with `Retry-After` after too many tries (`auth.limits.js`) |

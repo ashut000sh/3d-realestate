@@ -9,8 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { SOCKET_EVENTS } from "@realestate/shared";
 import { tokenStore } from "../../services/api.js";
-
-const SERVER_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+import { API_URL } from "../../utils/apiUrl.js";
 
 export function useChatSocket({ onMessage, onTyping, onError }) {
   const socketRef = useRef(null);
@@ -23,7 +22,7 @@ export function useChatSocket({ onMessage, onTyping, onError }) {
   });
 
   useEffect(() => {
-    const socket = io(SERVER_URL, {
+    const socket = io(API_URL, {
       auth: { token: tokenStore.get() },
       transports: ["websocket"],
     });

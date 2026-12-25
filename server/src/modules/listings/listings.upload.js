@@ -3,18 +3,15 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import multer from "multer";
+import { env } from "../../config/env.js";
 import { httpError } from "../../middleware/errorHandler.js";
 
 export const MAX_IMAGES_PER_UPLOAD = 10;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-// server/uploads (this file is in server/src/modules/listings/)
-export const UPLOADS_ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../../uploads",
-);
+// server/uploads, or UPLOADS_DIR in server/.env
+export const UPLOADS_ROOT = env.UPLOADS_DIR;
 
 const ALLOWED = {
   "image/jpeg": [".jpg", ".jpeg"],

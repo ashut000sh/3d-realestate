@@ -40,6 +40,13 @@ export function AuthProvider({ children }) {
     return me;
   }, []);
 
+  // Demo server only (pages/Login/DemoLogin.jsx)
+  const loginDemo = useCallback(async (role) => {
+    const me = await authService.demoLogin(role);
+    setUser(me);
+    return me;
+  }, []);
+
   // After signup the OTP screen verifies the code; that also logs the user in
   const finishSignup = useCallback(async (userId, otp) => {
     const me = await authService.verifyOtp(userId, otp);
@@ -64,8 +71,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, ready, login, logout, finishSignup, finishReset, updateUser }),
-    [user, ready, login, logout, finishSignup, finishReset, updateUser],
+    () => ({ user, ready, login, loginDemo, logout, finishSignup, finishReset, updateUser }),
+    [user, ready, login, loginDemo, logout, finishSignup, finishReset, updateUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

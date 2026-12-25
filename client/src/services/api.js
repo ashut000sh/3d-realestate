@@ -1,7 +1,8 @@
 // The ONE function that talks to the backend. Pages never call fetch() directly:
 // they call a function from services/<module>.service.js, which calls request().
 // API broken for everyone? Look here first.
-const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+import { API_URL } from "../utils/apiUrl.js";
+
 const TOKEN_KEY = "token";
 
 export const tokenStore = {
@@ -11,7 +12,7 @@ export const tokenStore = {
 };
 
 export async function request(method, path, { body, query } = {}) {
-  const url = new URL(path, BASE_URL);
+  const url = new URL(path, API_URL);
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== "") url.searchParams.set(key, value);

@@ -98,6 +98,17 @@ git checkout -b feature/your-task
 
 See `docs/GIT-WORKFLOW.md` for branches and pull requests.
 
+## Let others open your copy
+
+The API can serve the built website too, so one address is enough for a tunnel (Cloudflare Tunnel, ngrok) or a
+server. In `client/.env`: `VITE_API_URL=same`, `VITE_SAMPLE_NOTE=yes`, `VITE_DEMO_LOGIN=yes`, then `npm run build`.
+In the server's settings: `NODE_ENV=production`, a long random `JWT_SECRET`, `SITE_DIR=../client/dist`,
+`HOST=127.0.0.1`, `TRUST_PROXY=loopback`, `HIDE_FROM_SEARCH=yes`, `DEMO_BUYER` and `DEMO_SELLER`, and
+`CLIENT_URL` and `PUBLIC_SERVER_URL` with the public address.
+
+**Never share a database filled by `npm run db:seed` as it is:** the password of its accounts, also the admin's, is in
+this repository. Change the passwords first, and use a copy of the database.
+
 ## Problems
 
 | You see | Fix |

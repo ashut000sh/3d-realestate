@@ -2,19 +2,16 @@
 // The URL stored in listings.tour_url is /uploads/tours/<listingId>.glb, which app.js serves.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import multer from "multer";
+import { env } from "../../config/env.js";
 import { httpError } from "../../middleware/errorHandler.js";
 
 // Size limit agreed with Ashutosh Ghimire (docs/3D-PIPELINE.md): optimised tours stay under 50 MB.
 // If the pipeline doc changes the number, change it here too.
 export const MAX_TOUR_MB = 50;
 
-// server/uploads/tours (this file is in server/src/modules/scans/)
-const TOURS_FOLDER = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../../uploads/tours",
-);
+// server/uploads/tours, or in UPLOADS_DIR of server/.env
+const TOURS_FOLDER = path.join(env.UPLOADS_DIR, "tours");
 
 // lit: the second file, for the time of day in the tour
 const tourFileName = (listingId, lit) => `${listingId}${lit ? "-lit" : ""}.glb`;

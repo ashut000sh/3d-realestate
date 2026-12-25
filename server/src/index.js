@@ -12,7 +12,7 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, { cors: { origin: env.CLIENT_URL } });
 registerChatSocket(io);
 
-httpServer.listen(env.PORT, () => {
+httpServer.listen(env.PORT, env.HOST || undefined, () => {
   console.log(`API running on http://localhost:${env.PORT}`);
   startAvailabilityChecks();
   startNearbyWarming();

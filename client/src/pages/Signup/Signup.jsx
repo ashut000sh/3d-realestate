@@ -16,6 +16,7 @@ import { usePageTitle } from "../../hooks/usePageTitle.js";
 import AuthLayout from "../../layouts/AuthLayout.jsx";
 import { signup } from "../../services/auth.service.js";
 import { focusFirstError } from "../../utils/focusFirstError.js";
+import { DEMO_LOGIN } from "../Login/DemoLogin.jsx";
 import { savePendingVerification } from "../Otp/pendingVerification.js";
 
 const ROLE_OPTIONS = [
@@ -85,6 +86,19 @@ export default function Signup() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (DEMO_LOGIN) {
+    return (
+      <AuthLayout
+        title="New accounts are closed"
+        text="This is a demo. You can try everything with one of the two demo accounts."
+      >
+        <Button to={ROUTES.LOGIN} size="lg">
+          Go to the demo accounts
+        </Button>
+      </AuthLayout>
+    );
   }
 
   return (

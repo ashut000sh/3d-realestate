@@ -19,6 +19,7 @@ import MortgageCalculator from "../../components/MortgageCalculator.jsx";
 import { TypeLabel } from "../../components/ListingCard.jsx";
 import Photo from "../../components/Photo.jsx";
 import ResultCard from "../../components/ResultCard.jsx";
+import { SAMPLE_SITE } from "../../components/SampleNote.jsx";
 import SaveButton from "../../components/SaveButton.jsx";
 import ShareButton from "../../components/ShareButton.jsx";
 import { VerifiedBadge } from "../../components/TrustBadges.jsx";
@@ -178,6 +179,7 @@ export default function Listing() {
         <header ref={titleRef}>
           <div className="mb-4 flex flex-wrap items-center gap-2 lg:mb-5">
             <TypeLabel type={listing.type} />
+            {SAMPLE_SITE && <Badge tone="primary">Sample home</Badge>}
             {listing.sampleTour && <Badge tone="primary">Sample tour</Badge>}
             {listing.tourVerified && <VerifiedBadge kind="tour" />}
             {listing.sellerVerified && <VerifiedBadge kind="seller" />}

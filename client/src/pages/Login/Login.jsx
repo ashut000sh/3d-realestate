@@ -21,6 +21,7 @@ import AuthLayout from "../../layouts/AuthLayout.jsx";
 import { resendOtp } from "../../services/auth.service.js";
 import { focusFirstError } from "../../utils/focusFirstError.js";
 import { savePendingVerification } from "../Otp/pendingVerification.js";
+import DemoLogin, { DEMO_LOGIN } from "./DemoLogin.jsx";
 
 // Seed accounts (npm run db:seed). Only shown while developing, never in a real build.
 const DEMO_ACCOUNTS = [
@@ -48,6 +49,9 @@ export default function Login() {
   };
   const set = (event) => fill({ [event.target.name]: event.target.value });
 
+  const enter = (user) =>
+    navigate(from ?? (user.role === ROLES.ADMIN ? ROUTES.ADMIN : ROUTES.HOME), { replace: true });
+
   async function handleSubmit(event) {
     event.preventDefault();
     const found = {};
@@ -58,9 +62,7 @@ export default function Login() {
 
     setSubmitting(true);
     try {
-      const user = await login(form.email.trim(), form.password);
-      const home = user.role === ROLES.ADMIN ? ROUTES.ADMIN : ROUTES.HOME;
-      navigate(from ?? home, { replace: true });
+      enter(await login(form.email.trim(), form.password));
     } catch (err) {
       if (err.status === 403 && err.data?.userId) {
         // Signed up but never entered the code: send a new one and verify now
@@ -86,16 +88,19 @@ export default function Login() {
       title="Log in"
       text="To save homes, write to sellers and book viewings."
       footer={
-        <>
-          New to Aawas?{" "}
-          <Link to={ROUTES.SIGNUP} className="link">
-            Create an account
-          </Link>
-        </>
+        !DEMO_LOGIN && (
+          <>
+            New to Aawas?{" "}
+            <Link to={ROUTES.SIGNUP} className="link">
+              Create an account
+            </Link>
+          </>
+        )
       }
     >
       {from && <Notice className="mb-6">Log in to open that page.</Notice>}
-      <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      {DEMO_LOGIN && <DemoLogin onDone={enter} />}
+      <form onSubmit={handleSubmit} className={`space-y-6 ${DEMO_LOGIN ? "mt-6" : ""}`} noValidate>
         <Input
           label="Email"
           name="email"

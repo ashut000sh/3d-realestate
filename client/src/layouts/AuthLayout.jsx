@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { HouseStill } from "../components/HouseCover.jsx";
+import SampleNote from "../components/SampleNote.jsx";
 import Icon from "../components/Icon.jsx";
 import Logo from "../components/Logo.jsx";
 import { ROUTES } from "../constants/routes.js";
@@ -43,6 +44,7 @@ export default function AuthLayout({ title, text, children, footer }) {
             {text && <p className="mt-3 text-lg text-muted">{text}</p>}
             <div className="mt-8">{children}</div>
             {footer && <p className="mt-8 rounded-photo bg-subtle px-5 py-4">{footer}</p>}
+            <SampleNote className="mt-6 text-muted" />
           </div>
         </main>
       </div>
