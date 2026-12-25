@@ -184,7 +184,10 @@ export class TourLight {
     this.scene.environmentIntensity = look.environment;
     this.renderer.toneMappingExposure = look.exposure;
     if (this.ground) {
-      this.ground.material.opacity = GROUND_SHADOW * Math.min(1, look.light.intensity / 3);
+      // A low sun throws the shadow of the whole plot far out: pale then, or it looks like a hole
+      const { intensity, altitude } = look.light;
+      this.ground.material.opacity =
+        GROUND_SHADOW * Math.min(1, intensity / 3) * Math.min(1, altitude / 45);
     }
     if (!this.model) return;
     if (!this.fixed && !this.painted && !this.lamps && look.lamps > 0) this.addLamps();

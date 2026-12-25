@@ -260,7 +260,8 @@ command that publishes them.
 
 The farm house (`aawas-farm-house.glb`, `-hd`, `-lit` and `-lit-hd`, with `farm-house-360/`) is made
 the same way for the Farm house in Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),
-44 spots for the 360° walkthrough and a guided walk with 21 stops. It is not a real scan or a real
+44 spots for the 360° walkthrough at four times of day, lamps that light the rooms in the evening and at night, and a guided walk
+with 21 stops. It is not a real scan or a real
 property, and its files are not in git either.
 
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named

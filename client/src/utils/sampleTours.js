@@ -28,7 +28,13 @@ const SAMPLE_TOUR_EXTRAS = {
     detailed: "/tours/aawas-farm-house-hd.glb",
     lit: "/tours/aawas-farm-house-lit.glb",
     litDetailed: "/tours/aawas-farm-house-lit-hd.glb",
-    peek: { room: "Living hall", pictures: ["/tours/peek/aawas-farm-house.webp"], yaw: 0.35 },
+    peek: {
+      room: "Living hall",
+      pictures: ["morning", "day", "evening", "night"].map(
+        (time) => `/tours/peek/aawas-farm-house-${time}.webp`,
+      ),
+      yaw: 0.35,
+    },
   },
 };
 
