@@ -52,7 +52,7 @@ On black: white, `white/75` or more for second text. `.nav-dark` and `.tour-dark
 
 ## Type
 Geist for everything, 400 and 500 in running text, 600 for titles, prices and buttons, with tight letter spacing from
-20 px on. Poppins only for the giant "आवास" (and "४०४") behind the house. Figures that are compared are `tabular-nums`.
+20 px on. The giant "AAWAS" (and "404") behind the house is Geist too, bold and in capitals. Figures that are compared are `tabular-nums`.
 
 | Class | Phone | Computer | Use |
 |---|---|---|---|
@@ -121,7 +121,7 @@ An icon never stands alone without a name for screen readers.
 | Segmented, tabs | `Segmented.jsx`, `Tabs.jsx` | The chosen one is a white tile on a soft ground. Segmented changes the view, tabs the content. Arrow keys move. On phones a long row scrolls |
 | Search bar | `SearchDock.jsx`, `PlaceInput.jsx` | All, Buy, Rent or Stay, then the place with suggestions while typing (a combobox: arrow keys, Enter, Escape). District, bedrooms and price open their own lists (radio buttons), upwards on the home page, downwards on Explore. Below 1280 px only the place, the filter button and the arrow stand in the bar |
 | Listing card | `ListingCard.jsx` | The photo is the card, the facts stand under it. On the photo: kind of home, 3D tour, heart, each on solid ground. "Step inside" rises under the pointer |
-| House | `HouseCover.jsx` | Our sample house with "आवास" behind the roofs: each picture lies there twice, the upper one cut out with `cover-mask-*.webp`. `HouseStill` for a frame of any size |
+| House | `HouseCover.jsx` | Our sample house with "AAWAS" behind the roofs: each picture lies there twice, the upper one cut out with `cover-mask-*.webp`. `HouseStill` for a frame of any size |
 | Sun | `SunPath.jsx` | One day as a line. An ordinary slider lies over the drawing |
 | Badge | `Badge.jsx` | 28 px, round, soft ground, a point and words |
 | Trust badge | `TrustBadges.jsx` | Says what Aawas checked; explains it on hover, focus and tap |

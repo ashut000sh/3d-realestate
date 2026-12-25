@@ -9,7 +9,7 @@
   Look "Step inside": the visitor stands in the home before reading about it. Near-black, pure white and one
   marigold; large pictures, few large words, things that move with the scrolling. The reasons and the
   rules for every part: design-system/aawas/MASTER.md. Change a value here and there together.
-    Type     Geist for everything. Poppins only for the giant आवास behind the house
+    Type     Geist for everything, also for the giant name behind the house
     Colour   primary and ink are the same near-black; brass and sun the same marigold, for the one main
              button of a view and for the sun. Text on marigold is always ink
     Corners  10px (rounded-sm) small blocks, 14px (rounded-md) buttons and fields, 22px (rounded-card)
@@ -76,7 +76,6 @@
      title 32 to 44px (every other page), title-sm 28 to 36px (narrow boxes). */
   --text-*: initial;
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-nepali: "Poppins", "Nirmala UI", "Kohinoor Devanagari", sans-serif; /* only for आवास */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;
@@ -436,9 +435,11 @@
   }
   .cover-word {
     @apply pointer-events-none absolute inset-x-0 text-center whitespace-nowrap text-white select-none;
-    top: 5.5cqh;
-    font: 700 min(29cqw, 47cqh) / 1 var(--font-nepali);
-    letter-spacing: -0.02em;
+    top: 7cqh;
+    /* Capitals: the roofs cover the lower half of the middle letter, its top still shows */
+    font: 700 min(23cqw, 44cqh) / 1 var(--font-sans);
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
     animation: word-rise 1100ms 150ms var(--ease-soft) both;
   }
   .cover-shade {
@@ -481,8 +482,8 @@
       mask-image: url("/home/cover-mask-tall.webp");
     }
     .cover-word {
-      top: 24cqh;
-      font-size: 32cqw;
+      top: 25cqh;
+      font-size: 27cqw;
     }
     .cover-still {
       height: 100%;
@@ -537,10 +538,11 @@
   }
 
   .footer-word {
-    @apply -mb-[0.3em] text-center font-nepali text-[31vw] leading-[1.15] font-bold whitespace-nowrap opacity-10 select-none;
+    @apply -mb-[0.3em] text-center text-[27.5vw] leading-[1.15] font-bold whitespace-nowrap uppercase opacity-10 select-none;
+    letter-spacing: -0.045em;
   }
   .footer-word::before {
-    content: "आवास";
+    content: "Aawas";
   }
 
   /* Suggestions are open under the search: they lie over what follows. Nothing fades while typing */

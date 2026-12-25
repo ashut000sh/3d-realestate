@@ -3,7 +3,7 @@
 // the roofs (.cover-cut in styles/index.css, client/public/home/cover-mask-*.webp).
 // The pictures and the times: utils/daytime.js.
 // <HouseCover aria-labelledby="home-title">{(sun) => <div>words {sun}</div>}</HouseCover>
-//   sun: the panel in which the visitor moves the sun; word="४०४": another word in the sky
+//   sun: the panel in which the visitor moves the sun; word="404": another word in the sky
 // <HouseStill />   the same picture in a frame of any size, without words (AuthLayout.jsx)
 import { useState } from "react";
 import { DAYTIMES, coverPicture, nowInNepal } from "../utils/daytime.js";
@@ -30,8 +30,8 @@ function Scene({ name, className = "", cut = false, ...props }) {
   );
 }
 
-const Word = ({ children = "आवास" }) => (
-  <span lang="ne" aria-hidden="true" className="cover-word">
+const Word = ({ children = "Aawas" }) => (
+  <span aria-hidden="true" className="cover-word">
     {children}
   </span>
 );

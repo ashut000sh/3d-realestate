@@ -13,7 +13,7 @@ export default function NotFound() {
 
   return (
     <main>
-      <HouseCover word="४०४" aria-labelledby="missing-title" className="cover-under-header">
+      <HouseCover word="404" aria-labelledby="missing-title" className="cover-under-header">
         {() => (
           <div className="pb-6 lg:pb-10">
             <h1 id="missing-title" className="poster animate-arrive">

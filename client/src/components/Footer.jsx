@@ -86,7 +86,7 @@ export default function Footer() {
           © {new Date().getFullYear()} Aawas. Final Year Project, Presidential Graduate School.
         </p>
       </div>
-      {/* The name once more, as wide as the page: "आवास", drawn in styles/index.css */}
+      {/* The name once more, as wide as the page: "Aawas", drawn in styles/index.css */}
       <div aria-hidden="true" className="footer-word" />
     </footer>
   );
