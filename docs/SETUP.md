@@ -61,6 +61,7 @@ Sample 3D tours (so the Tour screen works without a LiDAR scan):
 
 ```bash
 npm run tours                            # writes client/public/tours/*.glb (incl. 2 multi-storey models)
+npm run tours:get                        # downloads the two big sample homes, Bungamati and Bharatpur (460 MB)
 ```
 
 ## 5. Run it
@@ -79,6 +80,8 @@ Only working on screens? `npm run dev:client` is enough, but API calls fail with
 ```bash
 npm run lint
 npm run format:check      # fix with: npm run format
+npm test                  # the shared rules (no database needed)
+npm run test:server       # the API, on its own temporary database (needs PostgreSQL running)
 npm run build
 ```
 
@@ -110,5 +113,5 @@ See `docs/GIT-WORKFLOW.md` for branches and pull requests.
 | `Not implemented` from the API | That endpoint's branch isn't merged into your branch yet: `git merge dev` |
 | No OTP email | Normal in development: the code is in the API terminal |
 | `Too many wrong codes` on the OTP screen | Press "Resend" for a new code |
-| 3D tour says it can't load | Run `npm run tours`, or check the tour file exists in `server/uploads/tours/` |
+| 3D tour says it can't load | Run `npm run tours` and `npm run tours:get`, or check the tour file exists in `server/uploads/tours/` |
 | Server won't start: `Set JWT_SECRET...` | You set `NODE_ENV=production`: give `JWT_SECRET` your own value |

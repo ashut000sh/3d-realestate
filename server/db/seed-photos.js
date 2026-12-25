@@ -340,28 +340,4 @@ export const PHOTO_CREDITS = [
     page: "https://www.pexels.com/photo/pathway-between-tropical-plants-in-a-resort-14036478/",
     licence: "Pexels License",
   },
-  {
-    listing: "Farm house in Bharatpur",
-    file: "farm-house-in-bharatpur/1.jpg",
-    photographer: "Gizem Gökce",
-    site: "Pexels",
-    page: "https://www.pexels.com/photo/charming-rural-house-with-red-roof-38095199/",
-    licence: "Pexels License",
-  },
-  {
-    listing: "Farm house in Bharatpur",
-    file: "farm-house-in-bharatpur/2.jpg",
-    photographer: "Nguyễn Thị Minh Nghi",
-    site: "Pexels",
-    page: "https://www.pexels.com/photo/checkered-throw-pillows-on-sofa-9877451/",
-    licence: "Pexels License",
-  },
-  {
-    listing: "Farm house in Bharatpur",
-    file: "farm-house-in-bharatpur/3.jpg",
-    photographer: "KHOA Nguyenduc",
-    site: "Pexels",
-    page: "https://www.pexels.com/photo/farms-surrounded-by-fields-in-the-valley-19231302/",
-    licence: "Pexels License",
-  },
 ];

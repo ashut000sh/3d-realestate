@@ -35,9 +35,13 @@ ListingSummary = {             // used in lists and search results (smaller, fas
   price: 32500000,
   district: "Kathmandu",
   coverImageUrl: "https://...",
+  photoUrls: ["https://...", ...], // the first photos, at most LIMITS.CARD_PHOTOS (5), for the listing card
   hasTour: true,
+  sampleTour: false,            // true = a sample tour that comes with the website, not a scan of this home
+  tourUrl: "https://.../tour.glb", // null until a scan is published
+  bedrooms: 3,                  // null = not provided
   areaSqft: 2100,               // null = not provided. Local units: shared/area.js
-  tourVerified: true,           // badge: the listing has a PUBLISHED scan (our team scanned it)
+  tourVerified: true,           // badge: the listing has a PUBLISHED scan (our team scanned it). Never for a sample tour
   sellerVerified: false,        // badge: an admin checked the seller's documents in person
   lat: 27.7654, lng: 85.3651
 }
@@ -46,10 +50,20 @@ Listing = {                     // full details on the Listing screen
   ...ListingSummary,
   description: "...",
   address: "Ward 6, Budhanilkantha",
-  bedrooms: 3, bathrooms: 2, areaSqft: 2100,
+  bathrooms: 2,
   floors: 2,                    // 1-10 (FLOORS), default 1
+  // Property facts, from the seller and unchecked. null = not provided (shared/property-facts.js)
+  roadWidthFt: 13,              // feet, 1-200, one decimal at most
+  roadType: "blacktopped",      // ROAD_TYPE
+  waterSupply: ["municipal", "boring"], // WATER_SUPPLY, one or more
+  facing: "south",              // FACING
+  yearBuiltBs: 2075,            // Bikram Sambat, 1700 to this year
+  carParking: 1, bikeParking: 0, // spaces, 0-50. 0 = none
+  sampleFacts: false,           // true = invented facts of a sample listing: say so wherever they are shown
   status: "live",               // LISTING_STATUS
-  tourUrl: "https://.../tour.glb",   // null until a scan is published
+  lastConfirmedAt: "2026-12-20T05:00:00.000Z", // when the seller last said it is available. null: a sample, or not published yet
+  tourLitUrl: null,             // a second file of the tour without painted light, for its time of day. null = none
+  northOffsetDegrees: 40,       // which way the house stands: degrees clockwise, seen from above, from the model's -Z axis to north. null = not set
   images: ["https://...", "https://..."],
   seller: { id: 4, fullName: "Ram Thapa", verified: false, emailVerified: true },
   createdAt: "...",
@@ -135,13 +149,16 @@ account's last password change answers `401` everywhere, including the chat sock
 
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
-| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minArea (sq ft; homes with no area are left out), verifiedSeller (true = verified sellers only), page` | `200 { items: ListingSummary[], page, total }` |
+| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total, understood? }` · `q` is read as words (`shared/search-words.js`): places, kinds of homes, bedrooms, prices, English or Nepali, with small typing mistakes; best match first unless `sort` says otherwise. With `q` there is `understood: { corrected: [{ from, to }], loose (true = nothing fits everything, these come closest), otherTypes: [{ type, total }] (nothing of the chosen type, but of these) }` |
+| `API.LISTINGS.BY_IDS` | `GET /api/listings/by-ids` | public | `query: ?ids=7,3,12`, at most `LIMITS.RECENT_HOMES` (8) | `200 { items: ListingSummary[] }` in this order, live homes only · `400` without ids or with too many |
+| `API.LISTINGS.SUGGEST` | `GET /api/listings/suggest` | public | `query: ?q=what is typed so far` (empty: the districts with homes) | `200 { items: Suggestion[] }`, at most 7. `{ kind: "district", label, total }`, `{ kind: "area", label, district, total }` or `{ kind: "home", label, district, id }` |
+| `API.LISTINGS.SIMILAR` | `GET /api/listings/:id/similar` | public | `-` | `200 { items: ListingSummary[] }` at most `LIMITS.SIMILAR` (4): the same type first, then the district, then the closest price · `404` like `ONE` |
 | `API.LISTINGS.COMPARE` | `GET /api/listings/compare` | public | `query: ?ids=1,2,3 (max 3)` | `200 { items: Listing[] }` |
-| `API.LISTINGS.MINE` | `GET /api/listings/mine` | seller | `-` | `200 { items: MyListing[] }` every status, newest first. `MyListing` = `ListingSummary` + `status`, `createdAt`, `imagesCount`, `scanStatus` (latest request or `null`), `pendingBookings`, `saves` |
-| `API.LISTINGS.ONE` | `GET /api/listings/:id` | public | `-` | `200 { listing: Listing }` · listings that aren't `live` answer `404` except to their seller and admins (send the token if you have one) |
-| `API.LISTINGS.CREATE` | `POST /api/listings` | seller | `{ title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors? }` (floors 1-10, default 1) | `201 { listing: Listing }` |
+| `API.LISTINGS.MINE` | `GET /api/listings/mine` | seller | `-` | `200 { items: MyListing[] }` every status, newest first. `MyListing` = `ListingSummary` + `status`, `createdAt`, `imagesCount`, `scanStatus` (latest request or `null`), `pendingBookings`, `saves`, `lastConfirmedAt`, `hidesAt` (the day it leaves the search if the seller does not answer; `null` while nobody is asking) |
+| `API.LISTINGS.ONE` | `GET /api/listings/:id` | public | `-` | `200 { listing: Listing, interest: { views, saves, visits } }` · `interest`: see STATS · `unconfirmed`, `paused` and `closed` homes can be opened too, but not booked. Drafts, homes waiting for a scan and `archived` ones answer `404` except to their seller and admins (send the token if you have one) |
+| `API.LISTINGS.CREATE` | `POST /api/listings` | seller | `{ title, description, type, price, district, address, lat, lng, bedrooms, bathrooms, areaSqft, floors?, roadWidthFt?, roadType?, waterSupply?, facing?, yearBuiltBs?, carParking?, bikeParking? }` (floors 1-10, default 1). A wrong fact answers `400 "<field>: <message>"` | `201 { listing: Listing }` |
 | `API.LISTINGS.UPLOAD_IMAGES` | `POST /api/listings/:id/images` | owner seller | `multipart/form-data: images (1 to 10 .jpg/.png, max 5 MB each)` | `200 { images: string[] }` |
-| `API.LISTINGS.UPDATE` | `PATCH /api/listings/:id` | owner seller | `any CREATE fields` | `200 { listing: Listing }` |
+| `API.LISTINGS.UPDATE` | `PATCH /api/listings/:id` | owner seller | `any CREATE fields`; `null` (or `[]` for `waterSupply`) clears a property fact. Changing a fact sets `sampleFacts` to `false` | `200 { listing: Listing }` |
 
 ## SCANS  ·  owner M5  ·  `server/src/modules/scans/`
 
@@ -150,13 +167,14 @@ account's last password change answers `401` everywhere, including the chat sock
 | `API.SCANS.CREATE` | `POST /api/scan-requests` | seller | `{ listingId, preferredDate, notes }` | `201 { scanRequest: ScanRequest }` |
 | `API.SCANS.MINE` | `GET /api/scan-requests/mine` | seller | `-` | `200 { items: ScanRequest[] }` |
 | `API.SCANS.UPDATE_STATUS` | `PATCH /api/scan-requests/:id/status` | admin | `{ status, scheduledFor? }` | `200 { scanRequest: ScanRequest }` |
-| `API.SCANS.UPLOAD_TOUR` | `POST /api/scan-requests/:id/tour` | admin | `multipart/form-data: file (.glb)` | `200 { tourUrl }` |
+| `API.SCANS.UPLOAD_TOUR` | `POST /api/scan-requests/:id/tour` | admin | `multipart/form-data: file (.glb)` | `200 { tourUrl }`. Clears `tourLitUrl` and `northOffsetDegrees`: they belonged to the old model |
+| `API.SCANS.UPLOAD_LIT_TOUR` | `POST /api/scan-requests/:id/tour/lit` | admin | `multipart/form-data: file (.glb)` | `200 { tourLitUrl }` · `400` if the request's tour is not published yet |
 
 ## BOOKINGS  ·  owner M5  ·  `server/src/modules/bookings/`
 
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
-| `API.BOOKINGS.CREATE` | `POST /api/bookings` | logged in | `{ listingId, kind: "viewing" \| "stay", date, checkOut?, message }` | `201 { booking: Booking }` |
+| `API.BOOKINGS.CREATE` | `POST /api/bookings` | logged in | `{ listingId, kind: "viewing" \| "stay", date, checkOut?, message }` | `201 { booking: Booking }` · `409` the home is `unconfirmed`, `paused` or `closed` |
 | `API.BOOKINGS.MINE` | `GET /api/bookings/mine` | logged in | `query: ?as=seller (bookings on my listings instead of bookings I made)` | `200 { items: Booking[] }` |
 | `API.BOOKINGS.UPDATE_STATUS` | `PATCH /api/bookings/:id/status` | listing owner | `{ status }` | `200 { booking: Booking }` |
 | `API.LISTINGS.AVAILABILITY` | `GET /api/listings/:id/availability` | anyone (same visibility as `GET /api/listings/:id`) | `query: ?from=YYYY-MM-DD&to=YYYY-MM-DD` (both optional) | `200 { from, to, blocked: [{ start, end }] }` · `400` not a short stay, bad dates or range too long · `404` listing can't be seen |
@@ -173,7 +191,7 @@ account's last password change answers `401` everywhere, including the chat sock
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
 | `API.CHAT.CONVERSATIONS` | `GET /api/chat/conversations` | logged in | `-` | `200 { items: Conversation[] }` |
-| `API.CHAT.START` | `POST /api/chat/conversations` | logged in | `{ listingId }` | `201 { conversation: Conversation }` |
+| `API.CHAT.START` | `POST /api/chat/conversations` | logged in | `{ listingId }` | `201 { conversation: Conversation }` · for `live` and `unconfirmed` homes |
 | `API.CHAT.MESSAGES` | `GET /api/chat/conversations/:id/messages` | participant | `query: ?before (for older pages)` | `200 { items: Message[] }` |
 
 ## ADMIN  ·  owner M5  ·  `server/src/modules/admin/`
@@ -187,6 +205,7 @@ account's last password change answers `401` everywhere, including the chat sock
 | `API.ADMIN.UNVERIFY_SELLER` | `PATCH /api/admin/users/:id/unverify-seller` | admin | `-` | `200 { userId, sellerVerified: false, sellerVerifiedAt: null }` · same errors |
 | `API.ADMIN.INSIGHTS` | `GET /api/admin/insights` | admin | `-` | `200 { listingsByDistrict: [{ district, total, live }], listingsByType: [{ type, count, avgPrice }], listingsByStatus: [{ status, count }], weekly: [{ weekStart, signups, bookings, listings }] (last 8 weeks, oldest first), scanFunnel: [{ status, count }], bookingsByStatus: [{ status, count }], topListings: [{ id, title, district, type, saves, bookings, chats }] (top 5 live), totals: { withTour, unverifiedUsers, messagesThisWeek, saves } }` |
 | `API.ADMIN.BOOKINGS` | `GET /api/admin/bookings` | admin | `query: ?status` | `200 { items: Booking[] }` newest first, max 200; each also has `sellerFullName` |
+| `API.ADMIN.LISTINGS` | `GET /api/admin/listings` | admin | `query: ?filter=unconfirmed \| off_market \| all` (`ADMIN_LISTING_FILTER`, default `all`) | `200 { items: [{ id, title, type, status, district, isSample, sellerFullName, sellerEmail, sellerPhone, lastConfirmedAt, lastReminderAt }] }` longest ago first, max 200 |
 
 ---
 
@@ -215,7 +234,7 @@ SavedSearch = {
 }
 ```
 
-`filters` are read exactly like the `GET /api/listings` query (`readSearchFilters` in `shared/search-filters.js`): `q, type, district, minPrice, maxPrice, minArea, verifiedSeller`. Empty values are dropped, numbers may be sent as text, `verifiedSeller: false` means "any". Open one with `/search?` + `searchFiltersToQuery(filters)`.
+`filters` are read exactly like the `GET /api/listings` query (`readSearchFilters` in `shared/search-filters.js`): `q, type, district, minPrice, maxPrice, minBedrooms, minArea, minRoadWidth, waterSupply, facing, parking, verifiedSeller`. Empty values are dropped, numbers may be sent as text, `verifiedSeller: false` means "any". Open one with `/search?` + `searchFiltersToQuery(filters)`.
 
 | Constant | Method + URL | Who | Send | Get back |
 |---|---|---|---|---|
@@ -237,7 +256,7 @@ Notification = {
   kind: "booking_requested",     // NOTIFICATION_KIND
   title: "New booking request: Sunny Flat in Baneshwor",
   body: "Hari Buyer asked for a viewing on 1 Mar 2027. Confirm or decline it.",
-  link: "/sell/scan-request",    // website path to open, or null
+  link: "/sell/scan-request?view=requests",  // website path to open, or null
   read: false,
   createdAt: "2026-12-12T09:00:00.000Z"
 }
@@ -264,6 +283,8 @@ Who gets what:
 | Guest paid for a stay | `booking_paid` | host |
 | Admin marked a cancelled stay refunded | `refund_sent` | guest |
 | A new home went live that matches a saved search (alerts on) | `saved_search_match` | person who saved the search |
+| A home was not confirmed for 25 and 30 days | `availability_reminder` | seller |
+| A home left the search after 35 days without an answer | `listing_unconfirmed` | seller |
 
 - **Email:** each notification is also emailed if the user has `emailNotifications` on (the default). Without SMTP set up, development prints `[NOTIFY email] <email> -> <title>` instead.
 - **Chat messages** are not in the bell (Messages has its own badge). They are emailed only when the person doesn't have the Chat page open, it's the first unread message from that sender, and they haven't read the chat in the last `NOTIFICATIONS.MESSAGE_EMAIL_IDLE_MINUTES` (15).
@@ -348,12 +369,12 @@ Report = {
 
 | Constant | Method + URL | Who | Send | Get back |
 |---|---|---|---|---|
-| `API.LISTINGS.RECORD_VIEW` | `POST /api/listings/:id/views` | anyone | `{ kind: "page" \| "tour", sessionKey? }`. `sessionKey` is required when not logged in (8-64 letters, digits, `-`, `_`) | `200 { counted: boolean }` · `404` listing not live |
+| `API.LISTINGS.RECORD_VIEW` | `POST /api/listings/:id/views` | anyone | `{ kind: "page" \| "tour", sessionKey? }`. `sessionKey` is required when not logged in (8-64 letters, digits, `-`, `_`) | `200 { counted: boolean }` · `404` listing not public |
 | `API.LISTINGS.MINE_STATS` | `GET /api/listings/mine/stats` | seller | `-` | `200 { windowDays: 30, days: string[], items: ListingStats[] }` |
 
-- **Counting:** at most one view per viewer per listing per kind per `STATS.VIEW_DEDUPE_MINUTES` (60). Logged-in viewers are counted by user id. Anonymous visitors are counted by `sessionKey` (a random id the browser keeps in `localStorage`). `counted: false` means it was a repeat, or you own the listing.
+- **Counting:** each person counts once a day (Nepal time) per listing and kind. Logged-in viewers are counted by user id, others by `sessionKey` (a random id the browser keeps in `localStorage`). Someone who logs in later in the same browser stays one person. `counted: false` means it was a repeat, or a view that never counts.
 - Requests arriving at the same moment (double click, React StrictMode) are serialised with a Postgres advisory lock, so only one is counted.
-- The listing's owner and non-live listings are never counted.
+- Never counted: the listing's owner, admins, known bots (`server/src/utils/bots.js`, by User-Agent) and homes that are not `live`.
 - The website sends `page` when the Listing page opens and `tour` when the Tour page opens.
 
 ```js
@@ -361,7 +382,8 @@ ListingStats = {
   listingId: 7, title: "Heritage homestay", status: "live", hasTour: true,
   last30Days: Numbers,   // created in the last STATS.WINDOW_DAYS days
   allTime: Numbers,
-  dailyPageViews: [0, 0, 1, ..., 4]   // one number per entry in `days`, oldest first
+  // one number per entry in `days`, oldest first. They add up to last30Days
+  daily: { pageViews: [0, 0, 1, ..., 4], tourOpens: [...], saves: [...], bookings: [...] }
 }
 Numbers = {
   pageViews: 5, tourOpens: 2,
@@ -374,13 +396,37 @@ Numbers = {
 // because a tour can be opened straight from a shared link.
 ```
 
+**Interest** (`interest` in `GET /api/listings/:id`, shown to everyone):
+
+- `views`: different people who opened the page or the tour in the last `INTEREST.VIEW_DAYS` (7) days.
+- `saves`: people who have the home saved now.
+- `visits`: visits or stays asked for in the last `INTEREST.VISIT_DAYS` (30) days, without cancelled ones; one per person and day.
+- The seller and admins are left out. A number under `INTEREST.MIN_SHOWN` (3) is `null`: the server never sends it.
+- Totals only. No names, ids or times.
+
+## STILL AVAILABLE  ·  `server/src/modules/still-available/`
+
+Sellers confirm now and then that a home is still available. All numbers are in `STILL_AVAILABLE`.
+
+| Constant | Method + URL | Who | Send | Get back |
+|---|---|---|---|---|
+| `API.STILL_AVAILABLE.ANSWER` | `PATCH /api/listings/:id/still-available` | owner seller | `{ answer: "available" \| "closed" \| "paused" }` | `200 { listingId, status, lastConfirmedAt }` · `409` hidden by an admin, or not published yet |
+| `API.STILL_AVAILABLE.LINK_CHECK` | `POST /api/still-available/check` | anyone with a link from an email | `{ token }` | `200 { listing: { id, title, type, status } }`, **changes nothing** · `400` not a valid link · `410` expired or already answered |
+| `API.STILL_AVAILABLE.LINK_ANSWER` | `POST /api/still-available/answer` | anyone with a link from an email | `{ token, answer }` | like `ANSWER` · `400` and `410` like `LINK_CHECK` |
+
+- **Days since `lastConfirmedAt`:** 25 first reminder, 30 second reminder, 35 the listing becomes `unconfirmed` and leaves the search. Nothing is deleted. `available` makes it `live` again and the days start from zero.
+- The check runs when the server starts and every hour (`still-available.job.js`). Each reminder is written into `availability_reminders` before it is sent and can exist only once, so running the check twice, or on two servers, sends nothing twice. If the server stops exactly in between, that one email is lost; the dashboard still asks.
+- After a long time without the server, the steps come at least 4 days apart (`MIN_DAYS_BETWEEN`), so no home is hidden without two reminders.
+- **The link in the email** opens the website page `/still-available`, which asks first and saves only after "Confirm answer". The token is a JWT signed with `JWT_SECRET`, works for 14 days and once. Any answer, also one on the dashboard, closes every open link of that home. It can't be used to log in.
+- Sample listings (`listings.is_sample`) are never asked about and never hidden.
+
 ## SHARE (link previews)  ·  `server/src/modules/share/`
 
 Not under `/api`: these return **HTML**, not JSON. Paths are in `shared/api-endpoints.js` (`SHARE`).
 
 | Constant | Method + URL | Who | Send | Get back |
 |---|---|---|---|---|
-| `SHARE.LISTING` | `GET /share/listings/:id` | anyone | `query: ?view=tour` (optional: open the 3D tour) | `200 text/html`: Open Graph + Twitter tags, then a redirect to the website · `404 text/html` if the listing doesn't exist or isn't **live** |
+| `SHARE.LISTING` | `GET /share/listings/:id` | anyone | `query: ?view=tour` (optional: open the 3D tour), `&time=morning \| evening \| night` (optional: the tour's time of day, `TOUR_TIME`) | `200 text/html`: Open Graph + Twitter tags, then a redirect to the website · `404 text/html` if the listing doesn't exist or isn't **live** |
 
 - **Why it exists:** WhatsApp, Viber, Messenger and Facebook read a link's tags *without running JavaScript*, so the React app can't give each listing its own preview. The website's Share buttons link here instead of to the React page.
 - **Tags:** `og:title` (listing title, `· 3D tour` for `?view=tour`), `og:description` (type · district · price), `og:image` (first photo as an absolute URL), `og:url` (this share link), `og:site_name`, `twitter:card` etc. Every value is HTML-escaped.
@@ -408,7 +454,8 @@ Connect to the same server URL. Event names are in `shared/socket-events.js`.
 
 | Constant | Direction | Payload |
 |---|---|---|
-| `SOCKET_EVENTS.JOIN_CONVERSATION` | client → server | `{ conversationId }` |
+| `SOCKET_EVENTS.JOIN_CONVERSATION` | client → server | `{ conversationId }`: listen to it. Its messages stay unread |
+| `SOCKET_EVENTS.READ_CONVERSATION` | client → server | `{ conversationId }`: the user has it open, so what came so far is read |
 | `SOCKET_EVENTS.SEND_MESSAGE` | client → server | `{ conversationId, body }` |
 | `SOCKET_EVENTS.NEW_MESSAGE` | server → client | `Message` |
 | `SOCKET_EVENTS.TYPING` | both | `{ conversationId, userId }` |
@@ -436,3 +483,10 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-12 | M1 | Listing reports (`API.REPORTS.*`, `Report` shape) and the `listing_hidden` / `report_resolved` notifications |
 | 2026-12-12 | M1 | Khalti / eSewa payments for short stays (`API.PAYMENTS.*`), `totalPrice` / `paymentStatus` / `paidAt` on `Booking`, `booking_paid` / `refund_sent` notifications |
 | 2026-12-12 | M1 | Saved searches (`API.SAVED_SEARCHES.*`, `SavedSearch` shape), the `saved_search_match` notification; `GET /api/listings` limits `q` to 100 characters |
+| 2026-12-23 | redesign | `?minBedrooms` and `?sort` (`LISTING_SORT`) on `API.LISTINGS.LIST`, `bedrooms` and `sampleTour` on ListingSummary. No database change |
+| 2026-12-23 | property facts | Seven optional facts and `sampleFacts` on `Listing` and in `API.LISTINGS.CREATE` / `UPDATE`; `?minRoadWidth`, `?waterSupply`, `?facing`, `?parking` on `API.LISTINGS.LIST` and in saved searches. Migration `013` |
+| 2026-12-23 | availability and interest | New module STILL AVAILABLE, `API.ADMIN.LISTINGS`, listing statuses `unconfirmed`, `paused`, `closed`, `lastConfirmedAt` and `hidesAt` on listings, `interest` in `API.LISTINGS.ONE`. **Changed:** views count once a day instead of once an hour, without admins and bots; `daily` replaces `dailyPageViews` in `ListingStats`. Migration `014` |
+| 2026-12-23 | time of day | `northOffsetDegrees` on `Listing` and in `API.LISTINGS.UPDATE` (whole number 0 to 359, or null), `tourLitUrl` on `Listing`, `API.SCANS.UPLOAD_LIT_TOUR`, `&time=` on `SHARE.LISTING`, `TOUR_TIME` in shared/constants.js |
+| 2026-12-25 | first fixes | `q` on `API.LISTINGS.LIST` is read as words, best match first, with `understood` in the answer; saved searches match the same way. New `API.LISTINGS.SUGGEST` and `API.LISTINGS.SIMILAR`. New chat event `READ_CONVERSATION`; joining a conversation no longer marks it as read. No database change |
+| 2026-12-25 | modern touches | `tourUrl` is now part of `ListingSummary` too (for the 360° peek on the cards) |
+| 2026-12-25 | app, photos, recent | `photoUrls` on `ListingSummary`, new `API.LISTINGS.BY_IDS` |
