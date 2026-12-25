@@ -7,12 +7,18 @@
 // equirectangular JPEG taken at eye height above the node, its centre facing -Z) and "links": the
 // names of the nodes a visitor can step to from it. Its room is extras "room", or read from the
 // node's name (Walk_05_Living_room -> "Living room"). A node turned about Y sets the first look.
+//
+// Spots with pictures of other times ("panoramaTimes") follow the tour's time of day: the picture
+// fades over on the spot, and the visitor keeps looking the same way.
+import { TOUR_TIME } from "@realestate/shared";
 import * as THREE from "three";
+import { pictureUrls } from "./panoramas.js";
 
 const EYE_M = 1.6; // the pictures are taken this high above the node
 const MOVE_S = 0.9; // the glide from one spot to the next
 const FADE_OUT_S = 0.3; // the old picture is gone this soon after the glide starts...
 const FADE_IN_S = 0.35; // ...and the new one is in by the end
+const FADE_TIME_S = 0.8; // from one time of day to another, on the same spot
 const KEEP = 5; // pictures kept in memory (a 4096 px one takes about 90 MB of graphics memory)
 const SPHERE_RADIUS = 10;
 const FOV_START = 75;
@@ -32,16 +38,15 @@ function roomFromName(name) {
   return match ? match[1].replace(/_/g, " ") : "";
 }
 
-// [{ name, room, feet: Vector3, url, links: [names], yaw: number | null }] for every node with a
-// panorama and links. detailed: use the sharper picture (panoramaDetailed) where there is one.
+// [{ name, room, feet: Vector3, urls: { day, … }, links: [names], yaw: number | null }] for every
+// node with a panorama and links. detailed: use the sharper pictures (panoramaDetailed) if any.
 export function findTourSpots(model, tourUrl, detailed) {
   const base = new URL(tourUrl, window.location.href);
   const spots = [];
   model.updateMatrixWorld(true);
   model.traverse((node) => {
-    const { panorama, panoramaDetailed, links, room } = node.userData;
+    const { panorama, links, room } = node.userData;
     if (typeof panorama !== "string" || !Array.isArray(links) || !links.length) return;
-    const file = detailed && typeof panoramaDetailed === "string" ? panoramaDetailed : panorama;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(
       node.getWorldQuaternion(new THREE.Quaternion()),
     );
@@ -50,7 +55,7 @@ export function findTourSpots(model, tourUrl, detailed) {
       name: node.name,
       room: typeof room === "string" ? room : roomFromName(node.name),
       feet: node.getWorldPosition(new THREE.Vector3()),
-      url: new URL(file, base).href,
+      urls: pictureUrls(node.userData, base, detailed),
       links: links.filter((link) => typeof link === "string"),
       yaw: turned ? Math.atan2(-forward.x, -forward.z) : null,
     });
@@ -131,7 +136,8 @@ function makeMap(spots, plans) {
 }
 
 export class PanoramaTour {
-  // onChange({ active, name, room, count, loading, rooms: [{ room, name }],
+  // onChange({ active, name, room, count, loading, times (are there pictures of other times of
+  //            day), rooms: [{ room, name }],
   //            map: { floors, plans, spots: [{ name, room, x, z, floor }], links: [[a, b]] }, floor })
   constructor({ scene, camera, renderer, spots, plans = [], onChange }) {
     this.scene = scene;
@@ -143,7 +149,10 @@ export class PanoramaTour {
     this.onChange = onChange;
     this.active = false;
     this.current = null;
-    this.move = null; // { from, to, t, started }
+    this.time = TOUR_TIME.DAY;
+    this.times = spots.some((spot) => Object.keys(spot.urls).length > 1);
+    // { from, to, url (the picture of "to"), t, started, sameSpot (only the time of day changes) }
+    this.move = null;
     this.yaw = 0;
     this.pitch = 0;
     this.loader = new THREE.TextureLoader();
@@ -214,7 +223,17 @@ export class PanoramaTour {
 
   // Standing on a spot, its picture covers the whole view: the model behind it need not be drawn
   get covering() {
-    return this.active && Boolean(this.current) && !this.move;
+    return this.active && Boolean(this.current) && (!this.move || Boolean(this.move.sameSpot));
+  }
+
+  // On the way somewhere. While the picture of another time is still loading, the visitor may go on
+  get busy() {
+    return Boolean(this.move) && !(this.move.sameSpot && !this.move.started);
+  }
+
+  // The spot's picture at this time of day, or its day picture
+  urlOf(spot) {
+    return spot.urls[this.time] ?? spot.urls[TOUR_TIME.DAY];
   }
 
   // ----- in / out -----
@@ -245,6 +264,7 @@ export class PanoramaTour {
     this.active = false;
     this.move = null;
     this.current = null;
+    this.shownUrl = null;
     this.spheres.forEach((sphere) => {
       sphere.visible = false;
       sphere.material.opacity = 0;
@@ -265,25 +285,47 @@ export class PanoramaTour {
   // Step to a linked spot: glide there through the model
   goTo(name) {
     const to = this.byName.get(name);
-    if (!this.active || !to || this.move || to === this.current) return;
-    this.move = { from: this.current, to, t: 0, started: false };
-    this.clearMarkers();
-    this.request(to.url, true);
-    this.notify();
+    if (!this.active || !to || this.busy || to === this.current) return;
+    this.startMove({ from: this.current, to });
   }
 
   // Straight to a spot (the room list, the first spot): the picture swaps where you stand
   jump(spot) {
-    this.move = { from: null, to: spot, t: 0, started: false };
-    this.clearMarkers();
-    this.request(spot.url, true);
+    this.startMove({ from: null, to: spot });
+  }
+
+  // TOUR_TIME: on the spot, the picture of that time fades in over the one shown
+  setTime(time) {
+    if (time === this.time) return;
+    this.time = time;
+    // Pictures of the old time that nobody is waiting for need not load any more
+    const waiting = this.move?.sameSpot ? null : this.move?.url;
+    for (const url of this.queue) if (url !== waiting) this.cache.delete(url);
+    this.queue = this.queue.filter((url) => url === waiting);
+    // On the way somewhere the old picture still arrives, then arrive() comes back here
+    if (this.active && this.current && !this.busy) this.followTime();
+  }
+
+  followTime() {
+    this.move = null;
+    if (this.urlOf(this.current) === this.shownUrl) {
+      this.arrive(this.current);
+      return;
+    }
+    this.startMove({ from: null, to: this.current, sameSpot: true });
+  }
+
+  startMove(move) {
+    this.move = { ...move, url: this.urlOf(move.to), t: 0, started: false };
+    if (!move.sameSpot) this.clearMarkers();
+    this.request(this.move.url, true);
     this.notify();
   }
 
   // From the map: glide there when it is next to this spot, else straight there
   goToSpot(name) {
     const spot = this.byName.get(name);
-    if (!spot || !this.active || this.move || spot === this.current) return;
+    if (!spot || !this.active || this.busy || spot === this.current) return;
     if (this.current?.links.includes(name)) {
       this.goTo(name);
       return;
@@ -295,7 +337,7 @@ export class PanoramaTour {
   jumpToRoom(room) {
     const entry = this.rooms.find((r) => r.room === room);
     const spot = entry && this.byName.get(entry.name);
-    if (!spot || !this.active || this.move || spot === this.current) return;
+    if (!spot || !this.active || this.busy || spot === this.current) return;
     if (spot.yaw !== null) this.yaw = spot.yaw; // the room's own first look
     this.jump(spot);
   }
@@ -314,12 +356,17 @@ export class PanoramaTour {
     other.material.opacity = 0;
     this.eye(spot, this.camera.position);
     shown.position.copy(this.camera.position);
+    shown.renderOrder = 1000;
     this.showMarkers(spot);
+    if (this.shownUrl !== this.urlOf(spot)) {
+      this.followTime(); // the time of day changed on the way here
+      return;
+    }
     // Load the neighbours' pictures ahead, nearest first
     [...spot.links]
       .map((link) => this.byName.get(link))
       .sort((a, b) => a.feet.distanceTo(spot.feet) - b.feet.distanceTo(spot.feet))
-      .forEach((next) => this.request(next.url));
+      .forEach((next) => this.request(this.urlOf(next)));
     this.notify();
   }
 
@@ -328,7 +375,7 @@ export class PanoramaTour {
     if (!this.active) return;
     const move = this.move;
     if (move) {
-      const entry = this.cache.get(move.to.url);
+      const entry = this.cache.get(move.url);
       if (!move.started) {
         if (entry?.failed) {
           this.move = null; // no picture: stay where you are
@@ -341,12 +388,14 @@ export class PanoramaTour {
           next.material.needsUpdate = true;
           next.material.opacity = 0;
           next.visible = true;
+          next.renderOrder = 1000.5; // over the one shown, below the circles
           this.eye(move.to, next.position);
           move.started = true;
-          if (!move.from) shown.material.opacity = 0;
+          if (!move.from && !move.sameSpot) shown.material.opacity = 0;
         }
       } else {
-        move.t = Math.min(1, move.t + dt / (move.from ? MOVE_S : FADE_IN_S));
+        const duration = move.from ? MOVE_S : move.sameSpot ? FADE_TIME_S : FADE_IN_S;
+        move.t = Math.min(1, move.t + dt / duration);
         const [shown, next] = this.spheres;
         if (move.from) {
           const k = easeInOut(move.t);
@@ -364,7 +413,8 @@ export class PanoramaTour {
         shown.visible = shown.material.opacity > 0;
         if (move.t >= 1) {
           this.spheres.reverse(); // the next sphere is now the one shown
-          this.cache.get(move.to.url).used = performance.now();
+          this.cache.get(move.url).used = performance.now();
+          this.shownUrl = move.url;
           this.arrive(move.to);
         }
       }
@@ -459,7 +509,7 @@ export class PanoramaTour {
 
   handlePointerMove(event) {
     if (!this.drag) {
-      if (event.pointerType === "mouse" && !this.move) this.setHovered(this.markerUnder(event));
+      if (event.pointerType === "mouse" && !this.busy) this.setHovered(this.markerUnder(event));
       return;
     }
     const speed = LOOK_SPEED * (this.camera.fov / FOV_START);
@@ -473,7 +523,7 @@ export class PanoramaTour {
   handlePointerUp(event) {
     const drag = this.drag;
     this.drag = null;
-    if (!drag || this.move || !this.current) return;
+    if (!drag || this.busy || !this.current) return;
     if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > CLICK_TOLERANCE_PX) return;
     const marker = this.markerUnder(event);
     if (marker) {
@@ -562,7 +612,7 @@ export class PanoramaTour {
   // Keep only the pictures used last (never one on a sphere, nor one the visitor is waiting for)
   evict() {
     const inUse = new Set(this.spheres.map((sphere) => sphere.material.map));
-    const waiting = this.move?.to.url;
+    const waiting = this.move?.url;
     const loaded = [...this.cache.entries()].filter(([, entry]) => entry.texture);
     loaded.sort((a, b) => b[1].used - a[1].used);
     for (const [url, entry] of loaded.slice(KEEP)) {
@@ -583,6 +633,7 @@ export class PanoramaTour {
       map: this.map,
       floor: spot ? this.map.floorOf.get(spot.name) : 0,
       count: this.count,
+      times: this.times,
       loading: Boolean(waiting),
     });
   }

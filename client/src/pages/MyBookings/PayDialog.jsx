@@ -4,110 +4,82 @@
 import { useState } from "react";
 import { PAYMENT_PROVIDER } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
-import Dialog from "../../components/Dialog.jsx";
-import Icon from "../../components/Icon.jsx";
+import { Radio } from "../../components/Choice.jsx";
+import Dialog, { DialogActions } from "../../components/Dialog.jsx";
+import Notice from "../../components/Notice.jsx";
 import { goToGateway, startPayment } from "../../services/payments.service.js";
-import { prettyDay } from "../../utils/dates.js";
+import { bookingWords } from "../../utils/bookingWords.js";
 import { formatPrice } from "../../utils/formatPrice.js";
 
-const OPTIONS = [
+const PROVIDERS = [
   {
-    provider: PAYMENT_PROVIDER.KHALTI,
+    value: PAYMENT_PROVIDER.KHALTI,
     name: "Khalti",
-    text: "Khalti wallet, mobile banking or cards",
-    colour: "bg-[#5c2d91] text-white",
+    hint: "Khalti wallet, mobile banking or cards",
   },
-  {
-    provider: PAYMENT_PROVIDER.ESEWA,
-    name: "eSewa",
-    text: "Pay from your eSewa wallet",
-    colour: "bg-[#60bb46] text-white",
-  },
+  { value: PAYMENT_PROVIDER.ESEWA, name: "eSewa", hint: "Your eSewa wallet" },
 ];
 
 export default function PayDialog({ booking, onClose }) {
-  const [choice, setChoice] = useState(PAYMENT_PROVIDER.KHALTI);
+  const [provider, setProvider] = useState(PAYMENT_PROVIDER.KHALTI);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const { name } = PROVIDERS.find((option) => option.value === provider);
 
-  async function handlePay() {
+  async function handleSubmit(event) {
+    event.preventDefault();
     setBusy(true);
     setError("");
     try {
-      goToGateway(await startPayment(booking.id, choice));
-      // The page is leaving; keep the button busy
+      goToGateway(await startPayment(booking.id, provider)); // leaves this page: stay busy
     } catch (err) {
       setError(err.message);
       setBusy(false);
     }
   }
 
-  const chosen = OPTIONS.find((o) => o.provider === choice);
-
   return (
     <Dialog title="Pay for your stay" onClose={busy ? () => {} : onClose}>
-      <div className="space-y-5">
-        <div className="flex items-baseline justify-between gap-3 rounded-2xl bg-sand/60 p-4">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="flex items-center justify-between gap-4 rounded-card bg-background p-5">
           <div className="min-w-0">
-            <p className="truncate font-semibold text-ink">{booking.listing?.title}</p>
-            <p className="text-sm text-muted">
-              {prettyDay(booking.date)} → {prettyDay(booking.checkOut)}
-            </p>
+            <p className="font-semibold">{booking.listing.title}</p>
+            <p className="text-muted">{bookingWords(booking).when}</p>
           </div>
-          <p className="display text-2xl whitespace-nowrap text-ink">
+          <p className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
             {formatPrice(booking.totalPrice)}
           </p>
         </div>
-
-        <fieldset className="space-y-2">
-          <legend className="mb-2 text-sm font-semibold text-ink">Pay with</legend>
-          {OPTIONS.map((option) => (
-            <label
-              key={option.provider}
-              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition ${
-                choice === option.provider
-                  ? "border-primary bg-primary-soft/50"
-                  : "border-border hover:bg-sand/60"
-              }`}
-            >
-              <input
-                type="radio"
+        <fieldset>
+          <legend className="label">Pay with</legend>
+          <div className="grid gap-2">
+            {PROVIDERS.map((option) => (
+              <Radio
+                key={option.value}
                 name="provider"
-                value={option.provider}
-                checked={choice === option.provider}
-                onChange={() => setChoice(option.provider)}
-                className="h-4 w-4 accent-[var(--color-primary)]"
+                value={option.value}
+                label={option.name}
+                hint={option.hint}
+                checked={provider === option.value}
+                onChange={() => setProvider(option.value)}
               />
-              <span
-                className={`flex h-9 w-16 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${option.colour}`}
-              >
-                {option.name}
-              </span>
-              <span className="text-sm text-muted">{option.text}</span>
-            </label>
-          ))}
+            ))}
+          </div>
         </fieldset>
-
-        {error && (
-          <p
-            className="flex items-center gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger"
-            role="alert"
-          >
-            <Icon name="alert" className="h-4 w-4 shrink-0" /> {error}
-          </p>
-        )}
-
-        <Button size="lg" className="w-full" onClick={handlePay} loading={busy}>
-          {busy
-            ? `Opening ${chosen.name}...`
-            : `Pay ${formatPrice(booking.totalPrice)} with ${chosen.name}`}
-        </Button>
-        <p className="flex items-start gap-2 text-xs text-muted">
-          <Icon name="lock" className="mt-0.5 h-4 w-4 shrink-0" /> You pay on {chosen.name}'s own
-          secure page, then come back here. Aawas never sees your PIN or password. If you cancel a
-          paid stay, the money is sent back to you.
+        <p className="text-sm text-muted">
+          You pay on the {name} website and then come back here. Aawas never sees your PIN or
+          password. If you cancel a paid stay, the money is sent back to you.
         </p>
-      </div>
+        {error && <Notice tone="danger">{error}</Notice>}
+        <DialogActions>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={busy}>
+            Go back
+          </Button>
+          <Button type="submit" loading={busy}>
+            {busy ? `Opening ${name}` : `Pay with ${name}`}
+          </Button>
+        </DialogActions>
+      </form>
     </Dialog>
   );
 }

@@ -1,22 +1,22 @@
-// Small coloured label. <Badge tone="success">Confirmed</Badge>
-// Tones: neutral | primary | gold | success | warning | danger | info | dark
+// Small label for a state. The words carry the meaning, the coloured point only helps.
+// <Badge tone="success">Confirmed</Badge>
+// Tones: neutral | primary | info | success (done) | warning (someone must act) | danger (failed, refused)
 const TONES = {
-  neutral: "bg-sand text-text",
-  primary: "bg-primary-soft text-primary",
-  gold: "bg-accent-soft text-accent-dark",
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
-  dark: "bg-ink/85 text-white backdrop-blur",
+  neutral: { box: "bg-subtle text-text", point: "bg-control" },
+  primary: { box: "bg-primary-soft text-primary" },
+  info: { box: "bg-info-soft text-info", point: "bg-info" },
+  success: { box: "bg-success-soft text-success", point: "bg-success" },
+  warning: { box: "bg-warning-soft text-warning", point: "bg-warning" },
+  danger: { box: "bg-danger-soft text-danger", point: "bg-danger" },
 };
 
-export default function Badge({ tone = "neutral", dot = false, className = "", children }) {
+export default function Badge({ tone = "neutral", className = "", children }) {
+  const { box, point } = TONES[tone];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${TONES[tone]} ${className}`}
+      className={`inline-flex h-7 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap ${box} ${className}`}
     >
-      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+      {point && <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${point}`} />}
       {children}
     </span>
   );
