@@ -52,7 +52,7 @@ On black: white, `white/75` or more for second text. `.nav-dark` and `.tour-dark
 
 ## Type
 Geist for everything, 400 and 500 in running text, 600 for titles, prices and buttons, with tight letter spacing from
-20 px on. The giant "AAWAS" (and "404") behind the house is Geist too, bold and in capitals. Figures that are compared are `tabular-nums`.
+20 px on. The giant "AAWAS" (and "404") behind the house is Geist too, semibold like the headlines and in capitals: soft white with thin sides and a hint of the light in the picture. No strong colours in it: the user wants it calm and part of the site. Figures that are compared are `tabular-nums`.
 
 | Class | Phone | Computer | Use |
 |---|---|---|---|

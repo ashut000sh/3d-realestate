@@ -433,14 +433,89 @@
   .cover-still {
     height: 100%;
   }
-  .cover-word {
-    @apply pointer-events-none absolute inset-x-0 text-center whitespace-nowrap text-white select-none;
+  /* The name: solid letters behind the house (HouseCover.jsx). Capitals, so that the middle one still
+     shows above the roofs. One set of letters for each time of day, they fade into each other */
+  .cover-name {
+    @apply pointer-events-none absolute inset-x-0 text-center whitespace-nowrap select-none;
     top: 7cqh;
-    /* Capitals: the roofs cover the lower half of the middle letter, its top still shows */
-    font: 700 min(23cqw, 44cqh) / 1 var(--font-sans);
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
+    font: 600 min(23cqw, 41cqh) / 1 var(--font-sans);
+    font-kerning: none;
+    translate: calc(var(--x, 0) * -0.9cqw) calc(var(--y, 0) * -1.1cqh);
+    transition: translate 900ms var(--ease-soft);
     animation: word-rise 1100ms 150ms var(--ease-soft) both;
+  }
+  .cover-word:not(:first-child) {
+    @apply absolute inset-0;
+  }
+  .cover-word-sides {
+    @apply absolute inset-0;
+    color: var(--near);
+  }
+  .cover-word-fronts {
+    position: relative;
+    padding-bottom: 0.06em;
+    color: transparent;
+    background: var(--front);
+    background-clip: text;
+  }
+  /* White, as the words and the search bar in front of it, with a hint of the light in the picture */
+  [data-time="morning"] {
+    --front: linear-gradient(#fffefb 20%, #f8efe4 88%);
+    --near: #ddd0c0;
+    --far: #b7a896;
+  }
+  [data-time="day"] {
+    --front: linear-gradient(#ffffff 20%, #edf2f7 88%);
+    --near: #cbd6e1;
+    --far: #9fb1c3;
+  }
+  [data-time="evening"] {
+    --front: linear-gradient(#fffcfa 20%, #f6e8e3 88%);
+    --near: #dbc8c5;
+    --far: #b39a9b;
+  }
+  [data-time="night"] {
+    --front: linear-gradient(#f4f7f8 20%, #cfdbe4 88%);
+    --near: #93a7b6;
+    --far: #566b7b;
+  }
+  /* Soft clouds between the name and the house, always on the way to the other side */
+  .cover-mist {
+    @apply pointer-events-none absolute inset-x-0 overflow-hidden;
+    top: 12cqh;
+    height: 32cqh; /* ends above the headline, which has to stay readable */
+    transition: opacity 1000ms;
+    &::before,
+    &::after {
+      @apply absolute;
+      content: "";
+      inset: 18% -20% 0;
+      background:
+        radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent) 12% 90% / 46% 58%
+          no-repeat,
+        radial-gradient(closest-side, rgb(255 255 255 / 0.25), transparent) 88% 74% / 40% 50%
+          no-repeat,
+        radial-gradient(closest-side, rgb(255 255 255 / 0.24), transparent) 52% 100% / 54% 44%
+          no-repeat;
+      animation: mist-drift 46s ease-in-out infinite alternate;
+    }
+    &::after {
+      opacity: 0.7;
+      scale: -1 1;
+      animation-duration: 63s;
+    }
+  }
+  /* White mist would glow in the dark */
+  .cover-mist[data-time="evening"] {
+    opacity: 0.6;
+  }
+  .cover-mist[data-time="night"] {
+    opacity: 0.22;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover-name {
+      translate: none;
+    }
   }
   .cover-shade {
     @apply absolute inset-0;
@@ -481,16 +556,20 @@
     .cover-cut {
       mask-image: url("/home/cover-mask-tall.webp");
     }
-    .cover-word {
+    .cover-name {
       top: 25cqh;
-      font-size: 27cqw;
+      font-size: 26.5cqw;
+    }
+    .cover-mist {
+      top: 28cqh;
+      height: 24cqh;
     }
     .cover-still {
       height: 100%;
       .cover-scene {
         --at: 50% 58%;
       }
-      .cover-word {
+      .cover-name {
         top: -4cqh;
       }
     }
@@ -501,6 +580,14 @@
         rgb(8 17 15 / 0.7) 18%,
         transparent 46%
       );
+    }
+  }
+  @keyframes mist-drift {
+    from {
+      transform: translateX(-7%);
+    }
+    to {
+      transform: translateX(7%);
     }
   }
   @keyframes word-rise {
@@ -538,8 +625,16 @@
   }
 
   .footer-word {
-    @apply -mb-[0.3em] text-center text-[27.5vw] leading-[1.15] font-bold whitespace-nowrap uppercase opacity-10 select-none;
+    @apply -mb-[0.3em] text-center text-[27.5vw] leading-[1.15] font-semibold whitespace-nowrap uppercase select-none;
     letter-spacing: -0.045em;
+    /* Quiet, sinking into the black */
+    color: transparent;
+    background: linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.16) 18%,
+      rgb(255 255 255 / 0.03) 82%
+    );
+    background-clip: text;
   }
   .footer-word::before {
     content: "Aawas";

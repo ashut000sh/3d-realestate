@@ -1,11 +1,11 @@
 // The house as large as the window, at the time of day it is in Nepal now. The name of the site
-// stands in the sky behind it: every picture lies there twice, and the upper one is cut out along
-// the roofs (.cover-cut in styles/index.css, client/public/home/cover-mask-*.webp).
+// stands in the sky behind it, in soft white letters that take on a hint of the light. Every picture lies there twice, and the upper one is cut
+// out along the roofs (.cover-cut in styles/index.css, client/public/home/cover-mask-*.webp).
 // The pictures and the times: utils/daytime.js.
 // <HouseCover aria-labelledby="home-title">{(sun) => <div>words {sun}</div>}</HouseCover>
 //   sun: the panel in which the visitor moves the sun; word="404": another word in the sky
 // <HouseStill />   the same picture in a frame of any size, without words (AuthLayout.jsx)
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DAYTIMES, coverPicture, nowInNepal } from "../utils/daytime.js";
 import SunPath from "./SunPath.jsx";
 
@@ -30,24 +30,57 @@ function Scene({ name, className = "", cut = false, ...props }) {
   );
 }
 
-const Word = ({ children = "Aawas" }) => (
-  <span aria-hidden="true" className="cover-word">
-    {children}
-  </span>
-);
+// Copies of the letters, each a little deeper and darker, make them solid. We stand below and in the
+// middle, so their lower sides show, and those towards the middle (--i: how far a letter is from it).
+const DEPTH = Array.from({ length: 8 }, (_, n) => {
+  const [x, y] = [-0.0011 * (n + 1), 0.0019 * (n + 1)].map((em) => em.toFixed(4));
+  const far = Math.round((n / 7) * 100);
+  return `calc(var(--i) * ${x}em) ${y}em 0 color-mix(in oklab, var(--near), var(--far) ${far}%)`;
+}).join(", ");
+const SOFT = "0 0.05em 0.1em rgb(8 17 15 / 0.2)"; // the shadow in the air behind them
+// A and W lean away from each other: without this their gap looks twice as wide
+const CLOSER = { AW: "-0.1em", WA: "-0.1em", AA: "-0.02em", AS: "-0.03em" };
+
+// The letters in the light of one time of day (colours: [data-time] in styles/index.css)
+function Letters({ children, time, className = "" }) {
+  const letters = (textShadow) =>
+    [...children.toUpperCase()].map((letter, i, all) => (
+      <span
+        key={i}
+        style={{
+          "--i": i - (all.length - 1) / 2,
+          marginLeft: CLOSER[(all[i - 1] ?? "") + letter],
+          textShadow,
+        }}
+      >
+        {letter}
+      </span>
+    ));
+  return (
+    <div data-time={time} className={`cover-word ${className}`}>
+      <div className="cover-word-sides">{letters(`${DEPTH}, ${SOFT}`)}</div>
+      <div className="cover-word-fronts">{letters()}</div>
+    </div>
+  );
+}
+
+const NAME = "Aawas";
 
 export function HouseStill() {
   const [{ name }] = useState(() => nowInNepal());
   return (
     <div aria-hidden="true" className="cover-stage cover-still">
       <Scene name={name} fetchPriority="high" />
-      <Word />
+      <div className="cover-name">
+        <Letters time={name}>{NAME}</Letters>
+      </div>
       <Scene name={name} cut />
     </div>
   );
 }
 
-export default function HouseCover({ children, word, className = "", ...props }) {
+export default function HouseCover({ children, word = NAME, className = "", ...props }) {
+  const stageRef = useRef(null);
   const [now] = useState(() => nowInNepal());
   const [time, setTime] = useState(now.name);
   const [wanted, setWanted] = useState([now.name]); // pictures asked for: at first only one
@@ -64,6 +97,13 @@ export default function HouseCover({ children, word, className = "", ...props })
     setWanted((all) =>
       all.length < NAMES.length ? [...all, ...NAMES.filter((name) => !all.includes(name))] : all,
     );
+  // The name moves a little against the mouse, so that it stands behind the house (--x, --y: -1 to 1)
+  function handlePointerMove({ pointerType, clientX, clientY }) {
+    if (pointerType !== "mouse") return;
+    const { style } = stageRef.current;
+    style.setProperty("--x", ((clientX / window.innerWidth) * 2 - 1).toFixed(3));
+    style.setProperty("--y", ((clientY / window.innerHeight) * 2 - 1).toFixed(3));
+  }
   const layer = (name) => {
     if (name === shown.name) return "z-1 transition-opacity duration-1000";
     return name === shown.before ? "" : "opacity-0";
@@ -85,8 +125,8 @@ export default function HouseCover({ children, word, className = "", ...props })
   );
 
   return (
-    <section className={`cover ${className}`} {...props}>
-      <div className="cover-stage">
+    <section className={`cover ${className}`} onPointerMove={handlePointerMove} {...props}>
+      <div ref={stageRef} className="cover-stage">
         <div className="absolute inset-0 isolate">
           {wanted.map((name) => (
             <Scene
@@ -98,7 +138,14 @@ export default function HouseCover({ children, word, className = "", ...props })
             />
           ))}
         </div>
-        <Word>{word}</Word>
+        <div aria-hidden="true" className="cover-name isolate">
+          {wanted.map((name) => (
+            <Letters key={name} time={name} className={layer(name)}>
+              {word}
+            </Letters>
+          ))}
+        </div>
+        <div aria-hidden="true" data-time={shown.name} className="cover-mist" />
         <div className="absolute inset-0 isolate">
           {wanted.map((name) => (
             <Scene key={name} name={name} className={layer(name)} cut />
