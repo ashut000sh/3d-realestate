@@ -2,9 +2,10 @@
 // Knows who is logged in (useAuth) and shows the right links for buyers, sellers and admins.
 // Laptops: every link in one row (AccountMenu for the user's own pages).
 // Phones and tablets: the logo, the bell and a menu button (PhoneMenu).
-// A bar of dark glass that floats over the page, with a little space around it.
+// No bar: three round pieces of frosted glass float over the page (ios-glass in styles/index.css), the
+// logo, the pages in one line (a thin icon beside each word), and the user's own buttons.
 // <Navbar />   <Navbar stays={false} />   scrolls away with the page
-import { useCallback, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ROLES } from "@realestate/shared";
 import { MAIN_LINKS, accountGroups, isCurrent } from "../constants/navigation.js";
@@ -12,6 +13,7 @@ import { ROUTES } from "../constants/routes.js";
 import { useAuth } from "../hooks/useAuth.jsx";
 import { useCounts } from "../hooks/useCounts.js";
 import { useDismiss } from "../hooks/useDismiss.js";
+import { useMainPages } from "../hooks/useMainPages.js";
 import Avatar from "./Avatar.jsx";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
@@ -21,10 +23,30 @@ import NavCount from "./NavCount.jsx";
 import NotificationBell from "./NotificationBell.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 
-const TOP_LINK = "flex h-11 items-center gap-2 rounded-md px-3.5 font-medium transition-colors";
-// The current page: on a soft green ground
-const topLinkClass = ({ isActive }) =>
-  `${TOP_LINK} ${isActive ? "bg-primary-soft text-primary" : "text-text hover:bg-subtle"}`;
+// A page in the line: a thin icon and its name beside it. A fine line under the word marks the current
+// page; it also draws itself under the word the mouse is on
+function TopLink({ to, icon, label, count, counts }) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `group/top flex h-11 items-center gap-2 rounded-full px-3 font-medium whitespace-nowrap xl:px-4 ${
+          isActive ? "[&_.top-line]:scale-x-100" : ""
+        }`
+      }
+    >
+      <Icon name={icon} className="h-5 w-5" />
+      <span className="relative py-1">
+        {label}
+        <span
+          aria-hidden="true"
+          className="top-line absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-300 ease-soft group-hover/top:scale-x-100"
+        />
+      </span>
+      {count && <NavCount kind={count} counts={counts} />}
+    </NavLink>
+  );
+}
 
 // One row in the account menu and the phone menu
 function MenuLink({ link, counts, onClick }) {
@@ -73,7 +95,7 @@ function AccountMenu({ user, counts, onLogout }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-12 items-center gap-2 rounded-md pr-2.5 pl-1.5 font-medium transition-colors hover:bg-subtle aria-expanded:bg-subtle"
+        className="flex h-11 items-center gap-2 rounded-full pr-3 pl-1 font-medium transition-colors hover:bg-ink/6 aria-expanded:bg-ink/9"
         aria-label={`Account menu, ${user.fullName}`}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
@@ -122,7 +144,7 @@ function PhoneMenu({ user, counts, onLogout }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:bg-subtle"
+        className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-ink/6"
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
@@ -189,7 +211,21 @@ function PhoneMenu({ user, counts, onLogout }) {
   );
 }
 
+// Is the page still at its very top? There the header lies on the first picture
+function useAtTop() {
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const look = () => setAtTop(window.scrollY < 24);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return atTop;
+}
+
 export default function Navbar({ stays = true }) {
+  const atTop = useAtTop();
+  const pages = useMainPages();
   const { user, ready, logout } = useAuth();
   const navigate = useNavigate();
   const counts = useCounts();
@@ -204,6 +240,13 @@ export default function Navbar({ stays = true }) {
       // The space around the bar lets clicks through to the page
       className={`pointer-events-none top-0 z-[1000] h-header px-2 pt-2 sm:px-3 lg:px-4 lg:pt-3 ${stays ? "sticky" : "relative"}`}
     >
+      {stays && (
+        <span
+          aria-hidden="true"
+          data-top={atTop}
+          className="edge-fade transition-opacity duration-300"
+        />
+      )}
       {/* Only shows when reached with the Tab key. #content is in MainLayout. */}
       <a
         href="#content"
@@ -213,40 +256,25 @@ export default function Navbar({ stays = true }) {
       </a>
       <nav
         aria-label="Main"
-        className="nav-dark pointer-events-auto mx-auto flex h-14 max-w-[104rem] items-center rounded-card pr-1.5 pl-3 ring-1 lg:h-16 lg:pr-2.5 lg:pl-4"
+        className="mx-auto flex max-w-[104rem] items-center justify-between gap-3 *:pointer-events-auto"
       >
         <Link
           to={ROUTES.HOME}
-          className="mr-6 flex h-11 items-center rounded-md xl:mr-10"
+          className="ios-glass flex h-13 items-center pr-5 pl-2.5 lg:h-14"
           aria-label="Aawas home"
         >
-          <Logo tone="light" />
+          <Logo />
         </Link>
 
-        <ul className="flex gap-1 max-lg:hidden">
-          {/* The logo leads home */}
-          {MAIN_LINKS.filter((link) => link.to !== ROUTES.HOME).map((link) => (
+        <ul className="ios-glass flex h-14 items-center px-2 max-lg:hidden">
+          {pages.map((link) => (
             <li key={link.to}>
-              <NavLink to={link.to} className={topLinkClass}>
-                {link.label}
-                {link.count && <NavCount kind={link.count} counts={counts} />}
-              </NavLink>
+              <TopLink {...link} counts={counts} />
             </li>
           ))}
         </ul>
 
-        <div className="ml-auto flex items-center gap-1">
-          <div className="max-lg:hidden">
-            {user?.role === ROLES.ADMIN ? (
-              <NavLink to={ROUTES.ADMIN} className={topLinkClass}>
-                Dashboard
-              </NavLink>
-            ) : (
-              <NavLink to={ROUTES.SCAN_REQUEST} className={topLinkClass}>
-                List your property
-              </NavLink>
-            )}
-          </div>
+        <div className="ios-glass flex h-13 items-center gap-0.5 px-1 lg:h-14 lg:px-1.5">
           <ThemeSwitch />
           {user ? (
             <>
@@ -257,12 +285,15 @@ export default function Navbar({ stays = true }) {
             // Not while a saved login is still being checked: "Log in" would flash up
             ready && (
               <>
-                <Link to={ROUTES.LOGIN} className={`${TOP_LINK} hover:bg-subtle max-lg:hidden`}>
+                <Link
+                  to={ROUTES.LOGIN}
+                  className="flex h-11 items-center rounded-full px-4 font-medium transition-colors hover:bg-ink/6 max-lg:hidden"
+                >
                   Log in
                 </Link>
                 <Link
                   to={ROUTES.SIGNUP}
-                  className="ml-1 inline-flex h-11 items-center rounded-md bg-sun px-5 font-semibold text-void transition hover:bg-white max-lg:hidden"
+                  className="inline-flex h-11 items-center rounded-full bg-sun px-5 font-semibold text-void transition-colors hover:bg-ink hover:text-on-ink max-lg:hidden"
                 >
                   Sign up
                 </Link>

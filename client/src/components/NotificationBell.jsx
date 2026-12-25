@@ -86,12 +86,12 @@ export default function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative flex h-11 w-11 items-center justify-center rounded-md transition-colors hover:text-primary"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-ink/6"
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
       >
-        <Icon name="bell" className="h-6 w-6" />
+        <Icon name="bell" className="h-5.5 w-5.5" />
         {unread > 0 && (
           <span className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brick px-1 text-xs font-semibold text-on-ink tabular-nums ring-2 ring-surface">
             {unread > 99 ? "99+" : unread}

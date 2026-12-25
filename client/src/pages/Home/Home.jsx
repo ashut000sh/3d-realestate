@@ -103,7 +103,7 @@ export default function Home() {
         <div className="wide">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <h2 id="latest-title" className="poster-2">
-              Latest homes
+              Popular homes
             </h2>
             <Tabs id="latest" label="Type of home" value={tab} onChange={setTab} items={TABS} />
           </div>

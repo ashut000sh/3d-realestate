@@ -219,14 +219,44 @@
   right: max(--spacing(--value(integer)), var(--spacing-safe-r));
 }
 
+/* Frosted glass like the buttons of an iPhone: a round piece that floats over the page. The glass lies in
+   ::before, so that a menu inside can still be placed on the window. The parent needs a z-index. */
+@utility ios-glass {
+  position: relative;
+  border-radius: 9999px;
+  color: var(--color-text);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--color-surface) 76%, transparent);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--color-text) 9%, transparent),
+      0 1px 2px rgb(8 17 15 / 0.08),
+      0 10px 28px -8px rgb(8 17 15 / 0.24);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      background: var(--color-surface);
+      backdrop-filter: none;
+    }
+  }
+}
+
 /* The dark look (utils/theme.js): the same design with the light off. Ink and the strong colours turn
    light, so words on them are on-ink. Panels that are dark anyway use void with white words. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #e8efec;
-  --color-primary-dark: #ffffff;
+  /* Words are a soft grey, never white: full white glares on a dark ground. Headings (ink) are a little
+     lighter than the text, so that they still lead. white: also the words over photos and dark panels */
+  --color-white: #dde4e0;
+  --color-primary: #cdd7d2;
+  --color-primary-dark: #e2e9e5;
   --color-primary-soft: #1f2d28;
-  --color-ink: #e8efec;
+  --color-ink: #d8e0dc;
   --color-ink-soft: #2a3a34;
   --color-on-ink: #08110f;
   --color-brick: #ff9272;
@@ -240,8 +270,8 @@
   --color-surface: #121b18;
   --color-background: #0b1311;
   --color-subtle: #1d2925;
-  --color-text: #e8efec;
-  --color-muted: #a4b2ac;
+  --color-text: #c6d0cb;
+  --color-muted: #97a59f;
   --color-border: #27342f;
   --color-control: #7f918a;
   --color-track: rgb(255 255 255 / 0.07);
@@ -256,8 +286,8 @@
   --color-info: #97c8ee;
   --color-info-soft: #132839;
 }
-/* The header and the 3D tours are dark in both looks and drawn once: inside them these colours stay */
-[data-theme="dark"] :is(.nav-dark, .tour-dark) {
+/* The 3D tours are dark in both looks and drawn once: inside them these colours stay */
+[data-theme="dark"] .tour-dark {
   --color-ink: #08110f;
   --color-ink-soft: #1d2a26;
   --color-on-ink: #ffffff;
@@ -513,6 +543,12 @@
   /* In a frame that is not the window */
   .cover-still {
     height: 100%;
+    /* It never leaves by scrolling: without this it starts a little too low, and the dark ground of the
+       frame shows as a strip above it */
+    &.cover-stage,
+    .cover-name {
+      animation: none;
+    }
   }
   /* The name: solid letters behind the house (HouseCover.jsx). Capitals, so that the middle one still
      shows above the roofs. One set of letters for each time of day, they fade into each other */
@@ -627,6 +663,49 @@
       0 0 3rem rgb(8 17 15 / 0.7),
       0 0 0.75rem rgb(8 17 15 / 0.3);
   }
+  /* The home page: the name is flat and quiet, and the sky shines through it, as through the glass buttons
+     (ios-glass). Its foot stands on the edge of the roof.
+     --high: how high the picture is drawn to fill the window; --roof: where the roof lies in it
+     --down: in a low window the house goes down by so much that the whole name has room between the
+     header and the roof. At most by the part of the picture that is cut off at the top. */
+  .cover-soft {
+    --high: max(100cqh, 56.25cqw);
+    --roof: calc(100cqh - 0.642 * var(--high));
+    --name: min(15.5cqw, 28cqh);
+    --down: clamp(0px, 5.75rem + 0.73 * var(--name) - var(--roof), var(--high) - 100cqh);
+  }
+  .cover-soft .cover-scene {
+    --at: 50% calc(100% + var(--down));
+  }
+  .cover-soft .cover-name {
+    top: max(4.75rem, var(--roof) + var(--down) - 0.87 * var(--name));
+    font-size: var(--name);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-indent: 0.08em; /* the space after the last letter would pull the name to the left */
+    opacity: 0.68;
+  }
+  .cover-soft .cover-word-sides {
+    display: none;
+  }
+  @media not all and (min-width: 48rem) and (orientation: landscape) {
+    .cover-soft {
+      --high: max(100cqh, 150cqw);
+      --roof: calc(100cqh - 0.545 * var(--high));
+      --name: 19.5cqw;
+      --down: 0px;
+    }
+    /* The picture ends behind the words here: it fades into the dark ground, without an edge */
+    .cover-soft .cover-stage {
+      mask-image: linear-gradient(#000 calc(100% - 7rem), transparent calc(100% - 0.5rem));
+    }
+  }
+  /* The title of the home page: smaller, 32 to 56px, so that the house and the search lead */
+  .cover .poster-calm {
+    font-size: min(clamp(2rem, 1.4rem + 2.1vw, 3.5rem), 7svh);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
   @media not all and (min-width: 48rem) and (orientation: landscape) {
     .cover-stage {
       height: min(150vw, 82svh);
@@ -675,29 +754,6 @@
     from {
       opacity: 0;
       transform: translateY(34%);
-    }
-  }
-
-  /* The header over the picture: dark glass, white words. No blur on phones: the menu inside is
-     placed on the window, and a blurred parent would take that away from it */
-  .nav-dark {
-    --color-surface: #101b18;
-    --color-background: #08110f;
-    --color-subtle: rgb(255 255 255 / 0.12);
-    --color-text: #ffffff;
-    --color-muted: #b9c6c1;
-    --color-border: rgb(255 255 255 / 0.16);
-    --color-control: #8ba098;
-    --color-primary: var(--color-sun);
-    --color-primary-soft: rgb(255 255 255 / 0.14);
-    @apply bg-void/92 text-white ring-white/14;
-    :focus-visible {
-      @apply outline-sun;
-    }
-  }
-  @media (min-width: 64rem) {
-    .nav-dark {
-      @apply bg-void/90 backdrop-blur-xl backdrop-saturate-150;
     }
   }
 
@@ -980,6 +1036,15 @@
     @apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-full backdrop-blur-md;
     mask-image: linear-gradient(#000 92%, transparent);
   }
+  /* The same without an edge, under the glass buttons of the header: what scrolls by fades out softly */
+  .edge-fade {
+    @apply pointer-events-none absolute inset-x-0 top-0 -z-20 h-[125%] backdrop-blur-md;
+    mask-image: linear-gradient(#000 42%, transparent);
+  }
+  /* Over the photo of a first screen nothing needs to fade */
+  .edge-fade[data-top="true"] {
+    @apply opacity-0;
+  }
   /* Rows that scroll sideways on small screens, without a scrollbar (tabs, the 3D tour's rooms) */
   .scroll-row {
     scrollbar-width: none;
@@ -1055,6 +1120,26 @@ body .leaflet-container {
   border-color: var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+/* The 3D map (components/map3d): MapLibre's own words in the site's look */
+body .maplibregl-map {
+  font: inherit;
+}
+.maplibregl-canvas:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+body .maplibregl-ctrl-attrib.maplibregl-ctrl-attrib.maplibregl-ctrl-attrib {
+  font-size: 0.75rem;
+  background: color-mix(in oklab, var(--color-surface) 82%, transparent);
+  color: var(--color-text);
+  a {
+    color: inherit;
+  }
+}
+[data-theme="dark"] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
 
 /* Labels over the 3D model (pages/Tour/TourViewer.js): a level's name, a measured length */

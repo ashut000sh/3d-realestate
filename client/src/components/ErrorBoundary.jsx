@@ -24,14 +24,14 @@ export default class ErrorBoundary extends Component {
     return (
       <>
         {/* The navigation is gone too: only the way home */}
-        <header className="px-2 pt-2 sm:px-3 sm:pt-3 lg:px-4">
-          <div className="nav-dark mx-auto flex h-16 max-w-[104rem] items-center rounded-card px-4 ring-1">
+        <header className="relative z-1 px-2 pt-2 sm:px-3 sm:pt-3 lg:px-4">
+          <div className="mx-auto flex max-w-[104rem]">
             <Link
               to={ROUTES.HOME}
               aria-label="Aawas home"
-              className="flex h-11 items-center rounded-md"
+              className="ios-glass flex h-14 items-center pr-5 pl-2.5"
             >
-              <Logo tone="light" />
+              <Logo />
             </Link>
           </div>
         </header>

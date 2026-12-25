@@ -34,7 +34,7 @@ function SideNavigation() {
       <span aria-hidden="true" className="veil lg:hidden" />
       <div
         ref={rowRef}
-        className="scroll-row relative flex rounded-card bg-void p-1 text-white max-lg:overflow-x-auto lg:sticky lg:top-under-header lg:flex-col lg:gap-5 lg:rounded-hero lg:p-4 lg:pt-5"
+        className="scroll-row relative flex rounded-full p-1 max-lg:overflow-x-auto max-lg:bg-surface max-lg:shadow-soft max-lg:ring-1 max-lg:ring-ink/8 lg:sticky lg:bg-void lg:text-white lg:top-under-header lg:flex-col lg:gap-5 lg:rounded-hero lg:p-4 lg:pt-5"
       >
         {accountGroups(user.role).map((group) => (
           <div key={group.title}>
@@ -49,8 +49,10 @@ function SideNavigation() {
                     <Link
                       to={link.to}
                       aria-current={current ? "page" : undefined}
-                      className={`flex h-11 items-center gap-3 rounded-md px-3 font-medium whitespace-nowrap transition-colors max-lg:-outline-offset-2 ${
-                        current ? "bg-sun text-void" : "text-white/90 hover:bg-white/12"
+                      className={`flex h-11 items-center gap-3 rounded-full px-3 font-medium whitespace-nowrap transition-colors max-lg:-outline-offset-2 max-lg:px-4 lg:rounded-md ${
+                        current
+                          ? "bg-sun text-void"
+                          : "max-lg:hover:bg-ink/6 lg:text-white/90 lg:hover:bg-white/12"
                       }`}
                     >
                       <Icon name={link.icon} className="h-5 w-5 max-lg:hidden" />

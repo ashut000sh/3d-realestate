@@ -71,7 +71,8 @@ export function HouseStill() {
   return (
     <div aria-hidden="true" className="cover-stage cover-still">
       <Scene name={name} fetchPriority="high" />
-      <div className="cover-name">
+      {/* On phones the band is too low for the big name, and the logo stands there */}
+      <div className="cover-name max-lg:hidden">
         <Letters time={name}>{NAME}</Letters>
       </div>
       <Scene name={name} cut />

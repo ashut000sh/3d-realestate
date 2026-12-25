@@ -96,14 +96,14 @@ The first picture shows our sample house at the time of day it is in Nepal right
 on its line to see the same house in the morning, by day, in the evening and at night.
 
 In the search below it type what you are looking for and press **Search**. You can write as you speak:
-*Lalitpur*, *2 bhk flat in Baluwatar*, *house under 2 crore*, also in Nepali (*काठमाडौं*). While you type, a
+*Lalitpur*, *3 bhk house in Kirtipur*, *house under 2 crore*, also in Nepali (*काठमाडौं*). While you type, a
 list shows matching districts, areas and homes: press one, or use the arrow keys and **Enter**. **Buy**,
 **Rent** and **Stay** limit the search to one type. **District**, **Bedrooms** and **Price** open a list of
 choices. On a phone, the button with the filter sign opens them.
 
-Right below are the latest homes, and if you have been here before, the homes you **recently viewed**. That
+Right below are the **popular homes**, and if you have been here before, the homes you **recently viewed**. That
 list stays in your browser only: **Clear the list** or logging out forgets it. After them you stand in the living room of the house. Drag to look
-around; while you scroll, the day passes from morning to night. You can also move the sun yourself.
+around; the day passes by itself, from morning to night. The round button stops it, and you can move the sun yourself.
 **Walk through the whole house** opens the 3D tour.
 
 Further down are the house taken apart floor by floor, the homes by district and how to list a property.

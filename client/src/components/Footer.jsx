@@ -5,7 +5,7 @@ import { ROUTES } from "../constants/routes.js";
 import { useAuth } from "../hooks/useAuth.jsx";
 import InstallButton from "./InstallButton.jsx";
 import Logo from "./Logo.jsx";
-import SampleNote from "./SampleNote.jsx";
+import SampleNote, { SAMPLE_SITE } from "./SampleNote.jsx";
 
 const FIND = [
   { to: `${ROUTES.SEARCH}?type=${LISTING_TYPE.SALE}`, label: "Homes for sale" },
@@ -84,14 +84,11 @@ export default function Footer() {
           links={accountColumn(user)}
         />
       </div>
-      <div className="wide">
-        <div className="space-y-2 border-t border-white/15 py-6 text-sm text-white/70">
-          <SampleNote />
-          <p>
-            © {new Date().getFullYear()} Aawas. Final Year Project, Presidential Graduate School.
-          </p>
+      {SAMPLE_SITE && (
+        <div className="wide">
+          <SampleNote className="border-t border-white/15 py-6 text-white/70" />
         </div>
-      </div>
+      )}
       {/* The name once more, as wide as the page: "Aawas", drawn in styles/index.css */}
       <div aria-hidden="true" className="footer-word" />
     </footer>

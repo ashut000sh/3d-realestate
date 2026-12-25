@@ -36,13 +36,13 @@ seller can be logged in at the same time for the live chat.
 
 ### Buyer explores (2 minutes): window 1, log in as `gita.buyer@test.com`
 
-1. **Home**: choose **Morning**, **Day**, **Evening** and **Night** in the first picture, then scroll through
-   "One home, from morning to night".
+1. **Home**: choose **Morning**, **Day**, **Evening** and **Night** in the first picture, then scroll down to the
+   living room: the day passes there by itself, from morning to night.
 2. **Explore** (top bar): choose district **Kaski**. The results and the web address change. Press **Map**.
 3. Press the **heart** on two homes. Open the menu under your name: **Saved homes** shows the count.
-4. Open **Farm house in Bharatpur**, then **Add to compare**. Open **Newari house in Patan** and add it too.
+4. Open **Farm house in Bharatpur**, then **Add to compare**. Open **Newari brick house in Kirtipur** and add it too.
    Open **Compare** (top bar): the two homes side by side.
-5. Open **3BHK house in Budhanilkantha** (Ram's home, so he gets the booking and the chat).
+5. Open **Modern eco house in Jhamsikhel** (Ram's home, so he gets the booking and the chat).
    Press **Open 3D tour**. Drag to look around, press **Measure** and click two points on the floor:
    the distance shows in metres and feet.
 6. Back on the listing, **Book a viewing**: press one of the next days and send. Then open **My bookings** in

@@ -1,81 +1,50 @@
-// Five tall pictures side by side, one for each district. The one under the pointer (or the keyboard)
-// opens up and the others make room. Phones and tablets: a row to swipe.
+// The five districts as equal photo tiles, each with a small glass label: its name and how many homes are live.
+// Phones and tablets: a row to swipe.
+// Districts without a home at the moment are left out, and the others share the row.
 // known: { Kathmandu: { total, photo } }, null until it is counted
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { DISTRICTS } from "@realestate/shared";
-import Icon from "../../components/Icon.jsx";
 import Photo from "../../components/Photo.jsx";
 import { ROUTES } from "../../constants/routes.js";
 
-const AREAS = {
-  Kathmandu: "From Thamel to Budhanilkantha",
-  Lalitpur: "Patan and the towns to the south",
-  Bhaktapur: "The old city, Thimi and Suryabinayak",
-  Kaski: "Pokhara and Phewa Lake",
-  Chitwan: "Bharatpur and Sauraha",
-};
-
 export default function Districts({ known }) {
-  const [open, setOpen] = useState(DISTRICTS[0]);
+  const shown = DISTRICTS.filter((district) => known?.[district]?.total !== 0);
+  if (shown.length === 0) return null;
   return (
     <section className="mt-section" aria-labelledby="districts-title">
       <div className="wide">
-        <h2 id="districts-title" className="poster-2 max-w-3xl">
+        <h2 id="districts-title" className="text-3xl font-semibold tracking-tight lg:text-4xl">
           Choose your part of Nepal
         </h2>
       </div>
-      <ul className="wide mt-10 flex gap-3 max-lg:snap-x max-lg:snap-mandatory max-lg:overflow-x-auto max-lg:[scrollbar-width:none] lg:h-[34rem]">
-        {DISTRICTS.map((district) => {
+      <ul className="wide scroll-row mt-6 flex gap-4 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto sm:max-lg:scroll-px-8 lg:mt-8">
+        {shown.map((district) => {
           const { total, photo } = known?.[district] ?? {};
-          const isOpen = open === district;
           return (
             <li
               key={district}
-              onPointerEnter={() => setOpen(district)}
-              onFocus={() => setOpen(district)}
-              className={`min-w-0 transition-[flex-grow] duration-700 ease-soft max-lg:shrink-0 max-lg:basis-[78%] max-lg:snap-center sm:max-lg:basis-[44%] lg:basis-0 ${
-                isOpen ? "lg:grow-[3.4]" : "lg:grow"
-              }`}
+              className="min-w-0 max-lg:shrink-0 max-lg:basis-56 max-lg:snap-start lg:flex-1"
             >
               <Link
                 to={`${ROUTES.SEARCH}?district=${district}`}
-                className="group/tile relative isolate flex h-[26rem] flex-col justify-end overflow-hidden rounded-[2rem] bg-void text-white lg:h-full"
+                className="group/tile relative isolate block aspect-4/5 overflow-hidden rounded-hero bg-subtle"
               >
                 {photo && (
                   <Photo
                     src={photo}
                     alt=""
                     loading="lazy"
-                    className={`absolute inset-0 -z-10 h-full w-full object-cover transition duration-1000 ease-soft ${
-                      isOpen ? "" : "lg:brightness-75"
-                    }`}
+                    className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-soft motion-safe:group-hover/tile:scale-[1.04]"
                   />
                 )}
-                <span aria-hidden="true" className="tile-shade absolute inset-0 -z-10" />
-                <span className="flex items-end justify-between gap-4 p-6 lg:p-7">
-                  <span className="min-w-0">
-                    <span className="block text-3xl font-semibold tracking-tight">{district}</span>
-                    <span className="mt-1 block text-white/85 tabular-nums">
+                <span className="absolute inset-x-3 bottom-3 z-0">
+                  <span className="ios-glass flex h-13 items-center justify-between gap-2 px-5">
+                    <span className="font-semibold">{district}</span>
+                    <span className="text-sm text-text/75 tabular-nums">
                       {typeof total === "number"
                         ? `${total} ${total === 1 ? "home" : "homes"}`
-                        : " "}
+                        : ""}
                     </span>
-                    <span
-                      className={`block overflow-hidden text-lg whitespace-nowrap text-white/85 transition-all duration-500 ${
-                        isOpen ? "lg:mt-3 lg:max-h-8 lg:opacity-100" : "lg:max-h-0 lg:opacity-0"
-                      } max-lg:hidden`}
-                    >
-                      {AREAS[district]}
-                    </span>
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sun text-void transition duration-500 ${
-                      isOpen ? "" : "lg:scale-0"
-                    }`}
-                  >
-                    <Icon name="arrowRight" className="h-5 w-5" />
                   </span>
                 </span>
               </Link>
