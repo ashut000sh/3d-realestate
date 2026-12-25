@@ -87,16 +87,17 @@ picked, one beside **Messages** how many messages you have not read.
 The first picture shows our sample house at the time of day it is in Nepal right now. Move the **sun**
 on its line to see the same house in the morning, by day, in the evening and at night.
 
-In the search below it choose **Buy**, **Rent** or **Stay**, type a place (for example *Lalitpur* or
-*Lakeside*) and press **Search**. **District**, **Bedrooms** and **Highest price** open a list of
+In the search below it type what you are looking for and press **Search**. You can write as you speak:
+*Lalitpur*, *2 bhk flat in Baluwatar*, *house under 2 crore*, also in Nepali (*काठमाडौं*). While you type, a
+list shows matching districts, areas and homes: press one, or use the arrow keys and **Enter**. **Buy**,
+**Rent** and **Stay** limit the search to one type. **District**, **Bedrooms** and **Price** open a list of
 choices. On a phone, the button with the filter sign opens them.
 
-Scroll down and you stand in the living room of the house. Drag to look around; while you scroll, the
-day passes from morning to night. You can also move the sun yourself. **Walk through the whole house**
-opens the 3D tour.
+Right below are the latest homes. After them you stand in the living room of the house. Drag to look
+around; while you scroll, the day passes from morning to night. You can also move the sun yourself.
+**Walk through the whole house** opens the 3D tour.
 
-Further down are the latest homes, the house taken apart floor by floor, the homes by district and how
-to list a property.
+Further down are the house taken apart floor by floor, the homes by district and how to list a property.
 
 Each card shows the price, the title, the district, the bedrooms and the size, in sq ft and in the
 local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D tour** on the photo means that
@@ -117,12 +118,18 @@ the location, the district, the bedrooms and the highest price. **All filters** 
   **facing** direction and **parking** (car, bike or both). Homes whose seller has not given that
   fact are left out.
 
+Words in the search count by meaning: a district finds every home in it, *3 bedroom* finds homes with three
+or more, *flat* also finds an apartment. A small typing mistake is corrected and the page says so. If
+nothing fits everything, the homes that come closest are shown. If there is nothing of the chosen type,
+the page offers the other types.
+
 Every filter counts as soon as you choose it, and the number of homes changes with it. What you chose
 stands above the results: press it to take it out, or **Clear all**. The web address changes too, so you
 can copy it to share the same search. **Save search** keeps it under **Saved homes** and can tell you when a
 new home matches.
 
-**Map** shows the same homes on a map with the list beside it. Point at a home in the list and its price
+**Map** shows the same homes on a map with the list beside it. It opens where most of the homes are; the
+buttons on the map (**Kathmandu valley**, **Kaski**, **All of Nepal**) take you to the others. Point at a home in the list and its price
 lights up on the map. A dark tag such as **6 homes** opens up when you press it. On a phone, **List** and
 **Map** stand at the bottom of the screen.
 
@@ -132,7 +139,8 @@ Prices for rent are **per month** and for short stays **per night**.
 
 ### A home's page
 
-Click any card to open the home. Once you scroll, the bar at the top holds the parts of the page, the price
+Click any card to open the home. **Open 3D tour** and **Book a viewing** stand on the first photo (on a phone,
+**Book a viewing** stays at the bottom of the screen). At the end of the page are **Similar homes**. Once you scroll, the bar at the top holds the parts of the page, the price
 and **Book a viewing**. You see:
 
 - **Photos**: press one to see them all in full size, with zoom
@@ -311,6 +319,7 @@ each other in **Messages**.
 - Type in the box and press **Enter** (or the send button). **Shift + Enter** starts a new line.
 - New messages appear straight away, without reloading. You can see when the other person is
   typing.
+- A conversation with new messages keeps its number until you open it.
 
 > 📷 `12-chat.png`: a conversation between a buyer and a seller
 

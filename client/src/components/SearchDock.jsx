@@ -1,19 +1,25 @@
 // The search bar of Home and Explore: buy, rent or stay, the place, and three choices that open their
-// own list. Phones: the place in the bar, the other choices on request. The choices are ordinary radio
+// own list. Phones and tablets: the place in the bar, the other choices on request. The choices are ordinary radio
 // buttons (Pick), so the keyboard and screen readers know them.
-// <SearchDock value={form} onChange={set} onSubmit={go} districts={known} />   Home: lists open upwards
-// <SearchDock any value={filters} onChange={update} onSubmit={...} onAll={openDrawer} count={2} />
-//   Explore: "All" as a type, lists open downwards, a button for all other filters
-//   value: { type, q, district, minBedrooms, maxPrice }; onChange gets what changed; onSubmit the words
+// <SearchDock up value={form} onChange={set} onSubmit={go} districts={known} />
+//   Home: lists open upwards
+// <SearchDock value={filters} onChange={update} onSubmit={...} onAll={openDrawer} count={2} />
+//   Explore: lists open downwards, a button for all other filters
+//   value: { type, q, district, minBedrooms, maxPrice }; onChange gets what changed;
+//   onSubmit(words, more): search now; more is { district } when a district was suggested and taken
 //   districts: { Kathmandu: { total } }, once they are counted
 import { useId, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { DISTRICTS, LISTING_TYPE } from "@realestate/shared";
+import { ROUTES, buildRoute } from "../constants/routes.js";
 import { useDismiss } from "../hooks/useDismiss.js";
 import { MAX_PRICES } from "../utils/describeSearch.js";
 import { formatCompactPrice } from "../utils/formatPrice.js";
 import Icon from "./Icon.jsx";
+import PlaceInput from "./PlaceInput.jsx";
 
 const TYPES = [
+  { value: "", label: "All" },
   { value: LISTING_TYPE.SALE, label: "Buy" },
   { value: LISTING_TYPE.RENT, label: "Rent" },
   { value: LISTING_TYPE.SHORT_STAY, label: "Stay" },
@@ -21,18 +27,18 @@ const TYPES = [
 const ROOMS = ["", "1", "2", "3", "4", "5"];
 
 // One part of the bar: its name, what is chosen, and the choices in a panel above it
-function Pick({ label, shown, wide = false, down = false, children }) {
+function Pick({ label, shown, wide = false, up = false, children }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   const id = useId();
   return (
-    <div ref={ref} className="relative max-lg:contents">
+    <div ref={ref} className="relative max-xl:contents">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
-        className={`flex h-16 w-full items-center justify-between gap-3 rounded-card px-4 text-left transition-colors hover:bg-background lg:px-5 ${open ? "bg-background" : ""}`}
+        className={`flex h-16 w-full items-center justify-between gap-3 rounded-card px-4 text-left transition-colors hover:bg-background xl:px-5 ${open ? "bg-background" : ""}`}
       >
         <span className="min-w-0">
           <span className="block text-sm text-muted">{label}</span>
@@ -48,7 +54,7 @@ function Pick({ label, shown, wide = false, down = false, children }) {
           id={id}
           // Takes the focus when a choice is pressed. Else it goes to the page around, which closes this
           tabIndex={-1}
-          className={`z-20 animate-rise rounded-hero outline-none bg-surface p-3 text-text lg:absolute lg:left-0 lg:shadow-lift lg:ring-1 lg:ring-ink/8 ${wide ? "lg:w-[26rem]" : "lg:w-80"} ${down ? "lg:top-[calc(100%+1rem)]" : "lg:bottom-[calc(100%+1.25rem)]"}`}
+          className={`z-20 animate-rise rounded-hero outline-none bg-surface p-3 text-text xl:absolute xl:left-0 xl:shadow-lift xl:ring-1 xl:ring-ink/8 ${wide ? "xl:w-[26rem]" : "xl:w-80"} ${up ? "xl:bottom-[calc(100%+1.25rem)]" : "xl:top-[calc(100%+1rem)]"}`}
         >
           {children(() => setOpen(false))}
         </div>
@@ -90,21 +96,27 @@ export default function SearchDock({
   onChange,
   onSubmit,
   districts,
-  any = false,
+  up = false,
   onAll,
   count = 0,
 }) {
+  const navigate = useNavigate();
   const [words, setWords] = useState(value.q);
   const [more, setMore] = useState(false); // phones on the home page: the other choices
   const price = (rupees) => (rupees ? `Up to ${formatCompactPrice(rupees)}` : "Any");
-  const types = any ? [{ value: "", label: "All" }, ...TYPES] : TYPES;
   const prices = MAX_PRICES[value.type] ?? MAX_PRICES[LISTING_TYPE.SALE];
   // A price from a link or from "All filters" that is not in the list is shown as well
   const allPrices =
     value.maxPrice && !prices.includes(Number(value.maxPrice))
       ? [...prices, Number(value.maxPrice)]
       : prices;
-  const phones = more ? "" : "max-lg:hidden";
+  const phones = more ? "" : "max-xl:hidden";
+  // A suggestion was taken: a home opens, a place is searched at once
+  function pick({ kind, label, id }) {
+    if (kind === "home") navigate(buildRoute(ROUTES.LISTING, { id }));
+    else if (kind === "district") onSubmit("", { district: label });
+    else onSubmit(label);
+  }
   const choose = (name, close) => (chosen, done) => {
     onChange({ [name]: chosen });
     if (done) close();
@@ -118,52 +130,39 @@ export default function SearchDock({
       }}
       role="search"
       aria-label="Homes"
-      className={`grid gap-2 rounded-hero bg-surface p-2.5 text-text shadow-lift ring-1 ring-ink/6 lg:items-center ${
-        any
-          ? "lg:grid-cols-[auto_minmax(0,1.3fr)_repeat(3,minmax(0,1fr))_auto_auto]"
-          : "lg:grid-cols-[auto_minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto]"
+      className={`grid gap-2 rounded-hero bg-surface p-2.5 text-text shadow-lift ring-1 ring-ink/6 xl:items-center ${
+        onAll
+          ? "xl:grid-cols-[auto_minmax(0,1.3fr)_repeat(3,minmax(0,1fr))_auto_auto]"
+          : "xl:grid-cols-[auto_minmax(0,1.5fr)_repeat(3,minmax(0,1fr))_auto]"
       }`}
     >
       <div
         role="group"
         aria-label="Type"
-        className={`flex rounded-card bg-background p-1.5 max-lg:order-2 ${any ? "" : phones}`}
+        className={`flex rounded-card bg-background p-1.5 max-xl:order-2 ${up ? phones : ""}`}
       >
-        {types.map((type) => (
+        {TYPES.map((type) => (
           <button
             key={type.value}
             type="button"
             aria-pressed={value.type === type.value}
             // The prices belong to the type: start again when it changes
             onClick={() => onChange({ type: type.value, maxPrice: "" })}
-            className={`h-13 rounded-md font-semibold text-muted transition-colors hover:text-text aria-pressed:bg-ink aria-pressed:text-white max-lg:h-11 max-lg:flex-1 ${any ? "px-5" : "px-6"}`}
+            className="h-13 rounded-md px-5 font-semibold text-muted transition-colors hover:text-text aria-pressed:bg-ink aria-pressed:text-white max-xl:h-11 max-xl:flex-1 max-xl:px-0"
           >
             {type.label}
           </button>
         ))}
       </div>
 
-      <div className="flex items-center gap-2 max-lg:order-1">
-        <label className="flex h-16 min-w-0 flex-1 items-center gap-3 rounded-card px-4 transition-colors hover:bg-background has-focus-visible:bg-background lg:px-5">
-          <Icon name="search" className="h-5 w-5 shrink-0 text-muted lg:hidden" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm text-muted">Where</span>
-            <input
-              name="words"
-              value={words}
-              onChange={(event) => setWords(event.target.value)}
-              placeholder="Area or title"
-              autoComplete="off"
-              className="block w-full bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-muted"
-            />
-          </span>
-        </label>
+      <div className="relative flex items-center gap-2 max-xl:order-1 xl:static">
+        <PlaceInput value={words} onChange={setWords} onPick={pick} up={up} />
         <button
           type="button"
           aria-expanded={onAll ? undefined : more}
           aria-label={onAll ? "All filters" : "More choices"}
           onClick={onAll ?? (() => setMore(!more))}
-          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-background transition-colors aria-expanded:bg-ink aria-expanded:text-white lg:hidden"
+          className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-background transition-colors aria-expanded:bg-ink aria-expanded:text-white xl:hidden"
         >
           <Icon name="filter" className="h-5 w-5" />
           <Count value={count} className="absolute -top-1.5 -right-1.5" />
@@ -171,14 +170,14 @@ export default function SearchDock({
         <button
           type="submit"
           aria-label="Search"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-sun text-void lg:hidden"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-sun text-void xl:hidden"
         >
           <Icon name="arrowRight" className="h-6 w-6" />
         </button>
       </div>
 
-      <div className={`max-lg:order-3 max-lg:grid lg:contents ${phones}`}>
-        <Pick label="District" shown={value.district || "All"} wide down={any}>
+      <div className={`max-xl:order-3 max-xl:grid xl:contents ${phones}`}>
+        <Pick label="District" shown={value.district || "All"} wide up={up}>
           {(close) => (
             <Choices
               legend="District"
@@ -200,7 +199,7 @@ export default function SearchDock({
         <Pick
           label="Bedrooms"
           shown={value.minBedrooms ? `${value.minBedrooms} or more` : "Any"}
-          down={any}
+          up={up}
         >
           {(close) => (
             <Choices
@@ -216,7 +215,7 @@ export default function SearchDock({
             />
           )}
         </Pick>
-        <Pick label="Highest price" shown={price(value.maxPrice)} down={any}>
+        <Pick label="Price" shown={price(value.maxPrice)} up={up}>
           {(close) => (
             <Choices
               legend="Highest price"
@@ -236,7 +235,7 @@ export default function SearchDock({
         <button
           type="button"
           onClick={onAll}
-          className="flex h-16 items-center gap-2 rounded-card px-5 font-semibold whitespace-nowrap transition-colors hover:bg-background max-lg:hidden"
+          className="flex h-16 items-center gap-2 rounded-card px-5 font-semibold whitespace-nowrap transition-colors hover:bg-background max-xl:hidden"
         >
           <Icon name="filter" className="h-5 w-5" /> All filters
           <Count value={count} />
@@ -244,10 +243,10 @@ export default function SearchDock({
       )}
       <button
         type="submit"
-        aria-label={any ? "Search" : undefined}
-        className={`inline-flex h-16 items-center justify-center gap-3 rounded-card bg-sun text-lg font-semibold text-void transition hover:bg-ink hover:text-white max-lg:hidden motion-safe:active:scale-[0.98] ${any ? "w-16" : "px-8"}`}
+        aria-label={up ? undefined : "Search"}
+        className={`inline-flex h-16 items-center justify-center gap-3 rounded-card bg-sun text-lg font-semibold text-void transition hover:bg-ink hover:text-white max-xl:hidden motion-safe:active:scale-[0.98] ${up ? "px-8" : "w-16"}`}
       >
-        <Icon name="search" className="h-5 w-5" /> {!any && "Search"}
+        <Icon name="search" className="h-5 w-5" /> {up && "Search"}
       </button>
     </form>
   );

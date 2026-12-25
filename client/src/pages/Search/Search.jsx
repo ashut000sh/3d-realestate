@@ -9,7 +9,13 @@
 // and view=map), so a search can be shared as a link and survives a page refresh.
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LIMITS, LISTING_SORT, SEARCH_FILTER_KEYS } from "@realestate/shared";
+import {
+  DISTRICTS,
+  LIMITS,
+  LISTING_SORT,
+  LISTING_TYPE,
+  SEARCH_FILTER_KEYS,
+} from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import { Drawer } from "../../components/Dialog.jsx";
 import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
@@ -105,6 +111,7 @@ export default function Search() {
 
   const { title } = describeSearch(filters);
   const active = activeFilters(filters);
+  const { understood } = result; // only when words were searched, or nothing was found
   const totalPages = Math.max(1, Math.ceil(result.total / LIMITS.PAGE_SIZE));
 
   usePageTitle(active.length > 0 ? title : "Explore homes");
@@ -124,10 +131,9 @@ export default function Search() {
         <div className={onMap ? "mt-6 lg:mt-3" : "mt-6 lg:mt-9"}>
           <SearchDock
             key={filters.q}
-            any
             value={filters}
             onChange={update}
-            onSubmit={(q) => update({ q })}
+            onSubmit={(q, more) => update({ q, ...more })}
             onAll={() => setFiltersOpen(true)}
             count={active.length}
           />
@@ -153,7 +159,7 @@ export default function Search() {
                 <span className="sr-only">Loading homes</span>
               </>
             ) : (
-              !error && `${homes(result.total)} found`
+              !error && countText(result.total, understood?.loose)
             )}
           </div>
           {active.length > 0 && (
@@ -185,14 +191,19 @@ export default function Search() {
           <div className="ml-auto flex items-center gap-2">
             <SortSelect
               value={sort}
+              byWords={Boolean(filters.q)}
               onChange={(value) => update({ sort: value === LISTING_SORT.NEWEST ? "" : value })}
             />
             <ViewSwitch value={view} onChange={changeView} className="max-sm:hidden" />
           </div>
         </div>
 
+        {!loading && !error && <Understood understood={understood} />}
+
         <Results
           {...{ loading, error, view }}
+          otherTypes={understood?.otherTypes}
+          onType={(type) => update({ type })}
           items={result.items}
           onRetry={() => setAttempt((n) => n + 1)}
           onClear={active.length > 0 ? clearFilters : null}
@@ -245,7 +256,8 @@ function ViewSwitch(props) {
 }
 
 // Its label stands beside the list, so this is not the Select from Input.jsx
-function SortSelect({ value, onChange }) {
+// byWords: words were searched, so the usual order is by how well a home fits them
+function SortSelect({ value, byWords, onChange }) {
   return (
     <label className="flex items-center gap-2">
       <span className="sr-only">Sort by</span>
@@ -258,7 +270,7 @@ function SortSelect({ value, onChange }) {
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.label}
+              {byWords && option.value === LISTING_SORT.NEWEST ? "Best match" : option.label}
             </option>
           ))}
         </select>
@@ -271,7 +283,34 @@ function SortSelect({ value, onChange }) {
   );
 }
 
-function Results({ loading, error, items, view, onRetry, onClear }) {
+const countText = (total, loose) =>
+  loose ? `${homes(total)} ${total === 1 ? "comes" : "come"} close` : `${homes(total)} found`;
+
+const properName = (word) => DISTRICTS.find((name) => name.toLowerCase() === word) ?? word;
+
+// What the search made of the words, when that is not what was typed
+function Understood({ understood }) {
+  const { corrected = [], loose = false } = understood ?? {};
+  if (corrected.length === 0 && !loose) return null;
+  return (
+    <p className="-mt-1 mb-6 flex items-center gap-2 text-lg text-muted">
+      <Icon name="info" className="h-5 w-5 shrink-0" />
+      <span>
+        {corrected.length > 0 &&
+          `We read ${corrected.map(({ from, to }) => `“${from}” as “${properName(to)}”`).join(" and ")}. `}
+        {loose && "No home fits everything you typed. These come closest."}
+      </span>
+    </p>
+  );
+}
+
+const TYPE_COUNT = {
+  [LISTING_TYPE.SALE]: (n) => `${homes(n)} for sale`,
+  [LISTING_TYPE.RENT]: (n) => `${homes(n)} for rent`,
+  [LISTING_TYPE.SHORT_STAY]: (n) => `${n} ${n === 1 ? "short stay" : "short stays"}`,
+};
+
+function Results({ loading, error, items, view, otherTypes = [], onType, onRetry, onClear }) {
   if (error) {
     return (
       <ErrorState
@@ -284,6 +323,24 @@ function Results({ loading, error, items, view, onRetry, onClear }) {
               Clear all filters
             </Button>
           )
+        }
+      />
+    );
+  }
+  if (!loading && items.length === 0 && otherTypes.length > 0) {
+    return (
+      <EmptyState
+        icon="search"
+        title="No homes of this type"
+        text="The same search finds homes of another type."
+        action={
+          <div className="flex flex-wrap justify-center gap-2">
+            {otherTypes.map(({ type, total }) => (
+              <Button key={type} onClick={() => onType(type)}>
+                {TYPE_COUNT[type](total)}
+              </Button>
+            ))}
+          </div>
         }
       />
     );
@@ -313,7 +370,7 @@ function Results({ loading, error, items, view, onRetry, onClear }) {
   }
   return (
     <div
-      className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12"
+      className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-3"
       aria-busy={loading}
     >
       {loading

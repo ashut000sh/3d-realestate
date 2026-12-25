@@ -4,12 +4,18 @@ import {
   LIMITS,
   LISTING_SORT,
   LISTING_STATUS,
+  LISTING_TYPE,
   MARKET_STATUSES,
   PARKING_FILTER,
   PROPERTY_FACT_KEYS,
   ROLES,
   SCAN_STATUS,
   STILL_AVAILABLE,
+  knownWords,
+  readWords,
+  scoreListing,
+  scoreLoosely,
+  suggestPlaces,
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
@@ -121,7 +127,8 @@ const ORDER_BY = {
 //            waterSupply, facing, parking, verifiedSeller }
 // (read by readSearchFilters in shared/search-filters.js; unset filters are left out)
 // sort: one of LISTING_SORT (checked by the controller)
-export async function listListings({ page, sort = LISTING_SORT.NEWEST, ...filters }) {
+export async function listListings({ page, sort = LISTING_SORT.NEWEST, q, ...filters }) {
+  if (q) return listByWords({ page, sort, q, filters });
   const { where, params } = searchConditions(filters);
 
   const countResult = await query(
@@ -139,11 +146,117 @@ export async function listListings({ page, sort = LISTING_SORT.NEWEST, ...filter
     [...params, LIMITS.PAGE_SIZE, offset],
   );
 
-  return { items: rows.map(toSummary), page, total: countResult.rows[0].total };
+  const { total } = countResult.rows[0];
+  const found = { items: rows.map(toSummary), page, total };
+  // Nothing of the chosen type: say where there is something, like a search with words does
+  if (total === 0 && filters.type) {
+    const otherTypes = await countOtherTypes(filters);
+    if (otherTypes.length) found.understood = { corrected: [], loose: false, otherTypes };
+  }
+  return found;
+}
+
+// The columns that words are looked for in (shared/search-words.js)
+const WORD_COLUMNS =
+  "l.id, l.title, l.address, l.district, l.description, l.type, l.bedrooms, l.price";
+
+// Live homes that fit the filters, for looking through their words. The words are matched here and
+// not in SQL, so that the search, the suggestions and saved searches understand the same.
+async function candidates(filters, sort = LISTING_SORT.NEWEST) {
+  const { where, params } = searchConditions(filters);
+  const { rows } = await query(
+    `SELECT ${WORD_COLUMNS} FROM listings l WHERE ${where} ORDER BY ${ORDER_BY[sort]}`,
+    params,
+  );
+  return rows;
+}
+
+// The ids of the homes that fit the words, best first (or in the order that was asked for)
+function pick(rows, score, sort) {
+  const found = rows.map((row) => ({ id: row.id, score: score(row) })).filter((r) => r.score > 0);
+  if (sort === LISTING_SORT.NEWEST) found.sort((a, b) => b.score - a.score);
+  return found.map(({ id }) => id);
+}
+
+// How many homes of the other types fit: [{ type, total }], only those with homes
+async function countOtherTypes({ type, ...others }, fits = () => true) {
+  const elsewhere = (await candidates(others)).filter(fits);
+  return Object.values(LISTING_TYPE)
+    .filter((other) => other !== type)
+    .map((other) => ({ type: other, total: elsewhere.filter((r) => r.type === other).length }))
+    .filter(({ total }) => total > 0);
+}
+
+// A search with words. Nothing fits everything: the homes that come closest (loose: true). With a
+// type chosen it also says how many homes of the other types fit (otherTypes).
+async function listByWords({ page, sort, q, filters }) {
+  const all = await candidates({});
+  const wish = readWords(q, knownWords(all));
+  // What was chosen in the bar counts more than a word like "rent"
+  if (filters.type) wish.type = null;
+  const rows = await candidates(filters, sort);
+  let ids = pick(rows, (row) => scoreListing(row, wish), sort);
+  let otherTypes = [];
+  let loose = false;
+  if (ids.length === 0) {
+    if (filters.type) {
+      otherTypes = await countOtherTypes(filters, (row) => scoreListing(row, wish) > 0);
+    }
+    // Only what is at least half as close as the best one: "house" alone would bring every house
+    const best = Math.max(0, ...rows.map((row) => scoreLoosely(row, wish)));
+    const close = (row) => {
+      const score = scoreLoosely(row, wish);
+      return score >= best / 2 ? score : 0;
+    };
+    ids = pick(rows, close, LISTING_SORT.NEWEST);
+    loose = ids.length > 0;
+  }
+
+  const start = (page - 1) * LIMITS.PAGE_SIZE;
+  const { rows: shown } = await query(
+    `SELECT ${SUMMARY_COLUMNS}
+       FROM listings l
+      WHERE l.id = ANY($1::int[])
+      ORDER BY array_position($1::int[], l.id)`,
+    [ids.slice(start, start + LIMITS.PAGE_SIZE)],
+  );
+  return {
+    items: shown.map(toSummary),
+    page,
+    total: ids.length,
+    understood: { corrected: wish.corrected, loose, otherTypes },
+  };
+}
+
+// While somebody types in the search box (shared/search-words.js)
+export async function suggest(q) {
+  return { items: suggestPlaces(await candidates({}), q) };
+}
+
+// Homes like this one: of the same type or in the same district, the same type first, then the
+// district, then the closest price
+export async function similarListings(id) {
+  const { rows } = await query(
+    `SELECT ${SUMMARY_COLUMNS}
+       FROM listings l
+       JOIN listings h ON h.id = $1
+      WHERE l.status = $2 AND l.id <> h.id AND (l.type = h.type OR l.district = h.district)
+      ORDER BY (l.type = h.type) DESC, (l.district = h.district) DESC,
+               abs(ln(greatest(l.price, 1)::float) - ln(greatest(h.price, 1)::float)) NULLS LAST,
+               l.id DESC
+      LIMIT $3`,
+    [id, LISTING_STATUS.LIVE, LIMITS.SIMILAR],
+  );
+  return { items: rows.map(toSummary) };
 }
 
 // How many live homes match these filters (the number on a saved search)
-export async function countSearch(filters) {
+export async function countSearch({ q, ...filters }) {
+  if (q) {
+    const wish = readWords(q, knownWords(await candidates({})));
+    if (filters.type) wish.type = null;
+    return (await candidates(filters)).filter((row) => scoreListing(row, wish) > 0).length;
+  }
   const { where, params } = searchConditions(filters);
   const { rows } = await query(
     `SELECT count(*)::int AS total FROM listings l WHERE ${where}`,
@@ -152,11 +265,10 @@ export async function countSearch(filters) {
   return rows[0].total;
 }
 
-// The WHERE text of a home search plus its parameters. Live listings only.
-// Keep in step with MATCHES_NEW_LISTING in saved-searches.service.js, which asks
+// The WHERE text of a home search plus its parameters. Live listings only. Without the words (q):
+// see listByWords. Keep in step with MATCHES_NEW_LISTING in saved-searches.service.js, which asks
 // the same questions of one new listing for every saved search at once.
 function searchConditions({
-  q,
   type,
   district,
   minPrice,
@@ -178,7 +290,6 @@ function searchConditions({
     conditions.push(sql.replace(/\?/g, `$${params.length}`));
   };
 
-  if (q) add("(l.title ILIKE ? OR l.address ILIKE ?)", `%${q}%`);
   if (type) add("l.type = ?", type);
   if (district) add("l.district = ?", district);
   if (minPrice !== undefined) add("l.price >= ?", minPrice);

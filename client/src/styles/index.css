@@ -543,10 +543,19 @@
     content: "आवास";
   }
 
-  /* The live room: comes as a card, fills the screen when it arrives */
-  .look {
-    margin-top: -2.5rem;
+  /* Suggestions are open under the search: they lie over what follows. Nothing fades while typing */
+  .cover:has([role="combobox"][aria-expanded="true"]) {
+    z-index: 20;
+    overflow: visible;
   }
+  .cover:has([role="combobox"]:focus) .cover-words {
+    animation: none;
+  }
+  /* What follows the first screen: a white sheet over its lower edge */
+  .after-cover {
+    @apply relative z-10 -mt-10 rounded-t-[2.5rem] bg-white pt-16 lg:pt-20;
+  }
+  /* The live room: comes as a card, fills the screen when it arrives */
   .look-frame {
     border-radius: 2.5rem 2.5rem 0 0;
   }

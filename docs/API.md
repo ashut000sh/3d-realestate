@@ -148,7 +148,9 @@ account's last password change answers `401` everywhere, including the chat sock
 
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
-| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total }` |
+| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total, understood? }` · `q` is read as words (`shared/search-words.js`): places, kinds of homes, bedrooms, prices, English or Nepali, with small typing mistakes; best match first unless `sort` says otherwise. With `q` there is `understood: { corrected: [{ from, to }], loose (true = nothing fits everything, these come closest), otherTypes: [{ type, total }] (nothing of the chosen type, but of these) }` |
+| `API.LISTINGS.SUGGEST` | `GET /api/listings/suggest` | public | `query: ?q=what is typed so far` (empty: the districts with homes) | `200 { items: Suggestion[] }`, at most 7. `{ kind: "district", label, total }`, `{ kind: "area", label, district, total }` or `{ kind: "home", label, district, id }` |
+| `API.LISTINGS.SIMILAR` | `GET /api/listings/:id/similar` | public | `-` | `200 { items: ListingSummary[] }` at most `LIMITS.SIMILAR` (4): the same type first, then the district, then the closest price · `404` like `ONE` |
 | `API.LISTINGS.COMPARE` | `GET /api/listings/compare` | public | `query: ?ids=1,2,3 (max 3)` | `200 { items: Listing[] }` |
 | `API.LISTINGS.MINE` | `GET /api/listings/mine` | seller | `-` | `200 { items: MyListing[] }` every status, newest first. `MyListing` = `ListingSummary` + `status`, `createdAt`, `imagesCount`, `scanStatus` (latest request or `null`), `pendingBookings`, `saves`, `lastConfirmedAt`, `hidesAt` (the day it leaves the search if the seller does not answer; `null` while nobody is asking) |
 | `API.LISTINGS.ONE` | `GET /api/listings/:id` | public | `-` | `200 { listing: Listing, interest: { views, saves, visits } }` · `interest`: see STATS · `unconfirmed`, `paused` and `closed` homes can be opened too, but not booked. Drafts, homes waiting for a scan and `archived` ones answer `404` except to their seller and admins (send the token if you have one) |
@@ -450,7 +452,8 @@ Connect to the same server URL. Event names are in `shared/socket-events.js`.
 
 | Constant | Direction | Payload |
 |---|---|---|
-| `SOCKET_EVENTS.JOIN_CONVERSATION` | client → server | `{ conversationId }` |
+| `SOCKET_EVENTS.JOIN_CONVERSATION` | client → server | `{ conversationId }`: listen to it. Its messages stay unread |
+| `SOCKET_EVENTS.READ_CONVERSATION` | client → server | `{ conversationId }`: the user has it open, so what came so far is read |
 | `SOCKET_EVENTS.SEND_MESSAGE` | client → server | `{ conversationId, body }` |
 | `SOCKET_EVENTS.NEW_MESSAGE` | server → client | `Message` |
 | `SOCKET_EVENTS.TYPING` | both | `{ conversationId, userId }` |
@@ -482,3 +485,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-23 | property facts | Seven optional facts and `sampleFacts` on `Listing` and in `API.LISTINGS.CREATE` / `UPDATE`; `?minRoadWidth`, `?waterSupply`, `?facing`, `?parking` on `API.LISTINGS.LIST` and in saved searches. Migration `013` |
 | 2026-12-23 | availability and interest | New module STILL AVAILABLE, `API.ADMIN.LISTINGS`, listing statuses `unconfirmed`, `paused`, `closed`, `lastConfirmedAt` and `hidesAt` on listings, `interest` in `API.LISTINGS.ONE`. **Changed:** views count once a day instead of once an hour, without admins and bots; `daily` replaces `dailyPageViews` in `ListingStats`. Migration `014` |
 | 2026-12-23 | time of day | `northOffsetDegrees` on `Listing` and in `API.LISTINGS.UPDATE` (whole number 0 to 359, or null), `tourLitUrl` on `Listing`, `API.SCANS.UPLOAD_LIT_TOUR`, `&time=` on `SHARE.LISTING`, `TOUR_TIME` in shared/constants.js |
+| 2026-12-25 | first fixes | `q` on `API.LISTINGS.LIST` is read as words, best match first, with `understood` in the answer; saved searches match the same way. New `API.LISTINGS.SUGGEST` and `API.LISTINGS.SIMILAR`. New chat event `READ_CONVERSATION`; joining a conversation no longer marks it as read. No database change |

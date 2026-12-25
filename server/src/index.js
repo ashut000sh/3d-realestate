@@ -1,10 +1,11 @@
-// Starts the HTTP server, attaches Socket.IO (live chat) to it and starts the hourly check that
-// asks sellers whether their homes are still available.
+// Starts the HTTP server, attaches Socket.IO (live chat) to it, starts the hourly check that asks
+// sellers whether their homes are still available, and prepares the places near every home.
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { registerChatSocket } from "./modules/chat/chat.socket.js";
+import { startNearbyWarming } from "./modules/nearby/nearby.service.js";
 import { startAvailabilityChecks } from "./modules/still-available/still-available.job.js";
 
 const httpServer = createServer(app);
@@ -14,4 +15,5 @@ registerChatSocket(io);
 httpServer.listen(env.PORT, () => {
   console.log(`API running on http://localhost:${env.PORT}`);
   startAvailabilityChecks();
+  startNearbyWarming();
 });

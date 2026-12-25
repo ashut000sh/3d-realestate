@@ -279,6 +279,7 @@ export const PARKING_FILTER = {
 };
 
 export const LIMITS = {
+  SIMILAR: 4, // homes under a listing
   OTP_LENGTH: 6,
   OTP_EXPIRY_MINUTES: 10,
   OTP_RESEND_SECONDS: 60,
@@ -302,9 +303,14 @@ export const NEARBY_CATEGORY = {
 export const NEARBY = {
   RADIUS_METERS: 1000,
   MAX_PER_CATEGORY: 10,
-  CACHE_HOURS: 24,
+  CACHE_HOURS: 24 * 14, // schools and temples rarely move; an old answer is shown while a new one comes
+  WARM_PAUSE_MS: 6000, // between two homes when the server prepares them in advance
+  WARM_TIMEOUT_MS: 45000, // for each server then: nobody is waiting for the answer
+  WARM_FAILURES: 3, // in a row, then it leaves Overpass in peace until the next round
+  WARM_EVERY_MINUTES: 30, // then it looks for homes that are new
   FAILED_CACHE_MINUTES: 10, // after Overpass fails, wait this long before asking again
-  TIMEOUT_MS: 20000, // total for all servers; a healthy mirror can take 10-17 s, a broken one fails in ~1 s
+  TIMEOUT_MS: 20000, // how long a visitor waits, for all servers together ...
+  SERVER_TIMEOUT_MS: 12000, // ... and for one of them, so that a slow first one leaves time for the next
   WALK_METERS_PER_MINUTE: 80,
 };
 

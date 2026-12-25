@@ -53,11 +53,12 @@ export default function Chat() {
   const typingTimers = useRef({});
   const lastTypingSent = useRef(0);
 
-  const { connected, joinAll, send, sendTyping } = useChatSocket({
+  const { connected, joinAll, markRead, send, sendTyping } = useChatSocket({
     onMessage(message) {
       const fromOther = message.senderId !== user.id;
-      const isOpen = selectedRef.current === message.conversationId;
-      if (fromOther && isOpen) joinAll([message.conversationId]); // joining again marks it as read
+      // Open, but in a tab behind others: nobody has seen it yet
+      const isSeen = selectedRef.current === message.conversationId && !document.hidden;
+      if (fromOther && isSeen) markRead(message.conversationId);
       setThreads((all) => {
         const thread = all[message.conversationId];
         if (!thread?.items || thread.items.some((m) => m.id === message.id)) return all;
@@ -73,7 +74,7 @@ export default function Chat() {
         const updated = {
           ...found,
           lastMessage: { body: message.body, createdAt: message.createdAt },
-          unreadCount: fromOther && !isOpen ? found.unreadCount + 1 : found.unreadCount,
+          unreadCount: fromOther && !isSeen ? found.unreadCount + 1 : found.unreadCount,
         };
         // Newest conversation first
         return [updated, ...list.filter((c) => c.id !== found.id)];
@@ -126,7 +127,7 @@ export default function Chat() {
     if (connected && idsKey) joinAll(idsKey.split(",").map(Number));
   }, [connected, idsKey, joinAll]);
 
-  // History for the open conversation (newest page). Opening it also marks it read.
+  // History for the open conversation (newest page)
   const hasThread = selectedId ? Boolean(threads[selectedId]) : true;
   useEffect(() => {
     if (!selectedId || hasThread) return undefined;
@@ -138,9 +139,6 @@ export default function Chat() {
           ...all,
           [selectedId]: { items, hasMore: items.length === PAGE_SIZE },
         }));
-        setConversations((list) =>
-          list?.map((c) => (c.id === selectedId ? { ...c, unreadCount: 0 } : c)),
-        );
       })
       .catch(
         (err) =>
@@ -149,7 +147,24 @@ export default function Chat() {
     return () => {
       cancelled = true;
     };
-  }, [selectedId, hasThread, setConversations]);
+  }, [selectedId, hasThread]);
+
+  // The open conversation is read as soon as it is on the screen, the others stay unread
+  const isShown = Boolean(selectedId && threads[selectedId]?.items);
+  const hasUnread = conversations?.some((c) => c.id === selectedId && c.unreadCount > 0);
+  useEffect(() => {
+    if (!isShown || !hasUnread) return undefined;
+    const read = () => {
+      if (document.hidden) return; // wait until this tab is in front again
+      markRead(selectedId);
+      setConversations((list) =>
+        list.map((c) => (c.id === selectedId ? { ...c, unreadCount: 0 } : c)),
+      );
+    };
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+  }, [selectedId, isShown, hasUnread, markRead, setConversations]);
 
   async function loadOlder() {
     const thread = threads[selectedId];
@@ -171,12 +186,7 @@ export default function Chat() {
     }
   }
 
-  function select(id) {
-    setSearchParams(id ? { c: String(id) } : {});
-    setConversations((list) =>
-      list?.map((c) => (c.id === id && threads[id] ? { ...c, unreadCount: 0 } : c)),
-    );
-  }
+  const select = (id) => setSearchParams(id ? { c: String(id) } : {});
 
   function handleTyping() {
     // At most one "typing" event every 2 seconds

@@ -1,18 +1,19 @@
 // The first screen of the home page: the house (HouseCover.jsx), the title and the search at its foot.
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LISTING_TYPE, searchFiltersToQuery } from "@realestate/shared";
+import { searchFiltersToQuery } from "@realestate/shared";
 import HouseCover from "../../components/HouseCover.jsx";
 import SearchDock from "../../components/SearchDock.jsx";
 import { ROUTES } from "../../constants/routes.js";
 
-const EMPTY = { type: LISTING_TYPE.SALE, q: "", district: "", maxPrice: "", minBedrooms: "" };
+const EMPTY = { type: "", q: "", district: "", maxPrice: "", minBedrooms: "" };
 
 // homes: how many are live, once it is known; districts: { Kathmandu: { total } }
 export default function Cover({ homes, districts }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY);
-  const search = (q) => navigate(`${ROUTES.SEARCH}?${searchFiltersToQuery({ ...form, q })}`);
+  const search = (q, more) =>
+    navigate(`${ROUTES.SEARCH}?${searchFiltersToQuery({ ...form, ...more, q })}`);
   return (
     <HouseCover aria-labelledby="home-title" className="cover-under-header">
       {(sun) => (
@@ -29,8 +30,10 @@ export default function Cover({ homes, districts }) {
             </p>
           </div>
           <div className="w-full animate-arrive delay-200 max-lg:order-last sm:w-auto">{sun}</div>
-          <div className="w-full animate-arrive delay-300">
+          {/* In front of the sun, which comes below it on phones: the suggestions lie over it */}
+          <div className="z-10 w-full animate-arrive delay-300">
             <SearchDock
+              up
               value={form}
               onChange={(changes) => setForm({ ...form, ...changes })}
               onSubmit={search}

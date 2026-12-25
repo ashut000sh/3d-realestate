@@ -1,6 +1,7 @@
 // Live chat connection (Socket.IO). One connection for the whole Chat screen.
 //
-//   const { connected, send, joinAll, sendTyping } = useChatSocket({ onMessage, onTyping, onError });
+//   const { connected, send, joinAll, markRead, sendTyping } =
+//     useChatSocket({ onMessage, onTyping, onError });
 //
 // The server only sends messages for conversations we joined, so the screen joins all of
 // the user's conversations (joinAll) to get live updates for every one of them.
@@ -44,6 +45,10 @@ export function useChatSocket({ onMessage, onTyping, onError }) {
     );
   }, []);
 
+  const markRead = useCallback((conversationId) => {
+    socketRef.current?.emit(SOCKET_EVENTS.READ_CONVERSATION, { conversationId });
+  }, []);
+
   const send = useCallback((conversationId, body) => {
     socketRef.current?.emit(SOCKET_EVENTS.SEND_MESSAGE, { conversationId, body });
   }, []);
@@ -52,5 +57,5 @@ export function useChatSocket({ onMessage, onTyping, onError }) {
     socketRef.current?.emit(SOCKET_EVENTS.TYPING, { conversationId });
   }, []);
 
-  return { connected, joinAll, send, sendTyping };
+  return { connected, joinAll, markRead, send, sendTyping };
 }

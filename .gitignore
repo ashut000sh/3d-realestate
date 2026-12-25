@@ -1,5 +1,6 @@
 node_modules/
 server/uploads/
+server/.cache/
 dist/
 .env
 *.log

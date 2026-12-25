@@ -77,6 +77,48 @@ const NEPAL_ZOOM = 7;
 // Without the zoom animation: Leaflet throws an error when the map closes in the middle of one
 const AT_ONCE = { animate: false };
 
+// The three districts of the Kathmandu valley are one place on a map of Nepal
+const VALLEY = ["Kathmandu", "Lalitpur", "Bhaktapur"];
+const regionOf = ({ district }) => (VALLEY.includes(district) ? "Kathmandu valley" : district);
+
+// [{ name, homes }], the one with most homes first
+function regionsOf(listings) {
+  const regions = new Map();
+  for (const listing of listings) {
+    const name = regionOf(listing);
+    regions.set(name, [...(regions.get(name) ?? []), listing]);
+  }
+  return [...regions]
+    .map(([name, homes]) => ({ name, homes }))
+    .sort((a, b) => b.homes.length - a.homes.length);
+}
+const ALL_REGIONS = "All of Nepal";
+
+// Buttons on the map for the places with homes. On phones one row to swipe.
+function RegionButtons({ regions, total, chosen, onChoose }) {
+  if (regions.length < 2) return null;
+  return (
+    <div
+      role="group"
+      aria-label="Places on the map"
+      className="scroll-row absolute top-3 right-3 left-16 z-[500] flex gap-1.5 overflow-x-auto"
+    >
+      {[...regions, { name: ALL_REGIONS, homes: { length: total } }].map(({ name, homes }) => (
+        <button
+          key={name}
+          type="button"
+          aria-pressed={chosen === name}
+          onClick={() => onChoose(name)}
+          className="flex h-11 shrink-0 items-center gap-2 rounded-md bg-surface px-4 font-semibold whitespace-nowrap shadow-lift transition-colors hover:bg-subtle aria-pressed:bg-ink aria-pressed:text-white"
+        >
+          {name}
+          <span className="text-sm font-medium tabular-nums opacity-75">{homes.length}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 // Moves the map so every marker is visible
 function FitToMarkers({ points }) {
   const map = useMap();
@@ -88,7 +130,13 @@ function FitToMarkers({ points }) {
     } else if (points.length === 1) {
       map.setView(points[0], 14, AT_ONCE);
     } else {
-      map.fitBounds(points, { padding: [40, 40], maxZoom: 15, ...AT_ONCE });
+      // Room for the buttons above and the legend below
+      map.fitBounds(points, {
+        paddingTopLeft: [48, 104],
+        paddingBottomRight: [48, 72],
+        maxZoom: 15,
+        ...AT_ONCE,
+      });
     }
     // key changes only when the markers change
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -226,7 +274,14 @@ export default function ResultsMap({ listings, loading }) {
   const located = listings.filter(
     (listing) => typeof listing.lat === "number" && typeof listing.lng === "number",
   );
-  const points = located.map((listing) => [listing.lat, listing.lng]);
+  // Most homes in one place: the map starts there, so that their prices show at once
+  const regions = regionsOf(located);
+  const first = regions[0]?.homes.length > located.length / 2 ? regions[0].name : ALL_REGIONS;
+  const key = located.map((listing) => listing.id).join(",");
+  const [choice, setChoice] = useState({ key: null, name: null }); // kept until the results change
+  const region = choice.key === key ? choice.name : first;
+  const inView = regions.find(({ name }) => name === region)?.homes ?? located;
+  const points = inView.map((listing) => [listing.lat, listing.lng]);
   const missing = listings.length - located.length;
 
   // A price tag was pressed: bring its home into the list's view. Only the list moves, not the page.
@@ -250,9 +305,16 @@ export default function ResultsMap({ listings, loading }) {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <FitToMarkers points={points} />
           <Tags listings={located} active={active} onActive={setActive} onChoose={showInList} />
+          {/* After Tags: they have to listen already when the map moves for the first time */}
+          <FitToMarkers points={points} />
         </MapContainer>
+        <RegionButtons
+          regions={regions}
+          total={located.length}
+          chosen={region}
+          onChoose={(name) => setChoice({ key, name })}
+        />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-card bg-surface px-4 py-3 text-sm font-medium max-lg:mt-2 lg:absolute lg:bottom-4 lg:left-4 lg:shadow-lift">
           {Object.values(LISTING_TYPE).map((type) => (
             <span key={type} className="flex items-center gap-2">

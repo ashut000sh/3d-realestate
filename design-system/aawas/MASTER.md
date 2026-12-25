@@ -119,7 +119,7 @@ An icon never stands alone without a name for screen readers.
 | Tick box, round choice, switch | `Choice.jsx` | The whole row can be pressed; large cards with an icon for a big choice. A switch takes effect at once |
 | Slider | `.range`, `MortgageCalculator.jsx` | Thin rail, black up to the round handle (`--at`), 44 px high to touch. The chosen value stands beside the label |
 | Segmented, tabs | `Segmented.jsx`, `Tabs.jsx` | The chosen one is a white tile on a soft ground. Segmented changes the view, tabs the content. Arrow keys move. On phones a long row scrolls |
-| Search bar | `SearchDock.jsx` | Buy, Rent or Stay, then the place. District, bedrooms and price open their own lists (radio buttons), upwards on the home page, downwards in Explore |
+| Search bar | `SearchDock.jsx`, `PlaceInput.jsx` | All, Buy, Rent or Stay, then the place with suggestions while typing (a combobox: arrow keys, Enter, Escape). District, bedrooms and price open their own lists (radio buttons), upwards on the home page, downwards on Explore. Below 1280 px only the place, the filter button and the arrow stand in the bar |
 | Listing card | `ListingCard.jsx` | The photo is the card, the facts stand under it. On the photo: kind of home, 3D tour, heart, each on solid ground. "Step inside" rises under the pointer |
 | House | `HouseCover.jsx` | Our sample house with "आवास" behind the roofs: each picture lies there twice, the upper one cut out with `cover-mask-*.webp`. `HouseStill` for a frame of any size |
 | Sun | `SunPath.jsx` | One day as a line. An ordinary slider lies over the drawing |

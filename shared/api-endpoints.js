@@ -16,12 +16,14 @@ export const API = {
   LISTINGS: {
     LIST: "/api/listings",
     COMPARE: "/api/listings/compare",
+    SUGGEST: "/api/listings/suggest", // ?q= while somebody types
     MINE: "/api/listings/mine",
     MINE_STATS: "/api/listings/mine/stats",
     ONE: "/api/listings/:id",
     CREATE: "/api/listings",
     UPDATE: "/api/listings/:id",
     UPLOAD_IMAGES: "/api/listings/:id/images",
+    SIMILAR: "/api/listings/:id/similar",
     NEARBY: "/api/listings/:id/nearby",
     AVAILABILITY: "/api/listings/:id/availability",
     RECORD_VIEW: "/api/listings/:id/views",

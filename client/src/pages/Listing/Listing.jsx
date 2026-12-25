@@ -42,6 +42,7 @@ import NearbySection from "./NearbySection.jsx";
 import OffMarketNotice from "./OffMarketNotice.jsx";
 import PropertyFacts from "./PropertyFacts.jsx";
 import SectionBar from "./SectionBar.jsx";
+import SimilarHomes from "./SimilarHomes.jsx";
 import VideoWalkthrough from "./VideoWalkthrough.jsx";
 
 // The home's description, and beside it on computers the card with the price
@@ -139,6 +140,16 @@ export default function Listing() {
         key={listing.id}
         listing={listing}
         tourLink={listing.tourUrl && tourLink}
+        // Phones and tablets have the bar at the bottom instead
+        action={
+          <MainAction
+            listing={listing}
+            isOwner={isOwner}
+            variant="secondary"
+            size="lg"
+            className="border-0! max-lg:hidden"
+          />
+        }
         top={
           <div className="tour-dark flex flex-wrap items-start justify-between gap-2 pt-1 lg:pt-2">
             <Breadcrumb listing={listing} />
@@ -287,6 +298,8 @@ export default function Listing() {
           <MortgageCalculator key={`loan-${listing.id}`} initialPrice={listing.price} />
         </div>
       )}
+
+      <SimilarHomes key={`similar-${listing.id}`} listing={listing} className={PART} />
 
       <BookingBar listing={listing} isOwner={isOwner} />
     </main>

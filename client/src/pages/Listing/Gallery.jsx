@@ -1,7 +1,7 @@
 // The first screen of the Listing page: the first photo as large as the window, the words about the
 // home on it, the way into the 3D tour and to all photos. Owner: M3.
 // Phones: swipe for the next photo. A photo opens the full-screen viewer (PictureViewer).
-// <Gallery listing={listing} tourLink="/tour/7" top={path and buttons}>title, price</Gallery>
+// <Gallery listing={listing} tourLink="/tour/7" top={path and buttons} action={button}>title</Gallery>
 // <GallerySkeleton id={7} cover={url} />   while the listing loads: the photo of the pressed card
 import { ViewTransition, useState } from "react";
 import Button from "../../components/Button.jsx";
@@ -47,7 +47,7 @@ export function GallerySkeleton({ id, cover }) {
   );
 }
 
-export default function Gallery({ listing, tourLink, top, children }) {
+export default function Gallery({ listing, tourLink, top, action, children }) {
   const { images, title } = listing;
   const [current, setCurrent] = useState(0); // phones: the photo in view
   const [open, setOpen] = useState(null); // index shown in the viewer, or null
@@ -104,11 +104,11 @@ export default function Gallery({ listing, tourLink, top, children }) {
         {top}
       </div>
       {/* Between the links and buttons the photo underneath can be pressed and swiped */}
-      <div className="wide pointer-events-none flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6 sm:pb-8 lg:pb-12 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+      <div className="wide pointer-events-none flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-6 sm:pb-8 lg:pb-12 xl:flex-nowrap [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
         <div className="max-w-4xl min-w-0">{children}</div>
-        <div className="flex items-end gap-3 max-md:w-full lg:flex-col">
+        <div className="flex shrink-0 items-end gap-3 max-md:w-full xl:flex-col">
           {count > 1 && (
-            <ul className="flex gap-2 max-md:hidden">
+            <ul className="flex gap-2 max-md:hidden lg:max-xl:hidden">
               {images.slice(1, 4).map(
                 (url, i) =>
                   firstDone && (
@@ -145,6 +145,7 @@ export default function Gallery({ listing, tourLink, top, children }) {
                 <Icon name="cube" /> Open 3D tour
               </Button>
             )}
+            {action}
             {count > 1 && (
               <p
                 className="ml-auto flex h-14 items-center rounded-md bg-void/70 px-4 font-medium tabular-nums ring-1 ring-white/25 ring-inset md:hidden"

@@ -9,6 +9,11 @@ export const getListing = (id) =>
     ...listing,
     interest,
   }));
+// While somebody types: [{ kind, label, ... }] (docs/API.md -> LISTINGS.SUGGEST)
+export const suggestPlaces = (q) =>
+  request("GET", API.LISTINGS.SUGGEST, { query: { q } }).then((d) => d.items);
+export const getSimilarListings = (id) =>
+  request("GET", buildPath(API.LISTINGS.SIMILAR, { id })).then((d) => d.items);
 export const compareListings = (ids) =>
   request("GET", API.LISTINGS.COMPARE, { query: { ids: ids.join(",") } }).then((d) => d.items);
 export const createListing = (form) =>

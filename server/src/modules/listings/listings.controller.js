@@ -40,6 +40,23 @@ export async function list(req, res) {
   );
 }
 
+// GET /api/listings/suggest   (public)
+// in:  query: ?q=what is typed so far (may be empty: the districts)
+// out: 200 { items: Suggestion[] }, at most 7
+export async function suggest(req, res) {
+  const { filters, error } = readSearchFilters({ q: req.query.q });
+  if (error) throw httpError(400, error);
+  res.json(await listingsService.suggest(filters.q ?? ""));
+}
+
+// GET /api/listings/:id/similar   (public, same visibility as GET /api/listings/:id)
+// out: 200 { items: ListingSummary[] }, at most LIMITS.SIMILAR
+export async function similar(req, res) {
+  const id = readId(req.params.id, "id");
+  await listingsService.getVisibleListing(id, await readViewer(req));
+  res.json(await listingsService.similarListings(id));
+}
+
 // GET /api/listings/compare   (public)
 // in:  query: ?ids=1,2,3 (max 3)
 // out: 200 { items: Listing[] }

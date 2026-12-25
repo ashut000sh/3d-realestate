@@ -2,7 +2,7 @@
 // URL:       ROUTES.HOME  ("/home")
 // Owner:     M3  (see docs/TEAM.md)
 // Wireframe: 4 Home
-// Job:       Property search, a room to look around in, the newest homes, a house that comes apart,
+// Job:       Property search, the newest homes, a room to look around in, a house that comes apart,
 //            districts, listing a home.
 //
 // The house is the first screen (Cover.jsx). Every home and every number shown comes from the API.
@@ -98,28 +98,29 @@ export default function Home() {
   return (
     <main className="inside pb-3">
       <Cover homes={all?.total} districts={districts} />
-      <LookInside home={shown} />
-
-      <section className="wide mt-section" aria-labelledby="latest-title">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-          <h2 id="latest-title" className="poster-2">
-            Latest homes
-          </h2>
-          <Tabs id="latest" label="Type of home" value={tab} onChange={setTab} items={TABS} />
-        </div>
-        <div {...tabPanel("latest", tab)} className="mt-10">
-          <LatestHomes page={page} tab={tab} onRetry={retry} />
-        </div>
-        {!page?.error && page?.total !== 0 && (
-          <div className="mt-12 flex justify-center">
-            <Button to={`${ROUTES.SEARCH}?${query}`} variant="primary" size="lg">
-              {page?.total ? `See all ${page.total} homes` : "See all homes"}
-              <Icon name="arrowRight" className="h-5 w-5" />
-            </Button>
+      <section className="after-cover" aria-labelledby="latest-title">
+        <div className="wide">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <h2 id="latest-title" className="poster-2">
+              Latest homes
+            </h2>
+            <Tabs id="latest" label="Type of home" value={tab} onChange={setTab} items={TABS} />
           </div>
-        )}
+          <div {...tabPanel("latest", tab)} className="mt-10">
+            <LatestHomes page={page} tab={tab} onRetry={retry} />
+          </div>
+          {!page?.error && page?.total !== 0 && (
+            <div className="mt-12 flex justify-center">
+              <Button to={`${ROUTES.SEARCH}?${query}`} variant="primary" size="lg">
+                {page?.total ? `See all ${page.total} homes` : "See all homes"}
+                <Icon name="arrowRight" className="h-5 w-5" />
+              </Button>
+            </div>
+          )}
+        </div>
       </section>
 
+      <LookInside home={shown} />
       <HouseApart home={shown} />
       <Districts known={districts} />
       <Owners />

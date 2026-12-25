@@ -124,7 +124,7 @@ export default function LookInside({ home }) {
     <section
       ref={section}
       aria-labelledby="look-title"
-      className={`look relative z-10 overflow-clip rounded-b-[2.5rem] ${still ? "" : "h-[300svh]"}`}
+      className={`relative mt-section overflow-clip rounded-[2.5rem] ${still ? "" : "h-[300svh]"}`}
     >
       <div className="look-frame sticky top-0 isolate h-svh min-h-[36rem] overflow-clip bg-void text-white">
         {flat ? (
