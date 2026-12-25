@@ -2,21 +2,21 @@
 // The URL stored in listings.tour_url is /uploads/tours/<listingId>.glb, which app.js serves.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import multer from "multer";
+import { env } from "../../config/env.js";
 import { httpError } from "../../middleware/errorHandler.js";
 
 // Size limit agreed with Ashutosh Ghimire (docs/3D-PIPELINE.md): optimised tours stay under 50 MB.
 // If the pipeline doc changes the number, change it here too.
 export const MAX_TOUR_MB = 50;
 
-// server/uploads/tours (this file is in server/src/modules/scans/)
-const TOURS_FOLDER = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../../uploads/tours",
-);
+// server/uploads/tours, or in UPLOADS_DIR of server/.env
+const TOURS_FOLDER = path.join(env.UPLOADS_DIR, "tours");
 
-export const tourFileUrl = (listingId) => `/uploads/tours/${listingId}.glb`;
+// lit: the second file, for the time of day in the tour
+const tourFileName = (listingId, lit) => `${listingId}${lit ? "-lit" : ""}.glb`;
+export const tourFileUrl = (listingId, { lit = false } = {}) =>
+  `/uploads/tours/${tourFileName(listingId, lit)}`;
 
 // req.scanRequest is set by the step before this one (the request is checked first)
 const storage = multer.diskStorage({
@@ -72,9 +72,9 @@ export async function isGlbFile(filePath) {
   }
 }
 
-// Temporary file -> <listingId>.glb (replaces an older tour for the same listing)
-export async function moveIntoPlace(file, listingId) {
-  await fs.promises.rename(file.path, path.join(TOURS_FOLDER, `${listingId}.glb`));
+// Temporary file -> <listingId>.glb or <listingId>-lit.glb (replaces an older one of this listing)
+export async function moveIntoPlace(file, listingId, { lit = false } = {}) {
+  await fs.promises.rename(file.path, path.join(TOURS_FOLDER, tourFileName(listingId, lit)));
 }
 
 export function removeFile(file) {

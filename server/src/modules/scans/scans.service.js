@@ -1,6 +1,6 @@
 // SCANS service: all database queries for this module live here.
 // Controllers call these functions; nothing else touches the scans tables.
-import { LISTING_STATUS, SCAN_STATUS } from "@realestate/shared";
+import { LISTING_STATUS, MARKET_STATUSES, SCAN_STATUS } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as notifications from "../notifications/notifications.service.js";
@@ -54,10 +54,13 @@ export async function getScanRequest(id) {
 
 // Seller asks us to scan one of their listings.
 export async function createScanRequest(sellerId, { listingId, preferredDate, notes }) {
-  const listing = await query("SELECT seller_id FROM listings WHERE id = $1", [listingId]);
+  const listing = await query("SELECT seller_id, status FROM listings WHERE id = $1", [listingId]);
   if (listing.rows.length === 0) throw httpError(404, "Listing not found");
   if (listing.rows[0].seller_id !== sellerId) {
     throw httpError(403, "You can only request a scan for your own listing");
+  }
+  if (listing.rows[0].status === LISTING_STATUS.ARCHIVED) {
+    throw httpError(409, "Our team hid this listing. Contact the Aawas team to bring it back");
   }
 
   const open = await query(
@@ -75,7 +78,7 @@ export async function createScanRequest(sellerId, { listingId, preferredDate, no
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id
      ), listing_update AS (
-       UPDATE listings SET status = $6 WHERE id = $1 AND status <> $7
+       UPDATE listings SET status = $6 WHERE id = $1 AND status <> ALL($7::text[])
      )
      SELECT id FROM new_request`,
     [
@@ -85,7 +88,7 @@ export async function createScanRequest(sellerId, { listingId, preferredDate, no
       notes,
       SCAN_STATUS.PENDING,
       LISTING_STATUS.AWAITING_SCAN,
-      LISTING_STATUS.LIVE, // a live listing asking for a new scan stays live
+      MARKET_STATUSES, // a published listing asking for a new scan stays as it is
     ],
   );
   return { scanRequest: await getScanRequest(rows[0].id) };
@@ -149,17 +152,46 @@ export async function getRequestForTourUpload(id) {
   return request;
 }
 
+// Checks that a second file for the time of day can be added: the request's own tour is published
+export async function getRequestForLitTour(id) {
+  const request = await getScanRequest(id);
+  if (request.status !== SCAN_STATUS.PUBLISHED) {
+    throw httpError(400, "Publish the 3D tour first");
+  }
+  return request;
+}
+
+export async function attachLitTour(listingId, tourLitUrl) {
+  await query("UPDATE listings SET tour_lit_url = $2 WHERE id = $1", [listingId, tourLitUrl]);
+  return { tourLitUrl };
+}
+
 // After the .glb is saved: attach it to the listing, make the listing live
 // and mark the request published, all in one statement.
+// Our team was in the home, so it counts as confirmed. A home that is sold, paused or hidden by an
+// admin gets its tour, but not its place in the search.
 export async function publishTour(requestId, listingId, tourUrl) {
-  await query(
+  const { rows } = await query(
     `WITH request_update AS (
        UPDATE scan_requests SET status = $2 WHERE id = $1
      )
-     UPDATE listings SET tour_url = $4, status = $5 WHERE id = $3`,
-    [requestId, SCAN_STATUS.PUBLISHED, listingId, tourUrl, LISTING_STATUS.LIVE],
+     UPDATE listings
+        SET tour_url = $4, last_confirmed_at = now(),
+            tour_lit_url = NULL, north_offset_degrees = NULL, -- they belonged to the old model
+            status = CASE WHEN status = ANY($6::text[]) THEN status ELSE $5 END
+      WHERE id = $3
+      RETURNING status`,
+    [
+      requestId,
+      SCAN_STATUS.PUBLISHED,
+      listingId,
+      tourUrl,
+      LISTING_STATUS.LIVE,
+      [LISTING_STATUS.PAUSED, LISTING_STATUS.CLOSED, LISTING_STATUS.ARCHIVED],
+    ],
   );
-  await notifications.onTourPublished(await getScanRequest(requestId));
+  const live = rows[0].status === LISTING_STATUS.LIVE;
+  await notifications.onTourPublished(await getScanRequest(requestId), live);
   // Buyers with a matching saved search hear about it. In the background: there may be many,
   // and the admin uploading the tour shouldn't wait for their emails. It never throws.
   alertNewListing(listingId);

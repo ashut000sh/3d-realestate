@@ -24,11 +24,9 @@ export default function PanoMap({ map, floor, current, onGo }) {
   return (
     <nav
       aria-label="Map of the 360° spots"
-      className="glass absolute top-44 right-3 z-20 hidden w-44 animate-fade-up rounded-2xl p-2 sm:right-5 sm:block"
+      className="tour-ui tour-panel absolute top-22 right-edge-4 z-20 w-52 animate-fade-in p-4 max-sm:hidden"
     >
-      <p className="px-1 pb-1 text-[11px] font-semibold tracking-wide text-white/70 uppercase">
-        {floorName(floor, map.floors)}
-      </p>
+      <p className="pb-2 text-sm font-medium">{floorName(floor, map.floors)}</p>
       <svg
         viewBox={`${left} ${top} ${width} ${height}`}
         className="max-h-48 w-full"
@@ -57,7 +55,7 @@ export default function PanoMap({ map, floor, current, onGo }) {
               y1={from.z}
               x2={to.x}
               y2={to.z}
-              stroke="rgb(255 255 255 / 0.28)"
+              className="stroke-control"
               strokeWidth={0.09}
             />
           );
@@ -79,7 +77,9 @@ export default function PanoMap({ map, floor, current, onGo }) {
                 }
               }}
               className={
-                on ? "" : "cursor-pointer outline-none [&:focus-visible>circle]:stroke-white"
+                on
+                  ? ""
+                  : "cursor-pointer outline-none [&:focus-visible>circle]:stroke-accent [&:focus-visible>circle]:[stroke-width:0.18]"
               }
             >
               <title>{spot.room}</title>
@@ -88,9 +88,8 @@ export default function PanoMap({ map, floor, current, onGo }) {
                 cx={spot.x}
                 cy={spot.z}
                 r={on ? 0.38 : 0.26}
-                fill={on ? "var(--color-accent)" : "rgb(255 255 255 / 0.8)"}
-                stroke={on ? "white" : "transparent"}
-                strokeWidth={0.1}
+                className={on ? "fill-accent stroke-white" : "fill-white"}
+                strokeWidth={on ? 0.1 : 0}
               />
             </g>
           );
