@@ -5,11 +5,16 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="16" fill={tone === "light" ? "#ffffff1a" : "#0e2a23"} />
+        <rect
+          width="64"
+          height="64"
+          rx="12"
+          className={tone === "light" ? "fill-white/10" : "fill-void"}
+        />
         <path
           d="M14 34 32 18l18 16"
           fill="none"
-          stroke="#c39a4b"
+          className="stroke-accent"
           strokeWidth="4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -17,7 +22,7 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
         <path
           d="M20 31v15h24V31"
           fill="none"
-          stroke="#fff"
+          className="stroke-white"
           strokeWidth="4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -25,15 +30,13 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
         <path
           d="M28 46v-8h8v8"
           fill="none"
-          stroke="#c39a4b"
+          className="stroke-accent"
           strokeWidth="4"
           strokeLinejoin="round"
         />
       </svg>
       {!markOnly && (
-        <span className={`font-display text-[1.45rem] leading-none font-semibold ${word}`}>
-          Aawas
-        </span>
+        <span className={`logo-word text-[1.45rem] leading-none font-semibold ${word}`}>Aawas</span>
       )}
     </span>
   );

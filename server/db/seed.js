@@ -14,6 +14,7 @@ import {
   ROLES,
   SCAN_STATUS,
 } from "@realestate/shared";
+import { addSampleFacts } from "./sample-facts.js";
 
 const PASSWORD = "Password123!";
 
@@ -58,6 +59,12 @@ const TOUR_BY_KIND = {
   photoWalkthrough: "/tours/newari-brick-house/tour.json",
   // A larger photo walkthrough with a floor plan of where each photo was taken
   photoWalkthroughPlan: "/tours/modern-nepali-house/tour.json",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a carved brick house
+  // (nodes Site, Level_1 to Level_4, Level_4 = roofs). Too big for git (docs/3D-PIPELINE.md).
+  carvedBrick: "/tours/aawas-nepali-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a clay and timber farm
+  // house round a courtyard (nodes Site, Level_1 to Level_3, Level_3 = roofs). Too big for git.
+  courtyardFarm: "/tours/aawas-farm-house.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -75,10 +82,11 @@ const TOUR_KIND = {
   "Hotel building in Pokhara": "room",
   "Cottage near Sarangkot": "house",
   "Jungle lodge in Sauraha": "room",
-  "Farm house in Bharatpur": "house",
+  "Farm house in Bharatpur": "courtyardFarm",
   "Modern eco house in Jhamsikhel": "scanStyle",
   "Newari brick house in Kirtipur": "photoWalkthrough",
   "Modern Nepali house in Dhapakhel": "photoWalkthroughPlan",
+  "Carved brick Nepali house in Bungamati": "carvedBrick",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -277,9 +285,20 @@ const LISTINGS = [
     price: 18500000,
     bedrooms: 4,
     bathrooms: 3,
-    areaSqft: 2600,
+    areaSqft: 3850,
     floors: 2,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
     scan: null,
+    description:
+      "Clay and timber farm house of about 358 m² (3,850 sq ft) round a stone courtyard with a " +
+      "lotus pond, with a tiled roof and a veranda on all four sides. Ground floor: an open front " +
+      "hall with the dining table, a living hall up to the roof timbers, a family sitting room, a " +
+      "kitchen, the master bedroom with its bathroom, a guest bedroom, a second bathroom, a " +
+      "washroom, a prayer room and a store. Loft: two bedrooms and an open balcony between them. " +
+      "Bamboo lookout tower, vegetable beds and banana plants. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
   {
     seller: "ram",
@@ -360,6 +379,34 @@ const LISTINGS = [
       "back garden, a teak and granite kitchen, a puja room, a guest bedroom and a bathroom, all " +
       "on marble floors. Upstairs: five more bedrooms, a lounge and a study. Front yard and a " +
       "walled kitchen garden. Sample listing for testing.",
+  },
+  {
+    seller: "sita",
+    type: SALE,
+    district: "Lalitpur",
+    title: "Carved brick Nepali house in Bungamati",
+    address: "Bungamati, Lalitpur",
+    // A map point in Bungamati (an area, not a house) so "What's nearby" has places
+    lat: 27.6295,
+    lng: 85.3035,
+    price: 78000000,
+    bedrooms: 4,
+    bathrooms: 4,
+    areaSqft: 4050,
+    floors: 3,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
+    scan: null,
+    description:
+      "Three-storey modern Nepali house of about 376 m² (4,050 sq ft) in red brick with carved " +
+      "timber windows, bay windows, struts and tiled roofs, on a walled plot. Ground floor: a " +
+      "carved porch, a foyer, a double-height living room with a timber stair, an open kitchen and " +
+      "dining area opening onto a back deck with a pergola, a guest bedroom, a bathroom and a " +
+      "utility room. First floor: the master bedroom with a balcony and an en-suite, a second " +
+      "bedroom, a bathroom and a lounge. Top floor: a fourth bedroom, a second lounge and a roof " +
+      "terrace. Carport with a green roof, solar panels, a rainwater tank and vegetable beds. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
 ];
 
@@ -534,15 +581,15 @@ async function seed(client) {
 
     const { rows } = await client.query(
       `INSERT INTO listings (seller_id, title, description, type, status, price, district, address,
-                             lat, lng, bedrooms, bathrooms, area_sqft, floors, tour_url, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
+                             lat, lng, bedrooms, bathrooms, area_sqft, floors, tour_url, is_sample, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, true,
                now() - make_interval(days => $16))
        RETURNING id`,
       [
         userId[listing.seller],
         listing.title,
         listing.description ??
-          `${listing.title}. Sample listing for testing. ${listing.bedrooms} bedrooms, ${listing.areaSqft} sq ft.`,
+          `${listing.title}. Sample listing for testing. ${listing.bedrooms} ${listing.bedrooms === 1 ? "bedroom" : "bedrooms"}, ${listing.areaSqft} sq ft.`,
         listing.type,
         listingStatusFor(listing.scan),
         listing.price,
@@ -562,6 +609,7 @@ async function seed(client) {
     );
     const listingId = rows[0].id;
     listingIds.push(listingId);
+    await addSampleFacts(client, listingId, listing.title);
 
     for (const [position, url] of copyPhotos(listing, listingId).entries()) {
       await client.query(
