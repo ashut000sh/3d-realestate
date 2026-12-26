@@ -269,7 +269,7 @@ export default function Listing() {
                 </span>
               </Link>
               <div className="max-lg:px-3 sm:max-lg:px-6">
-                <h2 id="tour-title" className="headline text-white!">
+                <h2 id="tour-title" className="page-title text-white!">
                   See this home in 3D
                 </h2>
                 <p className="mt-4 max-w-md text-lg text-white/80">

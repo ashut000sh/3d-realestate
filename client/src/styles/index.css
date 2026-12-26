@@ -73,8 +73,10 @@
   --color-info-soft: #e5eff7;
 
   /* Type: only these sizes exist. Body text is base, long reading text is reading.
-     display 44 to 100px (the first words of the home page), headline 34 to 60px (its sections),
-     title 32 to 44px (every other page), title-sm 28 to 36px (narrow boxes). */
+     display 32 to 56px (the first words over the house), headline 28 to 44px (the name of a home on its
+     photo), title 28 to 36px (every page and every section of the home page), title-sm 24 to 28px (sections
+     of a listing, narrow boxes). Headings that stand side by side on a page always have the same size:
+     different ones make a page restless while it is scrolled. */
   --text-*: initial;
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-xs: 0.75rem;
@@ -95,18 +97,18 @@
   --text-4xl--line-height: 3rem;
   --text-reading: 1.0625rem;
   --text-reading--line-height: 1.75rem;
-  --text-display: clamp(2.75rem, 1.35rem + 5.1vw, 6.5rem);
-  --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.05em;
-  --text-headline: clamp(2.125rem, 1.25rem + 3.4vw, 4.75rem);
-  --text-headline--line-height: 0.98;
-  --text-headline--letter-spacing: -0.045em;
-  --text-title: clamp(2.25rem, 1.85rem + 1.7vw, 3.5rem);
-  --text-title--line-height: 1.02;
-  --text-title--letter-spacing: -0.045em;
-  --text-title-sm: clamp(1.75rem, 1.6rem + 0.9vw, 2.5rem);
-  --text-title-sm--line-height: 1.08;
-  --text-title-sm--letter-spacing: -0.04em;
+  --text-display: clamp(2rem, 1.4rem + 2.1vw, 3.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.04em;
+  --text-headline: clamp(1.75rem, 1.35rem + 1.5vw, 2.75rem);
+  --text-headline--line-height: 1.08;
+  --text-headline--letter-spacing: -0.035em;
+  --text-title: clamp(1.75rem, 1.6rem + 0.7vw, 2.25rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.03em;
+  --text-title-sm: clamp(1.5rem, 1.42rem + 0.35vw, 1.75rem);
+  --text-title-sm--line-height: 1.2;
+  --text-title-sm--letter-spacing: -0.025em;
 
   /* Shape and depth. Only these corners exist: rounded-xl and the like do nothing here. */
   --radius-*: initial;
@@ -121,9 +123,9 @@
     0 2px 6px rgb(8 17 15 / 0.06), 0 24px 64px -16px rgb(8 17 15 / 0.3); /* menus, pop-ups */
 
   /* Layout. max-w-page: 1280px of content and its edges. Between two sections of a page: mt-section,
-     72px on phones and 128px on computers. */
+     56px on phones and 88px on computers. */
   --container-page: 84rem;
-  --spacing-section: clamp(4.5rem, 2.6rem + 7vw, 8rem);
+  --spacing-section: clamp(3.5rem, 2.5rem + 3.3vw, 5.5rem);
 
   /* Height of the sticky header with the space around its bar: h-header, top-header.
      What sticks under it: top-under-header */
@@ -416,7 +418,7 @@
   .page {
     @apply mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16;
   }
-  /* The two largest sizes: the first words of a page, and the headline of a section */
+  /* The two largest sizes: the first words over the house, and the name of a home on its photo */
   .display {
     @apply text-display font-semibold;
   }
@@ -473,20 +475,13 @@
   .wide {
     @apply mx-auto w-full max-w-[110rem] px-4 sm:px-8 lg:px-12;
   }
-  /* The two sizes of large words */
+  /* The first words over the house, and the heading of a section. poster-2 is page-title without its
+     colour, for sections on a picture, on black or on marigold */
   .poster {
-    font-size: clamp(2.75rem, 1.35rem + 5.1vw, 6.5rem);
-    font-weight: 600;
-    line-height: 0.95;
-    letter-spacing: -0.05em;
-    text-wrap: balance;
+    @apply text-display font-semibold text-balance;
   }
   .poster-2 {
-    font-size: clamp(2.125rem, 1.25rem + 3.4vw, 4.75rem);
-    font-weight: 600;
-    line-height: 0.98;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
+    @apply text-title font-semibold text-balance;
   }
   /* A panel over a picture. Dark enough for white words on any picture, also where it cannot blur */
   .glass {
@@ -657,7 +652,7 @@
   }
   /* On low windows (laptops) the title gives way, so that the search is always in sight */
   .cover .poster {
-    font-size: min(clamp(2.75rem, 1.35rem + 5.1vw, 6.5rem), 11.2svh);
+    font-size: min(var(--text-display), 7svh);
     /* By day the sky behind the first line is bright */
     text-shadow:
       0 0 3rem rgb(8 17 15 / 0.7),
@@ -699,12 +694,6 @@
     .cover-soft .cover-stage {
       mask-image: linear-gradient(#000 calc(100% - 7rem), transparent calc(100% - 0.5rem));
     }
-  }
-  /* The title of the home page: smaller, 32 to 56px, so that the house and the search lead */
-  .cover .poster-calm {
-    font-size: min(clamp(2rem, 1.4rem + 2.1vw, 3.5rem), 7svh);
-    line-height: 1.04;
-    letter-spacing: -0.04em;
   }
   @media not all and (min-width: 48rem) and (orientation: landscape) {
     .cover-stage {

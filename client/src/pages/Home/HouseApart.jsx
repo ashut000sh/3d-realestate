@@ -103,7 +103,7 @@ export default function HouseApart({ home }) {
     >
       <div className="wide relative py-10 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-          <h2 id="apart-title" className="text-3xl font-semibold tracking-tight lg:text-4xl">
+          <h2 id="apart-title" className="poster-2">
             See every part of the house
           </h2>
           {home && (

@@ -21,7 +21,7 @@ export default function Cover({ homes, districts }) {
       {(sun) => (
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
           <div>
-            <h1 id="home-title" className="poster poster-calm animate-arrive">
+            <h1 id="home-title" className="poster animate-arrive">
               Step inside
               <br />
               before you visit

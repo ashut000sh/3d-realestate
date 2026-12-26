@@ -13,7 +13,7 @@ export default function Districts({ known }) {
   return (
     <section className="mt-section" aria-labelledby="districts-title">
       <div className="wide">
-        <h2 id="districts-title" className="text-3xl font-semibold tracking-tight lg:text-4xl">
+        <h2 id="districts-title" className="poster-2">
           Choose your part of Nepal
         </h2>
       </div>

@@ -123,9 +123,7 @@ export default function Search() {
   return (
     <main className={`pt-6 pb-16 ${onMap ? "lg:pt-0" : "lg:pt-10"}`}>
       <div className={frame}>
-        <h1
-          className={`${onMap ? "page-title" : "headline"} ${onMap ? "max-lg:px-2 lg:sr-only" : ""}`}
-        >
+        <h1 className={`page-title ${onMap ? "max-lg:px-2 lg:sr-only" : ""}`}>
           {active.length > 0 ? title : "Homes in Nepal"}
         </h1>
         <div className={onMap ? "mt-6 lg:mt-3" : "mt-6 lg:mt-9"}>
