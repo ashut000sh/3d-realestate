@@ -3,12 +3,15 @@
 //
 //   const viewer = new TourViewer(containerElement, { onProgress, onLoaded, onError, onMeasure,
 //                                                     onLevels, onFloorsChange, onWalkChange,
-//                                                     onWalkSpawns, onWalkRoute, onPanoTour });
-//   viewer.load(url, detailedUrl);  viewer.setMeasuring(true);  viewer.resetView();  viewer.destroy();
+//                                                     onWalkSpawns, onWalkRoute, onPanoTour, onLight });
+//   viewer.load({ url, detailedUrl, litUrl, litDetailedUrl });  viewer.resetView();  viewer.destroy();
+//   viewer.setMeasuring(true);
 //   viewer.setExploded(true);  viewer.focusLevel(1);  viewer.focusLevel(null)   // "Floors" view
 //   viewer.enterWalk();  viewer.walkTo("upstairs");  viewer.exitWalk()          // "Walk" view
 //   viewer.startGuide();  viewer.guideStep(1);  viewer.stopGuide()            // guided walk-through
 //   viewer.enterPanoTour();  viewer.panoTourRoom("Kitchen");  viewer.exitPanoTour() // 360° walkthrough
+//   viewer.setTime("evening");  viewer.setNorth(40)                           // time of day
+//   viewer.enterDirection();  viewer.fitDirection(320);  viewer.exitDirection() // the seller's compass
 //
 // Measuring: click two points on the model and the distance appears between them.
 // LiDAR scans are saved in metres, so 1 unit in the scene = 1 metre.
@@ -26,13 +29,23 @@
 // 360° walkthrough (panoramaTour.js): when the spots also say which spots are next to them, the
 // visitor can tour the home photo by photo, Matterport style (onPanoTour: its state, or null when
 // the model has none).
+//
+// Time of day (tourLight.js): morning, day, evening or night. The camera never moves with it. A scan
+// whose light is painted into its pictures can come with a second, "lit" file of the same model with
+// plain colours: it is loaded the first time another time than day is chosen, and shown instead.
+// Walking and measuring keep using the first one (they are the same house).
 import * as THREE from "three";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { TOUR_TIME } from "@realestate/shared";
+import { FrameRate } from "./frameRate.js";
+import { makeShadowGround } from "./shadowGround.js";
 import { findLevels } from "./tourLevels.js";
+import { TourLight } from "./tourLight.js";
 import { WalkController } from "./walkMode.js";
 import { PanoramaView, findPanoramaSpots } from "./panoramas.js";
 import { PanoramaTour, findTourPlans, findTourSpots } from "./panoramaTour.js";
@@ -42,10 +55,14 @@ const CLICK_TOLERANCE_PX = 5; // a drag shorter than this still counts as a clic
 const EXPLODE_MS = 600;
 const EXPLODE_GAP = 0.6; // gap between lifted levels, as a share of a level's height
 const FADED_OPACITY = 0.15; // levels below the one in focus
-const SKY = 0xdfe9f3; // light sky background (and fog, so the far edge melts into it)
+const WANTED_FPS = 45; // slower than this on a computer lowers the quality of the shadows...
+const WANTED_FPS_TOUCH = 30; // ...and this on a phone
+const SWAP_FADE_MS = 500; // from the scan to its lit file and back
+const COMPASS_INSIDE = 0.68; // share of the compass ring's width that the house may fill
 // Decoder for compressed (KTX2 / Basis) textures, fetched only when a tour has them. A copy of
 // three's examples/jsm/libs/basis, kept in client/public/basis: update it when three is upgraded.
 const BASIS_TRANSCODER_PATH = "/basis/";
+const DRACO_DECODER_PATH = "/draco/"; // the same for packed shapes
 const MIN_ZOOM_M = 0.5; // closest the orbit camera gets to its target
 const PUSH_THROUGH_M = 0.35; // per wheel notch once at MIN_ZOOM_M: keep going (through a roof)
 
@@ -71,8 +88,7 @@ export class TourViewer {
     this.nextId = 1;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(SKY);
-    this.scene.fog = new THREE.Fog(SKY, 30, 90);
+    this.scene.fog = new THREE.Fog(0xffffff, 30, 90); // coloured like the horizon (tourLight.js)
 
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.05, 500);
     this.camera.position.set(6, 5, 8);
@@ -81,8 +97,6 @@ export class TourViewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
-    this.renderer.shadowMap.enabled = true;
     container.appendChild(this.renderer.domElement);
 
     // Soft studio-like reflections and fill light for PBR materials (glass, metal, marble)
@@ -90,7 +104,6 @@ export class TourViewer {
     this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     this.scene.environment = this.environment;
-    this.scene.environmentIntensity = 0.6;
 
     // Labels for measurements are plain HTML on top of the canvas
     this.labelLayer = document.createElement("div");
@@ -106,13 +119,22 @@ export class TourViewer {
     this.controls.zoomToCursor = true;
     this.controls.maxPolarAngle = 0.49 * Math.PI; // stay above the ground
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a8f, 1.2));
-    const sun = new THREE.DirectionalLight(0xfff4e0, 2.0);
-    sun.position.set(8, 14, 6);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    this.scene.add(sun);
-    this.sun = sun;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    this.light = new TourLight({
+      scene: this.scene,
+      renderer: this.renderer,
+      camera: this.camera,
+      touch,
+    });
+    this.light.onSettled = () => this.leaveLit();
+    this.time = TOUR_TIME.DAY;
+    this.litUrl = null;
+    this.lit = null; // { model, shown } once the lit file is loaded
+    this.litLoading = null; // per cent, while it is
+    this.frameRate = new FrameRate({
+      wanted: touch ? WANTED_FPS_TOUCH : WANTED_FPS,
+      onSlow: () => this.lowerQuality(),
+    });
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
@@ -150,25 +172,34 @@ export class TourViewer {
     this.renderer.setAnimationLoop(() => this.render());
   }
 
+  // Tours may use compressed textures (KHR_texture_basisu: about 4-6 times less graphics memory
+  // than JPEG once loaded) and compressed geometry (KHR_draco_mesh_compression, as packed by
+  // scripts/pack-tour.mjs, or EXT_meshopt_compression); others load as before.
+  makeLoader() {
+    this.ktx2Loader ??= new KTX2Loader()
+      .setTranscoderPath(BASIS_TRANSCODER_PATH)
+      .detectSupport(this.renderer);
+    this.dracoLoader ??= new DRACOLoader().setDecoderPath(DRACO_DECODER_PATH);
+    const loader = new GLTFLoader();
+    loader.setKTX2Loader(this.ktx2Loader);
+    loader.setDRACOLoader(this.dracoLoader);
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    return loader;
+  }
+
   // detailedUrl (optional): a full-detail version of the same tour for computers. It is loaded
   // instead when this device can take it (canShowDetailed); if it fails, the normal one is loaded.
-  load(url, detailedUrl = null) {
+  // litUrl (optional): the same model with plain colours, for the other times of day; it can have a
+  // full-detail version too.
+  load({ url, detailedUrl = null, litUrl = null, litDetailedUrl = null }) {
+    this.litUrl = (this.canShowDetailed() && litDetailedUrl) || litUrl;
     const file = detailedUrl && this.canShowDetailed() ? detailedUrl : url;
-    const loader = new GLTFLoader();
-    // Tours may use compressed textures (KHR_texture_basisu: about 4-6 times less graphics memory
-    // than JPEG once loaded) and compressed geometry (EXT_meshopt_compression); others load as before.
-    if (!this.ktx2Loader) {
-      this.ktx2Loader = new KTX2Loader()
-        .setTranscoderPath(BASIS_TRANSCODER_PATH)
-        .detectSupport(this.renderer);
-    }
-    loader.setKTX2Loader(this.ktx2Loader);
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    loader.load(
+    this.makeLoader().load(
       file,
       (gltf) => {
+        if (this.destroyed) return;
         this.model = gltf.scene;
-        this.prepareMaterials();
+        this.prepareMaterials(this.model);
         this.scene.add(this.model);
         this.addGround();
         this.fitCamera();
@@ -202,6 +233,8 @@ export class TourViewer {
           });
           this.panoTour.notify();
         }
+        this.light.setModel(this.model, { levels: this.levels, grid: this.walk.grid });
+        this.setTime(this.time, { instant: true });
         this.callbacks.onLoaded?.();
       },
       (event) => {
@@ -209,14 +242,15 @@ export class TourViewer {
           this.callbacks.onProgress?.(Math.round((event.loaded / event.total) * 100));
       },
       (error) => {
-        if (file !== url) this.load(url);
+        if (this.destroyed) return;
+        if (file !== url) this.load({ url, litUrl });
         else this.callbacks.onError?.(error);
       },
     );
   }
 
   // Full-detail tours have 4096 px textures (about 1.2 GB of graphics memory as JPEG, about 0.3 GB
-  // as KTX2) and weigh up to 50 MB: only for computers with a mouse, enough memory and no data saver.
+  // as KTX2) and weigh up to 95 MB: only for computers with a mouse, enough memory and no data saver.
   canShowDetailed() {
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const saveData = navigator.connection?.saveData === true;
@@ -225,37 +259,24 @@ export class TourViewer {
     return !touch && !saveData && memoryGb >= 8 && bigTextures;
   }
 
-  // Real-time shadows, and sharp textures at low angles (floors seen while walking).
+  // Sharp textures at low angles (floors seen while walking). The shadows are in tourLight.js.
   // Baked scans use unlit materials (KHR_materials_unlit) whose textures already hold the light and
-  // shadows: tone mapping and real-time shadows would darken and wash them out a second time.
-  prepareMaterials() {
+  // shadows: tone mapping would wash them out.
+  prepareMaterials(model) {
     const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    this.model.traverse((child) => {
+    model.traverse((child) => {
       if (!child.isMesh) return;
-      const materials = [child.material].flat();
-      const isBaked = materials.every((material) => material.isMeshBasicMaterial);
-      child.castShadow = !isBaked;
-      child.receiveShadow = !isBaked;
-      for (const material of materials) {
+      for (const material of [child.material].flat()) {
         if (material.isMeshBasicMaterial) material.toneMapped = false;
         if (material.map) material.map.anisotropy = maxAnisotropy;
       }
     });
   }
 
-  // Soft shadow catcher under the model
   addGround() {
-    const box = new THREE.Box3().setFromObject(this.model);
-    const size = box.getSize(new THREE.Vector3());
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(Math.max(size.x, size.z) * 1.2, 64),
-      new THREE.ShadowMaterial({ opacity: 0.35 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = box.min.y - 0.001;
-    ground.receiveShadow = true;
-    ground.userData.isGround = true;
+    const ground = makeShadowGround(new THREE.Box3().setFromObject(this.model));
     this.scene.add(ground);
+    this.light.setGround(ground);
   }
 
   fitCamera() {
@@ -271,21 +292,6 @@ export class TourViewer {
     };
     this.controls.maxDistance = distance * 3;
     this.controls.minDistance = Math.min(MIN_ZOOM_M, Math.max(0.3, radius * 0.05));
-    this.sun.position.copy(center).add(new THREE.Vector3(radius, radius * 2, radius * 0.8));
-    this.sun.target.position.copy(center);
-    const shadowSize = radius * 1.5;
-    Object.assign(this.sun.shadow.camera, {
-      left: -shadowSize,
-      right: shadowSize,
-      top: shadowSize,
-      bottom: -shadowSize,
-      far: radius * 6,
-    });
-    // One shadow map is stretched over the whole model: on big sites (garden + street) each
-    // texel covers several cm, so flat ground shows banding ("shadow acne") without a bias.
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = radius * 0.002;
-    this.sun.shadow.camera.updateProjectionMatrix();
     this.scene.fog.near = distance * 2;
     this.scene.fog.far = distance * 6;
     this.resetView();
@@ -317,6 +323,14 @@ export class TourViewer {
 
   // ----- floors view -----
 
+  // A 1 m world-space lift, expressed in the parent's space (scans can have scaled or rotated
+  // parent nodes)
+  levelPart(object) {
+    const a = object.parent.worldToLocal(new THREE.Vector3(0, 0, 0));
+    const b = object.parent.worldToLocal(new THREE.Vector3(0, 1, 0));
+    return { object, base: object.position.clone(), perMetre: b.sub(a) };
+  }
+
   // Finds the levels and remembers where every part starts, so lifting is always relative to
   // the model as it was built (no drift after many toggles).
   setupLevels() {
@@ -324,13 +338,7 @@ export class TourViewer {
       ...level,
       dimmed: false,
       hidden: false,
-      parts: level.objects.map((object) => {
-        // A 1 m world-space lift, expressed in the parent's space (scans can have scaled or
-        // rotated parent nodes)
-        const a = object.parent.worldToLocal(new THREE.Vector3(0, 0, 0));
-        const b = object.parent.worldToLocal(new THREE.Vector3(0, 1, 0));
-        return { object, base: object.position.clone(), perMetre: b.sub(a) };
-      }),
+      parts: level.objects.map((object) => this.levelPart(object)),
       label: this.makeLevelLabel(level),
     }));
     // One gap for the whole house: 60% of a typical (median) level height
@@ -346,25 +354,19 @@ export class TourViewer {
     );
   }
 
-  // Label beside a level: "LEVEL 2" in gold, a white line under it, a thin grey callout line
+  // Label beside a level: "Level 2", what is on it, and a thin line to the level.
+  // The look is in index.css (.tour-level).
   makeLevelLabel(level) {
     const el = document.createElement("div");
-    el.style.cssText =
-      "position:absolute;display:none;align-items:center;gap:8px;transform:translateY(-50%);" +
-      "pointer-events:none;transition:opacity .2s";
+    el.className = "tour-level";
     const line = document.createElement("span");
-    line.style.cssText = "display:block;width:40px;height:1px;background:rgba(255,255,255,.45)";
+    line.className = "tour-level-line";
     const text = document.createElement("span");
-    text.style.cssText =
-      "display:block;padding:6px 10px;border-radius:10px;background:rgba(14,23,20,.72);" +
-      "backdrop-filter:blur(6px);white-space:nowrap;font-family:Inter,system-ui,sans-serif";
-    const title = document.createElement("span");
-    title.style.cssText =
-      "display:block;font-size:10px;font-weight:700;letter-spacing:.18em;color:#c39a4b";
-    title.textContent = level.isRoof ? "ROOF" : `LEVEL ${level.number}`;
+    text.className = "tour-level-text tour-panel";
+    const title = document.createElement("strong");
+    title.textContent = level.isRoof ? "Roof" : `Level ${level.number}`;
     const sub = document.createElement("span");
-    sub.style.cssText = "display:block;font-size:13px;font-weight:600;color:#fff";
-    sub.textContent = level.summary || (level.isRoof ? "Roof" : floorName(level.number));
+    sub.textContent = level.summary || (level.isRoof ? "" : floorName(level.number));
     text.append(title, sub);
     el.append(line, text);
     this.labelLayer.appendChild(el);
@@ -380,6 +382,7 @@ export class TourViewer {
         part.object.position.copy(part.base).addScaledVector(part.perMetre, lift);
       }
     });
+    this.light.moved();
   }
 
   // Box around the levels as they are at explode `amount` (or around one level only)
@@ -441,6 +444,7 @@ export class TourViewer {
         });
       }
     });
+    this.light.moved();
     if (moveCamera) {
       const box = this.levelsBox(this.explode, index);
       this.startTween({ camera: this.cameraFor(box, index === null ? 1.15 : 1.35) });
@@ -451,7 +455,6 @@ export class TourViewer {
   // Models often share one material between many parts and levels. Fading one level must not
   // fade the others, so each mesh gets its own copy the first time a level is focused.
   ensureOwnMaterials() {
-    if (this.ownMaterials.length) return;
     for (const level of this.levels) {
       for (const part of level.parts) {
         part.object.traverse((child) => {
@@ -466,6 +469,7 @@ export class TourViewer {
             depthWrite: source.depthWrite,
           };
           child.material = source.clone();
+          child.material.onBeforeCompile = source.onBeforeCompile; // clone() leaves this out
           this.ownMaterials.push(child.material);
         });
       }
@@ -533,6 +537,158 @@ export class TourViewer {
       el.style.right = flip ? `${rect.width - x}px` : "auto";
       el.style.top = `${Math.min(rect.height - 40, Math.max(40, y))}px`;
     });
+  }
+
+  // ----- time of day -----
+
+  // time: TOUR_TIME. The light changes smoothly (at once with { instant }), the camera stays put.
+  // Before the model is there: the time it will start with.
+  setTime(time, { instant = false } = {}) {
+    this.time = time;
+    if (!this.model) return;
+    this.light.setTime(time, { instant });
+    this.panoramas?.setTime(time);
+    this.panoTour?.setTime(time);
+    if (time !== TOUR_TIME.DAY && this.litUrl && !this.lit?.shown) {
+      if (this.lit) this.showLit(true);
+      else if (this.litLoading === null) this.loadLit();
+    }
+    this.reportLight();
+  }
+
+  // Which way the house stands: the listing's northOffsetDegrees, null = nobody said
+  setNorth(degrees) {
+    this.light.setNorth(degrees);
+  }
+
+  reportLight() {
+    this.callbacks.onLight?.({
+      time: this.time,
+      loading: this.litLoading,
+      // Neither sun nor shadows: the light is painted into the scan and there is no lit file
+      fixed: this.light.fixed && !this.litUrl,
+    });
+  }
+
+  // Until the lit file is there (and for good if it fails) the scan itself takes on the colours
+  loadLit() {
+    this.litLoading = 0;
+    this.makeLoader().load(
+      this.litUrl,
+      (gltf) => {
+        if (this.destroyed) return;
+        this.litLoading = null;
+        const model = gltf.scene;
+        this.prepareMaterials(model);
+        model.visible = false;
+        this.scene.add(model);
+        model.updateMatrixWorld(true);
+        // Its floors move and hide together with those of the scan
+        const levels = findLevels(model);
+        for (const level of this.levels) {
+          const same = levels.find((l) => l.number === level.number);
+          same?.objects.forEach((object) => level.parts.push(this.levelPart(object)));
+        }
+        this.lit = { model, shown: false };
+        this.applyExplode(this.explode);
+        if (this.focusedLevel !== null) this.focusLevel(this.focusedLevel, { moveCamera: false });
+        if (this.time !== TOUR_TIME.DAY) this.showLit(true);
+        this.reportLight();
+      },
+      (event) => {
+        if (this.destroyed || !event.total) return;
+        this.litLoading = Math.round((event.loaded / event.total) * 100);
+        this.reportLight();
+      },
+      () => {
+        if (this.destroyed) return;
+        this.litLoading = null;
+        this.litUrl = null;
+        this.reportLight();
+      },
+    );
+  }
+
+  showLit(shown) {
+    this.fadeFromHere();
+    this.lit.shown = shown;
+    this.light.setModel(shown ? this.lit.model : this.model, {
+      levels: this.levels,
+      grid: this.walk?.grid,
+    });
+    this.reportLight();
+  }
+
+  // Back at day, with the sun where it was: the scan's own pictures are the best view of the day
+  leaveLit() {
+    if (this.lit?.shown && this.time === TOUR_TIME.DAY) this.showLit(false);
+  }
+
+  // What is on screen now fades away over what comes next
+  fadeFromHere() {
+    if (reducedMotion()) return;
+    const { domElement } = this.renderer;
+    this.renderer.render(this.scene, this.camera);
+    const picture = document.createElement("canvas");
+    picture.width = domElement.width;
+    picture.height = domElement.height;
+    picture.getContext("2d").drawImage(domElement, 0, 0);
+    picture.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    domElement.after(picture);
+    picture
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: SWAP_FADE_MS, easing: "ease-in-out" })
+      .finished.finally(() => picture.remove());
+  }
+
+  // One step at a time while the pictures come too slowly: coarser shadows, then fewer pixels
+  lowerQuality() {
+    if (!this.model || this.light.lowerShadows()) return;
+    const ratio = this.renderer.getPixelRatio();
+    if (ratio <= 1) return;
+    this.renderer.setPixelRatio(Math.max(1, ratio * 0.75));
+    this.handleResize();
+  }
+
+  // The seller's compass: straight down on the house, with the model's -Z axis up on the screen.
+  // fitDirection() makes the house fit into the ring. exitDirection() puts the camera back.
+  enterDirection() {
+    if (!this.model || this.beforeDirection) return;
+    this.resetView();
+    this.setMeasuring(false);
+    this.controls.autoRotate = false;
+    this.beforeDirection = {
+      position: this.camera.position.clone(),
+      target: this.controls.target.clone(),
+      maxDistance: this.controls.maxDistance,
+    };
+    this.controls.enabled = false;
+    this.fitDirection(Math.min(this.container.clientWidth, this.container.clientHeight));
+  }
+
+  // ring: the width of the compass in pixels
+  fitDirection(ring) {
+    if (!this.beforeDirection || !ring) return;
+    const box = new THREE.Box3().setFromObject(this.model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const metresPerPixel = Math.hypot(size.x, size.z) / (ring * COMPASS_INSIDE);
+    const slope = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const above = (metresPerPixel * this.container.clientHeight) / 2 / slope;
+    this.controls.maxDistance = Infinity;
+    this.camera.position.set(center.x, box.max.y + above, center.z + 0.001);
+    this.controls.target.copy(center);
+    this.controls.update();
+  }
+
+  exitDirection() {
+    const before = this.beforeDirection;
+    if (!before) return;
+    this.beforeDirection = null;
+    this.controls.maxDistance = before.maxDistance;
+    this.camera.position.copy(before.position);
+    this.controls.target.copy(before.target);
+    this.controls.enabled = true;
+    this.controls.update();
   }
 
   // ----- walk view -----
@@ -735,10 +891,7 @@ export class TourViewer {
 
     const meters = a.distanceTo(b);
     const label = document.createElement("div");
-    label.style.cssText =
-      "position:absolute;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;" +
-      "background:#fff;color:#0e2a23;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;" +
-      "box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    label.className = "tour-length tour-panel";
     label.textContent = formatLength(meters);
     this.labelLayer.appendChild(label);
 
@@ -794,8 +947,16 @@ export class TourViewer {
       this.stepTween(now);
       this.controls.update();
     }
-    if (!this.panoTour?.active) this.panoramas?.update(dt, this.walk?.walking ?? false);
-    if (this.model) this.model.visible = !this.panoTour?.covering;
+    // On the way back to day the picture waits until the scan itself is back
+    const photos = this.walk?.walking && !(this.time === TOUR_TIME.DAY && this.lit?.shown);
+    if (!this.panoTour?.active) this.panoramas?.update(dt, Boolean(photos));
+    if (this.model) {
+      const covered = this.panoTour?.covering;
+      this.model.visible = !covered && !this.lit?.shown;
+      if (this.lit) this.lit.model.visible = !covered && this.lit.shown;
+      this.frameRate.tick(dt);
+    }
+    this.light.step(dt);
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -829,6 +990,7 @@ export class TourViewer {
   }
 
   destroy() {
+    this.destroyed = true;
     this.renderer.setAnimationLoop(null);
     window.removeEventListener("resize", this.handleResize);
     window.removeEventListener("keydown", this.handleKey);
@@ -841,7 +1003,10 @@ export class TourViewer {
     this.panoTour = null;
     this.ktx2Loader?.dispose(); // stops its decoder workers
     this.ktx2Loader = null;
+    this.dracoLoader?.dispose();
+    this.dracoLoader = null;
     this.controls.dispose();
+    this.light.dispose();
     this.environment.dispose();
     this.scene.traverse((object) => {
       object.geometry?.dispose();

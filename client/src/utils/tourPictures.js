@@ -1,0 +1,46 @@
+// Pictures that belong to the sample tours in client/public/tours, by the listing's tourUrl.
+//   preview: a picture taken inside that tour, 16:9, in two widths (tours/previews/*.webp).
+//            Take it again when the tour looks different.
+//   plans:   each floor of the same model, seen from straight above (tours/plans/*.webp), 5:4, or a
+//            drawing with white lines (drawing: true), which needs a dark background
+// Tours that people upload have none of these: pages then show the listing's own photo.
+const PREVIEWS = {
+  "/tours/house-two-storey.glb": "house-two-storey",
+  "/tours/apartment.glb": "apartment",
+  "/tours/room.glb": "room",
+  "/tours/office.glb": "office",
+  "/tours/townhouse.glb": "townhouse",
+  "/tours/house.glb": "house",
+  "/tours/aawas-eco-house.glb": "aawas-eco-house",
+  "/tours/aawas-nepali-house.glb": "aawas-nepali-house",
+  "/tours/aawas-farm-house.glb": "aawas-farm-house",
+  "/tours/newari-brick-house/tour.json": "newari-brick-house",
+  "/tours/modern-nepali-house/tour.json": "modern-nepali-house",
+};
+
+const FLOORS = ["Ground floor", "First floor", "Second floor"];
+const floorPlans = (name, count) =>
+  FLOORS.slice(0, count).map((label, i) => ({
+    label,
+    small: `/tours/plans/${name}-${i}-750.webp`,
+    src: `/tours/plans/${name}-${i}-1500.webp`,
+  }));
+
+const PLANS = {
+  "/tours/aawas-eco-house.glb": floorPlans("aawas-eco-house", 2),
+  "/tours/aawas-nepali-house.glb": floorPlans("aawas-nepali-house", 3),
+  "/tours/aawas-farm-house.glb": floorPlans("aawas-farm-house", 2),
+  "/tours/modern-nepali-house/tour.json": [
+    { label: "Ground floor", src: "/tours/modern-nepali-house/plan.svg", drawing: true },
+  ],
+};
+
+// <img {...tourPreview(listing.tourUrl)} sizes="100vw" />   null when there is no picture
+export function tourPreview(tourUrl) {
+  const name = PREVIEWS[tourUrl];
+  if (!name) return null;
+  const file = (width) => `/tours/previews/${name}-${width}.webp`;
+  return { src: file(800), srcSet: `${file(800)} 800w, ${file(1600)} 1600w` };
+}
+
+export const tourPlans = (tourUrl) => PLANS[tourUrl] ?? [];

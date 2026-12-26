@@ -20,6 +20,13 @@ export const login = async (email, password) => {
   return data.user;
 };
 
+// Demo server only: a made-up buyer or seller, without a password
+export const demoLogin = async (role) => {
+  const data = await request("POST", API.AUTH.DEMO_LOGIN, { body: { role } });
+  tokenStore.set(data.token);
+  return data.user;
+};
+
 export const getMe = () => request("GET", API.AUTH.ME).then((d) => d.user);
 
 // Forgot password: emails a code (same answer whether or not the email has an account)

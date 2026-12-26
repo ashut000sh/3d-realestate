@@ -61,6 +61,7 @@ Sample 3D tours (so the Tour screen works without a LiDAR scan):
 
 ```bash
 npm run tours                            # writes client/public/tours/*.glb (incl. 2 multi-storey models)
+npm run tours:get                        # downloads the three big sample homes: Bungamati, Bharatpur, Jhamsikhel (600 MB)
 ```
 
 ## 5. Run it
@@ -79,6 +80,8 @@ Only working on screens? `npm run dev:client` is enough, but API calls fail with
 ```bash
 npm run lint
 npm run format:check      # fix with: npm run format
+npm test                  # the shared rules (no database needed)
+npm run test:server       # the API, on its own temporary database (needs PostgreSQL running)
 npm run build
 ```
 
@@ -95,6 +98,17 @@ git checkout -b feature/your-task
 
 See `docs/GIT-WORKFLOW.md` for branches and pull requests.
 
+## Let others open your copy
+
+The API can serve the built website too, so one address is enough for a tunnel (Cloudflare Tunnel, ngrok) or a
+server. In `client/.env`: `VITE_API_URL=same`, `VITE_SAMPLE_NOTE=yes`, `VITE_DEMO_LOGIN=yes`, then `npm run build`.
+In the server's settings: `NODE_ENV=production`, a long random `JWT_SECRET`, `SITE_DIR=../client/dist`,
+`HOST=127.0.0.1`, `TRUST_PROXY=loopback`, `HIDE_FROM_SEARCH=yes`, `DEMO_BUYER` and `DEMO_SELLER`, and
+`CLIENT_URL` and `PUBLIC_SERVER_URL` with the public address.
+
+**Never share a database filled by `npm run db:seed` as it is:** the password of its accounts, also the admin's, is in
+this repository. Change the passwords first, and use a copy of the database.
+
 ## Problems
 
 | You see | Fix |
@@ -110,5 +124,5 @@ See `docs/GIT-WORKFLOW.md` for branches and pull requests.
 | `Not implemented` from the API | That endpoint's branch isn't merged into your branch yet: `git merge dev` |
 | No OTP email | Normal in development: the code is in the API terminal |
 | `Too many wrong codes` on the OTP screen | Press "Resend" for a new code |
-| 3D tour says it can't load | Run `npm run tours`, or check the tour file exists in `server/uploads/tours/` |
+| 3D tour says it can't load | Run `npm run tours` and `npm run tours:get`, or check the tour file exists in `server/uploads/tours/` |
 | Server won't start: `Set JWT_SECRET...` | You set `NODE_ENV=production`: give `JWT_SECRET` your own value |

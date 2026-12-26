@@ -2,10 +2,12 @@
 // Controllers call these functions; nothing else touches the auth tables.
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
-import { LIMITS } from "@realestate/shared";
+import { LIMITS, ROLES } from "@realestate/shared";
 import { query } from "../../config/db.js";
+import { env } from "../../config/env.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import { passwordChangedNow, signToken } from "../../middleware/auth.js";
+import { emailEnabled } from "../../utils/mailer.js";
 import { toCamel } from "../../utils/toCamel.js";
 import { sendOtpEmail } from "./auth.mail.js";
 
@@ -47,6 +49,10 @@ async function sentRecently(userId, purpose) {
 }
 
 export async function signup({ fullName, email, phone, password, role }) {
+  // Without email nobody could ever get the code. (In development it is in the server console.)
+  if (env.NODE_ENV === "production" && !emailEnabled()) {
+    throw httpError(403, "New accounts are not open on this site yet");
+  }
   const existing = await query("SELECT id FROM users WHERE email = $1", [email]);
   if (existing.rows.length > 0) throw httpError(409, "This email is already registered");
 
@@ -166,6 +172,21 @@ export async function login({ email, password }) {
   return withToken(row);
 }
 
+// Two made-up accounts that everybody shares (DEMO_BUYER and DEMO_SELLER in server/.env).
+// Their password is never sent to the website. The role is checked too, so a wrong setting
+// can never hand out an admin.
+const DEMO_EMAIL = { [ROLES.BUYER]: env.DEMO_BUYER, [ROLES.SELLER]: env.DEMO_SELLER };
+const isDemo = (email) => Object.values(DEMO_EMAIL).includes(email);
+
+export async function demoLogin(role) {
+  const { rows } = await query(
+    `SELECT ${USER_COLUMNS} FROM users WHERE email = $1 AND role = $2 AND is_verified`,
+    [DEMO_EMAIL[role], role],
+  );
+  if (!rows[0]) throw httpError(404, "This site has no demo accounts");
+  return withToken(rows[0]);
+}
+
 export async function getMe(userId) {
   const user = await findUserById(userId);
   // Token is valid but the account was deleted since it was issued
@@ -220,6 +241,10 @@ const PROFILE_COLUMNS = {
 };
 
 export async function updateProfile(userId, changes) {
+  const account = await findUserById(userId);
+  if (account && isDemo(account.email)) {
+    throw httpError(403, "Everybody shares this demo account, so its details stay as they are");
+  }
   const fields = Object.keys(PROFILE_COLUMNS).filter((key) => changes[key] !== undefined);
   const sets = fields.map((key, i) => `${PROFILE_COLUMNS[key]} = $${i + 2}`);
   const { rows } = await query(
