@@ -36,6 +36,13 @@ const SAMPLE_TOUR_EXTRAS = {
     detailed: "/tours/aawas-office-building-hd.glb",
     lit: "/tours/aawas-office-building-lit.glb",
     litDetailed: "/tours/aawas-office-building-lit-hd.glb",
+    peek: {
+      room: "Open office",
+      pictures: ["morning", "day", "evening", "night"].map(
+        (time) => `/tours/peek/aawas-office-building-${time}.webp`,
+      ),
+      yaw: 0.4,
+    },
   },
   "/tours/aawas-farm-house.glb": {
     detailed: "/tours/aawas-farm-house-hd.glb",
