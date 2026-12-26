@@ -724,7 +724,7 @@
   .cover-soft .cover-name {
     top: max(5rem, var(--roof) + var(--down) + var(--over) - 0.87 * var(--name));
     font-size: var(--name);
-    opacity: 0.2; /* like thin glass, 80% see-through: the owner's choice out of five */
+    opacity: 0.4; /* like frosted glass, 60% see-through: the owner's choice */
   }
   .cover-soft .cover-wordmark {
     --cap: 0.87em;
