@@ -43,19 +43,15 @@ export default function Onboarding() {
     <main className="inside relative bg-void!">
       <header className="absolute inset-x-0 top-0 z-10 px-2 pt-2 sm:px-3 lg:px-4 lg:pt-3">
         <div className="mx-auto flex max-w-[104rem] items-center justify-between">
-          <span className="ios-glass flex h-13 items-center pr-5 pl-2.5 lg:h-14">
+          <span className="ios-glass pill pr-3.5 pl-1.5">
             <Logo />
           </span>
-          <button
-            type="button"
-            onClick={() => go(ROUTES.LOGIN)}
-            className="ios-glass flex h-13 items-center px-6 font-medium lg:h-14"
-          >
+          <button type="button" onClick={() => go(ROUTES.LOGIN)} className="ios-glass pill px-3.5">
             Log in
           </button>
         </div>
       </header>
-      <HouseCover aria-labelledby="welcome-title" className="pb-4">
+      <HouseCover aria-labelledby="welcome-title" className="cover-soft pb-4">
         {() => (
           <>
             <div className="max-w-3xl">

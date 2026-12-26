@@ -130,6 +130,8 @@
   /* Height of the sticky header with the space around its bar: h-header, top-header.
      What sticks under it: top-under-header */
   --spacing-header: 5.25rem;
+  /* Height of the small round buttons with a thin icon (pill, below): 44px for fingers, 36px under a mouse */
+  --spacing-pill: 2.75rem;
   --spacing-under-header: calc(var(--spacing-header) + 0.75rem);
 
   /* What a phone without a frame covers: the line at the bottom, and on its side the camera.
@@ -248,6 +250,26 @@
   }
 }
 
+/* A small round button: a thin icon and a word, side by side. Lay it on ios-glass, or give it a colour.
+   The sideways padding stands beside it (px-3.5). A logo in it takes its size from it. */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  height: var(--spacing-pill);
+  border-radius: 9999px;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  & .logo-mark {
+    width: calc(var(--spacing-pill) - 0.75rem);
+    height: calc(var(--spacing-pill) - 0.75rem);
+  }
+  & .logo-word {
+    font-size: calc(var(--spacing-pill) * 0.52);
+  }
+}
+
 /* The dark look (utils/theme.js): the same design with the light off. Ink and the strong colours turn
    light, so words on them are on-ink. Panels that are dark anyway use void with white words. */
 [data-theme="dark"] {
@@ -335,6 +357,11 @@
   @media (max-width: 63.99rem) {
     :root {
       --spacing-header: 4.5rem;
+    }
+  }
+  @media (min-width: 64rem) and (pointer: fine) {
+    :root {
+      --spacing-pill: 2.25rem;
     }
   }
   html {
@@ -570,23 +597,37 @@
     background: var(--front);
     background-clip: text;
   }
+  /* The own lettering of the name stands on the line on which the letters of the font would stand.
+     --cap: how high it is */
+  .cover-wordmark {
+    --cap: 0.45em;
+    display: block;
+    width: auto;
+    height: var(--cap);
+    margin: calc(0.865em - var(--cap)) auto 0.135em;
+    color: var(--ink);
+  }
   /* White, as the words and the search bar in front of it, with a hint of the light in the picture */
   [data-time="morning"] {
+    --ink: #fcf7f0;
     --front: linear-gradient(#fffefb 20%, #f8efe4 88%);
     --near: #ddd0c0;
     --far: #b7a896;
   }
   [data-time="day"] {
+    --ink: #f7f9fb;
     --front: linear-gradient(#ffffff 20%, #edf2f7 88%);
     --near: #cbd6e1;
     --far: #9fb1c3;
   }
   [data-time="evening"] {
+    --ink: #fbf4f0;
     --front: linear-gradient(#fffcfa 20%, #f6e8e3 88%);
     --near: #dbc8c5;
     --far: #b39a9b;
   }
   [data-time="night"] {
+    --ink: #e8eef2;
     --front: linear-gradient(#f4f7f8 20%, #cfdbe4 88%);
     --near: #93a7b6;
     --far: #566b7b;
@@ -667,21 +708,18 @@
     --high: max(100cqh, 56.25cqw);
     --roof: calc(100cqh - 0.642 * var(--high));
     --name: min(15.5cqw, 28cqh);
-    --down: clamp(0px, 5.75rem + 0.73 * var(--name) - var(--roof), var(--high) - 100cqh);
+    --down: clamp(0px, 5.5rem + 0.58 * var(--name) - var(--roof), var(--high) - 100cqh);
   }
   .cover-soft .cover-scene {
     --at: 50% calc(100% + var(--down));
   }
   .cover-soft .cover-name {
-    top: max(4.75rem, var(--roof) + var(--down) - 0.87 * var(--name));
+    top: max(5rem - 0.285 * var(--name), var(--roof) + var(--down) - 0.87 * var(--name));
     font-size: var(--name);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-indent: 0.08em; /* the space after the last letter would pull the name to the left */
-    opacity: 0.68;
+    opacity: 0.5; /* half see-through: the owner's wish */
   }
-  .cover-soft .cover-word-sides {
-    display: none;
+  .cover-soft .cover-wordmark {
+    --cap: 0.58em;
   }
   @media not all and (min-width: 48rem) and (orientation: landscape) {
     .cover-soft {
@@ -750,20 +788,10 @@
     letter-spacing: -0.045em;
   }
 
+  /* The name once more at the very foot: quiet, sinking into the black */
   .footer-word {
-    @apply -mb-[0.3em] text-center text-[27.5vw] leading-[1.15] font-semibold whitespace-nowrap uppercase select-none;
-    letter-spacing: -0.045em;
-    /* Quiet, sinking into the black */
-    color: transparent;
-    background: linear-gradient(
-      to bottom,
-      rgb(255 255 255 / 0.16) 18%,
-      rgb(255 255 255 / 0.03) 82%
-    );
-    background-clip: text;
-  }
-  .footer-word::before {
-    content: "Aawas";
+    @apply mx-auto -mb-[1.2%] block w-[calc(100%-2rem)] text-white/16 lg:w-[calc(100%-6rem)];
+    mask-image: linear-gradient(#000 18%, rgb(0 0 0 / 0.2) 100%);
   }
 
   /* Suggestions are open under the search: they lie over what follows. Nothing fades while typing */

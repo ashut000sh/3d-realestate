@@ -53,17 +53,14 @@ export default function SectionBar({ sections, titleRef, cardRef, price, childre
       }`}
     >
       <div className="mx-auto flex max-w-[104rem] items-center justify-between gap-4">
-        <nav
-          aria-label="On this page"
-          className="ios-glass pointer-events-auto flex h-14 items-center px-1.5"
-        >
+        <nav aria-label="On this page" className="ios-glass pill pointer-events-auto px-1">
           <ul className="flex gap-1">
             {sections.map((section) => (
               <li key={section.id} className={section.wideOnly ? "max-xl:hidden" : undefined}>
                 <a
                   href={`#${section.id}`}
                   aria-current={current === section.id ? "true" : undefined}
-                  className={`flex h-11 items-center rounded-full px-4 font-medium whitespace-nowrap transition-colors ${
+                  className={`flex h-[calc(var(--spacing-pill)-0.5rem)] items-center rounded-full px-3 transition-colors ${
                     current === section.id ? "bg-ink/9 text-text" : "text-text hover:bg-ink/6"
                   }`}
                 >
@@ -75,9 +72,9 @@ export default function SectionBar({ sections, titleRef, cardRef, price, childre
         </nav>
         <div
           inert={!cardPast}
-          className={`ios-glass flex h-14 items-center gap-4 pr-1.5 pl-5 transition-opacity [&_a]:rounded-full [&_button]:rounded-full ${cardPast ? "pointer-events-auto" : "opacity-0"}`}
+          className={`ios-glass pill gap-3 pr-1 pl-3.5 transition-opacity [&_a]:h-[calc(var(--spacing-pill)-0.5rem)] [&_a]:rounded-full [&_a]:px-3 [&_a]:text-[0.9375rem] ${cardPast ? "pointer-events-auto" : "opacity-0"}`}
         >
-          <p className="text-lg font-semibold whitespace-nowrap tabular-nums">{price}</p>
+          <p className="font-semibold tabular-nums">{price}</p>
           {children}
         </div>
       </div>

@@ -2,8 +2,9 @@
 // Knows who is logged in (useAuth) and shows the right links for buyers, sellers and admins.
 // Laptops: every link in one row (AccountMenu for the user's own pages).
 // Phones and tablets: the logo, the bell and a menu button (PhoneMenu).
-// No bar: three round pieces of frosted glass float over the page (ios-glass in styles/index.css), the
-// logo, the pages in one line (a thin icon beside each word), and the user's own buttons.
+// No bar: small round pieces of frosted glass float over the page (ios-glass and pill in
+// styles/index.css), the logo, the pages in one line (a thin icon beside each word), and the user's
+// own buttons.
 // <Navbar />   <Navbar stays={false} />   scrolls away with the page
 import { useCallback, useEffect, useId, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
@@ -30,12 +31,12 @@ function TopLink({ to, icon, label, count, counts }) {
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `group/top flex h-11 items-center gap-2 rounded-full px-3 font-medium whitespace-nowrap xl:px-4 ${
+        `group/top flex h-pill items-center gap-1.5 rounded-full px-3 ${
           isActive ? "[&_.top-line]:scale-x-100" : ""
         }`
       }
     >
-      <Icon name={icon} className="h-5 w-5" />
+      <Icon name={icon} className="h-4.5 w-4.5" />
       <span className="relative py-1">
         {label}
         <span
@@ -95,12 +96,12 @@ function AccountMenu({ user, counts, onLogout }) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 items-center gap-2 rounded-full pr-3 pl-1 font-medium transition-colors hover:bg-ink/6 aria-expanded:bg-ink/9"
+        className="ios-glass pill gap-2 pr-3 pl-1"
         aria-label={`Account menu, ${user.fullName}`}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
       >
-        <Avatar name={user.fullName} size="sm" />
+        <Avatar name={user.fullName} size="xs" />
         <span className="max-w-28 truncate">{user.fullName.split(" ")[0]}</span>
         <Icon name="chevronDown" className="h-4 w-4 text-muted" />
       </button>
@@ -182,7 +183,7 @@ function PhoneMenu({ user, counts, onLogout }) {
           )}
           <div className="mt-auto pt-4">
             <div className="grid grid-cols-2 gap-2 border-t border-border pt-4">
-              <InstallButton variant="secondary" className="col-span-2 *:w-full" />
+              <InstallButton wide className="col-span-2" />
               {/* Sellers and admins have their own link to this in the list above */}
               {(!user || user.role === ROLES.BUYER) && (
                 <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="col-span-2">
@@ -256,17 +257,18 @@ export default function Navbar({ stays = true }) {
       </a>
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-[104rem] items-center justify-between gap-3 *:pointer-events-auto"
+        // Computers: the pages stand exactly in the middle, however wide the two sides are
+        className="mx-auto flex max-w-[104rem] items-center justify-between gap-3 *:pointer-events-auto lg:grid lg:grid-cols-[1fr_auto_1fr]"
       >
         <Link
           to={ROUTES.HOME}
-          className="ios-glass flex h-13 items-center pr-5 pl-2.5 lg:h-14"
+          className="ios-glass pill pr-3.5 pl-1.5 lg:justify-self-start"
           aria-label="Aawas home"
         >
           <Logo />
         </Link>
 
-        <ul className="ios-glass flex h-14 items-center px-2 max-lg:hidden">
+        <ul className="ios-glass pill px-1 max-lg:hidden">
           {pages.map((link) => (
             <li key={link.to}>
               <TopLink {...link} counts={counts} />
@@ -274,7 +276,8 @@ export default function Navbar({ stays = true }) {
           ))}
         </ul>
 
-        <div className="ios-glass flex h-13 items-center gap-0.5 px-1 lg:h-14 lg:px-1.5">
+        {/* Computers: small buttons side by side. Phones: one piece of glass with the icons on it */}
+        <div className="flex items-center max-lg:ios-glass max-lg:px-0.5 lg:gap-2.5 lg:justify-self-end">
           <ThemeSwitch />
           {user ? (
             <>
@@ -285,16 +288,14 @@ export default function Navbar({ stays = true }) {
             // Not while a saved login is still being checked: "Log in" would flash up
             ready && (
               <>
-                <Link
-                  to={ROUTES.LOGIN}
-                  className="flex h-11 items-center rounded-full px-4 font-medium transition-colors hover:bg-ink/6 max-lg:hidden"
-                >
+                <Link to={ROUTES.LOGIN} className="ios-glass pill px-3.5 max-lg:hidden">
                   Log in
                 </Link>
                 <Link
                   to={ROUTES.SIGNUP}
-                  className="inline-flex h-11 items-center rounded-full bg-sun px-5 font-semibold text-void transition-colors hover:bg-ink hover:text-on-ink max-lg:hidden"
+                  className="pill gap-1.5 bg-sun pr-3.5 pl-2.5 text-void transition-colors hover:bg-ink hover:text-on-ink max-lg:hidden"
                 >
+                  <Icon name="spark" className="h-4.5 w-4.5 fill-current stroke-none" />
                   Sign up
                 </Link>
               </>

@@ -1,5 +1,5 @@
 // The house as large as the window, at the time of day it is in Nepal now. The name of the site
-// stands in the sky behind it, in soft white letters that take on a hint of the light. Every picture lies there twice, and the upper one is cut
+// stands in the sky behind it, in its own lettering (WordMark.jsx), white with a hint of the light. Every picture lies there twice, and the upper one is cut
 // out along the roofs (.cover-cut in styles/index.css, client/public/home/cover-mask-*.webp).
 // The pictures and the times: utils/daytime.js.
 // <HouseCover aria-labelledby="home-title">{(sun) => <div>words {sun}</div>}</HouseCover>
@@ -8,6 +8,7 @@
 import { useRef, useState } from "react";
 import { DAYTIMES, coverPicture, nowInNepal } from "../utils/daytime.js";
 import SunPath from "./SunPath.jsx";
+import WordMark from "./WordMark.jsx";
 
 const NAMES = DAYTIMES.map((time) => time.name);
 
@@ -41,8 +42,18 @@ const SOFT = "0 0.05em 0.1em rgb(8 17 15 / 0.2)"; // the shadow in the air behin
 // A and W lean away from each other: without this their gap looks twice as wide
 const CLOSER = { AW: "-0.1em", WA: "-0.1em", AA: "-0.02em", AS: "-0.03em" };
 
-// The letters in the light of one time of day (colours: [data-time] in styles/index.css)
+const NAME = "Aawas";
+
+// The letters in the light of one time of day (colours: [data-time] in styles/index.css). The name has
+// its own lettering, other words ("404") are set in the font of the site
 function Letters({ children, time, className = "" }) {
+  if (children === NAME) {
+    return (
+      <div data-time={time} className={`cover-word ${className}`}>
+        <WordMark className="cover-wordmark" />
+      </div>
+    );
+  }
   const letters = (textShadow) =>
     [...children.toUpperCase()].map((letter, i, all) => (
       <span
@@ -63,8 +74,6 @@ function Letters({ children, time, className = "" }) {
     </div>
   );
 }
-
-const NAME = "Aawas";
 
 export function HouseStill() {
   const [{ name }] = useState(() => nowInNepal());

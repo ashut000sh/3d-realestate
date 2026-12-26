@@ -26,11 +26,7 @@ export default class ErrorBoundary extends Component {
         {/* The navigation is gone too: only the way home */}
         <header className="relative z-1 px-2 pt-2 sm:px-3 sm:pt-3 lg:px-4">
           <div className="mx-auto flex max-w-[104rem]">
-            <Link
-              to={ROUTES.HOME}
-              aria-label="Aawas home"
-              className="ios-glass flex h-14 items-center pr-5 pl-2.5"
-            >
+            <Link to={ROUTES.HOME} aria-label="Aawas home" className="ios-glass pill pr-3.5 pl-1.5">
               <Logo />
             </Link>
           </div>
