@@ -707,25 +707,25 @@
   .cover-soft {
     --high: max(100cqh, 56.25cqw);
     --roof: calc(100cqh - 0.642 * var(--high));
-    --name: min(15.5cqw, 28cqh);
-    --down: clamp(0px, 5.5rem + 0.58 * var(--name) - var(--roof), var(--high) - 100cqh);
+    --name: min(13.7cqw, 28cqh); /* the letters are 0.87 of it high: at most 92% of the window wide */
+    --down: clamp(0px, 5.25rem + 0.87 * var(--name) - var(--roof), var(--high) - 100cqh);
   }
   .cover-soft .cover-scene {
     --at: 50% calc(100% + var(--down));
   }
   .cover-soft .cover-name {
-    top: max(5rem - 0.285 * var(--name), var(--roof) + var(--down) - 0.87 * var(--name));
+    top: max(5rem, var(--roof) + var(--down) - 0.87 * var(--name));
     font-size: var(--name);
     opacity: 0.5; /* half see-through: the owner's wish */
   }
   .cover-soft .cover-wordmark {
-    --cap: 0.58em;
+    --cap: 0.87em;
   }
   @media not all and (min-width: 48rem) and (orientation: landscape) {
     .cover-soft {
       --high: max(100cqh, 150cqw);
       --roof: calc(100cqh - 0.545 * var(--high));
-      --name: 19.5cqw;
+      --name: 14cqw;
       --down: 0px;
     }
     /* The picture ends behind the words here: it fades into the dark ground, without an edge */
