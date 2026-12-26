@@ -4,7 +4,7 @@ export default function Logo({ tone = "dark", markOnly = false, size = 34, class
   const word = tone === "light" ? "text-white" : "text-ink";
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="logo-mark">
         <rect
           width="64"
           height="64"

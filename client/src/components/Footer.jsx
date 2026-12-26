@@ -6,6 +6,7 @@ import { useAuth } from "../hooks/useAuth.jsx";
 import InstallButton from "./InstallButton.jsx";
 import Logo from "./Logo.jsx";
 import SampleNote, { SAMPLE_SITE } from "./SampleNote.jsx";
+import WordMark from "./WordMark.jsx";
 
 const FIND = [
   { to: `${ROUTES.SEARCH}?type=${LISTING_TYPE.SALE}`, label: "Homes for sale" },
@@ -74,7 +75,7 @@ export default function Footer() {
             Homes for sale, for rent and for short stays in Nepal. Walk through them in 3D before
             you visit.
           </p>
-          <InstallButton variant="light" className="mt-8" />
+          <InstallButton className="mt-8" />
         </div>
         <Column title="Find a home" links={FIND} />
         <Column title="Districts" links={BY_DISTRICT} />
@@ -89,8 +90,8 @@ export default function Footer() {
           <SampleNote className="border-t border-white/15 py-6 text-white/70" />
         </div>
       )}
-      {/* The name once more, as wide as the page: "Aawas", drawn in styles/index.css */}
-      <div aria-hidden="true" className="footer-word" />
+      {/* The name once more, as wide as the page */}
+      <WordMark className="footer-word" />
     </footer>
   );
 }

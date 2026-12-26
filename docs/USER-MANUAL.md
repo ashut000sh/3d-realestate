@@ -81,7 +81,7 @@ picked, one beside **Messages** how many messages you have not read.
 
 ### Install Aawas like an app
 
-Press **Install the app** at the bottom of a page (on a phone also in the ☰ menu). Aawas then gets its own icon
+Press **Get app** at the bottom of a page (on a phone also in the ☰ menu). Aawas then gets its own icon
 and opens in its own window. On an iPhone the button shows the three steps in Safari. Without the internet the app says
 so and lets you try again; homes, prices and messages always need a connection. No button? Then the app
 is installed already, or this browser cannot do it.

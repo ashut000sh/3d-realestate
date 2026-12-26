@@ -28,15 +28,15 @@ export default function AuthLayout({ title, text, children, footer }) {
           <Link
             to={ROUTES.HOME}
             aria-label="Aawas home"
-            className="ios-glass isolate flex h-13 items-center pr-5 pl-2.5 lg:h-14"
+            className="ios-glass pill isolate pr-3.5 pl-1.5"
           >
             <Logo />
           </Link>
           <Link
             to={ROUTES.HOME}
-            className="ios-glass isolate flex h-13 items-center gap-1.5 pr-5 pl-4 font-medium transition-transform active:scale-[0.98] lg:h-14"
+            className="ios-glass pill isolate gap-1 pr-3.5 pl-2.5 transition-transform active:scale-[0.98]"
           >
-            <Icon name="chevronLeft" className="h-5 w-5" /> Back
+            <Icon name="chevronLeft" className="h-4.5 w-4.5" /> Back
           </Link>
         </header>
         <main className="flex flex-1 flex-col items-center px-4 pt-8 pb-12 sm:justify-center sm:px-8">

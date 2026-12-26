@@ -11,9 +11,9 @@ export default function ThemeSwitch() {
       onClick={(event) => switchTheme(event.currentTarget)}
       aria-label={label}
       title={label}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-ink/6"
+      className="flex h-pill w-pill shrink-0 items-center justify-center rounded-full lg:ios-glass"
     >
-      <Icon name={dark ? "sun" : "moon"} className="h-5 w-5" />
+      <Icon name={dark ? "sun" : "moon"} className="h-5 w-5 lg:h-4.5 lg:w-4.5" />
     </button>
   );
 }
