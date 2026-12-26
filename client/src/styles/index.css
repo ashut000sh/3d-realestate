@@ -700,21 +700,30 @@
       0 0 0.75rem rgb(8 17 15 / 0.3);
   }
   /* The home page: the name is flat and quiet, and the sky shines through it, as through the glass buttons
-     (ios-glass). Its foot stands on the edge of the roof.
+     (ios-glass). It lies in front of the house: its lower part covers the top roof, which shows through.
      --high: how high the picture is drawn to fill the window; --roof: where the roof lies in it
      --down: in a low window the house goes down by so much that the whole name has room between the
      header and the roof. At most by the part of the picture that is cut off at the top. */
   .cover-soft {
     --high: max(100cqh, 56.25cqw);
     --roof: calc(100cqh - 0.642 * var(--high));
-    --name: min(13.7cqw, 28cqh); /* the letters are 0.87 of it high: at most 92% of the window wide */
-    --down: clamp(0px, 5.25rem + 0.87 * var(--name) - var(--roof), var(--high) - 100cqh);
+    --name: min(
+      13.7cqw,
+      28cqh
+    ); /* the letters are 0.87 of it high: at most 92% of the window wide */
+    --over: calc(0.3 * var(--name)); /* how far the letters reach over the roof */
+    --down: clamp(
+      0px,
+      5.25rem + 0.87 * var(--name) - var(--over) - var(--roof),
+      var(--high) - 100cqh
+    );
   }
   .cover-soft .cover-scene {
     --at: 50% calc(100% + var(--down));
   }
   .cover-soft .cover-name {
-    top: max(5rem, var(--roof) + var(--down) - 0.87 * var(--name));
+    z-index: 1;
+    top: max(5rem, var(--roof) + var(--down) + var(--over) - 0.87 * var(--name));
     font-size: var(--name);
     opacity: 0.5; /* half see-through: the owner's wish */
   }
@@ -726,6 +735,7 @@
       --high: max(100cqh, 150cqw);
       --roof: calc(100cqh - 0.545 * var(--high));
       --name: 14cqw;
+      --over: calc(0.6 * var(--name));
       --down: 0px;
     }
     /* The picture ends behind the words here: it fades into the dark ground, without an edge */
