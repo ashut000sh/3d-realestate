@@ -51,8 +51,6 @@ export const SAMPLE_FACTS = {
   "Jungle lodge in Sauraha": facts(13, GRAVEL, [BORING], EAST, null, 3, 5),
   "Farm house in Bharatpur": facts(16, EARTHEN, [WELL, BORING], EAST, 2059, 2, 4),
   "Modern eco house in Jhamsikhel": facts(16, BLACKTOPPED, [MUNICIPAL, BORING], SOUTH, 2079, 2, 2),
-  "Newari brick house in Kirtipur": facts(12, BLACKTOPPED, [MUNICIPAL, WELL], EAST, 2064, 1, 2),
-  "Modern Nepali house in Dhapakhel": facts(20, BLACKTOPPED, [BORING], SOUTH_EAST, 2078, 2, 4),
   "Carved brick Nepali house in Bungamati": facts(
     16,
     BLACKTOPPED,
@@ -72,7 +70,7 @@ const home = (landAreaSqft, furnishing, amenities) => ({
 
 // Listing title -> land area (sq ft; null for a flat or a room), furnishing, amenities (AMENITY_LABEL).
 // The homes with a 3D model or a long description have what is in it, and the land of the houses in
-// Jhamsikhel, Bungamati and Dhapakhel is the size of their modelled plots.
+// Jhamsikhel and Bungamati is the size of their modelled plots.
 const SAMPLE_HOMES = {
   "Thamel studio for travellers": home(null, FURNISHED, "kitchen hot_water internet"),
   "Bungalow in Bhaisepati": home(
@@ -107,16 +105,6 @@ const SAMPLE_HOMES = {
     7670,
     FURNISHED,
     "living_room kitchen dining_room laundry balcony terrace garden garage air_conditioning water_tank solar_power rainwater ev_charger",
-  ),
-  "Newari brick house in Kirtipur": home(
-    2738,
-    FURNISHED,
-    "living_room kitchen dining_room balcony terrace hot_water water_tank",
-  ),
-  "Modern Nepali house in Dhapakhel": home(
-    2400,
-    FURNISHED,
-    "living_room kitchen dining_room puja_room study terrace garden",
   ),
   "Carved brick Nepali house in Bungamati": home(
     7790,

@@ -55,6 +55,7 @@ const TOUR_BY_KIND = {
   scanStyle: "/tours/aawas-eco-house.glb",
   // A photo walkthrough (not a 3D model): photos with depth maps and the links between them,
   // opened by the Tour screen's photo viewer. Committed (docs/3D-PIPELINE.md, "Photo walkthrough").
+  // No listing uses the two at the moment.
   photoWalkthrough: "/tours/newari-brick-house/tour.json",
   // A larger photo walkthrough with a floor plan of where each photo was taken
   photoWalkthroughPlan: "/tours/modern-nepali-house/tour.json",
@@ -81,8 +82,6 @@ const TOUR_KIND = {
   "Jungle lodge in Sauraha": "room",
   "Farm house in Bharatpur": "courtyardFarm",
   "Modern eco house in Jhamsikhel": "scanStyle",
-  "Newari brick house in Kirtipur": "photoWalkthrough",
-  "Modern Nepali house in Dhapakhel": "photoWalkthroughPlan",
   "Carved brick Nepali house in Bungamati": "carvedBrick",
 };
 
@@ -270,57 +269,6 @@ const LISTINGS = [
       "Sample listing for testing.",
   },
   {
-    seller: "ram",
-    type: SALE,
-    district: "Kathmandu",
-    title: "Newari brick house in Kirtipur",
-    address: "Kirtipur, Kathmandu",
-    // A map point in old Kirtipur (an area, not a house) so "What's nearby" has places
-    lat: 27.6787,
-    lng: 85.2775,
-    price: 52500000,
-    bedrooms: 4,
-    bathrooms: 3,
-    areaSqft: 2400,
-    floors: 3,
-    // A demo home shown as a photo walkthrough (see TOUR_BY_KIND), not scanned by our team: no scan
-    // request, so it never gets the "verified tour" badge. Its photos are stops of that walkthrough.
-    scan: null,
-    description:
-      "Three-storey traditional Newari house in exposed brick with carved timber windows, balconies " +
-      "and jhingati tiled eaves, on a walled plot with a stone-paved courtyard and an outside stair. " +
-      "Ground floor: a carved front door, a living room with a brick accent wall, timber ceiling " +
-      "beams and a carved lattice screen, a dining room and a fitted kitchen opening onto the back " +
-      "courtyard. Upstairs: a timber staircase with a bright landing and the bedroom hall. " +
-      "Rooftop terrace with a water tank and a solar water heater. Sample listing for testing.",
-  },
-  {
-    seller: "sita",
-    type: SALE,
-    district: "Lalitpur",
-    title: "Modern Nepali house in Dhapakhel",
-    address: "Dhapakhel, Lalitpur",
-    // A map point in Dhapakhel (an area, not a house) so "What's nearby" has places
-    lat: 27.6468,
-    lng: 85.3232,
-    price: 65000000,
-    bedrooms: 6,
-    bathrooms: 5,
-    areaSqft: 3840,
-    floors: 3,
-    // A demo home shown as a photo walkthrough with a floor plan (see TOUR_BY_KIND), not scanned by
-    // our team: no scan request, so it never gets the "verified tour" badge.
-    scan: null,
-    description:
-      "Three-storey modern Nepali house on a 40 x 60 ft walled plot: a brick plinth with cream " +
-      "plastered upper floors, carved timber windows with lattice panels, tiled eaves and a " +
-      "pagoda-style stair cover on the rooftop terrace. Ground floor: a foyer with a carved door " +
-      "and timber ceiling beams, a living room, a dining room, a family room opening onto the " +
-      "back garden, a teak and granite kitchen, a puja room, a guest bedroom and a bathroom, all " +
-      "on marble floors. Upstairs: five more bedrooms, a lounge and a study. Front yard and a " +
-      "walled kitchen garden. Sample listing for testing.",
-  },
-  {
     seller: "sita",
     type: SALE,
     district: "Lalitpur",
@@ -361,7 +309,7 @@ const BOOKINGS = [
     message: "Can I come on Saturday morning?",
   },
   {
-    listing: "Newari brick house in Kirtipur",
+    listing: "Office floor in Pulchowk",
     user: "bikash",
     kind: BOOKING_KIND.VIEWING,
     inDays: 5,
@@ -369,7 +317,7 @@ const BOOKINGS = [
     message: "Is parking included?",
   },
   {
-    listing: "Modern Nepali house in Dhapakhel",
+    listing: "Carved brick Nepali house in Bungamati",
     user: "anita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 2,
@@ -422,9 +370,9 @@ const CHATS = [
     messages: ["Does the room have hot water?", "Yes, solar and electric."],
   },
   {
-    listing: "Modern Nepali house in Dhapakhel",
+    listing: "Carved brick Nepali house in Bungamati",
     buyer: "anita",
-    messages: ["How old is the house?", "It was built in 2078 BS.", "Thanks!"],
+    messages: ["How old is the house?", "It was built in 2080 BS.", "Thanks!"],
   },
 ];
 

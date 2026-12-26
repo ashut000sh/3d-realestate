@@ -74,7 +74,7 @@ export default function PropertyFields({ form, errors, onChange }) {
     <div className="grid gap-4 sm:grid-cols-2">
       <Input
         label="Title"
-        hint="For example: Newari brick house in Kirtipur"
+        hint="For example: Brick house with a garden in Kirtipur"
         className="sm:col-span-2"
         {...field("title")}
       />

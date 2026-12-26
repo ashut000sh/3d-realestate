@@ -326,9 +326,9 @@ shows it under "Video walkthrough". Keep it under about
 A listing can have a **photo walkthrough** instead of a 3D model: still photos of the home, linked
 room to room, with a 3D depth effect. Its `tour_url` points to a `tour.json` (any URL ending in
 `.json`), and the Tour screen opens the photo viewer (`PhotoTourScreen.jsx`, `photoTour.js`)
-instead of the 3D viewer. The samples are `client/public/tours/newari-brick-house/` (Newari brick
-house in Kirtipur in the seed data; 26 stops, about 8 MB) and `client/public/tours/modern-nepali-house/`
-(Modern Nepali house in Dhapakhel; 54 stops with a floor plan, about 18 MB).
+instead of the 3D viewer. The samples are `client/public/tours/newari-brick-house/` (26 stops, about
+8 MB) and `client/public/tours/modern-nepali-house/` (54 stops with a floor plan, about 18 MB). No listing
+uses them at the moment.
 
 How it looks: each stop's photo fills the screen and is drawn on a finely divided plane pushed
 toward the camera by a **depth map** of the photo (white = near). When the mouse moves, the
