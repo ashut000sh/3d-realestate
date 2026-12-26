@@ -3010,6 +3010,804 @@
       ]
     },
     {
+      "name": "office-building.tar",
+      "size": 16253952,
+      "sha256": "287c56addfdc6cd02c9d2d44336304f600e06d508205aa2553b9e2b4d013b5ff",
+      "files": [
+        {
+          "name": "aawas-office-building-hd.glb",
+          "size": 7537856
+        },
+        {
+          "name": "aawas-office-building-lit-hd.glb",
+          "size": 3954920
+        },
+        {
+          "name": "aawas-office-building-lit.glb",
+          "size": 2132568
+        },
+        {
+          "name": "aawas-office-building.glb",
+          "size": 2624408
+        }
+      ]
+    },
+    {
+      "name": "office-360.tar",
+      "size": 48645632,
+      "sha256": "fea97ca467742798d2b2f157e485c7a92d252059344bde963485b192fbba70d3",
+      "files": [
+        {
+          "name": "office-360/01-2k.jpg",
+          "size": 186616
+        },
+        {
+          "name": "office-360/01-evening-2k.jpg",
+          "size": 191309
+        },
+        {
+          "name": "office-360/01-evening.jpg",
+          "size": 627301
+        },
+        {
+          "name": "office-360/01-morning-2k.jpg",
+          "size": 188790
+        },
+        {
+          "name": "office-360/01-morning.jpg",
+          "size": 618422
+        },
+        {
+          "name": "office-360/01-night-2k.jpg",
+          "size": 195919
+        },
+        {
+          "name": "office-360/01-night.jpg",
+          "size": 644454
+        },
+        {
+          "name": "office-360/01.jpg",
+          "size": 610648
+        },
+        {
+          "name": "office-360/02-2k.jpg",
+          "size": 193318
+        },
+        {
+          "name": "office-360/02-evening-2k.jpg",
+          "size": 200632
+        },
+        {
+          "name": "office-360/02-evening.jpg",
+          "size": 643607
+        },
+        {
+          "name": "office-360/02-morning-2k.jpg",
+          "size": 197043
+        },
+        {
+          "name": "office-360/02-morning.jpg",
+          "size": 629814
+        },
+        {
+          "name": "office-360/02-night-2k.jpg",
+          "size": 203583
+        },
+        {
+          "name": "office-360/02-night.jpg",
+          "size": 654179
+        },
+        {
+          "name": "office-360/02.jpg",
+          "size": 617412
+        },
+        {
+          "name": "office-360/03-2k.jpg",
+          "size": 181854
+        },
+        {
+          "name": "office-360/03-evening-2k.jpg",
+          "size": 190084
+        },
+        {
+          "name": "office-360/03-evening.jpg",
+          "size": 593267
+        },
+        {
+          "name": "office-360/03-morning-2k.jpg",
+          "size": 184163
+        },
+        {
+          "name": "office-360/03-morning.jpg",
+          "size": 576253
+        },
+        {
+          "name": "office-360/03-night-2k.jpg",
+          "size": 188569
+        },
+        {
+          "name": "office-360/03-night.jpg",
+          "size": 590565
+        },
+        {
+          "name": "office-360/03.jpg",
+          "size": 569711
+        },
+        {
+          "name": "office-360/04-2k.jpg",
+          "size": 180534
+        },
+        {
+          "name": "office-360/04-evening-2k.jpg",
+          "size": 185061
+        },
+        {
+          "name": "office-360/04-evening.jpg",
+          "size": 602351
+        },
+        {
+          "name": "office-360/04-morning-2k.jpg",
+          "size": 183256
+        },
+        {
+          "name": "office-360/04-morning.jpg",
+          "size": 595972
+        },
+        {
+          "name": "office-360/04-night-2k.jpg",
+          "size": 186821
+        },
+        {
+          "name": "office-360/04-night.jpg",
+          "size": 610297
+        },
+        {
+          "name": "office-360/04.jpg",
+          "size": 586251
+        },
+        {
+          "name": "office-360/05-2k.jpg",
+          "size": 130513
+        },
+        {
+          "name": "office-360/05-evening-2k.jpg",
+          "size": 130391
+        },
+        {
+          "name": "office-360/05-evening.jpg",
+          "size": 382091
+        },
+        {
+          "name": "office-360/05-morning-2k.jpg",
+          "size": 129458
+        },
+        {
+          "name": "office-360/05-morning.jpg",
+          "size": 382500
+        },
+        {
+          "name": "office-360/05-night-2k.jpg",
+          "size": 126035
+        },
+        {
+          "name": "office-360/05-night.jpg",
+          "size": 370462
+        },
+        {
+          "name": "office-360/05.jpg",
+          "size": 387938
+        },
+        {
+          "name": "office-360/06-2k.jpg",
+          "size": 94357
+        },
+        {
+          "name": "office-360/06-evening-2k.jpg",
+          "size": 92470
+        },
+        {
+          "name": "office-360/06-evening.jpg",
+          "size": 274024
+        },
+        {
+          "name": "office-360/06-morning-2k.jpg",
+          "size": 91635
+        },
+        {
+          "name": "office-360/06-morning.jpg",
+          "size": 271709
+        },
+        {
+          "name": "office-360/06-night-2k.jpg",
+          "size": 85824
+        },
+        {
+          "name": "office-360/06-night.jpg",
+          "size": 254113
+        },
+        {
+          "name": "office-360/06.jpg",
+          "size": 282273
+        },
+        {
+          "name": "office-360/07-2k.jpg",
+          "size": 64150
+        },
+        {
+          "name": "office-360/07-evening-2k.jpg",
+          "size": 61428
+        },
+        {
+          "name": "office-360/07-evening.jpg",
+          "size": 177292
+        },
+        {
+          "name": "office-360/07-morning-2k.jpg",
+          "size": 62581
+        },
+        {
+          "name": "office-360/07-morning.jpg",
+          "size": 182872
+        },
+        {
+          "name": "office-360/07-night-2k.jpg",
+          "size": 58505
+        },
+        {
+          "name": "office-360/07-night.jpg",
+          "size": 166501
+        },
+        {
+          "name": "office-360/07.jpg",
+          "size": 192216
+        },
+        {
+          "name": "office-360/08-2k.jpg",
+          "size": 110274
+        },
+        {
+          "name": "office-360/08-evening-2k.jpg",
+          "size": 119580
+        },
+        {
+          "name": "office-360/08-evening.jpg",
+          "size": 372152
+        },
+        {
+          "name": "office-360/08-morning-2k.jpg",
+          "size": 109231
+        },
+        {
+          "name": "office-360/08-morning.jpg",
+          "size": 337134
+        },
+        {
+          "name": "office-360/08-night-2k.jpg",
+          "size": 108361
+        },
+        {
+          "name": "office-360/08-night.jpg",
+          "size": 328825
+        },
+        {
+          "name": "office-360/08.jpg",
+          "size": 341539
+        },
+        {
+          "name": "office-360/09-2k.jpg",
+          "size": 125493
+        },
+        {
+          "name": "office-360/09-evening-2k.jpg",
+          "size": 133764
+        },
+        {
+          "name": "office-360/09-evening.jpg",
+          "size": 406131
+        },
+        {
+          "name": "office-360/09-morning-2k.jpg",
+          "size": 122651
+        },
+        {
+          "name": "office-360/09-morning.jpg",
+          "size": 364507
+        },
+        {
+          "name": "office-360/09-night-2k.jpg",
+          "size": 114498
+        },
+        {
+          "name": "office-360/09-night.jpg",
+          "size": 330592
+        },
+        {
+          "name": "office-360/09.jpg",
+          "size": 375616
+        },
+        {
+          "name": "office-360/10-2k.jpg",
+          "size": 143058
+        },
+        {
+          "name": "office-360/10-evening-2k.jpg",
+          "size": 137946
+        },
+        {
+          "name": "office-360/10-evening.jpg",
+          "size": 412963
+        },
+        {
+          "name": "office-360/10-morning-2k.jpg",
+          "size": 123957
+        },
+        {
+          "name": "office-360/10-morning.jpg",
+          "size": 349910
+        },
+        {
+          "name": "office-360/10-night-2k.jpg",
+          "size": 105679
+        },
+        {
+          "name": "office-360/10-night.jpg",
+          "size": 291239
+        },
+        {
+          "name": "office-360/10.jpg",
+          "size": 438595
+        },
+        {
+          "name": "office-360/11-2k.jpg",
+          "size": 79497
+        },
+        {
+          "name": "office-360/11-evening-2k.jpg",
+          "size": 89444
+        },
+        {
+          "name": "office-360/11-evening.jpg",
+          "size": 272123
+        },
+        {
+          "name": "office-360/11-morning-2k.jpg",
+          "size": 76685
+        },
+        {
+          "name": "office-360/11-morning.jpg",
+          "size": 227285
+        },
+        {
+          "name": "office-360/11-night-2k.jpg",
+          "size": 72546
+        },
+        {
+          "name": "office-360/11-night.jpg",
+          "size": 209044
+        },
+        {
+          "name": "office-360/11.jpg",
+          "size": 238989
+        },
+        {
+          "name": "office-360/12-2k.jpg",
+          "size": 108248
+        },
+        {
+          "name": "office-360/12-evening-2k.jpg",
+          "size": 116520
+        },
+        {
+          "name": "office-360/12-evening.jpg",
+          "size": 340584
+        },
+        {
+          "name": "office-360/12-morning-2k.jpg",
+          "size": 104746
+        },
+        {
+          "name": "office-360/12-morning.jpg",
+          "size": 304237
+        },
+        {
+          "name": "office-360/12-night-2k.jpg",
+          "size": 98476
+        },
+        {
+          "name": "office-360/12-night.jpg",
+          "size": 276252
+        },
+        {
+          "name": "office-360/12.jpg",
+          "size": 318687
+        },
+        {
+          "name": "office-360/13-2k.jpg",
+          "size": 87765
+        },
+        {
+          "name": "office-360/13-evening-2k.jpg",
+          "size": 92524
+        },
+        {
+          "name": "office-360/13-evening.jpg",
+          "size": 272090
+        },
+        {
+          "name": "office-360/13-morning-2k.jpg",
+          "size": 84276
+        },
+        {
+          "name": "office-360/13-morning.jpg",
+          "size": 250513
+        },
+        {
+          "name": "office-360/13-night-2k.jpg",
+          "size": 80616
+        },
+        {
+          "name": "office-360/13-night.jpg",
+          "size": 232192
+        },
+        {
+          "name": "office-360/13.jpg",
+          "size": 264364
+        },
+        {
+          "name": "office-360/14-2k.jpg",
+          "size": 101940
+        },
+        {
+          "name": "office-360/14-evening-2k.jpg",
+          "size": 106129
+        },
+        {
+          "name": "office-360/14-evening.jpg",
+          "size": 321889
+        },
+        {
+          "name": "office-360/14-morning-2k.jpg",
+          "size": 97792
+        },
+        {
+          "name": "office-360/14-morning.jpg",
+          "size": 289477
+        },
+        {
+          "name": "office-360/14-night-2k.jpg",
+          "size": 88507
+        },
+        {
+          "name": "office-360/14-night.jpg",
+          "size": 254215
+        },
+        {
+          "name": "office-360/14.jpg",
+          "size": 305181
+        },
+        {
+          "name": "office-360/15-2k.jpg",
+          "size": 107760
+        },
+        {
+          "name": "office-360/15-evening-2k.jpg",
+          "size": 100520
+        },
+        {
+          "name": "office-360/15-evening.jpg",
+          "size": 291372
+        },
+        {
+          "name": "office-360/15-morning-2k.jpg",
+          "size": 103030
+        },
+        {
+          "name": "office-360/15-morning.jpg",
+          "size": 305487
+        },
+        {
+          "name": "office-360/15-night-2k.jpg",
+          "size": 86435
+        },
+        {
+          "name": "office-360/15-night.jpg",
+          "size": 259415
+        },
+        {
+          "name": "office-360/15.jpg",
+          "size": 321191
+        },
+        {
+          "name": "office-360/16-2k.jpg",
+          "size": 141215
+        },
+        {
+          "name": "office-360/16-evening-2k.jpg",
+          "size": 135905
+        },
+        {
+          "name": "office-360/16-evening.jpg",
+          "size": 413268
+        },
+        {
+          "name": "office-360/16-morning-2k.jpg",
+          "size": 123890
+        },
+        {
+          "name": "office-360/16-morning.jpg",
+          "size": 355711
+        },
+        {
+          "name": "office-360/16-night-2k.jpg",
+          "size": 101673
+        },
+        {
+          "name": "office-360/16-night.jpg",
+          "size": 275102
+        },
+        {
+          "name": "office-360/16.jpg",
+          "size": 435845
+        },
+        {
+          "name": "office-360/17-2k.jpg",
+          "size": 162094
+        },
+        {
+          "name": "office-360/17-evening-2k.jpg",
+          "size": 173135
+        },
+        {
+          "name": "office-360/17-evening.jpg",
+          "size": 528957
+        },
+        {
+          "name": "office-360/17-morning-2k.jpg",
+          "size": 163824
+        },
+        {
+          "name": "office-360/17-morning.jpg",
+          "size": 503230
+        },
+        {
+          "name": "office-360/17-night-2k.jpg",
+          "size": 164210
+        },
+        {
+          "name": "office-360/17-night.jpg",
+          "size": 503517
+        },
+        {
+          "name": "office-360/17.jpg",
+          "size": 497996
+        },
+        {
+          "name": "office-360/18-2k.jpg",
+          "size": 155584
+        },
+        {
+          "name": "office-360/18-evening-2k.jpg",
+          "size": 166568
+        },
+        {
+          "name": "office-360/18-evening.jpg",
+          "size": 520678
+        },
+        {
+          "name": "office-360/18-morning-2k.jpg",
+          "size": 160114
+        },
+        {
+          "name": "office-360/18-morning.jpg",
+          "size": 501743
+        },
+        {
+          "name": "office-360/18-night-2k.jpg",
+          "size": 162283
+        },
+        {
+          "name": "office-360/18-night.jpg",
+          "size": 508752
+        },
+        {
+          "name": "office-360/18.jpg",
+          "size": 486775
+        },
+        {
+          "name": "office-360/19-2k.jpg",
+          "size": 118655
+        },
+        {
+          "name": "office-360/19-evening-2k.jpg",
+          "size": 130032
+        },
+        {
+          "name": "office-360/19-evening.jpg",
+          "size": 368900
+        },
+        {
+          "name": "office-360/19-morning-2k.jpg",
+          "size": 113606
+        },
+        {
+          "name": "office-360/19-morning.jpg",
+          "size": 321936
+        },
+        {
+          "name": "office-360/19-night-2k.jpg",
+          "size": 108510
+        },
+        {
+          "name": "office-360/19-night.jpg",
+          "size": 300953
+        },
+        {
+          "name": "office-360/19.jpg",
+          "size": 340496
+        },
+        {
+          "name": "office-360/20-2k.jpg",
+          "size": 135522
+        },
+        {
+          "name": "office-360/20-evening-2k.jpg",
+          "size": 132039
+        },
+        {
+          "name": "office-360/20-evening.jpg",
+          "size": 374648
+        },
+        {
+          "name": "office-360/20-morning-2k.jpg",
+          "size": 122747
+        },
+        {
+          "name": "office-360/20-morning.jpg",
+          "size": 339524
+        },
+        {
+          "name": "office-360/20-night-2k.jpg",
+          "size": 110169
+        },
+        {
+          "name": "office-360/20-night.jpg",
+          "size": 304980
+        },
+        {
+          "name": "office-360/20.jpg",
+          "size": 390303
+        },
+        {
+          "name": "office-360/21-2k.jpg",
+          "size": 67579
+        },
+        {
+          "name": "office-360/21-evening-2k.jpg",
+          "size": 70230
+        },
+        {
+          "name": "office-360/21-evening.jpg",
+          "size": 185574
+        },
+        {
+          "name": "office-360/21-morning-2k.jpg",
+          "size": 68112
+        },
+        {
+          "name": "office-360/21-morning.jpg",
+          "size": 185437
+        },
+        {
+          "name": "office-360/21-night-2k.jpg",
+          "size": 69396
+        },
+        {
+          "name": "office-360/21-night.jpg",
+          "size": 189213
+        },
+        {
+          "name": "office-360/21.jpg",
+          "size": 178130
+        },
+        {
+          "name": "office-360/22-2k.jpg",
+          "size": 83801
+        },
+        {
+          "name": "office-360/22-evening-2k.jpg",
+          "size": 86229
+        },
+        {
+          "name": "office-360/22-evening.jpg",
+          "size": 234307
+        },
+        {
+          "name": "office-360/22-morning-2k.jpg",
+          "size": 83040
+        },
+        {
+          "name": "office-360/22-morning.jpg",
+          "size": 225854
+        },
+        {
+          "name": "office-360/22-night-2k.jpg",
+          "size": 82552
+        },
+        {
+          "name": "office-360/22-night.jpg",
+          "size": 223736
+        },
+        {
+          "name": "office-360/22.jpg",
+          "size": 228589
+        },
+        {
+          "name": "office-360/23-2k.jpg",
+          "size": 128588
+        },
+        {
+          "name": "office-360/23-evening-2k.jpg",
+          "size": 128844
+        },
+        {
+          "name": "office-360/23-evening.jpg",
+          "size": 422199
+        },
+        {
+          "name": "office-360/23-morning-2k.jpg",
+          "size": 128955
+        },
+        {
+          "name": "office-360/23-morning.jpg",
+          "size": 423995
+        },
+        {
+          "name": "office-360/23-night-2k.jpg",
+          "size": 124824
+        },
+        {
+          "name": "office-360/23-night.jpg",
+          "size": 409772
+        },
+        {
+          "name": "office-360/23.jpg",
+          "size": 423717
+        },
+        {
+          "name": "office-360/24-2k.jpg",
+          "size": 149386
+        },
+        {
+          "name": "office-360/24-evening-2k.jpg",
+          "size": 151339
+        },
+        {
+          "name": "office-360/24-evening.jpg",
+          "size": 474224
+        },
+        {
+          "name": "office-360/24-morning-2k.jpg",
+          "size": 150598
+        },
+        {
+          "name": "office-360/24-morning.jpg",
+          "size": 471887
+        },
+        {
+          "name": "office-360/24-night-2k.jpg",
+          "size": 151508
+        },
+        {
+          "name": "office-360/24-night.jpg",
+          "size": 473869
+        },
+        {
+          "name": "office-360/24.jpg",
+          "size": 467568
+        }
+      ]
+    },
+    {
       "name": "eco-house.tar",
       "size": 41895936,
       "sha256": "0139c80072bb7afd861dd128fa84be9f7c8e812d6c4413d9b73aabbe77814225",
