@@ -1,4 +1,4 @@
-// Photos for the seed listings. The image files live in server/db/seed-assets/listings/<slug>/1-3.jpg
+// Photos for the seed listings. The image files live in server/db/seed-assets/listings/<slug>/1.jpg, 2.jpg ...
 // (1 = the cover) and the seed copies them into server/uploads/listings/<id>/.
 // All are from Pexels under the Pexels License (free for commercial use, no attribution required),
 // but we credit every photographer anyway: docs/PHOTO-CREDITS.md is made from this list

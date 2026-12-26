@@ -400,8 +400,8 @@ function nearby([lat, lng], i) {
   return [lat + ((i % 5) - 2) * 0.008, lng + ((i % 3) - 1) * 0.01];
 }
 
-// Photos are stored in the project (server/db/seed-assets/listings/<slug>/1.jpg, 2.jpg, 3.jpg,
-// 1 = cover; credits in seed-photos.js) and copied to where uploaded photos live,
+// Photos are stored in the project (server/db/seed-assets/listings/<slug>/1.jpg, 2.jpg, 3.jpg and
+// so on, at least three, 1 = cover; credits in seed-photos.js) and copied to where uploaded photos live,
 // server/uploads/listings/<listing id>/, so the demo works offline.
 const SEED_PHOTOS_DIR = path.resolve(import.meta.dirname, "seed-assets/listings");
 // The same folder as the server's (UPLOADS_DIR in src/config/env.js)
@@ -409,7 +409,7 @@ const UPLOADED_LISTINGS_DIR = path.resolve(
   process.env.UPLOADS_DIR || path.join(import.meta.dirname, "../uploads"),
   "listings",
 );
-const PHOTO_FILES = ["1.jpg", "2.jpg", "3.jpg"];
+const FEWEST_PHOTOS = 3;
 
 const slugOf = (title) =>
   title
@@ -422,12 +422,13 @@ function copyPhotos(listing, listingId) {
   const from = path.join(SEED_PHOTOS_DIR, slugOf(listing.title));
   const to = path.join(UPLOADED_LISTINGS_DIR, String(listingId));
   fs.mkdirSync(to, { recursive: true });
-  return PHOTO_FILES.map((file) => {
-    const source = path.join(from, file);
-    if (!fs.existsSync(source)) throw new Error(`Missing seed photo ${source}`);
-    fs.copyFileSync(source, path.join(to, file));
-    return `/uploads/listings/${listingId}/${file}`;
-  });
+  const urls = [];
+  for (let n = 1; fs.existsSync(path.join(from, `${n}.jpg`)); n++) {
+    fs.copyFileSync(path.join(from, `${n}.jpg`), path.join(to, `${n}.jpg`));
+    urls.push(`/uploads/listings/${listingId}/${n}.jpg`);
+  }
+  if (urls.length < FEWEST_PHOTOS) throw new Error(`Missing seed photos in ${from}`);
+  return urls;
 }
 
 // ---------- seeding ----------
