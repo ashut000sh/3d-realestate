@@ -120,9 +120,14 @@ export default function Tour() {
   useEffect(() => {
     // A photo walkthrough (tour.json) has its own screen below
     if (!tourUrl || isPhotoTour(tourUrl) || !containerRef.current) return undefined;
+    const extras = sampleTourExtras(tourUrl);
     const viewer = new TourViewer(containerRef.current, {
       onProgress: setProgress,
-      onLoaded: () => setModelState("ready"),
+      onLoaded: () => {
+        setModelState("ready");
+        // Some homes open with their 360° pictures; the model is one press away (V)
+        if (extras.start === "360") viewer.enterPanoTour();
+      },
       onError: () => setModelState("error"),
       onMeasure: (list, waiting) => {
         setMeasurements(list);
@@ -137,7 +142,6 @@ export default function Tour() {
       onLight: setLight,
     });
     // Some sample tours also come in a full-detail version, loaded on computers only
-    const extras = sampleTourExtras(tourUrl);
     viewer.load({
       url: tourFileUrl(tourUrl),
       detailedUrl: extras.detailed,

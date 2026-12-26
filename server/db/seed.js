@@ -50,10 +50,9 @@ const TOUR_BY_KIND = {
   // Multi-storey, for the tour's "Floors" view (npm run tours makes them):
   twoStorey: "/tours/house-two-storey.glb", // levels named Level_1 / Level_2
   townhouse: "/tours/townhouse.glb", // 3 storeys, unnamed: levels are auto-detected
-  // Demo house made in Blender and baked to look like a LiDAR scan (unlit textures; nodes Site,
-  // Level_1, Level_2, Level_3 = roof). Not a real scan. Not made by `npm run tours`: committed in
-  // client/public/tours/ (docs/3D-PIPELINE.md).
-  scanStyle: "/tours/aawas-scan-style-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a modern eco house
+  // (nodes Site, Level_1, Level_2, Level_3 = roof). Not in git: npm run tours:get (docs/3D-PIPELINE.md).
+  scanStyle: "/tours/aawas-eco-house.glb",
   // A photo walkthrough (not a 3D model): photos with depth maps and the links between them,
   // opened by the Tour screen's photo viewer. Committed (docs/3D-PIPELINE.md, "Photo walkthrough").
   photoWalkthrough: "/tours/newari-brick-house/tour.json",
@@ -243,9 +242,10 @@ const LISTINGS = [
       "Ground floor: an entrance foyer with a tall pivot door, a double-height living room with " +
       "full-height glass and an oak-slat TV wall, an open kitchen with an island, a dining area " +
       "opening onto a back deck with a pergola, a guest bedroom, a powder room and a laundry. " +
-      "Upstairs: the master bedroom with a balcony, a walk-in wardrobe and an en-suite, two more " +
+      "Upstairs: the master bedroom with a balcony, a long glass wardrobe and an en-suite, two more " +
       "bedrooms, a shared bathroom and a family lounge overlooking the living room. Attached " +
-      "garage and a carport with a green roof. Eco features: rooftop solar panels, rainwater " +
+      "garage and a covered parking space, behind a front wall with a walk gate and a double gate " +
+      "for cars. Eco features: three rooftop solar panels, rainwater " +
       "harvesting into a 5,000 L tank, an EV charger, vegetable beds and a compost bin. " +
       "Sample listing for testing.",
   },

@@ -28,7 +28,7 @@ const lines = [
   "",
   "The photos of **Modern eco house in Jhamsikhel** are not listed here: they are renders of a",
   "demo house made in Blender for this project, whose scan-style tour is",
-  "`client/public/tours/aawas-scan-style-house.glb`. It is not a real scan or a real property.",
+  "`client/public/tours/aawas-eco-house.glb`. It is not a real scan or a real property.",
   "The photos of **Newari brick house in Kirtipur** aren't listed either: they are stops of its photo",
   "walkthrough (`client/public/tours/newari-brick-house/`), from pictures supplied by the project",
   "owner for this demo. It is not a real property.",
