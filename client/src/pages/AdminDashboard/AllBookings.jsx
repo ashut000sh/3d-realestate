@@ -1,176 +1,157 @@
-// Every booking on the platform, for the admin dashboard (GET /api/admin/bookings). Owner: M1.
-import { useEffect, useState } from "react";
+// Every booking on the site, for the admin dashboard (GET /api/admin/bookings). Owner: M1.
+// A paid stay that was cancelled: the admin sends the money back in Khalti or eSewa, then marks it.
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BOOKING_KIND, BOOKING_STATUS, PAYMENT_STATUS } from "@realestate/shared";
+import { BOOKING_STATUS, PAYMENT_STATUS } from "@realestate/shared";
+import BookingStatus from "../../components/BookingStatus.jsx";
+import BookingWhen from "../../components/BookingWhen.jsx";
 import Button from "../../components/Button.jsx";
-import PaymentBadge from "../../components/PaymentBadge.jsx";
+import { ConfirmDialog } from "../../components/Dialog.jsx";
+import EmptyState from "../../components/EmptyState.jsx";
+import { RowsSkeleton } from "../../components/Loader.jsx";
+import LoadState from "../../components/LoadState.jsx";
+import PageHeader from "../../components/PageHeader.jsx";
+import Table from "../../components/Table.jsx";
+import Tabs, { tabPanel } from "../../components/Tabs.jsx";
+import { ROUTES, buildRoute } from "../../constants/routes.js";
+import { useLoad } from "../../hooks/useLoad.js";
+import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { useToast } from "../../hooks/useToast.jsx";
+import { getAllBookings } from "../../services/admin.service.js";
 import { markRefunded } from "../../services/payments.service.js";
 import { formatPrice } from "../../utils/formatPrice.js";
-import Badge from "../../components/Badge.jsx";
-import EmptyState from "../../components/EmptyState.jsx";
-import { Skeleton } from "../../components/Loader.jsx";
-import { ROUTES, buildRoute } from "../../constants/routes.js";
-import { getAllBookings } from "../../services/admin.service.js";
 
 const TABS = [
-  { key: "", label: "All" },
-  { key: BOOKING_STATUS.REQUESTED, label: "Waiting" },
-  { key: BOOKING_STATUS.CONFIRMED, label: "Confirmed" },
-  { key: BOOKING_STATUS.DECLINED, label: "Declined" },
-  { key: BOOKING_STATUS.CANCELLED, label: "Cancelled" },
+  { value: "all", label: "All" },
+  { value: BOOKING_STATUS.REQUESTED, label: "Waiting" },
+  { value: BOOKING_STATUS.CONFIRMED, label: "Confirmed" },
+  { value: BOOKING_STATUS.DECLINED, label: "Declined" },
+  { value: BOOKING_STATUS.CANCELLED, label: "Cancelled" },
 ];
 
-const STATUS_TONE = {
-  [BOOKING_STATUS.REQUESTED]: "warning",
-  [BOOKING_STATUS.CONFIRMED]: "success",
-  [BOOKING_STATUS.DECLINED]: "danger",
-  [BOOKING_STATUS.CANCELLED]: "neutral",
-};
+function RefundDialog({ booking, onClose, onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-const day = (value) => {
-  const [y, m, d] = value.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-};
-
-export default function AllBookings() {
-  const [tab, setTab] = useState("");
-  const [state, setState] = useState({ tab: null, items: null, error: "" });
-
-  useEffect(() => {
-    let cancelled = false;
-    getAllBookings(tab || undefined)
-      .then((items) => !cancelled && setState({ tab, items, error: "" }))
-      .catch((err) => !cancelled && setState({ tab, items: null, error: err.message }));
-    return () => {
-      cancelled = true;
-    };
-  }, [tab]);
-
-  const fresh = state.tab === tab;
-  const [busyId, setBusyId] = useState(null);
-  const toast = useToast();
-
-  // A cancelled stay was paid: the admin sends the money back in Khalti/eSewa, then marks it here
-  async function handleRefunded(booking) {
-    const amount = formatPrice(booking.totalPrice);
-    if (!window.confirm(`Mark ${amount} as refunded to ${booking.userFullName}?`)) return;
-    setBusyId(booking.id);
+  async function handleConfirm() {
+    setBusy(true);
+    setError("");
     try {
-      const updated = await markRefunded(booking.id);
-      setState((s) => ({
-        ...s,
-        items: s.items.map((b) => (b.id === booking.id ? { ...b, ...updated } : b)),
-      }));
-      toast(`Marked as refunded. ${booking.userFullName} has been told`);
+      onDone(await markRefunded(booking.id));
     } catch (err) {
-      toast(err.message, { tone: "error" });
-    } finally {
-      setBusyId(null);
+      setError(err.message);
+      setBusy(false);
     }
   }
 
   return (
-    <div className="card overflow-hidden p-0">
-      <div className="flex flex-wrap gap-1 border-b border-border px-4 pt-3">
-        {TABS.map((t) => (
-          <button
-            key={t.key || "all"}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={`-mb-px border-b-2 px-3 pb-3 text-sm font-semibold transition ${
-              tab === t.key
-                ? "border-primary text-ink"
-                : "border-transparent text-muted hover:text-ink"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+    <ConfirmDialog
+      title="Mark as refunded?"
+      text={`Only do this after you have sent ${formatPrice(booking.totalPrice)} back to ${booking.userFullName} in Khalti or eSewa. ${booking.userFullName} will be told that the money is on its way.`}
+      confirmLabel="Mark as refunded"
+      busy={busy}
+      error={error}
+      onConfirm={handleConfirm}
+      onClose={onClose}
+    />
+  );
+}
 
-      {fresh && state.error ? (
-        <div className="p-5">
-          <EmptyState
-            icon="alert"
-            tone="danger"
-            title="Couldn't load bookings"
-            text={state.error}
-          />
+export default function AllBookings({ tab, onTab }) {
+  usePageTitle("All bookings");
+  const toast = useToast();
+  const status = TABS.some((item) => item.value === tab) ? tab : "all";
+  const bookings = useLoad(() => getAllBookings(status === "all" ? undefined : status), status);
+  const [refunding, setRefunding] = useState(null); // the booking in the dialog
+
+  const columns = [
+    {
+      label: "Home",
+      main: true,
+      cell: (booking) => (
+        <>
+          <Link to={buildRoute(ROUTES.LISTING, { id: booking.listingId })} className="link">
+            {booking.listing.title}
+          </Link>
+          <span className="block text-sm font-normal text-muted">{booking.listing.district}</span>
+        </>
+      ),
+    },
+    {
+      label: "Guest",
+      cell: (booking) => (
+        <span>
+          {booking.userFullName}
+          <span className="block text-muted">Seller: {booking.sellerFullName}</span>
+        </span>
+      ),
+    },
+    {
+      label: "When",
+      cell: (booking) => <BookingWhen booking={booking} />,
+    },
+    {
+      label: "Price",
+      align: "right",
+      cell: (booking) =>
+        typeof booking.totalPrice === "number" ? formatPrice(booking.totalPrice) : "Free",
+    },
+    {
+      label: "Status",
+      cell: (booking) => (
+        <div className="flex flex-col items-start gap-2 max-md:items-end">
+          <BookingStatus booking={booking} />
+          {booking.paymentStatus === PAYMENT_STATUS.REFUND_DUE && (
+            <Button size="sm" variant="secondary" onClick={() => setRefunding(booking)}>
+              Mark as refunded
+            </Button>
+          )}
         </div>
-      ) : !fresh ? (
-        <div className="space-y-2 p-5">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-10" />
-          ))}
-        </div>
-      ) : state.items.length === 0 ? (
-        <p className="px-5 py-10 text-center text-sm text-muted">No bookings here.</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-sand/50 text-xs tracking-wide text-muted uppercase">
-              <tr>
-                <th className="px-5 py-3 font-semibold">Home</th>
-                <th className="px-5 py-3 font-semibold">Guest</th>
-                <th className="px-5 py-3 font-semibold">Seller</th>
-                <th className="px-5 py-3 font-semibold">When</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 font-semibold">Payment</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {state.items.map((b) => (
-                <tr key={b.id} className="hover:bg-sand/30">
-                  <td className="max-w-64 px-5 py-3">
-                    <Link
-                      to={buildRoute(ROUTES.LISTING, { id: b.listingId })}
-                      className="block truncate font-medium text-ink hover:text-primary"
-                    >
-                      {b.listing.title}
-                    </Link>
-                    <span className="text-xs text-muted">{b.listing.district}</span>
-                  </td>
-                  <td className="px-5 py-3 text-ink">{b.userFullName}</td>
-                  <td className="px-5 py-3 text-muted">{b.sellerFullName}</td>
-                  <td className="px-5 py-3 whitespace-nowrap text-muted">
-                    {b.kind === BOOKING_KIND.STAY
-                      ? `Stay ${day(b.date)} → ${day(b.checkOut)}`
-                      : `Viewing ${day(b.date)}`}
-                  </td>
-                  <td className="px-5 py-3">
-                    <Badge tone={STATUS_TONE[b.status]} dot className="capitalize">
-                      {b.status}
-                    </Badge>
-                  </td>
-                  <td className="px-5 py-3">
-                    {typeof b.totalPrice === "number" ? (
-                      <div className="flex flex-col items-start gap-1">
-                        <span className="font-medium whitespace-nowrap text-ink">
-                          {formatPrice(b.totalPrice)}
-                        </span>
-                        <PaymentBadge booking={b} forHost />
-                        {b.paymentStatus === PAYMENT_STATUS.REFUND_DUE && (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => handleRefunded(b)}
-                            loading={busyId === b.id}
-                          >
-                            Mark refunded
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-muted">Free</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <PageHeader title="All bookings" text="Every viewing and stay, newest first." />
+      <Tabs id="bookings" label="Status" value={status} onChange={onTab} items={TABS} />
+      <div {...tabPanel("bookings", status)} className="mt-5">
+        <LoadState
+          of={bookings}
+          errorTitle="The bookings could not be loaded"
+          waiting={<RowsSkeleton rows={6} />}
+          empty={
+            <EmptyState
+              icon="calendar"
+              title="No bookings here"
+              text={
+                status === "all"
+                  ? "Viewings and stays show here as soon as someone books."
+                  : "No booking has this status now."
+              }
+            />
+          }
+        >
+          {(items) => (
+            <div className="card overflow-hidden p-0">
+              <Table caption="Bookings" columns={columns} rows={items} />
+            </div>
+          )}
+        </LoadState>
+      </div>
+      {refunding && (
+        <RefundDialog
+          booking={refunding}
+          onClose={() => setRefunding(null)}
+          onDone={(updated) => {
+            bookings.setData((items) =>
+              items.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)),
+            );
+            toast(`Marked as refunded. ${refunding.userFullName} has been told.`);
+            setRefunding(null);
+          }}
+        />
       )}
-    </div>
+    </>
   );
 }

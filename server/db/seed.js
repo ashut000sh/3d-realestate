@@ -14,6 +14,7 @@ import {
   ROLES,
   SCAN_STATUS,
 } from "@realestate/shared";
+import { addSampleFacts } from "./sample-facts.js";
 
 const PASSWORD = "Password123!";
 
@@ -49,36 +50,39 @@ const TOUR_BY_KIND = {
   // Multi-storey, for the tour's "Floors" view (npm run tours makes them):
   twoStorey: "/tours/house-two-storey.glb", // levels named Level_1 / Level_2
   townhouse: "/tours/townhouse.glb", // 3 storeys, unnamed: levels are auto-detected
-  // Demo house made in Blender and baked to look like a LiDAR scan (unlit textures; nodes Site,
-  // Level_1, Level_2, Level_3 = roof). Not a real scan. Not made by `npm run tours`: committed in
-  // client/public/tours/ (docs/3D-PIPELINE.md).
-  scanStyle: "/tours/aawas-scan-style-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a modern eco house
+  // (nodes Site, Level_1, Level_2, Level_3 = roof). Not in git: npm run tours:get (docs/3D-PIPELINE.md).
+  scanStyle: "/tours/aawas-eco-house.glb",
   // A photo walkthrough (not a 3D model): photos with depth maps and the links between them,
   // opened by the Tour screen's photo viewer. Committed (docs/3D-PIPELINE.md, "Photo walkthrough").
+  // No listing uses the two at the moment.
   photoWalkthrough: "/tours/newari-brick-house/tour.json",
   // A larger photo walkthrough with a floor plan of where each photo was taken
   photoWalkthroughPlan: "/tours/modern-nepali-house/tour.json",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a carved brick house
+  // (nodes Site, Level_1 to Level_4, Level_4 = roofs). Too big for git (docs/3D-PIPELINE.md).
+  carvedBrick: "/tours/aawas-nepali-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a clay and timber farm
+  // house round a courtyard (nodes Site, Level_1 to Level_3, Level_3 = roofs). Too big for git.
+  courtyardFarm: "/tours/aawas-farm-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a five-storey office
+  // building of which only level 3 is for rent and has rooms (nodes Site, Level_1 to Level_6,
+  // Level_6 = roof, Level_3 marked as "listed"). Too big for git.
+  officeBuilding: "/tours/aawas-office-building.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
-  "3BHK house in Budhanilkantha": "twoStorey",
-  "2BHK flat in Baluwatar": "apartment",
   "Thamel studio for travellers": "room",
   "Bungalow in Bhaisepati": "house",
-  "Office floor in Pulchowk": "office",
-  "Newari house in Patan": "townhouse",
-  "Heritage homestay near Durbar Square": "room",
+  "Office floor in Pulchowk": "officeBuilding",
   "Family flat in Suryabinayak": "apartment",
-  "Land with small house in Thimi": "house",
   "Apartment in Sanepa Heights": "apartment",
-  "Lakeside room with Phewa view": "room",
   "Hotel building in Pokhara": "room",
   "Cottage near Sarangkot": "house",
   "Jungle lodge in Sauraha": "room",
-  "Farm house in Bharatpur": "house",
+  "Farm house in Bharatpur": "courtyardFarm",
   "Modern eco house in Jhamsikhel": "scanStyle",
-  "Newari brick house in Kirtipur": "photoWalkthrough",
-  "Modern Nepali house in Dhapakhel": "photoWalkthroughPlan",
+  "Carved brick Nepali house in Bungamati": "carvedBrick",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -86,32 +90,6 @@ const TOUR_KIND = {
 const { SALE, RENT, SHORT_STAY } = LISTING_TYPE;
 const { PENDING, SCHEDULED, SCANNED, PUBLISHED, CANCELLED } = SCAN_STATUS;
 const LISTINGS = [
-  {
-    seller: "ram",
-    type: SALE,
-    district: "Kathmandu",
-    title: "3BHK house in Budhanilkantha",
-    address: "Ward 6, Budhanilkantha",
-    price: 32500000,
-    bedrooms: 3,
-    bathrooms: 2,
-    areaSqft: 2100,
-    floors: 3, // levels (a flat or a single room counts as 1)
-    scan: PUBLISHED,
-  },
-  {
-    seller: "ram",
-    type: RENT,
-    district: "Kathmandu",
-    title: "2BHK flat in Baluwatar",
-    address: "Baluwatar, near Bhatbhateni",
-    price: 35000,
-    bedrooms: 2,
-    bathrooms: 1,
-    areaSqft: 950,
-    floors: 1,
-    scan: PUBLISHED,
-  },
   {
     seller: "ram",
     type: SHORT_STAY,
@@ -144,38 +122,28 @@ const LISTINGS = [
     district: "Lalitpur",
     title: "Office floor in Pulchowk",
     address: "Pulchowk, opposite Labim Mall",
+    // A map point next to Labim Mall (an area, not a building)
+    lat: 27.6771,
+    lng: 85.3171,
+    // The street front of the model faces west
+    northOffsetDegrees: 270,
     price: 120000,
     bedrooms: 0,
     bathrooms: 2,
     areaSqft: 2500,
     floors: 1,
+    // A demo office made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
     scan: null,
-  },
-  {
-    seller: "sita",
-    type: SALE,
-    district: "Lalitpur",
-    title: "Newari house in Patan",
-    address: "Mangal Bazar, Patan",
-    price: 27500000,
-    bedrooms: 4,
-    bathrooms: 2,
-    areaSqft: 1800,
-    floors: 4,
-    scan: PUBLISHED,
-  },
-  {
-    seller: "sita",
-    type: SHORT_STAY,
-    district: "Bhaktapur",
-    title: "Heritage homestay near Durbar Square",
-    address: "Taumadhi, Bhaktapur",
-    price: 4500,
-    bedrooms: 2,
-    bathrooms: 1,
-    areaSqft: 900,
-    floors: 3,
-    scan: PUBLISHED,
+    description:
+      "Furnished office floor of about 232 m² (2,500 sq ft) on level 3 of a five-storey building " +
+      "with a lift. Reception: a desk, a sofa and a felt wall with a Dhaka pattern. Open office: 20 " +
+      "desks in five groups and a corner with two sofas, along a glass front to the street. " +
+      "Meeting room: a table for ten and a screen, behind a glass wall. Manager's room: a desk, two " +
+      "visitor chairs and a bookcase. Pantry: a counter with a sink, a fridge and two round tables. " +
+      "Two bathrooms and a room for storage and the server. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
   {
     seller: "sita",
@@ -193,19 +161,6 @@ const LISTINGS = [
   {
     seller: "sita",
     type: SALE,
-    district: "Bhaktapur",
-    title: "Land with small house in Thimi",
-    address: "Madhyapur Thimi",
-    price: 16000000,
-    bedrooms: 2,
-    bathrooms: 1,
-    areaSqft: 1100,
-    floors: 1,
-    scan: null,
-  },
-  {
-    seller: "sita",
-    type: SALE,
     district: "Kathmandu",
     title: "Apartment in Sanepa Heights",
     address: "Sanepa, Lalitpur border",
@@ -215,19 +170,6 @@ const LISTINGS = [
     areaSqft: 1350,
     floors: 1,
     scan: CANCELLED,
-  },
-  {
-    seller: "hari",
-    type: SHORT_STAY,
-    district: "Kaski",
-    title: "Lakeside room with Phewa view",
-    address: "Lakeside-6, Pokhara",
-    price: 5000,
-    bedrooms: 1,
-    bathrooms: 1,
-    areaSqft: 450,
-    floors: 1,
-    scan: PUBLISHED,
   },
   {
     seller: "hari",
@@ -274,12 +216,27 @@ const LISTINGS = [
     district: "Chitwan",
     title: "Farm house in Bharatpur",
     address: "Bharatpur-10",
+    // A map point in Bharatpur-10 (an area, not a house) so "What's nearby" has places: the middle
+    // of the district is the national park
+    lat: 27.6696,
+    lng: 84.4262,
     price: 18500000,
     bedrooms: 4,
     bathrooms: 3,
-    areaSqft: 2600,
+    areaSqft: 3850,
     floors: 2,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
     scan: null,
+    description:
+      "Clay and timber farm house of about 358 m² (3,850 sq ft) round a stone courtyard with a " +
+      "lotus pond, with a tiled roof and a veranda on all four sides. Ground floor: an open front " +
+      "hall with the dining table, a living hall up to the roof timbers, a family sitting room, a " +
+      "kitchen, the master bedroom with its bathroom, a guest bedroom, a second bathroom, a " +
+      "washroom, a prayer room and a store. Loft: two bedrooms and an open balcony between them. " +
+      "Bamboo lookout tower, vegetable beds and banana plants. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
   {
     seller: "ram",
@@ -304,69 +261,47 @@ const LISTINGS = [
       "Ground floor: an entrance foyer with a tall pivot door, a double-height living room with " +
       "full-height glass and an oak-slat TV wall, an open kitchen with an island, a dining area " +
       "opening onto a back deck with a pergola, a guest bedroom, a powder room and a laundry. " +
-      "Upstairs: the master bedroom with a balcony, a walk-in wardrobe and an en-suite, two more " +
+      "Upstairs: the master bedroom with a balcony, a long glass wardrobe and an en-suite, two more " +
       "bedrooms, a shared bathroom and a family lounge overlooking the living room. Attached " +
-      "garage and a carport with a green roof. Eco features: rooftop solar panels, rainwater " +
+      "garage and a covered parking space, behind a front wall with a walk gate and a double gate " +
+      "for cars. Eco features: three rooftop solar panels, rainwater " +
       "harvesting into a 5,000 L tank, an EV charger, vegetable beds and a compost bin. " +
       "Sample listing for testing.",
-  },
-  {
-    seller: "ram",
-    type: SALE,
-    district: "Kathmandu",
-    title: "Newari brick house in Kirtipur",
-    address: "Kirtipur, Kathmandu",
-    // A map point in old Kirtipur (an area, not a house) so "What's nearby" has places
-    lat: 27.6787,
-    lng: 85.2775,
-    price: 52500000,
-    bedrooms: 4,
-    bathrooms: 3,
-    areaSqft: 2400,
-    floors: 3,
-    // A demo home shown as a photo walkthrough (see TOUR_BY_KIND), not scanned by our team: no scan
-    // request, so it never gets the "verified tour" badge. Its photos are stops of that walkthrough.
-    scan: null,
-    description:
-      "Three-storey traditional Newari house in exposed brick with carved timber windows, balconies " +
-      "and jhingati tiled eaves, on a walled plot with a stone-paved courtyard and an outside stair. " +
-      "Ground floor: a carved front door, a living room with a brick accent wall, timber ceiling " +
-      "beams and a carved lattice screen, a dining room and a fitted kitchen opening onto the back " +
-      "courtyard. Upstairs: a timber staircase with a bright landing and the bedroom hall. " +
-      "Rooftop terrace with a water tank and a solar water heater. Sample listing for testing.",
   },
   {
     seller: "sita",
     type: SALE,
     district: "Lalitpur",
-    title: "Modern Nepali house in Dhapakhel",
-    address: "Dhapakhel, Lalitpur",
-    // A map point in Dhapakhel (an area, not a house) so "What's nearby" has places
-    lat: 27.6468,
-    lng: 85.3232,
-    price: 65000000,
-    bedrooms: 6,
-    bathrooms: 5,
-    areaSqft: 3840,
+    title: "Carved brick Nepali house in Bungamati",
+    address: "Bungamati, Lalitpur",
+    // A map point in Bungamati (an area, not a house) so "What's nearby" has places
+    lat: 27.6295,
+    lng: 85.3035,
+    price: 78000000,
+    bedrooms: 4,
+    bathrooms: 4,
+    areaSqft: 4050,
     floors: 3,
-    // A demo home shown as a photo walkthrough with a floor plan (see TOUR_BY_KIND), not scanned by
-    // our team: no scan request, so it never gets the "verified tour" badge.
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
     scan: null,
     description:
-      "Three-storey modern Nepali house on a 40 x 60 ft walled plot: a brick plinth with cream " +
-      "plastered upper floors, carved timber windows with lattice panels, tiled eaves and a " +
-      "pagoda-style stair cover on the rooftop terrace. Ground floor: a foyer with a carved door " +
-      "and timber ceiling beams, a living room, a dining room, a family room opening onto the " +
-      "back garden, a teak and granite kitchen, a puja room, a guest bedroom and a bathroom, all " +
-      "on marble floors. Upstairs: five more bedrooms, a lounge and a study. Front yard and a " +
-      "walled kitchen garden. Sample listing for testing.",
+      "Three-storey modern Nepali house of about 376 m² (4,050 sq ft) in red brick with carved " +
+      "timber windows, bay windows, struts and tiled roofs, on a walled plot. Ground floor: a " +
+      "carved porch, a foyer, a double-height living room with a timber stair, an open kitchen and " +
+      "dining area opening onto a back deck with a pergola, a guest bedroom, a bathroom and a " +
+      "utility room. First floor: the master bedroom with a balcony and an en-suite, a second " +
+      "bedroom, a bathroom and a lounge. Top floor: a fourth bedroom, a second lounge and a roof " +
+      "terrace. Carport with a green roof, solar panels, a rainwater tank and vegetable beds. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
 ];
 
-// Bookings: listing index (0-based in LISTINGS), who booked, what.
+// Bookings: title of the listing, who booked, what.
 const BOOKINGS = [
   {
-    listing: 0,
+    listing: "Modern eco house in Jhamsikhel",
     user: "gita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 3,
@@ -374,7 +309,7 @@ const BOOKINGS = [
     message: "Can I come on Saturday morning?",
   },
   {
-    listing: 1,
+    listing: "Office floor in Pulchowk",
     user: "bikash",
     kind: BOOKING_KIND.VIEWING,
     inDays: 5,
@@ -382,7 +317,7 @@ const BOOKINGS = [
     message: "Is parking included?",
   },
   {
-    listing: 5,
+    listing: "Carved brick Nepali house in Bungamati",
     user: "anita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 2,
@@ -390,7 +325,7 @@ const BOOKINGS = [
     message: null,
   },
   {
-    listing: 6,
+    listing: "Thamel studio for travellers",
     user: "gita",
     kind: BOOKING_KIND.STAY,
     inDays: 10,
@@ -399,7 +334,7 @@ const BOOKINGS = [
     message: "Two adults, arriving by bus.",
   },
   {
-    listing: 10,
+    listing: "Thamel studio for travellers",
     user: "bikash",
     kind: BOOKING_KIND.STAY,
     inDays: 14,
@@ -408,7 +343,7 @@ const BOOKINGS = [
     message: null,
   },
   {
-    listing: 10,
+    listing: "Thamel studio for travellers",
     user: "anita",
     kind: BOOKING_KIND.STAY,
     inDays: 20,
@@ -418,10 +353,10 @@ const BOOKINGS = [
   },
 ];
 
-// Chats: listing index, buyer, then messages alternating buyer / seller.
+// Chats: title of the listing, buyer, then messages alternating buyer / seller.
 const CHATS = [
   {
-    listing: 0,
+    listing: "Modern eco house in Jhamsikhel",
     buyer: "gita",
     messages: [
       "Hello, is the price negotiable?",
@@ -430,14 +365,14 @@ const CHATS = [
     ],
   },
   {
-    listing: 10,
+    listing: "Thamel studio for travellers",
     buyer: "bikash",
     messages: ["Does the room have hot water?", "Yes, solar and electric."],
   },
   {
-    listing: 5,
+    listing: "Carved brick Nepali house in Bungamati",
     buyer: "anita",
-    messages: ["How old is the house?", "Around 60 years, renovated in 2022.", "Thanks!"],
+    messages: ["How old is the house?", "It was built in 2080 BS.", "Thanks!"],
   },
 ];
 
@@ -465,12 +400,16 @@ function nearby([lat, lng], i) {
   return [lat + ((i % 5) - 2) * 0.008, lng + ((i % 3) - 1) * 0.01];
 }
 
-// Photos are stored in the project (server/db/seed-assets/listings/<slug>/1.jpg, 2.jpg, 3.jpg,
-// 1 = cover; credits in seed-photos.js) and copied to where uploaded photos live,
+// Photos are stored in the project (server/db/seed-assets/listings/<slug>/1.jpg, 2.jpg, 3.jpg and
+// so on, at least three, 1 = cover; credits in seed-photos.js) and copied to where uploaded photos live,
 // server/uploads/listings/<listing id>/, so the demo works offline.
 const SEED_PHOTOS_DIR = path.resolve(import.meta.dirname, "seed-assets/listings");
-const UPLOADED_LISTINGS_DIR = path.resolve(import.meta.dirname, "../uploads/listings");
-const PHOTO_FILES = ["1.jpg", "2.jpg", "3.jpg"];
+// The same folder as the server's (UPLOADS_DIR in src/config/env.js)
+const UPLOADED_LISTINGS_DIR = path.resolve(
+  process.env.UPLOADS_DIR || path.join(import.meta.dirname, "../uploads"),
+  "listings",
+);
+const FEWEST_PHOTOS = 3;
 
 const slugOf = (title) =>
   title
@@ -483,12 +422,13 @@ function copyPhotos(listing, listingId) {
   const from = path.join(SEED_PHOTOS_DIR, slugOf(listing.title));
   const to = path.join(UPLOADED_LISTINGS_DIR, String(listingId));
   fs.mkdirSync(to, { recursive: true });
-  return PHOTO_FILES.map((file) => {
-    const source = path.join(from, file);
-    if (!fs.existsSync(source)) throw new Error(`Missing seed photo ${source}`);
-    fs.copyFileSync(source, path.join(to, file));
-    return `/uploads/listings/${listingId}/${file}`;
-  });
+  const urls = [];
+  for (let n = 1; fs.existsSync(path.join(from, `${n}.jpg`)); n++) {
+    fs.copyFileSync(path.join(from, `${n}.jpg`), path.join(to, `${n}.jpg`));
+    urls.push(`/uploads/listings/${listingId}/${n}.jpg`);
+  }
+  if (urls.length < FEWEST_PHOTOS) throw new Error(`Missing seed photos in ${from}`);
+  return urls;
 }
 
 // ---------- seeding ----------
@@ -521,7 +461,7 @@ async function seed(client) {
   // Only listings/: uploaded 3D tours in uploads/tours/ are left alone.
   fs.rmSync(UPLOADED_LISTINGS_DIR, { recursive: true, force: true });
 
-  const listingIds = [];
+  const listingIds = {}; // title -> id
   const districtCount = {};
   for (const [i, listing] of LISTINGS.entries()) {
     if (!DISTRICTS.includes(listing.district))
@@ -534,15 +474,16 @@ async function seed(client) {
 
     const { rows } = await client.query(
       `INSERT INTO listings (seller_id, title, description, type, status, price, district, address,
-                             lat, lng, bedrooms, bathrooms, area_sqft, floors, tour_url, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
-               now() - make_interval(days => $16))
+                             lat, lng, bedrooms, bathrooms, area_sqft, floors, tour_url, is_sample, created_at,
+                             north_offset_degrees)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, true,
+               now() - make_interval(days => $16), $17)
        RETURNING id`,
       [
         userId[listing.seller],
         listing.title,
         listing.description ??
-          `${listing.title}. Sample listing for testing. ${listing.bedrooms} bedrooms, ${listing.areaSqft} sq ft.`,
+          `${listing.title}. Sample listing for testing. ${listing.bedrooms} ${listing.bedrooms === 1 ? "bedroom" : "bedrooms"}, ${listing.areaSqft} sq ft.`,
         listing.type,
         listingStatusFor(listing.scan),
         listing.price,
@@ -557,11 +498,13 @@ async function seed(client) {
         listingStatusFor(listing.scan) === LISTING_STATUS.LIVE
           ? TOUR_BY_KIND[TOUR_KIND[listing.title]]
           : null,
-        LISTINGS.length - i, // older listings first, so the newest is listing 15
+        LISTINGS.length - i, // older listings first
+        listing.northOffsetDegrees ?? null,
       ],
     );
     const listingId = rows[0].id;
-    listingIds.push(listingId);
+    listingIds[listing.title] = listingId;
+    await addSampleFacts(client, listingId, listing.title);
 
     for (const [position, url] of copyPhotos(listing, listingId).entries()) {
       await client.query(
@@ -609,7 +552,8 @@ async function seed(client) {
   }
 
   for (const chat of CHATS) {
-    const sellerId = userId[LISTINGS[chat.listing].seller];
+    const { seller } = LISTINGS.find((listing) => listing.title === chat.listing);
+    const sellerId = userId[seller];
     const buyerId = userId[chat.buyer];
     const { rows } = await client.query(
       `INSERT INTO conversations (listing_id, buyer_id, seller_id) VALUES ($1, $2, $3) RETURNING id`,

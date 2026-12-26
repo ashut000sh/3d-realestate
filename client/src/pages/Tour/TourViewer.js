@@ -3,12 +3,16 @@
 //
 //   const viewer = new TourViewer(containerElement, { onProgress, onLoaded, onError, onMeasure,
 //                                                     onLevels, onFloorsChange, onWalkChange,
-//                                                     onWalkSpawns, onWalkRoute, onPanoTour });
-//   viewer.load(url, detailedUrl);  viewer.setMeasuring(true);  viewer.resetView();  viewer.destroy();
+//                                                     onWalkSpawns, onWalkRoute, onPanoTour, onLight });
+//   viewer.load({ url, detailedUrl, litUrl, litDetailedUrl });  viewer.resetView();  viewer.destroy();
+//   viewer.setMeasuring(true);
 //   viewer.setExploded(true);  viewer.focusLevel(1);  viewer.focusLevel(null)   // "Floors" view
 //   viewer.enterWalk();  viewer.walkTo("upstairs");  viewer.exitWalk()          // "Walk" view
 //   viewer.startGuide();  viewer.guideStep(1);  viewer.stopGuide()            // guided walk-through
 //   viewer.enterPanoTour();  viewer.panoTourRoom("Kitchen");  viewer.exitPanoTour() // 360° walkthrough
+//   viewer.setTime("evening");  viewer.setNorth(40)                           // time of day
+//   viewer.enterDirection();  viewer.fitDirection(320);  viewer.exitDirection() // the seller's compass
+//   viewer.showListed("floor");  viewer.showListed("building");  viewer.pulseListed()   // see below
 //
 // Measuring: click two points on the model and the distance appears between them.
 // LiDAR scans are saved in metres, so 1 unit in the scene = 1 metre.
@@ -26,13 +30,29 @@
 // 360° walkthrough (panoramaTour.js): when the spots also say which spots are next to them, the
 // visitor can tour the home photo by photo, Matterport style (onPanoTour: its state, or null when
 // the model has none).
+//
+// One floor of a building (listedFloor.js): a model with a level that has the extras { listed: true }
+// opens with the whole building and this floor highlighted. "floor" flies to a view into its rooms from
+// above, with the name of every room (Room_* nodes); "building" flies back. onListed tells which of the
+// two is on screen. No other model has any of this, and such a model has no Floors view.
+//
+// Time of day (tourLight.js): morning, day, evening or night. The camera never moves with it. A scan
+// whose light is painted into its pictures can come with a second, "lit" file of the same model with
+// plain colours: it is loaded the first time another time than day is chosen, and shown instead.
+// Walking and measuring keep using the first one (they are the same house).
 import * as THREE from "three";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { TOUR_TIME } from "@realestate/shared";
+import { FrameRate } from "./frameRate.js";
+import { ListedFloor } from "./listedFloor.js";
+import { makeShadowGround } from "./shadowGround.js";
 import { findLevels } from "./tourLevels.js";
+import { TourLight } from "./tourLight.js";
 import { WalkController } from "./walkMode.js";
 import { PanoramaView, findPanoramaSpots } from "./panoramas.js";
 import { PanoramaTour, findTourPlans, findTourSpots } from "./panoramaTour.js";
@@ -42,12 +62,26 @@ const CLICK_TOLERANCE_PX = 5; // a drag shorter than this still counts as a clic
 const EXPLODE_MS = 600;
 const EXPLODE_GAP = 0.6; // gap between lifted levels, as a share of a level's height
 const FADED_OPACITY = 0.15; // levels below the one in focus
-const SKY = 0xdfe9f3; // light sky background (and fog, so the far edge melts into it)
+const WANTED_FPS = 45; // slower than this on a computer lowers the quality of the shadows...
+const WANTED_FPS_TOUCH = 30; // ...and this on a phone
+const SWAP_FADE_MS = 500; // from the scan to its lit file and back
+const COMPASS_INSIDE = 0.68; // share of the compass ring's width that the house may fill
 // Decoder for compressed (KTX2 / Basis) textures, fetched only when a tour has them. A copy of
 // three's examples/jsm/libs/basis, kept in client/public/basis: update it when three is upgraded.
 const BASIS_TRANSCODER_PATH = "/basis/";
+const DRACO_DECODER_PATH = "/draco/"; // the same for packed shapes
 const MIN_ZOOM_M = 0.5; // closest the orbit camera gets to its target
 const PUSH_THROUGH_M = 0.35; // per wheel notch once at MIN_ZOOM_M: keep going (through a roof)
+
+// One floor of a building
+const LISTED_FLIGHT_MS = 1400;
+const LISTED_AZIMUTH = THREE.MathUtils.degToRad(36); // from the street front towards the right side
+const LISTED_ROOMS_AZIMUTH = THREE.MathUtils.degToRad(24);
+const LISTED_ROOMS_HEIGHT = THREE.MathUtils.degToRad(56); // how steeply it looks down into the rooms
+const LISTED_ROOMS_HEIGHT_TALL = THREE.MathUtils.degToRad(66); // on a phone held upright
+const OTHER_LEVELS_SHADE = 0.8; // the levels beside it are a little darker
+const ROOM_NODE = /^Room_(.+)$/;
+const ROOM_LABEL_M = 1.1; // above the floor
 
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,6 +95,38 @@ function floorName(number) {
   return `${n}${suffix} floor`;
 }
 
+// The points of a model that stick out furthest in every direction: enough to fit it on the screen
+function outermost(objects) {
+  const directions = [];
+  for (let i = 0; i < 64; i++) {
+    const y = 1 - (2 * i + 1) / 64;
+    const flat = Math.sqrt(1 - y * y);
+    const turn = i * 2.39996; // evenly spread over a ball
+    directions.push([Math.cos(turn) * flat, y, Math.sin(turn) * flat]);
+  }
+  const best = directions.map(() => -Infinity);
+  const points = directions.map(() => new THREE.Vector3());
+  const v = new THREE.Vector3();
+  for (const object of objects) {
+    object.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      const { position } = mesh.geometry.attributes;
+      for (let i = 0; i < position.count; i += 3) {
+        v.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+        for (let k = 0; k < directions.length; k++) {
+          const [x, y, z] = directions[k];
+          const far = v.x * x + v.y * y + v.z * z;
+          if (far > best[k]) {
+            best[k] = far;
+            points[k].copy(v);
+          }
+        }
+      }
+    });
+  }
+  return points;
+}
+
 export class TourViewer {
   constructor(container, callbacks = {}) {
     this.container = container;
@@ -71,8 +137,7 @@ export class TourViewer {
     this.nextId = 1;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(SKY);
-    this.scene.fog = new THREE.Fog(SKY, 30, 90);
+    this.scene.fog = new THREE.Fog(0xffffff, 30, 90); // coloured like the horizon (tourLight.js)
 
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.05, 500);
     this.camera.position.set(6, 5, 8);
@@ -81,8 +146,6 @@ export class TourViewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
-    this.renderer.shadowMap.enabled = true;
     container.appendChild(this.renderer.domElement);
 
     // Soft studio-like reflections and fill light for PBR materials (glass, metal, marble)
@@ -90,7 +153,6 @@ export class TourViewer {
     this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     this.scene.environment = this.environment;
-    this.scene.environmentIntensity = 0.6;
 
     // Labels for measurements are plain HTML on top of the canvas
     this.labelLayer = document.createElement("div");
@@ -106,13 +168,22 @@ export class TourViewer {
     this.controls.zoomToCursor = true;
     this.controls.maxPolarAngle = 0.49 * Math.PI; // stay above the ground
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a9a8f, 1.2));
-    const sun = new THREE.DirectionalLight(0xfff4e0, 2.0);
-    sun.position.set(8, 14, 6);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    this.scene.add(sun);
-    this.sun = sun;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    this.light = new TourLight({
+      scene: this.scene,
+      renderer: this.renderer,
+      camera: this.camera,
+      touch,
+    });
+    this.light.onSettled = () => this.leaveLit();
+    this.time = TOUR_TIME.DAY;
+    this.litUrl = null;
+    this.lit = null; // { model, shown } once the lit file is loaded
+    this.litLoading = null; // per cent, while it is
+    this.frameRate = new FrameRate({
+      wanted: touch ? WANTED_FPS_TOUCH : WANTED_FPS,
+      onSlow: () => this.lowerQuality(),
+    });
 
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
@@ -128,6 +199,10 @@ export class TourViewer {
     this.ownMaterials = []; // per-level material copies made for fading (disposed in destroy)
     this.measurementsHidden = false;
 
+    // One floor of a building: { level, index, floor, rooms, view: "building" | "floor", ... } or null
+    this.listed = null;
+    this.listedLabel = null; // its label on the screen (ListedLabel.jsx)
+
     // Walk view and 360° photos (created once the model is loaded)
     this.walk = null;
     this.panoramas = null;
@@ -138,45 +213,58 @@ export class TourViewer {
     this.handleResize = this.handleResize.bind(this);
     this.handlePointerDown = this.handlePointerDown.bind(this);
     this.handlePointerUp = this.handlePointerUp.bind(this);
+    this.handlePointerMove = this.handlePointerMove.bind(this);
     this.handleKey = this.handleKey.bind(this);
     this.handleWheel = this.handleWheel.bind(this);
     window.addEventListener("resize", this.handleResize);
     window.addEventListener("keydown", this.handleKey);
     this.renderer.domElement.addEventListener("pointerdown", this.handlePointerDown);
     this.renderer.domElement.addEventListener("pointerup", this.handlePointerUp);
+    this.renderer.domElement.addEventListener("pointermove", this.handlePointerMove);
     this.renderer.domElement.addEventListener("wheel", this.handleWheel, { passive: true });
     this.handleResize();
 
     this.renderer.setAnimationLoop(() => this.render());
   }
 
+  // Tours may use compressed textures (KHR_texture_basisu: about 4-6 times less graphics memory
+  // than JPEG once loaded) and compressed geometry (KHR_draco_mesh_compression, as packed by
+  // scripts/pack-tour.mjs, or EXT_meshopt_compression); others load as before.
+  makeLoader() {
+    this.ktx2Loader ??= new KTX2Loader()
+      .setTranscoderPath(BASIS_TRANSCODER_PATH)
+      .detectSupport(this.renderer);
+    this.dracoLoader ??= new DRACOLoader().setDecoderPath(DRACO_DECODER_PATH);
+    const loader = new GLTFLoader();
+    loader.setKTX2Loader(this.ktx2Loader);
+    loader.setDRACOLoader(this.dracoLoader);
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    return loader;
+  }
+
   // detailedUrl (optional): a full-detail version of the same tour for computers. It is loaded
   // instead when this device can take it (canShowDetailed); if it fails, the normal one is loaded.
-  load(url, detailedUrl = null) {
+  // litUrl (optional): the same model with plain colours, for the other times of day; it can have a
+  // full-detail version too.
+  load({ url, detailedUrl = null, litUrl = null, litDetailedUrl = null }) {
+    this.litUrl = (this.canShowDetailed() && litDetailedUrl) || litUrl;
     const file = detailedUrl && this.canShowDetailed() ? detailedUrl : url;
-    const loader = new GLTFLoader();
-    // Tours may use compressed textures (KHR_texture_basisu: about 4-6 times less graphics memory
-    // than JPEG once loaded) and compressed geometry (EXT_meshopt_compression); others load as before.
-    if (!this.ktx2Loader) {
-      this.ktx2Loader = new KTX2Loader()
-        .setTranscoderPath(BASIS_TRANSCODER_PATH)
-        .detectSupport(this.renderer);
-    }
-    loader.setKTX2Loader(this.ktx2Loader);
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    loader.load(
+    this.makeLoader().load(
       file,
       (gltf) => {
+        if (this.destroyed) return;
         this.model = gltf.scene;
-        this.prepareMaterials();
+        this.prepareMaterials(this.model);
         this.scene.add(this.model);
         this.addGround();
         this.fitCamera();
         this.setupLevels();
+        this.setupListed();
         this.walk = new WalkController({
           camera: this.camera,
           domElement: this.renderer.domElement,
           model: this.model,
+          listed: this.listed?.level,
           onChange: (state) => this.callbacks.onWalkChange?.(state),
         });
         this.callbacks.onWalkSpawns?.(this.walk.spawns);
@@ -202,6 +290,9 @@ export class TourViewer {
           });
           this.panoTour.notify();
         }
+        this.light.setModel(this.model, { levels: this.levels, grid: this.walk.grid });
+        this.shadeOthers();
+        this.setTime(this.time, { instant: true });
         this.callbacks.onLoaded?.();
       },
       (event) => {
@@ -209,14 +300,15 @@ export class TourViewer {
           this.callbacks.onProgress?.(Math.round((event.loaded / event.total) * 100));
       },
       (error) => {
-        if (file !== url) this.load(url);
+        if (this.destroyed) return;
+        if (file !== url) this.load({ url, litUrl });
         else this.callbacks.onError?.(error);
       },
     );
   }
 
   // Full-detail tours have 4096 px textures (about 1.2 GB of graphics memory as JPEG, about 0.3 GB
-  // as KTX2) and weigh up to 50 MB: only for computers with a mouse, enough memory and no data saver.
+  // as KTX2) and weigh up to 95 MB: only for computers with a mouse, enough memory and no data saver.
   canShowDetailed() {
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const saveData = navigator.connection?.saveData === true;
@@ -225,37 +317,24 @@ export class TourViewer {
     return !touch && !saveData && memoryGb >= 8 && bigTextures;
   }
 
-  // Real-time shadows, and sharp textures at low angles (floors seen while walking).
+  // Sharp textures at low angles (floors seen while walking). The shadows are in tourLight.js.
   // Baked scans use unlit materials (KHR_materials_unlit) whose textures already hold the light and
-  // shadows: tone mapping and real-time shadows would darken and wash them out a second time.
-  prepareMaterials() {
+  // shadows: tone mapping would wash them out.
+  prepareMaterials(model) {
     const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    this.model.traverse((child) => {
+    model.traverse((child) => {
       if (!child.isMesh) return;
-      const materials = [child.material].flat();
-      const isBaked = materials.every((material) => material.isMeshBasicMaterial);
-      child.castShadow = !isBaked;
-      child.receiveShadow = !isBaked;
-      for (const material of materials) {
+      for (const material of [child.material].flat()) {
         if (material.isMeshBasicMaterial) material.toneMapped = false;
         if (material.map) material.map.anisotropy = maxAnisotropy;
       }
     });
   }
 
-  // Soft shadow catcher under the model
   addGround() {
-    const box = new THREE.Box3().setFromObject(this.model);
-    const size = box.getSize(new THREE.Vector3());
-    const ground = new THREE.Mesh(
-      new THREE.CircleGeometry(Math.max(size.x, size.z) * 1.2, 64),
-      new THREE.ShadowMaterial({ opacity: 0.35 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = box.min.y - 0.001;
-    ground.receiveShadow = true;
-    ground.userData.isGround = true;
+    const ground = makeShadowGround(new THREE.Box3().setFromObject(this.model));
     this.scene.add(ground);
+    this.light.setGround(ground);
   }
 
   fitCamera() {
@@ -271,21 +350,6 @@ export class TourViewer {
     };
     this.controls.maxDistance = distance * 3;
     this.controls.minDistance = Math.min(MIN_ZOOM_M, Math.max(0.3, radius * 0.05));
-    this.sun.position.copy(center).add(new THREE.Vector3(radius, radius * 2, radius * 0.8));
-    this.sun.target.position.copy(center);
-    const shadowSize = radius * 1.5;
-    Object.assign(this.sun.shadow.camera, {
-      left: -shadowSize,
-      right: shadowSize,
-      top: shadowSize,
-      bottom: -shadowSize,
-      far: radius * 6,
-    });
-    // One shadow map is stretched over the whole model: on big sites (garden + street) each
-    // texel covers several cm, so flat ground shows banding ("shadow acne") without a bias.
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = radius * 0.002;
-    this.sun.shadow.camera.updateProjectionMatrix();
     this.scene.fog.near = distance * 2;
     this.scene.fog.far = distance * 6;
     this.resetView();
@@ -303,6 +367,10 @@ export class TourViewer {
       this.exitWalk();
       return;
     }
+    if (this.listed) {
+      this.showListed("building");
+      return;
+    }
     this.tween = null;
     this.controls.enabled = true;
     if (this.levels.length) {
@@ -317,6 +385,14 @@ export class TourViewer {
 
   // ----- floors view -----
 
+  // A 1 m world-space lift, expressed in the parent's space (scans can have scaled or rotated
+  // parent nodes)
+  levelPart(object) {
+    const a = object.parent.worldToLocal(new THREE.Vector3(0, 0, 0));
+    const b = object.parent.worldToLocal(new THREE.Vector3(0, 1, 0));
+    return { object, base: object.position.clone(), perMetre: b.sub(a) };
+  }
+
   // Finds the levels and remembers where every part starts, so lifting is always relative to
   // the model as it was built (no drift after many toggles).
   setupLevels() {
@@ -324,47 +400,342 @@ export class TourViewer {
       ...level,
       dimmed: false,
       hidden: false,
-      parts: level.objects.map((object) => {
-        // A 1 m world-space lift, expressed in the parent's space (scans can have scaled or
-        // rotated parent nodes)
-        const a = object.parent.worldToLocal(new THREE.Vector3(0, 0, 0));
-        const b = object.parent.worldToLocal(new THREE.Vector3(0, 1, 0));
-        return { object, base: object.position.clone(), perMetre: b.sub(a) };
-      }),
+      parts: level.objects.map((object) => this.levelPart(object)),
       label: this.makeLevelLabel(level),
     }));
     // One gap for the whole house: 60% of a typical (median) level height
     const heights = this.levels.map((l) => l.height).sort((x, y) => x - y);
     this.gap = EXPLODE_GAP * (heights[Math.floor(heights.length / 2)] ?? 3);
+    const oneFloor = this.levels.some((level) => level.listed);
     this.callbacks.onLevels?.(
-      this.levels.map(({ number, summary, isRoof }) => ({
+      this.levels.map(({ number, summary, isRoof, listed }) => ({
         number,
         summary,
         isRoof,
-        name: isRoof ? "Roof" : floorName(number),
+        listed: Boolean(listed),
+        // Beside the floor of a listing the others are counted the same way: "Level 3"
+        name: isRoof ? "Roof" : oneFloor ? `Level ${number}` : floorName(number),
       })),
     );
   }
 
-  // Label beside a level: "LEVEL 2" in gold, a white line under it, a thin grey callout line
+  // ----- one floor of a building -----
+
+  // Only when a level of the model is marked as listed: the highlight around it, the names of its
+  // rooms, and the whole building from its front corner as the first view
+  setupListed() {
+    const index = this.levels.findIndex((level) => level.listed);
+    if (index < 0) return;
+    const level = this.levels[index];
+    this.ensureOwnMaterials();
+    const rooms = [];
+    this.model.traverse((node) => {
+      const match = ROOM_NODE.exec(node.name);
+      if (!match) return;
+      const el = document.createElement("span");
+      el.className = "tour-room";
+      el.textContent = match[1].replace(/_/g, " ");
+      this.labelLayer.appendChild(el);
+      const position = node.getWorldPosition(new THREE.Vector3());
+      position.y += ROOM_LABEL_M;
+      rooms.push({ el, position });
+    });
+    this.listed = {
+      level,
+      index,
+      rooms,
+      floor: new ListedFloor({ scene: this.scene, level }),
+      // What has to fit on the screen: the corners of the building, and of this floor alone
+      building: outermost(this.levels.flatMap((l) => l.objects)),
+      own: outermost(level.objects),
+      view: "building",
+      open: 0, // 0 = the whole building, 1 = only this floor (animated in between)
+    };
+    this.placeListed(0);
+    const camera = this.listedCamera("building");
+    this.camera.position.copy(camera.position);
+    this.controls.target.copy(camera.target);
+    this.controls.maxDistance = camera.position.distanceTo(camera.target) * 3;
+    this.controls.addEventListener("start", () => (this.listed.moved = true));
+    this.controls.update();
+    this.reportListed();
+  }
+
+  reportListed() {
+    this.callbacks.onListed?.({ view: this.listed.view });
+  }
+
+  // The highlight, three times brighter: once the visitor sees the building
+  pulseListed() {
+    this.listed?.floor.pulse();
+  }
+
+  // The levels beside the floor are a little darker, in the scan and in its lit file. Not for a visitor
+  // inside: the ceiling of the rooms belongs to the level above.
+  shadeOthers(shade = OTHER_LEVELS_SHADE) {
+    if (!this.listed) return;
+    const { level: own } = this.listed;
+    for (const level of this.levels) {
+      if (level === own) continue;
+      for (const { object } of level.parts) {
+        object.traverse((child) => {
+          if (!child.isMesh) return;
+          [child.material].flat().forEach((m) => (m.userData.shade = shade));
+        });
+      }
+    }
+    this.light.paint();
+  }
+
+  // A camera that has `points` on the screen, on any screen: what lies over the picture (edge, in
+  // pixels) stays free. azimuth: from the front (+Z) towards the right side (+X). Either rise (how
+  // steeply it looks down) or height (of the camera above the ground) says where it stands.
+  fitted(points, { azimuth, rise = 0, height = null, edge }) {
+    const { clientWidth: width, clientHeight: tall } = this.container;
+    const box = new THREE.Box3().setFromPoints(points);
+    const center = box.getCenter(new THREE.Vector3());
+    const slopeY = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const slopeX = (slopeY * width) / tall;
+    const freeX = slopeX * Math.max(0.3, (width - edge.left - edge.right) / width);
+    const freeY = slopeY * Math.max(0.3, (tall - edge.top - edge.bottom) / tall);
+    const back = new THREE.Vector3();
+    const right = new THREE.Vector3();
+    const up = new THREE.Vector3();
+    const from = new THREE.Vector3();
+    let distance = 50;
+    let sine = Math.sin(rise);
+    for (let i = 0; i < 12; i++) {
+      if (height !== null) sine = THREE.MathUtils.clamp((height - center.y) / distance, -0.3, 0.9);
+      const flat = Math.sqrt(1 - sine * sine);
+      back.set(Math.sin(azimuth) * flat, sine, Math.cos(azimuth) * flat);
+      right.set(Math.cos(azimuth), 0, -Math.sin(azimuth));
+      up.crossVectors(back, right);
+      distance = 0;
+      for (const point of points) {
+        from.subVectors(point, center);
+        const near = from.dot(back);
+        distance = Math.max(
+          distance,
+          Math.abs(from.dot(right)) / freeX + near,
+          Math.abs(from.dot(up)) / freeY + near,
+        );
+      }
+    }
+    // The middle of what is free is not always the middle of the screen
+    const metres = (2 * slopeY * distance) / tall;
+    const target = center
+      .clone()
+      .addScaledVector(up, ((edge.top - edge.bottom) / 2) * metres)
+      .addScaledVector(right, ((edge.right - edge.left) / 2) * metres);
+    return { position: target.clone().addScaledVector(back, distance), target };
+  }
+
+  // "building": from the front corner, about as high as the floor. "floor": into its rooms from above
+  listedCamera(view) {
+    const { level } = this.listed;
+    const { clientWidth: width, clientHeight: tall } = this.container;
+    const small = width < 640;
+    const upright = width < tall;
+    const tools = this.toolsHeight() || (small ? 64 : 58); // the row of tools at the bottom, higher with a menu
+    if (view === "building") {
+      return this.fitted(this.listed.building, {
+        azimuth: LISTED_AZIMUTH,
+        height: (level.box.min.y + level.box.max.y) / 2,
+        edge: small
+          ? { top: 84, bottom: tools + 124, left: 18, right: 18 }
+          : { top: 96, bottom: tools + 42, left: 40, right: width < 1024 ? 40 : 200 },
+      });
+    }
+    return this.fitted(this.listed.own, {
+      azimuth: upright ? 0 : LISTED_ROOMS_AZIMUTH,
+      rise: upright ? LISTED_ROOMS_HEIGHT_TALL : LISTED_ROOMS_HEIGHT,
+      edge: small
+        ? { top: 84, bottom: tools + 28, left: 10, right: 10 }
+        : { top: 92, bottom: tools + 38, left: 24, right: 24 },
+    });
+  }
+
+  // TourToolbar.jsx keeps its height here
+  toolsHeight() {
+    return parseFloat(this.container.parentElement?.style.getPropertyValue("--tour-tools")) || 0;
+  }
+
+  // Everything in the look of the building for one moment of the flight (0 = whole, 1 = the floor only)
+  placeListed(open) {
+    const { index } = this.listed;
+    this.listed.open = open;
+    this.levels.forEach((level, i) => {
+      if (i === index) return;
+      const away = i > index;
+      level.hidden = away && open >= 1;
+      level.dimmed = !away && open >= 1;
+      const share = away ? 1 - open : 1 + (FADED_OPACITY - 1) * open;
+      for (const part of level.parts) {
+        part.object.visible = !level.hidden;
+        part.object.traverse((child) => {
+          const original = child.userData.levelMaterial;
+          if (!child.isMesh || !original) return;
+          child.material.opacity = original.opacity * share;
+          child.material.transparent = open > 0 || original.transparent;
+          child.material.depthWrite = away ? open < 0.5 && original.depthWrite : open === 0;
+        });
+      }
+    });
+    if (open === 0 || open === 1) this.light.moved();
+  }
+
+  // The whole building, or a look into the rooms of the floor from above
+  showListed(view, { instant = false } = {}) {
+    if (!this.listed) return;
+    const { floor } = this.listed;
+    this.listed.view = view;
+    this.listed.moved = false;
+    this.focusedLevel = view === "floor" ? this.listed.index : null;
+    floor.show(view === "building");
+    this.setMeasurementsVisible(true);
+    this.controls.autoRotate = false;
+    this.startTween({
+      camera: this.listedCamera(view),
+      openTo: view === "floor" ? 1 : 0,
+      duration: instant ? 0 : LISTED_FLIGHT_MS,
+    });
+    this.reportListed();
+  }
+
+  // { root, panel, line, dot }: the elements of ListedLabel.jsx, or null
+  setListedLabel(elements) {
+    this.listedLabel = elements;
+  }
+
+  // The label follows the floor: to the right of it where there is room, else at the bottom
+  updateListed(rect, dt) {
+    const { floor, rooms, open } = this.listed;
+    floor.update(dt);
+    const inside = this.walk?.walking || this.panoTour?.active;
+    // A menu opened above the tools, or closed: the building moves into the space that is free
+    const tools = this.toolsHeight();
+    if (tools && tools !== this.listed.tools && !this.tween) {
+      const known = this.listed.tools !== undefined;
+      this.listed.tools = tools;
+      if (!inside && !this.listed.moved) {
+        const { view } = this.listed;
+        this.startTween({
+          camera: this.listedCamera(view),
+          openTo: open,
+          duration: known ? EXPLODE_MS : 0,
+        });
+      }
+    }
+    const point = new THREE.Vector3();
+    for (const { el } of rooms) el.style.opacity = inside || open < 1 ? "0" : "1";
+    if (!inside && open >= 1) this.placeRooms(rect);
+    const label = this.listedLabel;
+    if (!label || inside || open > 0) return;
+    const seen = floor.corners.map((corner) => {
+      point.copy(corner).project(this.camera);
+      return { x: ((point.x + 1) / 2) * rect.width, y: ((1 - point.y) / 2) * rect.height };
+    });
+    const right = seen.reduce((best, p) => (p.x > best.x ? p : best));
+    const { offsetWidth: wide, offsetHeight: high } = label.panel;
+    const beside = right.x + 56 + wide + 16 <= rect.width;
+    label.root.dataset.side = beside ? "right" : "bottom";
+    let from = right;
+    let to;
+    if (beside) {
+      const x = right.x + 56;
+      const y = Math.min(rect.height - high - 90, Math.max(90, right.y - high / 2));
+      label.panel.style.transform = `translate(${x}px, ${y}px)`;
+      to = { x, y: Math.min(y + high - 14, Math.max(y + 14, right.y)) };
+    } else {
+      label.panel.style.transform = "";
+      const near = floor.corners.reduce(
+        (best, corner, i) =>
+          corner.distanceToSquared(this.camera.position) <
+          floor.corners[best].distanceToSquared(this.camera.position)
+            ? i
+            : best,
+        0,
+      );
+      point.copy(floor.corners[near]).setY(floor.bottom).project(this.camera);
+      from = { x: seen[near].x, y: ((1 - point.y) / 2) * rect.height };
+      to = { x: Math.min(rect.width - 40, Math.max(40, from.x)), y: label.panel.offsetTop };
+    }
+    label.line.setAttribute("x1", from.x);
+    label.line.setAttribute("y1", from.y);
+    label.line.setAttribute("x2", to.x);
+    label.line.setAttribute("y2", to.y);
+    label.dot.setAttribute("cx", from.x);
+    label.dot.setAttribute("cy", from.y);
+  }
+
+  // The names of the rooms, each over its room. Small rooms beside each other: the names move apart.
+  placeRooms(rect) {
+    const point = new THREE.Vector3();
+    const names = this.listed.rooms.map(({ el, position }) => {
+      point.copy(position).project(this.camera);
+      return {
+        el,
+        x: ((point.x + 1) / 2) * rect.width,
+        y: ((1 - point.y) / 2) * rect.height,
+        wide: el.offsetWidth + 4,
+        high: el.offsetHeight + 4,
+      };
+    });
+    for (let round = 0; round < 6; round++) {
+      names.forEach((a, i) => {
+        for (const b of names.slice(i + 1)) {
+          const overX = (a.wide + b.wide) / 2 - Math.abs(a.x - b.x);
+          const overY = (a.high + b.high) / 2 - Math.abs(a.y - b.y);
+          if (overX <= 0 || overY <= 0) continue;
+          const [axis, over] = overX < overY ? ["x", overX] : ["y", overY];
+          const way = a[axis] < b[axis] ? -1 : 1;
+          a[axis] += (way * over) / 2;
+          b[axis] -= (way * over) / 2;
+        }
+      });
+    }
+    for (const { el, x, y } of names) {
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+    }
+  }
+
+  // The camera may look up at a tall building, but never from below the ground
+  keepAboveGround() {
+    const distance = this.controls.getDistance();
+    const lowest = this.levels[0].box.min.y + 0.6 - this.controls.target.y;
+    const least = Math.max(-1, Math.min(1, lowest / distance));
+    this.controls.maxPolarAngle = Math.max(
+      0.49 * Math.PI,
+      Math.min(0.62 * Math.PI, Math.acos(least)),
+    );
+  }
+
+  // Is the pointer on the highlighted floor? Nothing of the building may stand in front of it.
+  isOnListed(event) {
+    if (this.listed?.view !== "building" || this.listed.open > 0) return false;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(this.pointer, this.camera);
+    return this.listed.floor.isHit(this.raycaster);
+  }
+
+  // Label beside a level: "Level 2", what is on it, and a thin line to the level.
+  // The look is in index.css (.tour-level).
   makeLevelLabel(level) {
     const el = document.createElement("div");
-    el.style.cssText =
-      "position:absolute;display:none;align-items:center;gap:8px;transform:translateY(-50%);" +
-      "pointer-events:none;transition:opacity .2s";
+    el.className = "tour-level";
     const line = document.createElement("span");
-    line.style.cssText = "display:block;width:40px;height:1px;background:rgba(255,255,255,.45)";
+    line.className = "tour-level-line";
     const text = document.createElement("span");
-    text.style.cssText =
-      "display:block;padding:6px 10px;border-radius:10px;background:rgba(14,23,20,.72);" +
-      "backdrop-filter:blur(6px);white-space:nowrap;font-family:Inter,system-ui,sans-serif";
-    const title = document.createElement("span");
-    title.style.cssText =
-      "display:block;font-size:10px;font-weight:700;letter-spacing:.18em;color:#c39a4b";
-    title.textContent = level.isRoof ? "ROOF" : `LEVEL ${level.number}`;
+    text.className = "tour-level-text tour-panel";
+    const title = document.createElement("strong");
+    title.textContent = level.isRoof ? "Roof" : `Level ${level.number}`;
     const sub = document.createElement("span");
-    sub.style.cssText = "display:block;font-size:13px;font-weight:600;color:#fff";
-    sub.textContent = level.summary || (level.isRoof ? "Roof" : floorName(level.number));
+    sub.textContent = level.summary || (level.isRoof ? "" : floorName(level.number));
     text.append(title, sub);
     el.append(line, text);
     this.labelLayer.appendChild(el);
@@ -380,6 +751,7 @@ export class TourViewer {
         part.object.position.copy(part.base).addScaledVector(part.perMetre, lift);
       }
     });
+    this.light.moved();
   }
 
   // Box around the levels as they are at explode `amount` (or around one level only)
@@ -441,6 +813,7 @@ export class TourViewer {
         });
       }
     });
+    this.light.moved();
     if (moveCamera) {
       const box = this.levelsBox(this.explode, index);
       this.startTween({ camera: this.cameraFor(box, index === null ? 1.15 : 1.35) });
@@ -451,7 +824,6 @@ export class TourViewer {
   // Models often share one material between many parts and levels. Fading one level must not
   // fade the others, so each mesh gets its own copy the first time a level is focused.
   ensureOwnMaterials() {
-    if (this.ownMaterials.length) return;
     for (const level of this.levels) {
       for (const part of level.parts) {
         part.object.traverse((child) => {
@@ -466,6 +838,7 @@ export class TourViewer {
             depthWrite: source.depthWrite,
           };
           child.material = source.clone();
+          child.material.onBeforeCompile = source.onBeforeCompile; // clone() leaves this out
           this.ownMaterials.push(child.material);
         });
       }
@@ -474,10 +847,12 @@ export class TourViewer {
 
   // One animation at a time: the explode amount and/or the camera, eased over EXPLODE_MS.
   // With "reduce motion" switched on it jumps straight to the end.
-  startTween({ explodeTo = this.explode, camera = null }) {
+  startTween({ explodeTo = this.explode, camera = null, openTo = null, duration = EXPLODE_MS }) {
     this.tween = {
       start: performance.now(),
-      duration: reducedMotion() ? 0 : EXPLODE_MS,
+      duration: reducedMotion() ? 0 : duration,
+      openFrom: this.listed?.open ?? 0,
+      openTo,
       explodeFrom: this.explode,
       explodeTo,
       cameraFrom: { position: this.camera.position.clone(), target: this.controls.target.clone() },
@@ -492,7 +867,8 @@ export class TourViewer {
     if (!t) return;
     const k = t.duration === 0 ? 1 : Math.min(1, (now - t.start) / t.duration);
     const e = easeInOutCubic(k);
-    this.applyExplode(t.explodeFrom + (t.explodeTo - t.explodeFrom) * e);
+    if (t.openTo === null) this.applyExplode(t.explodeFrom + (t.explodeTo - t.explodeFrom) * e);
+    else this.placeListed(k >= 1 ? t.openTo : t.openFrom + (t.openTo - t.openFrom) * e);
     if (t.cameraTo) {
       this.camera.position.lerpVectors(t.cameraFrom.position, t.cameraTo.position, e);
       this.controls.target.lerpVectors(t.cameraFrom.target, t.cameraTo.target, e);
@@ -535,6 +911,166 @@ export class TourViewer {
     });
   }
 
+  // ----- time of day -----
+
+  // time: TOUR_TIME. The light changes smoothly (at once with { instant }), the camera stays put.
+  // Before the model is there: the time it will start with.
+  setTime(time, { instant = false } = {}) {
+    this.time = time;
+    if (!this.model) return;
+    this.light.setTime(time, { instant });
+    this.panoramas?.setTime(time);
+    this.panoTour?.setTime(time);
+    if (time !== TOUR_TIME.DAY && this.litUrl && !this.lit?.shown) {
+      if (this.lit) this.showLit(true);
+      else if (this.litLoading === null) this.loadLit();
+    }
+    this.reportLight();
+  }
+
+  // Which way the house stands: the listing's northOffsetDegrees, null = nobody said
+  setNorth(degrees) {
+    this.light.setNorth(degrees);
+  }
+
+  reportLight() {
+    this.callbacks.onLight?.({
+      time: this.time,
+      loading: this.litLoading,
+      // Neither sun nor shadows: the light is painted into the scan and there is no lit file
+      fixed: this.light.fixed && !this.litUrl,
+    });
+  }
+
+  // Until the lit file is there (and for good if it fails) the scan itself takes on the colours
+  loadLit() {
+    this.litLoading = 0;
+    this.makeLoader().load(
+      this.litUrl,
+      (gltf) => {
+        if (this.destroyed) return;
+        this.litLoading = null;
+        const model = gltf.scene;
+        this.prepareMaterials(model);
+        model.visible = false;
+        this.scene.add(model);
+        model.updateMatrixWorld(true);
+        // Its floors move and hide together with those of the scan
+        const levels = findLevels(model);
+        for (const level of this.levels) {
+          const same = levels.find((l) => l.number === level.number);
+          same?.objects.forEach((object) => level.parts.push(this.levelPart(object)));
+        }
+        this.lit = { model, shown: false };
+        if (this.listed) {
+          this.ensureOwnMaterials();
+          this.placeListed(this.listed.open);
+          this.shadeOthers(this.walk?.walking || this.panoTour?.active ? 1 : undefined);
+        } else {
+          this.applyExplode(this.explode);
+          if (this.focusedLevel !== null) {
+            this.focusLevel(this.focusedLevel, { moveCamera: false });
+          }
+        }
+        if (this.time !== TOUR_TIME.DAY) this.showLit(true);
+        this.reportLight();
+      },
+      (event) => {
+        if (this.destroyed || !event.total) return;
+        this.litLoading = Math.round((event.loaded / event.total) * 100);
+        this.reportLight();
+      },
+      () => {
+        if (this.destroyed) return;
+        this.litLoading = null;
+        this.litUrl = null;
+        this.reportLight();
+      },
+    );
+  }
+
+  showLit(shown) {
+    this.fadeFromHere();
+    this.lit.shown = shown;
+    this.light.setModel(shown ? this.lit.model : this.model, {
+      levels: this.levels,
+      grid: this.walk?.grid,
+    });
+    this.reportLight();
+  }
+
+  // Back at day, with the sun where it was: the scan's own pictures are the best view of the day
+  leaveLit() {
+    if (this.lit?.shown && this.time === TOUR_TIME.DAY) this.showLit(false);
+  }
+
+  // What is on screen now fades away over what comes next
+  fadeFromHere() {
+    if (reducedMotion()) return;
+    const { domElement } = this.renderer;
+    this.renderer.render(this.scene, this.camera);
+    const picture = document.createElement("canvas");
+    picture.width = domElement.width;
+    picture.height = domElement.height;
+    picture.getContext("2d").drawImage(domElement, 0, 0);
+    picture.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    domElement.after(picture);
+    picture
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: SWAP_FADE_MS, easing: "ease-in-out" })
+      .finished.finally(() => picture.remove());
+  }
+
+  // One step at a time while the pictures come too slowly: coarser shadows, then fewer pixels
+  lowerQuality() {
+    if (!this.model || this.light.lowerShadows()) return;
+    const ratio = this.renderer.getPixelRatio();
+    if (ratio <= 1) return;
+    this.renderer.setPixelRatio(Math.max(1, ratio * 0.75));
+    this.handleResize();
+  }
+
+  // The seller's compass: straight down on the house, with the model's -Z axis up on the screen.
+  // fitDirection() makes the house fit into the ring. exitDirection() puts the camera back.
+  enterDirection() {
+    if (!this.model || this.beforeDirection) return;
+    this.resetView();
+    this.setMeasuring(false);
+    this.controls.autoRotate = false;
+    this.beforeDirection = {
+      position: this.camera.position.clone(),
+      target: this.controls.target.clone(),
+      maxDistance: this.controls.maxDistance,
+    };
+    this.controls.enabled = false;
+    this.fitDirection(Math.min(this.container.clientWidth, this.container.clientHeight));
+  }
+
+  // ring: the width of the compass in pixels
+  fitDirection(ring) {
+    if (!this.beforeDirection || !ring) return;
+    const box = new THREE.Box3().setFromObject(this.model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const metresPerPixel = Math.hypot(size.x, size.z) / (ring * COMPASS_INSIDE);
+    const slope = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const above = (metresPerPixel * this.container.clientHeight) / 2 / slope;
+    this.controls.maxDistance = Infinity;
+    this.camera.position.set(center.x, box.max.y + above, center.z + 0.001);
+    this.controls.target.copy(center);
+    this.controls.update();
+  }
+
+  exitDirection() {
+    const before = this.beforeDirection;
+    if (!before) return;
+    this.beforeDirection = null;
+    this.controls.maxDistance = before.maxDistance;
+    this.camera.position.copy(before.position);
+    this.controls.target.copy(before.target);
+    this.controls.enabled = true;
+    this.controls.update();
+  }
+
   // ----- walk view -----
 
   // Floors back together with every level showing, measuring off (Tour.jsx), the orbit camera
@@ -542,7 +1078,8 @@ export class TourViewer {
   enterWalk(key) {
     if (!this.walk || this.walk.walking) return;
     this.tween = null;
-    if (this.levels.length) {
+    if (this.listed) this.leaveListed();
+    else if (this.levels.length) {
       this.focusLevel(null, { moveCamera: false });
       this.applyExplode(0);
       this.setFloorsState(false);
@@ -557,6 +1094,21 @@ export class TourViewer {
     };
     this.controls.enabled = false;
     this.walk.enter(key);
+  }
+
+  // Into the rooms: the building is whole again (its ceiling and its walls are needed), without the
+  // highlight. backToListed() puts back what was on screen before.
+  leaveListed() {
+    this.placeListed(0);
+    this.shadeOthers(1);
+    this.listed.floor.show(false);
+  }
+
+  backToListed() {
+    if (!this.listed) return;
+    this.placeListed(this.listed.view === "floor" ? 1 : 0);
+    this.shadeOthers();
+    this.listed.floor.show(this.listed.view === "building");
   }
 
   walkTo(key) {
@@ -587,7 +1139,8 @@ export class TourViewer {
     if (!this.panoTour || this.panoTour.active) return;
     if (this.walk?.walking) this.exitWalk();
     this.tween = null;
-    if (this.levels.length) {
+    if (this.listed) this.leaveListed();
+    else if (this.levels.length) {
       this.focusLevel(null, { moveCamera: false });
       this.applyExplode(0);
       this.setFloorsState(false);
@@ -621,6 +1174,7 @@ export class TourViewer {
     if (!this.panoTour?.active) return;
     this.panoTour.exit();
     this.setMeasurementsVisible(true);
+    this.backToListed();
     const saved = this.orbitBeforeWalk;
     if (saved) {
       this.camera.position.copy(saved.position);
@@ -634,6 +1188,7 @@ export class TourViewer {
   exitWalk() {
     if (!this.walk?.walking) return;
     this.walk.exit();
+    this.backToListed();
     const saved = this.orbitBeforeWalk;
     if (saved) {
       this.camera.position.copy(saved.position);
@@ -677,6 +1232,10 @@ export class TourViewer {
   }
 
   handlePointerUp(event) {
+    if (this.listed && !this.measuring && this.downAt && this.controls.enabled) {
+      const drag = Math.hypot(event.clientX - this.downAt.x, event.clientY - this.downAt.y);
+      if (drag <= CLICK_TOLERANCE_PX && this.isOnListed(event)) this.showListed("floor");
+    }
     if (!this.measuring || !this.model || !this.downAt) return;
     const moved = Math.hypot(event.clientX - this.downAt.x, event.clientY - this.downAt.y);
     if (moved > CLICK_TOLERANCE_PX) return; // that was a drag to look around
@@ -687,7 +1246,9 @@ export class TourViewer {
       -((event.clientY - rect.top) / rect.height) * 2 + 1,
     );
     this.raycaster.setFromCamera(this.pointer, this.camera);
-    const hit = this.raycaster.intersectObject(this.model, true)[0];
+    const hits = this.raycaster.intersectObject(this.model, true);
+    // Of a listed floor seen from above, the hidden levels are still there for the ray
+    const hit = this.listed?.open ? hits.find(({ object }) => this.isShown(object)) : hits[0];
     if (!hit) return;
 
     if (!this.pendingPoint) {
@@ -697,6 +1258,20 @@ export class TourViewer {
     }
     this.addMeasurement(this.pendingPoint.point, hit.point.clone(), this.pendingPoint.dot);
     this.pendingPoint = null;
+  }
+
+  isShown(object) {
+    for (let node = object; node; node = node.parent) {
+      if (!node.visible && node !== this.model) return false;
+    }
+    return !(this.listed.open > 0 && object.material.opacity <= FADED_OPACITY);
+  }
+
+  // A hand over the floor that can be pressed
+  handlePointerMove(event) {
+    if (!this.listed || this.measuring || event.buttons || this.walk?.walking) return;
+    if (this.panoTour?.active) return;
+    this.renderer.domElement.style.cursor = this.isOnListed(event) ? "pointer" : "";
   }
 
   handleKey(event) {
@@ -735,10 +1310,7 @@ export class TourViewer {
 
     const meters = a.distanceTo(b);
     const label = document.createElement("div");
-    label.style.cssText =
-      "position:absolute;transform:translate(-50%,-50%);padding:4px 10px;border-radius:999px;" +
-      "background:#fff;color:#0e2a23;font:600 13px Inter,system-ui,sans-serif;white-space:nowrap;" +
-      "box-shadow:0 6px 18px rgba(0,0,0,.35)";
+    label.className = "tour-length tour-panel";
     label.textContent = formatLength(meters);
     this.labelLayer.appendChild(label);
 
@@ -792,14 +1364,24 @@ export class TourViewer {
       this.walk.update(dt);
     } else {
       this.stepTween(now);
+      if (this.listed) this.keepAboveGround();
       this.controls.update();
     }
-    if (!this.panoTour?.active) this.panoramas?.update(dt, this.walk?.walking ?? false);
-    if (this.model) this.model.visible = !this.panoTour?.covering;
+    // On the way back to day the picture waits until the scan itself is back
+    const photos = this.walk?.walking && !(this.time === TOUR_TIME.DAY && this.lit?.shown);
+    if (!this.panoTour?.active) this.panoramas?.update(dt, Boolean(photos));
+    if (this.model) {
+      const covered = this.panoTour?.covering;
+      this.model.visible = !covered && !this.lit?.shown;
+      if (this.lit) this.lit.model.visible = !covered && this.lit.shown;
+      this.frameRate.tick(dt);
+    }
+    this.light.step(dt);
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
-    if (this.levels.length) this.updateLevelLabels(rect);
+    if (this.listed) this.updateListed(rect, dt);
+    else if (this.levels.length) this.updateLevelLabels(rect);
 
     // Keep each distance label at the middle of its line
     if (this.measurementsHidden) return;
@@ -820,6 +1402,13 @@ export class TourViewer {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
+    // A turned phone or another window size: the building fits again, unless the visitor moved it
+    if (this.listed && !this.listed.moved && !this.tween && !this.walk?.walking) {
+      if (this.panoTour?.active) return;
+      const camera = this.listedCamera(this.listed.view);
+      this.camera.position.copy(camera.position);
+      this.controls.target.copy(camera.target);
+    }
   }
 
   disposeObject(object) {
@@ -829,6 +1418,7 @@ export class TourViewer {
   }
 
   destroy() {
+    this.destroyed = true;
     this.renderer.setAnimationLoop(null);
     window.removeEventListener("resize", this.handleResize);
     window.removeEventListener("keydown", this.handleKey);
@@ -841,7 +1431,12 @@ export class TourViewer {
     this.panoTour = null;
     this.ktx2Loader?.dispose(); // stops its decoder workers
     this.ktx2Loader = null;
+    this.dracoLoader?.dispose();
+    this.dracoLoader = null;
+    this.listed?.floor.dispose();
+    this.listed = null;
     this.controls.dispose();
+    this.light.dispose();
     this.environment.dispose();
     this.scene.traverse((object) => {
       object.geometry?.dispose();

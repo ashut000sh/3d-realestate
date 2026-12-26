@@ -20,7 +20,19 @@ Export **one binary glTF file (`.glb`)** per property.
 | Textures: JPEG/WebP, 2048 px or smaller | Download size and phone memory |
 | No cameras or lights in the file | The viewer sets its own |
 
-**Compressed files (optional).** The viewer also reads compressed geometry
+**Make it smaller.** As the last step, pack the finished file. It becomes about a third of the size and
+looks the same; node names and extras stay:
+
+```bash
+node scripts/pack-tour.mjs tour.glb tour-small.glb
+```
+
+It packs the shapes with Draco (`KHR_draco_mesh_compression`, exact to 1 mm) and saves the pictures as WebP
+(`EXT_texture_webp`). A third number is the picture quality (84; 90 for a full-detail file). Keep the
+unpacked file: packing twice loses quality. The decoder is a copy of three's
+`examples/jsm/libs/draco/gltf` in `client/public/draco/`: copy it again when `three` is upgraded.
+
+**Other compressed files (optional).** The viewer also reads compressed geometry
 (`EXT_meshopt_compression`) and compressed textures (KTX2 / Basis, `KHR_texture_basisu`). KTX2
 textures stay compressed on the graphics card: about 4–6 times less graphics memory than JPEG,
 so phones cope with bigger tours. Make them with
@@ -59,6 +71,36 @@ Scene
   lifted, faded or hidden. Nodes without any mesh are never levels either.
 - In the Floors view, picking one level **hides the levels above it** (so its rooms are clear from
   above) and fades the ones below. "All" shows everything again.
+
+### One floor of a building (optional)
+
+When only one floor of a building is for rent or for sale, the model shows the **whole building** and that
+floor. Mark its level in the glTF **extras**:
+
+```json
+{ "listed": true, "summary": "This office" }
+```
+
+The tour then opens with the whole building, seen from its front corner about as high as the floor. The floor
+has a gold outline and a warm glow that pulses three times and stays on, and the other levels are a little
+darker. A label tells which level it is ("Level 3 of 5", with the area of the listing). **See inside**, or a
+click on the floor, hides the levels above, turns those below see-through and flies to its rooms, seen from
+above. Two buttons, **Whole building** and the `summary`, replace **Floors**. All of this is drawn by the
+viewer (`client/src/pages/Tour/listedFloor.js`), so it works at every time of day. Models without a listed
+level have none of it.
+
+- The street front faces **+Z** and the right side **+X** (in Blender: -Y and +X), so the first view shows both.
+- Name **every** level (`Level_1` …). Cut walls, glass and stair towers at every floor, so that each level can
+  be hidden alone. The **ceiling** of the listed floor and its lamps belong to the level **above**: when that is
+  hidden, the rooms are open from above.
+- A roof with a lift tower is taller than a storey: give its level the extras `{ "roof": true }`, or it is
+  counted as a level.
+- **Names of the rooms:** empty nodes `Room_<name>` on the floor (`Room_Open_office` → "Open office").
+- **Walk** starts at `Spawn_Level_<number>` of the listed floor, and that button says "Level 3", not "Top floor".
+  The **glass** of the listed floor (materials whose name starts with `glass`) is solid there, so nobody falls
+  out of the building. Leave out `Spawn_Outside`.
+- Only the listed floor needs rooms and see-through glass. The windows of the others are plain dark surfaces: in
+  a **lit** file see-through glass glows at night.
 
 ### Walk start points (optional)
 
@@ -130,6 +172,63 @@ straight to a room (`client/src/pages/Tour/panoramaTour.js`, `PanoMap.jsx`). In 
 Spots about 1.5–2.5 m apart through every room feel like walking; one per room feels like a slideshow.
 The walkthrough starts at `Spawn_Outside` when it has a photo, else at the first guided stop.
 
+A sample tour with `start: "360"` in `client/src/utils/sampleTours.js` opens with its 360° pictures; the
+3D model is one press away (**V**). The eco house in Jhamsikhel does so.
+
+**The same spot at other times of day (optional).** A picture shows one light only. Put more pictures of
+the same spot in `"panoramaTimes"`, and the **Time of day** button works in the 360° walkthrough and at
+the photo spots of Walk mode too: the picture fades over and the visitor keeps looking the same way.
+
+```json
+{
+  "panorama": "my-house-360/13-2k.jpg",
+  "panoramaDetailed": "my-house-360/13.jpg",
+  "panoramaTimes": {
+    "morning": { "panorama": "my-house-360/13-morning-2k.jpg", "panoramaDetailed": "my-house-360/13-morning.jpg" },
+    "evening": { "panorama": "my-house-360/13-evening-2k.jpg", "panoramaDetailed": "my-house-360/13-evening.jpg" },
+    "night": { "panorama": "my-house-360/13-night-2k.jpg", "panoramaDetailed": "my-house-360/13-night.jpg" }
+  }
+}
+```
+
+- `"panorama"` itself is the day. A time that is missing keeps the day picture in the 360° walkthrough, and
+  shows the 3D model in Walk mode. Without any `"panoramaTimes"` the button is hidden in the 360° walkthrough.
+- Every time must be taken from exactly the same point and in the same direction. Put the sun where it is
+  for that home (`northOffsetDegrees`, see below), so that pictures and model agree.
+- Keep the folder and file names short: Windows allows 260 letters for a whole path.
+
+### Time of day (optional)
+
+Every tour has a **Time of day** button (`client/src/pages/Tour/tourLight.js`). What it can show depends
+on the materials of the file:
+
+| Materials | Morning, day, evening, night |
+|---|---|
+| ordinary (PBR) | sun and moon with shadows, sky, house lights |
+| unlit, with the light painted in (`KHR_materials_unlit`) | the sky and the overall colour only, with the note "This scan has fixed lighting" |
+| unlit, plus a second "lit" file | the scan itself by day, the lit file at the other times |
+
+**House lights.** Add **empty nodes** named `Light_01`, `Light_02`… where the lamps hang. Without any, the
+viewer looks for the rooms and hangs a warm lamp near the ceiling of the larger ones. At most 12 of
+them shine at once (6 on phones), the nearest ones first. In the evening about half are on. They cast
+no shadows: only the sun and the moon do.
+
+**The lit file** is the same model, in the same place and with the same storey names, but with ordinary
+materials and plain colours (no light, no shadows in the pictures). Windows need a hole or real glass
+(transparent), or no sun comes in. Upload it in the scan queue after the tour is published ("Add a file for the
+time of day", up to 50 MB). It is downloaded only when a visitor chooses another time than day.
+
+It may also hold baked light that does not move, which looks better than live lamps:
+
+- **occlusion texture**: how much light of the sky reaches a spot. It dims the light of the sky only.
+- **emissive texture** with `"extras": { "lamps": true }` on the material: the light of the lamps,
+  without the colour of the surface. **Red** = lamps that are on in the evening and at night, **green** =
+  lamps that are on at night only. The viewer mixes and colours them. Give its `Light_NN` nodes, if it
+  has any, no other job: they are not used then.
+
+**Which way the house stands** is not in the file. The seller sets it on the tour with a compass
+(`northOffsetDegrees`: degrees clockwise, seen from above, from the model's −Z axis to north).
+
 ### If the levels aren't named
 
 The viewer then finds the levels by height (`client/src/pages/Tour/tourLevels.js`):
@@ -165,20 +264,45 @@ demo (they are git-ignored):
 | File | Used by (seed data) | Shows |
 |---|---|---|
 | `house.glb`, `apartment.glb`, `room.glb`, `office.glb` | most listings | single storey: no Floors button |
-| `house-two-storey.glb` | 3BHK house in Budhanilkantha | levels **named** `Level_1` / `Level_2`, with `summary` extras |
-| `townhouse.glb` | Newari house in Patan | 3 storeys, **unnamed**: levels are auto-detected |
+| `house-two-storey.glb` | no listing at the moment | levels **named** `Level_1` / `Level_2`, with `summary` extras |
+| `townhouse.glb` | no listing at the moment | 3 storeys, **unnamed**: levels are auto-detected |
 
-Two more samples are **not** made by `npm run tours`:
+These samples are **not** made by `npm run tours`:
 
 | File | Used by (seed data) | Shows |
 |---|---|---|
-| `aawas-scan-style-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender and baked to look like a LiDAR scan: unlit textures with the light baked in, soft small objects, no glass, a ragged edge where the scan stops; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**) and Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, plus a guided walk-through (`Walk_*` nodes) and a 360° walkthrough: 36 photo-real 360° photos, outside (`Spawn_Outside`) and through every room (`Pano_*` nodes, each turned to look into its room first), photos in `aawas-scan-style-house-360/`. Compressed (meshopt + KTX2), textures 2048 px |
-| `aawas-scan-style-house-hd.glb` (under 50 MB) | the same listing, on computers | its full-detail version: 4096 px textures and the sharp 360° photos, compressed the same way (see below) |
+| `aawas-eco-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender in the scan style: unlit pictures with the light painted in, simple plants, a ragged edge where the scan stops, and clear panes (material `glass`) in windows and railings; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, a guided walk (`Walk_*`) and 36 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `eco-house-360/` |
+| `aawas-eco-house-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
+| `aawas-eco-house-lit.glb`, `aawas-eco-house-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
+| `aawas-office-building.glb` (under 25 MB) | Office floor in Pulchowk | a five-storey office building made in Blender in the scan style, of which only level 3 has rooms: nodes `Site`, `Level_1` to `Level_5`, `Level_6` (roof), `Level_3` marked as **listed** (see "One floor of a building"), names of the rooms (`Room_*`), a start point in the reception (`Spawn_Level_3`), a guided walk with 6 stops and 24 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `office-360/` |
+| `aawas-office-building-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
+| `aawas-office-building-lit.glb`, `aawas-office-building-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
+| `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3`, a guided walk-through (`Walk_*`, 13 stops), floor maps and a 360° walkthrough with 48 spots (`Pano_*`), photos for four times of day in `nepali-house-360/` |
+| `aawas-nepali-house-hd.glb` (34 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
+| `aawas-nepali-house-lit.glb` (5 MB), `aawas-nepali-house-lit-hd.glb` (16 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
-The scan-style house is made in Blender: it is not a real scan or a real property. Its files are
-**committed to git** (exceptions in `.gitignore`), so they work straight after a clone. Its listing
-photos (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the
-model, not photos of a real home.
+The eco house is made in Blender: it is not a real scan or a real property. Its listing photos
+(`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the model, not photos
+of a real home. Its models and its 360° pictures are not in git (see below).
+
+The carved brick house is also made in Blender, not a real scan or a real property. Its four models, its
+360° photos (`nepali-house-360/`) and its video are **not in git** (`.gitignore` leaves them out).
+
+**Get the files that are not in git.** After a clone, `npm run tours:get` downloads them from the project's
+GitHub release into `client/public/tours/`. What is there already is left alone; `npm run tours:check` only
+lists what is missing. Which files belong to it stands in `scripts/tour-files.json`. After changing one, run
+`node scripts/tour-files.mjs pack <folder> <new release name>`: it writes the archives, the new list and the
+command that publishes them.
+
+The office building is made in Blender too: it is not a real scan or a real property. Its listing photos
+(`server/db/seed-assets/listings/office-floor-in-pulchowk/`), its floor plan and its 360° pictures are
+renders of the model. The models and the 360° pictures are not in git.
+
+The farm house (`aawas-farm-house.glb`, `-hd`, `-lit` and `-lit-hd`, with `farm-house-360/`) is made
+the same way for the Farm house in Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),
+44 spots for the 360° walkthrough at four times of day, lamps that light the rooms in the evening and at
+night, and a guided walk with 21 stops. It is not a real scan or a real property, and its files are not in
+git either.
 
 **Full-detail version (computers only).** A sample tour can also ship a sharper copy, named
 `<name>-hd.glb`, listed in `client/src/utils/sampleTours.js`. It breaks the
@@ -186,11 +310,15 @@ model, not photos of a real home.
 memory (8 GB), no data saver and 4096 px texture support (`canShowDetailed()` in
 `TourViewer.js`). Phones and tablets get the normal file, and so does any device where the
 full-detail file fails to load. Keep it under 50 MB (GitHub warns above that), with the same
-nodes as the normal file. Uploaded tours have one file only.
+nodes as the normal file. Uploaded tours have no full-detail version.
+
+**Lit file.** `sampleTours.js` can also name a `lit` file of a sample tour, for its time of day (see
+"Time of day" above), and a `litDetailed` one for computers.
 
 **Walkthrough video (sample only).** `sampleTours.js` can also give a sample tour a pre-rendered
-walkthrough video and its poster (`aawas-scan-style-house-walkthrough.mp4` / `.jpg`, rendered in
-Blender with Cycles); the listing page then shows it under "Video walkthrough". Keep it under about
+walkthrough video and its poster (`aawas-nepali-house-walkthrough.mp4` / `.jpg`, rendered in Blender
+with Cycles); the listing page then
+shows it under "Video walkthrough". Keep it under about
 25 MB (1080p H.264).
 
 ## Photo walkthrough
@@ -198,9 +326,9 @@ Blender with Cycles); the listing page then shows it under "Video walkthrough". 
 A listing can have a **photo walkthrough** instead of a 3D model: still photos of the home, linked
 room to room, with a 3D depth effect. Its `tour_url` points to a `tour.json` (any URL ending in
 `.json`), and the Tour screen opens the photo viewer (`PhotoTourScreen.jsx`, `photoTour.js`)
-instead of the 3D viewer. The samples are `client/public/tours/newari-brick-house/` (Newari brick
-house in Kirtipur in the seed data; 26 stops, about 8 MB) and `client/public/tours/modern-nepali-house/`
-(Modern Nepali house in Dhapakhel; 54 stops with a floor plan, about 18 MB).
+instead of the 3D viewer. The samples are `client/public/tours/newari-brick-house/` (26 stops, about
+8 MB) and `client/public/tours/modern-nepali-house/` (54 stops with a floor plan, about 18 MB). No listing
+uses them at the moment.
 
 How it looks: each stop's photo fills the screen and is drawn on a finely divided plane pushed
 toward the camera by a **depth map** of the photo (white = near). When the mouse moves, the

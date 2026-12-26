@@ -1,268 +1,232 @@
 // Screen:    MyBookings
 // URL:       ROUTES.MY_BOOKINGS  ("/bookings")
-// Job:       The viewings and stays I booked: upcoming and past, with status, and cancel.
-//            Confirmed stays are paid here (Khalti / eSewa, see PayDialog).
-//            Logged-in users only.
-import { useEffect, useState } from "react";
+// Job:       The viewings and stays I booked: upcoming and past, with their status, and cancel.
+//            Confirmed stays are paid here (Khalti or eSewa, see PayDialog). Logged-in users only.
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BOOKING_KIND, BOOKING_STATUS, PAYMENT_STATUS } from "@realestate/shared";
-import Badge from "../../components/Badge.jsx";
+import BookingStatus from "../../components/BookingStatus.jsx";
 import Button from "../../components/Button.jsx";
+import { ConfirmDialog } from "../../components/Dialog.jsx";
 import EmptyState from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
-import { Skeleton } from "../../components/Loader.jsx";
+import { RowsSkeleton, Skeleton } from "../../components/Loader.jsx";
+import LoadState from "../../components/LoadState.jsx";
+import PageHeader from "../../components/PageHeader.jsx";
+import RowPhoto from "../../components/RowPhoto.jsx";
+import Tabs, { tabPanel } from "../../components/Tabs.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
-import { getMyBookings, updateBookingStatus } from "../../services/bookings.service.js";
-import { LISTING_TYPE_LABEL, formatPrice } from "../../utils/formatPrice.js";
-import PaymentBadge from "../../components/PaymentBadge.jsx";
-import PayDialog from "./PayDialog.jsx";
-import { mediaUrl } from "../../utils/mediaUrl.js";
-import Photo from "../../components/Photo.jsx";
+import { useLoad } from "../../hooks/useLoad.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
+import { useToast } from "../../hooks/useToast.jsx";
+import { getMyBookings, updateBookingStatus } from "../../services/bookings.service.js";
+import { bookingWords } from "../../utils/bookingWords.js";
+import { dayMonth, localToday } from "../../utils/dates.js";
+import { formatPrice } from "../../utils/formatPrice.js";
+import PayDialog from "./PayDialog.jsx";
 
-const STATUS_META = {
-  [BOOKING_STATUS.REQUESTED]: { label: "Waiting for the host", tone: "warning" },
-  [BOOKING_STATUS.CONFIRMED]: { label: "Confirmed", tone: "success" },
-  [BOOKING_STATUS.DECLINED]: { label: "Declined", tone: "danger" },
-  [BOOKING_STATUS.CANCELLED]: { label: "Cancelled", tone: "neutral" },
-};
+const canCancel = ({ status }) =>
+  status === BOOKING_STATUS.REQUESTED || status === BOOKING_STATUS.CONFIRMED;
+const mustPay = ({ status, paymentStatus }) =>
+  status === BOOKING_STATUS.CONFIRMED && paymentStatus === PAYMENT_STATUS.UNPAID;
+// Still open and not over yet. Everything else is in the other tab.
+const isUpcoming = (booking) =>
+  canCancel(booking) && (booking.checkOut ?? booking.date) >= localToday();
 
-const OPEN = [BOOKING_STATUS.REQUESTED, BOOKING_STATUS.CONFIRMED];
-
-// "YYYY-MM-DD" for today in the user's own time zone
-function today() {
-  const d = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// The first day, large, as on a calendar. The dates stand in words beside the photo.
+function DayLeaf({ day }) {
+  const [number, month] = dayMonth(day).split(" ");
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute top-2.5 left-2.5 flex w-14 flex-col items-center rounded-photo bg-surface pt-1.5 pb-2 leading-none shadow-raise"
+    >
+      <span className="text-sm font-semibold text-brick">{month}</span>
+      <span className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{number}</span>
+    </span>
+  );
 }
 
-// "2026-12-21" -> "Mon, 21 Dec 2026" (no time zone shift: built from the parts)
-function formatDay(value) {
-  const [y, m, d] = value.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function nights(from, to) {
-  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-}
-
-// Upcoming = still open and not over yet. Everything else is history.
-function isUpcoming(booking) {
-  const lastDay = booking.checkOut ?? booking.date;
-  return OPEN.includes(booking.status) && lastDay >= today();
-}
-
-// A confirmed stay that still has to be paid
-const needsPayment = (booking) =>
-  booking.status === BOOKING_STATUS.CONFIRMED && booking.paymentStatus === PAYMENT_STATUS.UNPAID;
-
-function BookingRow({ booking, onCancel, onPay, busy }) {
-  const meta = STATUS_META[booking.status] ?? { label: booking.status, tone: "neutral" };
-  const isStay = booking.kind === BOOKING_KIND.STAY;
-  const cover = mediaUrl(booking.listing?.coverImageUrl);
-  const listingUrl = buildRoute(ROUTES.LISTING, { id: booking.listingId });
+function BookingRow({ booking, onCancel, onPay }) {
+  const { listing } = booking;
+  const { what, when } = bookingWords(booking);
+  const link = buildRoute(ROUTES.LISTING, { id: booking.listingId });
 
   return (
-    <li className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-      <Link
-        to={listingUrl}
-        className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-sand sm:w-36"
-      >
-        {cover ? (
-          <Photo src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <span className="flex h-full items-center justify-center text-muted">
-            <Icon name="image" className="h-6 w-6" />
-          </span>
-        )}
-      </Link>
-
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={meta.tone} dot>
-            {meta.label}
-          </Badge>
-          <PaymentBadge booking={booking} />
-          <span className="text-xs font-medium tracking-wide text-muted uppercase">
-            {isStay ? "Stay" : "Viewing"}
-            {booking.listing?.type && ` · ${LISTING_TYPE_LABEL[booking.listing.type]}`}
-          </span>
-        </div>
-        <Link to={listingUrl} className="block truncate font-semibold text-ink hover:text-primary">
-          {booking.listing?.title ?? `Property #${booking.listingId}`}
-        </Link>
-        <p className="flex items-center gap-1.5 text-sm text-muted">
-          <Icon name="calendar" className="h-4 w-4" />
-          {isStay
-            ? `${formatDay(booking.date)} → ${formatDay(booking.checkOut)} · ${nights(booking.date, booking.checkOut)} ${nights(booking.date, booking.checkOut) === 1 ? "night" : "nights"}`
-            : formatDay(booking.date)}
-          {booking.listing?.district && (
-            <>
-              <span aria-hidden="true">·</span> {booking.listing.district}
-            </>
-          )}
+    <li className="grid gap-x-6 gap-y-4 rounded-card bg-surface p-1.5 shadow-soft ring-1 ring-ink/5 transition-shadow hover:shadow-raise max-sm:pb-5 sm:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_auto]">
+      <div className="relative sm:row-span-2 xl:row-span-1">
+        <RowPhoto
+          listing={listing}
+          to={link}
+          className="h-full w-full max-sm:aspect-2/1 sm:aspect-auto"
+        />
+        <DayLeaf day={booking.date} />
+      </div>
+      <div className="min-w-0 max-sm:px-3.5 sm:pt-4 max-xl:pr-4 xl:py-5">
+        <h2 className="text-xl font-semibold tracking-tight">
+          <Link to={link} className="underline-offset-4 hover:text-primary hover:underline">
+            {listing.title}
+          </Link>
+        </h2>
+        <p className="mt-1 flex items-center gap-1.5 text-muted">
+          <Icon name="pin" className="h-4 w-4" /> {listing.district}
         </p>
-        {typeof booking.totalPrice === "number" && (
-          <p className="text-sm font-semibold text-ink">{formatPrice(booking.totalPrice)}</p>
-        )}
+        <p className="mt-4 text-lg font-semibold">{when}</p>
+        <p className="text-muted">
+          {what}
+          {typeof booking.totalPrice === "number" && `, ${formatPrice(booking.totalPrice)}`}
+        </p>
         {booking.message && (
-          <p className="line-clamp-1 text-sm text-muted italic">"{booking.message}"</p>
+          <p className="mt-4 w-fit rounded-photo bg-background px-4 py-3">
+            <span className="text-muted">Your message:</span> “{booking.message}”
+          </p>
         )}
       </div>
-
-      <div className="flex gap-2 self-start sm:flex-col sm:self-center">
-        {needsPayment(booking) && (
-          <Button size="sm" onClick={() => onPay(booking)} disabled={busy}>
-            Pay {formatPrice(booking.totalPrice)}
-          </Button>
-        )}
-        {OPEN.includes(booking.status) && (
-          <Button variant="secondary" size="sm" onClick={() => onCancel(booking)} loading={busy}>
-            Cancel
-          </Button>
+      <div className="flex items-center justify-between gap-4 max-xl:flex-wrap max-sm:px-3.5 max-xl:sm:col-start-2 max-xl:sm:pr-4 max-xl:sm:pb-4 xl:flex-col xl:items-end xl:py-5 xl:pr-5">
+        <BookingStatus booking={booking} />
+        {canCancel(booking) && (
+          <div className="flex flex-wrap gap-2 xl:flex-col xl:items-end">
+            {mustPay(booking) && (
+              <Button size="sm" onClick={() => onPay(booking)}>
+                Pay {formatPrice(booking.totalPrice)}
+              </Button>
+            )}
+            <Button size="sm" variant="secondary" onClick={() => onCancel(booking)}>
+              Cancel booking
+            </Button>
+          </div>
         )}
       </div>
     </li>
   );
 }
 
-export default function MyBookings() {
-  const [tab, setTab] = useState("upcoming");
-  const [result, setResult] = useState({ items: null, error: "" });
-  const [busyId, setBusyId] = useState(null);
-  const [notice, setNotice] = useState("");
-  const [paying, setPaying] = useState(null); // booking in the pay dialog
+function CancelDialog({ booking, onClose, onDone }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const paid = booking.paymentStatus === PAYMENT_STATUS.PAID;
 
-  useEffect(() => {
-    let cancelled = false;
-    getMyBookings()
-      .then((items) => !cancelled && setResult({ items, error: "" }))
-      .catch((err) => !cancelled && setResult({ items: [], error: err.message }));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function handleCancel(booking) {
-    const what = booking.kind === BOOKING_KIND.STAY ? "stay" : "viewing";
-    const refund =
-      booking.paymentStatus === PAYMENT_STATUS.PAID
-        ? ` You paid ${formatPrice(booking.totalPrice)}: we'll send it back to you.`
-        : "";
-    if (!window.confirm(`Cancel this ${what}? The host will see it as cancelled.${refund}`)) return;
-    setBusyId(booking.id);
-    setNotice("");
+  async function handleConfirm() {
+    setBusy(true);
+    setError("");
     try {
-      const updated = await updateBookingStatus(booking.id, BOOKING_STATUS.CANCELLED);
-      setResult((r) => ({
-        ...r,
-        items: r.items.map((b) => (b.id === booking.id ? { ...b, ...updated } : b)),
-      }));
+      onDone(await updateBookingStatus(booking.id, BOOKING_STATUS.CANCELLED));
     } catch (err) {
-      setNotice(err.message);
-    } finally {
-      setBusyId(null);
+      setError(err.message);
+      setBusy(false);
     }
   }
 
-  const all = result.items ?? [];
-  const upcoming = all
-    .filter(isUpcoming)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id); // soonest first
-  const past = all.filter((b) => !isUpcoming(b));
-  const shown = tab === "upcoming" ? upcoming : past;
+  return (
+    <ConfirmDialog
+      title={booking.kind === BOOKING_KIND.STAY ? "Cancel this stay?" : "Cancel this viewing?"}
+      text={`The seller will be told.${paid ? ` We send your ${formatPrice(booking.totalPrice)} back to you.` : ""}`}
+      confirmLabel="Cancel booking"
+      cancelLabel="Keep booking"
+      danger
+      busy={busy}
+      error={error}
+      onConfirm={handleConfirm}
+      onClose={onClose}
+    />
+  );
+}
 
-  const tabs = [
-    { key: "upcoming", label: "Upcoming", count: upcoming.length },
-    { key: "past", label: "Past & cancelled", count: past.length },
-  ];
-
+export default function MyBookings() {
   usePageTitle("My bookings");
+  const toast = useToast();
+  const bookings = useLoad(() => getMyBookings());
+  const [tab, setTab] = useState("upcoming");
+  const [cancelling, setCancelling] = useState(null); // the booking in the dialog
+  const [paying, setPaying] = useState(null);
 
   return (
-    <main className="page max-w-4xl space-y-8">
-      <header>
-        <p className="eyebrow">Your plans</p>
-        <h1 className="page-title mt-2">My bookings</h1>
-        <p className="mt-2 text-muted">
-          Viewings and stays you've requested. The seller confirms each one.
-        </p>
-      </header>
-
-      <div role="tablist" className="flex gap-2 border-b border-border">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-3 pb-3 text-sm font-semibold transition ${
-              tab === t.key
-                ? "border-primary text-ink"
-                : "border-transparent text-muted hover:text-ink"
-            }`}
-          >
-            {t.label}
-            {result.items && (
-              <span className="rounded-full bg-sand px-2 text-xs text-muted">{t.count}</span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {notice && (
-        <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-          {notice}
-        </p>
-      )}
-
-      {result.error ? (
-        <EmptyState
-          icon="alert"
-          tone="danger"
-          title="Couldn't load your bookings"
-          text={result.error}
+    <main>
+      <PageHeader
+        title="My bookings"
+        text="Viewings and stays you asked for. The seller confirms each one."
+      />
+      <LoadState
+        of={bookings}
+        errorTitle="Your bookings could not be loaded"
+        waiting={
+          <>
+            {/* The line of the tabs */}
+            <Skeleton className="mb-6 h-13 w-80 max-w-full" />
+            <RowsSkeleton rows={2} picture />
+          </>
+        }
+        empty={
+          <EmptyState
+            icon="calendar"
+            title="You have no bookings yet"
+            text="Book a viewing or a short stay on the page of any home."
+            action={<Button to={ROUTES.SEARCH}>Explore homes</Button>}
+          />
+        }
+      >
+        {(items) => {
+          const lists = {
+            upcoming: items
+              .filter(isUpcoming)
+              .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id), // soonest first
+            past: items.filter((booking) => !isUpcoming(booking)),
+          };
+          return (
+            <>
+              <Tabs
+                id="bookings"
+                label="Bookings"
+                value={tab}
+                onChange={setTab}
+                items={[
+                  { value: "upcoming", label: "Upcoming", count: lists.upcoming.length },
+                  { value: "past", label: "Past and cancelled", count: lists.past.length },
+                ]}
+              />
+              <div {...tabPanel("bookings", tab)} className="mt-6">
+                {lists[tab].length > 0 ? (
+                  <ul className="grid gap-4">
+                    {lists[tab].map((booking) => (
+                      <BookingRow
+                        key={booking.id}
+                        booking={booking}
+                        onCancel={setCancelling}
+                        onPay={setPaying}
+                      />
+                    ))}
+                  </ul>
+                ) : tab === "upcoming" ? (
+                  <EmptyState
+                    icon="calendar"
+                    title="Nothing is coming up"
+                    text="Book a viewing or a short stay on the page of any home."
+                    action={<Button to={ROUTES.SEARCH}>Explore homes</Button>}
+                  />
+                ) : (
+                  <EmptyState
+                    icon="calendar"
+                    title="No past bookings"
+                    text="Bookings that are over, declined or cancelled show here."
+                  />
+                )}
+              </div>
+            </>
+          );
+        }}
+      </LoadState>
+      {cancelling && (
+        <CancelDialog
+          booking={cancelling}
+          onClose={() => setCancelling(null)}
+          onDone={(updated) => {
+            bookings.setData((items) =>
+              items.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)),
+            );
+            setCancelling(null);
+            toast("Booking cancelled. The seller has been told.");
+          }}
         />
-      ) : result.items === null ? (
-        <div className="space-y-3">
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-28 rounded-[var(--radius-card)]" />
-          ))}
-        </div>
-      ) : shown.length === 0 ? (
-        <EmptyState
-          icon="calendar"
-          title={tab === "upcoming" ? "Nothing coming up" : "No past bookings"}
-          text={
-            tab === "upcoming"
-              ? "Book a viewing or a short stay from any home's page."
-              : "Bookings that are over, declined or cancelled show here."
-          }
-          action={
-            tab === "upcoming" && (
-              <Button to={ROUTES.SEARCH}>
-                <Icon name="search" className="h-4 w-4" /> Find a home
-              </Button>
-            )
-          }
-        />
-      ) : (
-        <ul className="space-y-3">
-          {shown.map((booking) => (
-            <BookingRow
-              key={booking.id}
-              booking={booking}
-              onCancel={handleCancel}
-              onPay={setPaying}
-              busy={busyId === booking.id}
-            />
-          ))}
-        </ul>
       )}
       {paying && <PayDialog booking={paying} onClose={() => setPaying(null)} />}
     </main>

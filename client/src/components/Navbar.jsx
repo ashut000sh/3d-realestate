@@ -1,304 +1,309 @@
 // Top navigation shown on every page inside MainLayout.
 // Knows who is logged in (useAuth) and shows the right links for buyers, sellers and admins.
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+// Laptops: every link in one row (AccountMenu for the user's own pages).
+// Phones and tablets: the logo, the bell and a menu button (PhoneMenu).
+// No bar: small round pieces of frosted glass float over the page (ios-glass and pill in
+// styles/index.css), the logo, the pages in one line (a thin icon beside each word), and the user's
+// own buttons.
+// <Navbar />   <Navbar stays={false} />   scrolls away with the page
+import { useCallback, useEffect, useId, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ROLES } from "@realestate/shared";
+import { MAIN_LINKS, accountGroups, isCurrent } from "../constants/navigation.js";
 import { ROUTES } from "../constants/routes.js";
 import { useAuth } from "../hooks/useAuth.jsx";
-import { useSaved } from "../hooks/useSaved.js";
-import { useUnreadCount } from "../hooks/useUnreadCount.js";
-import { getCompareIds, onCompareChange } from "../pages/Compare/compareStore.js";
+import { useCounts } from "../hooks/useCounts.js";
+import { useDismiss } from "../hooks/useDismiss.js";
+import { useMainPages } from "../hooks/useMainPages.js";
 import Avatar from "./Avatar.jsx";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
+import InstallButton from "./InstallButton.jsx";
 import Logo from "./Logo.jsx";
+import NavCount from "./NavCount.jsx";
 import NotificationBell from "./NotificationBell.jsx";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 
-const LINKS = [
-  { to: ROUTES.HOME, label: "Home", icon: "home" },
-  { to: ROUTES.SEARCH, label: "Explore", icon: "search" },
-  { to: ROUTES.COMPARE, label: "Compare", icon: "compare", showCount: true },
-  { to: ROUTES.CHAT, label: "Messages", icon: "chat", showUnread: true },
-];
-
-// The logged-in user's own pages, for the account drop-down (laptop) and the phone menu.
-// One list, so both menus always show the same pages.
-function accountLinks(role) {
-  return [
-    role === ROLES.ADMIN && { to: ROUTES.ADMIN, label: "Admin dashboard", icon: "chart" },
-    role === ROLES.SELLER && { to: ROUTES.MY_LISTINGS, label: "My listings", icon: "home" },
-    role === ROLES.SELLER && { to: ROUTES.SCAN_REQUEST, label: "List a property", icon: "plus" },
-    { to: ROUTES.MY_BOOKINGS, label: "My bookings", icon: "calendar" },
-    { to: ROUTES.SAVED, label: "Saved homes", icon: "heart", count: "saved" },
-    { to: ROUTES.ACCOUNT, label: "Account settings", icon: "user" },
-  ].filter(Boolean);
-}
-
-// Small round number next to a link (compare count, unread messages)
-function CountBubble({ value, tone = "accent" }) {
-  if (!value) return null;
-  const colours = tone === "danger" ? "bg-danger text-white" : "bg-accent text-ink";
+// A page in the line: a thin icon and its name beside it. A fine line under the word marks the current
+// page; it also draws itself under the word the mouse is on
+function TopLink({ to, icon, label, count, counts }) {
   return (
-    <span
-      className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold ${colours}`}
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `group/top flex h-pill items-center gap-1.5 rounded-full px-3 ${
+          isActive ? "[&_.top-line]:scale-x-100" : ""
+        }`
+      }
     >
-      {value > 99 ? "99+" : value}
-    </span>
+      <Icon name={icon} className="h-4.5 w-4.5" />
+      <span className="relative py-1">
+        {label}
+        <span
+          aria-hidden="true"
+          className="top-line absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-300 ease-soft group-hover/top:scale-x-100"
+        />
+      </span>
+      {count && <NavCount kind={count} counts={counts} />}
+    </NavLink>
   );
 }
 
-const navClass = ({ isActive }) =>
-  `relative flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? "text-ink bg-sand" : "text-muted hover:text-ink hover:bg-sand/60"
-  }`;
-
-function useCompareCount() {
-  const [count, setCount] = useState(() => getCompareIds().length);
-  useEffect(() => onCompareChange(() => setCount(getCompareIds().length)), []);
-  return count;
+// One row in the account menu and the phone menu
+function MenuLink({ link, counts, onClick }) {
+  const current = isCurrent(link.to, useLocation());
+  return (
+    <Link
+      to={link.to}
+      onClick={onClick}
+      aria-current={current ? "page" : undefined}
+      className={`flex h-11 items-center gap-3 rounded-md px-3 font-medium transition-colors ${
+        current ? "bg-primary-soft text-primary" : "text-text hover:bg-subtle"
+      }`}
+    >
+      <Icon name={link.icon} className="h-5 w-5 text-muted" />
+      <span className="flex-1">{link.label}</span>
+      {link.count && <NavCount kind={link.count} counts={counts} />}
+    </Link>
+  );
 }
 
-function UserMenu({ user, onLogout, unread }) {
-  const [open, setOpen] = useState(false);
-  const { count: savedCount } = useSaved();
-  const ref = useRef(null);
+// The user's own pages, group by group, with a line between the groups
+function AccountLinks({ role, counts, onClick }) {
+  return accountGroups(role).map((group) => (
+    <ul
+      key={group.title}
+      aria-label={group.title}
+      className="border-border py-2 not-first:border-t first:pt-0"
+    >
+      {group.links.map((link) => (
+        <li key={link.to}>
+          <MenuLink link={link} counts={counts} onClick={onClick} />
+        </li>
+      ))}
+    </ul>
+  ));
+}
 
-  // Close when clicking anywhere else
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (event) => !ref.current?.contains(event.target) && setOpen(false);
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [open]);
+function AccountMenu({ user, counts, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const panelId = useId();
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative max-lg:hidden">
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-3 pl-1 transition hover:shadow-[var(--shadow-soft)]"
+        className="ios-glass pill gap-2 pr-3 pl-1"
+        aria-label={`Account menu, ${user.fullName}`}
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-controls={open ? panelId : undefined}
       >
-        <Avatar name={user.fullName} size="sm" />
-        <span className="hidden max-w-28 truncate text-sm font-medium lg:block">
-          {user.fullName.split(" ")[0]}
-        </span>
+        <Avatar name={user.fullName} size="xs" />
+        <span className="max-w-28 truncate">{user.fullName.split(" ")[0]}</span>
         <Icon name="chevronDown" className="h-4 w-4 text-muted" />
       </button>
       {open && (
         <div
-          role="menu"
-          className="absolute right-0 mt-2 w-64 origin-top-right animate-scale-in rounded-2xl border border-border bg-surface p-2 shadow-[var(--shadow-lift)]"
+          id={panelId}
+          className="absolute right-0 mt-4 w-76 origin-top-right animate-drop rounded-card bg-surface p-2 shadow-lift ring-1 ring-ink/5"
         >
-          <div className="flex items-center gap-3 px-3 py-3">
+          <div className="mb-2 flex items-center gap-3 rounded-md bg-background p-3">
             <Avatar name={user.fullName} />
             <div className="min-w-0">
               <p className="truncate font-semibold">{user.fullName}</p>
               <p className="truncate text-sm text-muted">{user.email}</p>
+              <p className="text-sm text-muted first-letter:uppercase">{user.role} account</p>
             </div>
           </div>
-          <p className="mx-3 mb-2 inline-flex rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-dark capitalize">
-            {user.role} account
-          </p>
-          <div className="my-1 h-px bg-border" />
-          {accountLinks(user.role).map((link) => (
-            <Link
-              key={link.to}
-              role="menuitem"
-              to={link.to}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-sand"
+          <AccountLinks role={user.role} counts={counts} onClick={close} />
+          <div className="border-t border-border pt-2">
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex h-11 w-full items-center gap-3 rounded-md px-3 font-medium transition-colors hover:bg-subtle"
             >
-              <Icon name={link.icon} className="h-4 w-4 text-muted" /> {link.label}
-              {link.count === "saved" && savedCount > 0 && (
-                <span className="ml-auto rounded-full bg-sand px-2 text-xs font-semibold text-muted">
-                  {savedCount}
-                </span>
-              )}
-            </Link>
-          ))}
-          <Link
-            role="menuitem"
-            to={ROUTES.CHAT}
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-sand"
-          >
-            <Icon name="chat" className="h-4 w-4 text-muted" /> Messages
-            <span className="ml-auto">
-              <CountBubble value={unread} tone="danger" />
-            </span>
-          </Link>
-          <button
-            role="menuitem"
-            onClick={onLogout}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-danger hover:bg-danger-soft"
-          >
-            <Icon name="logout" className="h-4 w-4" /> Log out
-          </button>
+              <Icon name="logout" className="h-5 w-5 text-muted" /> Log out
+            </button>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-export default function Navbar() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const compareCount = useCompareCount();
-  const unread = useUnreadCount();
-  const { count: savedCount } = useSaved();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  function handleLogout() {
-    logout();
-    setMobileOpen(false);
-    navigate(ROUTES.HOME);
-  }
-
-  const sellCta =
-    user?.role === ROLES.ADMIN ? (
-      <Button to={ROUTES.ADMIN} variant="dark" size="sm">
-        <Icon name="chart" className="h-4 w-4" /> Dashboard
-      </Button>
-    ) : (
-      <Button to={ROUTES.SCAN_REQUEST} variant="dark" size="sm">
-        <Icon name="plus" className="h-4 w-4" /> List your property
-      </Button>
-    );
+function PhoneMenu({ user, counts, onLogout }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+  const panelId = useId();
 
   return (
-    <header className="sticky top-0 z-[1000] border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-        <Link to={ROUTES.HOME} className="mr-4" aria-label="Aawas home">
-          <Logo />
-        </Link>
-
-        <div className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} className={navClass} end={link.to === ROUTES.HOME}>
-              {link.label}
-              {link.showCount && <CountBubble value={compareCount} />}
-              {link.showUnread && <CountBubble value={unread} tone="danger" />}
-            </NavLink>
-          ))}
-        </div>
-
-        <div className="ml-auto hidden items-center gap-3 lg:flex">
-          {sellCta}
-          {!user && (
-            <>
-              <Link
-                to={ROUTES.LOGIN}
-                className="px-2 text-sm font-semibold text-ink hover:text-primary"
-              >
-                Log in
-              </Link>
-              <Button to={ROUTES.SIGNUP} size="sm">
-                Sign up
-              </Button>
-            </>
-          )}
-        </div>
-
-        {/* One bell for laptop and phone (on phones it stays outside the menu, always visible) */}
-        {user && (
-          <div className="ml-auto flex items-center gap-3 lg:ml-3">
-            <NotificationBell />
-            <div className="hidden lg:block">
-              <UserMenu user={user} onLogout={handleLogout} unread={unread} />
-            </div>
-          </div>
-        )}
-        <button
-          className={`flex h-11 w-11 items-center justify-center rounded-xl hover:bg-sand lg:hidden ${
-            user ? "" : "ml-auto"
-          }`}
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
+    <div ref={ref} className="lg:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-ink/6"
+        aria-label={open ? "Close menu" : "Open menu"}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+      >
+        <Icon name={open ? "x" : "menu"} className="h-6 w-6" />
+      </button>
+      {open && (
+        // Nothing of the page shows around the menu
+        <div aria-hidden="true" className="fixed inset-0 -z-10 bg-background" />
+      )}
+      {open && (
+        <div
+          id={panelId}
+          // The buttons stand at the bottom, where the thumb is
+          className="fixed inset-x-2 top-header bottom-2 flex animate-drop flex-col overflow-y-auto overscroll-contain rounded-card bg-surface p-3 pb-edge-3 shadow-lift ring-1 ring-ink/5"
         >
-          <Icon name={mobileOpen ? "x" : "menu"} className="h-6 w-6" />
-        </button>
-      </nav>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="animate-fade-in border-t border-border bg-background px-4 pt-3 pb-6 lg:hidden">
+          <ul className="grid gap-1">
+            {MAIN_LINKS.map((link) => (
+              <li key={link.to}>
+                <MenuLink link={link} counts={counts} onClick={close} />
+              </li>
+            ))}
+          </ul>
           {user && (
-            <div className="mb-3 flex items-center gap-3 rounded-2xl bg-surface p-3">
-              <Avatar name={user.fullName} />
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{user.fullName}</p>
-                <p className="text-sm text-muted capitalize">{user.role} account</p>
+            <div className="mt-4 border-t border-border pt-4">
+              <div className="mb-2 flex items-center gap-3 rounded-md bg-background p-3">
+                <Avatar name={user.fullName} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{user.fullName}</p>
+                  <p className="text-sm text-muted first-letter:uppercase">{user.role} account</p>
+                </div>
               </div>
+              <AccountLinks role={user.role} counts={counts} onClick={close} />
             </div>
           )}
-          <div className="grid gap-1">
-            {LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === ROUTES.HOME}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3 py-3 font-medium ${
-                    isActive ? "bg-sand text-ink" : "text-text"
-                  }`
-                }
-              >
-                <Icon name={link.icon} className="h-5 w-5 text-muted" />
-                {link.label}
-                <span className="ml-auto">
-                  {link.showCount && <CountBubble value={compareCount} />}
-                  {link.showUnread && <CountBubble value={unread} tone="danger" />}
-                </span>
-              </NavLink>
-            ))}
-          </div>
-          {user && (
-            <>
-              <p className="eyebrow mt-5 mb-1 px-3">Your account</p>
-              <div className="grid gap-1">
-                {accountLinks(user.role).map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-xl px-3 py-3 font-medium ${
-                        isActive ? "bg-sand text-ink" : "text-text"
-                      }`
-                    }
-                  >
-                    <Icon name={link.icon} className="h-5 w-5 text-muted" />
-                    {link.label}
-                    {link.count === "saved" && (
-                      <span className="ml-auto">
-                        <CountBubble value={savedCount} />
-                      </span>
-                    )}
-                  </NavLink>
-                ))}
-              </div>
-            </>
-          )}
-          <div className="mt-4 grid gap-2" onClick={() => setMobileOpen(false)}>
-            {sellCta}
-            {user ? (
-              <Button variant="secondary" onClick={handleLogout}>
-                <Icon name="logout" className="h-4 w-4" /> Log out
-              </Button>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Button to={ROUTES.LOGIN} variant="secondary">
-                  Log in
+          <div className="mt-auto pt-4">
+            <div className="grid grid-cols-2 gap-2 border-t border-border pt-4">
+              <InstallButton wide className="col-span-2" />
+              {/* Sellers and admins have their own link to this in the list above */}
+              {(!user || user.role === ROLES.BUYER) && (
+                <Button to={ROUTES.SCAN_REQUEST} variant="secondary" className="col-span-2">
+                  List your property
                 </Button>
-                <Button to={ROUTES.SIGNUP}>Sign up</Button>
-              </div>
-            )}
+              )}
+              {user ? (
+                <Button variant="secondary" onClick={onLogout} className="col-span-2">
+                  Log out
+                </Button>
+              ) : (
+                <>
+                  <Button to={ROUTES.LOGIN} variant="secondary">
+                    Log in
+                  </Button>
+                  <Button to={ROUTES.SIGNUP} variant="sun">
+                    Sign up
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Is the page still at its very top? There the header lies on the first picture
+function useAtTop() {
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const look = () => setAtTop(window.scrollY < 24);
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return atTop;
+}
+
+export default function Navbar({ stays = true }) {
+  const atTop = useAtTop();
+  const pages = useMainPages();
+  const { user, ready, logout } = useAuth();
+  const navigate = useNavigate();
+  const counts = useCounts();
+
+  function handleLogout() {
+    logout();
+    navigate(ROUTES.HOME);
+  }
+
+  return (
+    <header
+      // The space around the bar lets clicks through to the page
+      className={`pointer-events-none top-0 z-[1000] h-header px-2 pt-2 sm:px-3 lg:px-4 lg:pt-3 ${stays ? "sticky" : "relative"}`}
+    >
+      {stays && (
+        <span
+          aria-hidden="true"
+          data-top={atTop}
+          className="edge-fade transition-opacity duration-300"
+        />
+      )}
+      {/* Only shows when reached with the Tab key. #content is in MainLayout. */}
+      <a
+        href="#content"
+        className="pointer-events-auto sr-only rounded-md bg-primary font-semibold text-on-ink focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-10 focus:px-4 focus:py-3"
+      >
+        Skip to main content
+      </a>
+      <nav
+        aria-label="Main"
+        // Computers: the pages stand exactly in the middle, however wide the two sides are
+        className="mx-auto flex max-w-[104rem] items-center justify-between gap-3 *:pointer-events-auto lg:grid lg:grid-cols-[1fr_auto_1fr]"
+      >
+        <Link
+          to={ROUTES.HOME}
+          className="ios-glass pill pr-3.5 pl-1.5 lg:justify-self-start"
+          aria-label="Aawas home"
+        >
+          <Logo />
+        </Link>
+
+        <ul className="ios-glass pill px-1 max-lg:hidden">
+          {pages.map((link) => (
+            <li key={link.to}>
+              <TopLink {...link} counts={counts} />
+            </li>
+          ))}
+        </ul>
+
+        {/* Computers: small buttons side by side. Phones: one piece of glass with the icons on it */}
+        <div className="flex items-center max-lg:ios-glass max-lg:px-0.5 lg:gap-2.5 lg:justify-self-end">
+          <ThemeSwitch />
+          {user ? (
+            <>
+              <NotificationBell />
+              <AccountMenu user={user} counts={counts} onLogout={handleLogout} />
+            </>
+          ) : (
+            // Not while a saved login is still being checked: "Log in" would flash up
+            ready && (
+              <>
+                <Link to={ROUTES.LOGIN} className="ios-glass pill px-3.5 max-lg:hidden">
+                  Log in
+                </Link>
+                <Link
+                  to={ROUTES.SIGNUP}
+                  className="pill gap-1.5 bg-sun pr-3.5 pl-2.5 text-void transition-colors hover:bg-ink hover:text-on-ink max-lg:hidden"
+                >
+                  <Icon name="spark" className="h-4.5 w-4.5 fill-current stroke-none" />
+                  Sign up
+                </Link>
+              </>
+            )
+          )}
+          <PhoneMenu user={user} counts={counts} onLogout={handleLogout} />
+        </div>
+      </nav>
     </header>
   );
 }

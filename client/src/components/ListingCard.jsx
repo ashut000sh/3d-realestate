@@ -1,90 +1,144 @@
-// Property card used on Home, Search and Compare. Owner: M3.
+// Property card used on Home, Search and Saved. Owner: M3.
+// The photos fill the card (CardPhotos.jsx), the facts stand under them. Under the pointer the photo comes closer and
+// "Step inside" rises. Homes with a 360° picture show the room itself then (RoomPeek.jsx).
 // <ListingCard listing={listingSummary} />   (ListingSummary shape: docs/API.md)
-// <ListingCardSkeleton />                     grey placeholder while loading
+// <ListingCard listing={listingSummary} large />   a wide picture, on computers title and price beside each other
+// <ListingCardSkeleton />                     grey placeholder while loading, takes large too
+// One row or grid has one kind of card: two kinds side by side make a page restless.
+//
+// The title is the link, and its click area covers the whole card (after:inset-0). The save button is
+// not inside that link, because a button inside a link confuses screen readers. It comes after the
+// title so that it lies on top, and so that the Tab key reaches the home first and "save" after it.
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ROUTES, buildRoute } from "../constants/routes.js";
-import { LISTING_TYPE_LABEL, formatPrice } from "../utils/formatPrice.js";
-import { mediaUrl } from "../utils/mediaUrl.js";
+import { LISTING_TYPE, formatAreaShort } from "@realestate/shared";
+import CardPhotos from "./CardPhotos.jsx";
 import Icon from "./Icon.jsx";
-import SaveButton from "./SaveButton.jsx";
 import { Skeleton } from "./Loader.jsx";
 import Photo from "./Photo.jsx";
-import { formatAreaShort } from "@realestate/shared";
-import TrustBadges from "./TrustBadges.jsx";
+import RoomPeek from "./RoomPeek.jsx";
+import SaveButton from "./SaveButton.jsx";
+import { ROUTES, buildRoute } from "../constants/routes.js";
+import { LISTING_TYPE_LABEL, priceParts } from "../utils/formatPrice.js";
+import { mediaUrl } from "../utils/mediaUrl.js";
+import { sampleTourExtras } from "../utils/sampleTours.js";
 
-export default function ListingCard({ listing, compact = false }) {
-  const cover = mediaUrl(listing.coverImageUrl);
+// Every type of offer has its own colour, here and on the map
+export const TYPE_COLOR = {
+  [LISTING_TYPE.SALE]: "bg-primary",
+  [LISTING_TYPE.RENT]: "bg-brick",
+  [LISTING_TYPE.SHORT_STAY]: "bg-dusk",
+};
 
+export function TypeLabel({ type, className = "" }) {
   return (
-    <Link
-      to={buildRoute(ROUTES.LISTING, { id: listing.id })}
-      className="group block animate-fade-up overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-border transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
+    <span
+      className={`inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-sm font-semibold text-text ${className}`}
     >
-      <div
-        className={`relative overflow-hidden bg-sand ${compact ? "aspect-[16/10]" : "aspect-[4/3]"}`}
-      >
-        {cover ? (
-          <Photo
-            src={cover}
-            alt={listing.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-muted">
-            <Icon name="image" className="h-8 w-8 text-border" />
-            No photo yet
-          </div>
-        )}
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent" />
-
-        <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-ink shadow-sm">
-          {LISTING_TYPE_LABEL[listing.type] ?? listing.type}
-        </span>
-        {listing.hasTour && (
-          <span className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-ink/85 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">
-            <Icon name="cube" className="h-3.5 w-3.5 text-accent" /> 3D tour
-          </span>
-        )}
-        <SaveButton listingId={listing.id} className="absolute right-3 bottom-3" />
-        <p className="absolute bottom-3 left-4 text-lg font-semibold text-white drop-shadow">
-          {formatPrice(listing.price, listing.type)}
-        </p>
-      </div>
-
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div className="min-w-0">
-          <h3 className="line-clamp-1 font-semibold text-ink">{listing.title}</h3>
-          <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
-            <Icon name="pin" className="h-3.5 w-3.5" /> {listing.district}
-          </p>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted">
-            <Icon name="area" className="h-3.5 w-3.5" />
-            {formatAreaShort(listing.areaSqft, listing.district)}
-          </p>
-          <TrustBadges
-            tourVerified={listing.tourVerified}
-            sellerVerified={listing.sellerVerified}
-            tipSide="top"
-            className="mt-2"
-          />
-        </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-muted transition group-hover:border-primary group-hover:bg-primary group-hover:text-white">
-          <Icon name="arrowRight" className="h-4 w-4" />
-        </span>
-      </div>
-    </Link>
+      <span aria-hidden="true" className={`h-2 w-2 rounded-full ${TYPE_COLOR[type]}`} />
+      {LISTING_TYPE_LABEL[type] ?? type}
+    </span>
   );
 }
 
-export function ListingCardSkeleton() {
+const FRAME = "relative overflow-hidden rounded-hero bg-subtle";
+const shape = (large) => (large ? "aspect-4/3 sm:aspect-16/9" : "aspect-4/3");
+
+export default function ListingCard({ listing, large = false }) {
+  const cover = mediaUrl(listing.coverImageUrl);
+  const { peek } = sampleTourExtras(listing.tourUrl);
+  const { amount, period } = priceParts(listing.price, listing.type);
+  // Only the pressed card lends its photo to the next page (names must be unique on a page)
+  const [opening, setOpening] = useState(false);
+  const [photo, setPhoto] = useState(0);
+  // An arrow was pressed: no 360° view over the photos until the mouse has left the card
+  const [browsing, setBrowsing] = useState(false);
+  const link = { to: buildRoute(ROUTES.LISTING, { id: listing.id }), state: { cover } };
+
   return (
-    <div className="overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-border">
-      <Skeleton className="aspect-[4/3] rounded-none" />
-      <div className="space-y-2 p-4">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/3" />
+    <article
+      onPointerLeave={() => setBrowsing(false)}
+      className="group/home relative flex flex-col rounded-hero has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-primary"
+    >
+      <div className={`${FRAME} ${shape(large)}`}>
+        {listing.photoUrls?.length > 0 ? (
+          <CardPhotos
+            {...link}
+            photos={listing.photoUrls.map(mediaUrl)}
+            name={opening && photo === 0 ? `home-${listing.id}` : undefined}
+            onOpen={() => setOpening(true)}
+            onMove={setPhoto}
+            onBrowse={() => setBrowsing(true)}
+          />
+        ) : (
+          <Photo src={null} alt="" className="h-full w-full" />
+        )}
+        {peek && <RoomPeek {...peek} paused={browsing || photo > 0} />}
+        <div className="pointer-events-none absolute inset-x-4 top-4 z-3 flex items-start gap-2">
+          <span className="chip">{LISTING_TYPE_LABEL[listing.type] ?? listing.type}</span>
+          {listing.hasTour && (
+            <span className="chip bg-void! text-white!">
+              <Icon name="cube" className="h-4 w-4 text-sun" />
+              {listing.sampleTour ? "Sample tour" : "3D tour"}
+            </span>
+          )}
+        </div>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 bottom-4 left-4 z-3 flex h-14 translate-y-20 items-center justify-between rounded-card bg-sun pr-4 pl-5 font-semibold text-void transition-transform duration-500 ease-soft group-hover/home:translate-y-0 group-focus-within/home:translate-y-0 group-has-data-[peek=button]/home:translate-y-20"
+        >
+          {listing.hasTour ? "Step inside" : "See this home"}
+          <Icon name="arrowRight" className="h-5 w-5" />
+        </span>
       </div>
+      <div
+        className={`flex pt-5 ${large ? "items-start justify-between gap-6 max-lg:flex-col-reverse max-lg:justify-end max-lg:gap-1" : "flex-col-reverse justify-end gap-1"}`}
+      >
+        <div className="min-w-0">
+          <h3
+            className={`tracking-tight text-text ${large ? "text-xl font-semibold" : "text-lg font-medium"}`}
+          >
+            <Link
+              {...link}
+              onClick={() => setOpening(true)}
+              className="line-clamp-2 outline-none after:absolute after:inset-0 after:rounded-hero"
+            >
+              {listing.title}
+            </Link>
+          </h3>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted tabular-nums">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="pin" className="h-4 w-4" />
+              {listing.district}
+            </span>
+            {listing.bedrooms > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="bed" className="h-4 w-4" />
+                {listing.bedrooms} <span className="sr-only">bedrooms</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="area" className="h-4 w-4" />
+              {formatAreaShort(listing.areaSqft, listing.district)}
+            </span>
+          </p>
+        </div>
+        <p className="shrink-0 text-xl font-semibold tracking-tight text-text tabular-nums">
+          {amount}
+          {period && <span className="text-base font-normal text-muted">{period}</span>}
+        </p>
+      </div>
+      <SaveButton listingId={listing.id} className="absolute top-3 right-3 z-3" />
+    </article>
+  );
+}
+
+export function ListingCardSkeleton({ large = false }) {
+  return (
+    <div aria-hidden="true">
+      <Skeleton className={`rounded-hero! ${shape(large)}`} />
+      <Skeleton className="mt-6 h-5 w-3/5" />
+      <Skeleton className="mt-3 h-4 w-2/5" />
     </div>
   );
 }
