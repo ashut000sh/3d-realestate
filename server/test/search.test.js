@@ -41,6 +41,39 @@ beforeEach(async () => {
   );
 });
 
+describe("nothing found: the closest homes", () => {
+  const closest = async (query) => (await search(query)).closest;
+
+  test("only when nothing was found", async () => {
+    assert.equal(await closest({ district: "Lalitpur" }), undefined);
+    assert.equal(await closest({ q: "Patan" }), undefined);
+  });
+
+  test("a district without homes: the districts beside it come first", async () => {
+    for (const query of [{ district: "Bhaktapur" }, { q: "bhaktapur" }]) {
+      const { items, related } = await closest(query);
+      assert.equal(related, true);
+      assert.equal(items.length, 3);
+      assert.ok(!items.some((item) => item.id === ids.farm), "Chitwan is far away");
+      assert.ok(!items.some((item) => item.id === ids.draft), "drafts are never shown");
+    }
+  });
+
+  test("too cheap: the cheapest of this type first, not a monthly rent", async () => {
+    const { items } = await closest({ type: "sale", maxPrice: 10000000 });
+    assert.deepEqual(
+      items.map((item) => item.id),
+      [ids.farm, ids.patan, ids.house],
+    );
+  });
+
+  test("nothing in common: other homes, and it says so", async () => {
+    const { items, related } = await closest({ q: "swimming pool" });
+    assert.equal(related, false);
+    assert.equal(items.length, 3);
+  });
+});
+
 describe("search with words", () => {
   test("a district, a sentence and a typing mistake", async () => {
     assert.deepEqual((await found({ q: "Kathmandu" })).sort(), [ids.flat, ids.house].sort());

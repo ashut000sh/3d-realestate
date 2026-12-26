@@ -13,6 +13,8 @@ import { forgetHomes } from "../utils/recentHomes.js";
 
 const AuthContext = createContext(null);
 
+const ASK_AGAIN_MS = 5000;
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   // With no saved token there is nothing to check, so we are ready straight away
@@ -21,16 +23,22 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!tokenStore.get()) return undefined;
     let cancelled = false;
-    authService
-      .getMe()
-      .then((me) => !cancelled && setUser(me))
-      .catch(() => {
-        // Expired or invalid token: forget it
-        if (!cancelled) tokenStore.clear();
-      })
-      .finally(() => !cancelled && setReady(true));
+    let timer;
+    const check = () =>
+      authService
+        .getMe()
+        .then((me) => !cancelled && setUser(me))
+        .catch((err) => {
+          if (cancelled) return;
+          // Expired or invalid token: forget it. Without any answer it may still be good: ask later.
+          if (err.status) tokenStore.clear();
+          else timer = setTimeout(check, ASK_AGAIN_MS);
+        })
+        .finally(() => !cancelled && setReady(true));
+    check();
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 

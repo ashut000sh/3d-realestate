@@ -34,6 +34,10 @@ const ScanRequest = lazy(() => import("./pages/ScanRequest/ScanRequest.jsx"));
 const PaymentReturn = lazy(() => import("./pages/PaymentReturn/PaymentReturn.jsx"));
 const StillAvailable = lazy(() => import("./pages/StillAvailable/StillAvailable.jsx"));
 const Account = lazy(() => import("./pages/Account/Account.jsx"));
+const About = lazy(() => import("./pages/About/About.jsx"));
+const Help = lazy(() => import("./pages/Help/Help.jsx"));
+const Contact = lazy(() => import("./pages/Contact/Contact.jsx"));
+const Privacy = lazy(() => import("./pages/Privacy/Privacy.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.jsx"));
 
 export default function App() {
@@ -61,6 +65,10 @@ export default function App() {
             <Route path={ROUTES.MORTGAGE} element={<Mortgage />} />
             <Route path={ROUTES.BOOKING} element={<Booking />} />
             <Route path={ROUTES.STILL_AVAILABLE} element={<StillAvailable />} />
+            <Route path={ROUTES.ABOUT} element={<About />} />
+            <Route path={ROUTES.HELP} element={<Help />} />
+            <Route path={ROUTES.CONTACT} element={<Contact />} />
+            <Route path={ROUTES.PRIVACY} element={<Privacy />} />
             <Route
               path={ROUTES.CHAT}
               element={

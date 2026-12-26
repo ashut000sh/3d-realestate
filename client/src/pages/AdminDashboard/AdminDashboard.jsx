@@ -1,6 +1,6 @@
 // Screen:    AdminDashboard
 // URL:       ROUTES.ADMIN  ("/admin"), one part at a time: ?view=scans | listings | reports |
-//            bookings | people.
+//            messages | bookings | people.
 //            The tab inside a part is in the address too (?tab=), so a link can open it.
 // Owner:     M1  (see docs/TEAM.md)
 // Wireframe: 12 Admin Dashboard
@@ -10,6 +10,7 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ROUTES, withView } from "../../constants/routes.js";
 import AllBookings from "./AllBookings.jsx";
+import ContactMessages from "./ContactMessages.jsx";
 import Listings from "./Listings.jsx";
 import Overview from "./Overview.jsx";
 import People from "./People.jsx";
@@ -33,6 +34,8 @@ export default function AdminDashboard() {
         <Listings {...part} />
       ) : view === "reports" ? (
         <Reports {...part} />
+      ) : view === "messages" ? (
+        <ContactMessages {...part} />
       ) : view === "bookings" ? (
         <AllBookings {...part} />
       ) : view === "people" ? (

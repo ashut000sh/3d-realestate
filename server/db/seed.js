@@ -13,6 +13,7 @@ import {
   LISTING_TYPE,
   ROLES,
   SCAN_STATUS,
+  VIEWING_TIME,
 } from "@realestate/shared";
 import { addSampleFacts } from "./sample-facts.js";
 
@@ -305,14 +306,16 @@ const BOOKINGS = [
     user: "gita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 3,
+    viewingTime: VIEWING_TIME.MORNING,
     status: BOOKING_STATUS.REQUESTED,
-    message: "Can I come on Saturday morning?",
+    message: "There will be three of us.",
   },
   {
     listing: "Office floor in Pulchowk",
     user: "bikash",
     kind: BOOKING_KIND.VIEWING,
     inDays: 5,
+    viewingTime: VIEWING_TIME.MIDDAY,
     status: BOOKING_STATUS.CONFIRMED,
     message: "Is parking included?",
   },
@@ -321,6 +324,7 @@ const BOOKINGS = [
     user: "anita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 2,
+    viewingTime: VIEWING_TIME.AFTERNOON,
     status: BOOKING_STATUS.DECLINED,
     message: null,
   },
@@ -535,10 +539,10 @@ async function seed(client) {
     await client.query(
       // Stays: priced like the API does (nights x nightly price) and not paid yet
       `INSERT INTO bookings (listing_id, user_id, kind, date, check_out, message, status,
-                            total_price, payment_status)
+                            total_price, payment_status, viewing_time)
        VALUES ($1, $2, $3, $4::date, $5::date, $6, $7,
                ($5::date - $4::date) * (SELECT price FROM listings WHERE id = $1),
-               CASE WHEN $3 = 'stay' THEN 'unpaid' END)`,
+               CASE WHEN $3 = 'stay' THEN 'unpaid' END, $8)`,
       [
         listingIds[booking.listing],
         userId[booking.user],
@@ -547,6 +551,7 @@ async function seed(client) {
         booking.kind === BOOKING_KIND.STAY ? dateIn(booking.inDays + booking.nights) : null,
         booking.message,
         booking.status,
+        booking.viewingTime ?? null,
       ],
     );
   }

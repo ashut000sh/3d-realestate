@@ -18,13 +18,14 @@ import {
 } from "@realestate/shared";
 import Button from "../../components/Button.jsx";
 import { Drawer } from "../../components/Dialog.jsx";
-import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
+import { ErrorState } from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
 import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import Pagination from "../../components/Pagination.jsx";
 import SearchDock from "../../components/SearchDock.jsx";
 import Segmented from "../../components/Segmented.jsx";
+import TourNote from "../../components/TourNote.jsx";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { searchListings } from "../../services/listings.service.js";
 import { activeFilters, describeSearch } from "../../utils/describeSearch.js";
@@ -197,10 +198,12 @@ export default function Search() {
         </div>
 
         {!loading && !error && <Understood understood={understood} />}
+        {!error && <TourNote homes={result.items} className="-mt-1 mb-6" />}
 
         <Results
           {...{ loading, error, view }}
           otherTypes={understood?.otherTypes}
+          closest={result.closest}
           onType={(type) => update({ type })}
           items={result.items}
           onRetry={() => setAttempt((n) => n + 1)}
@@ -213,7 +216,7 @@ export default function Search() {
           </div>
         )}
         {/* On phones at the bottom of the window, until the results end */}
-        {!error && (
+        {!error && (loading || result.total > 0) && (
           <ViewSwitch
             value={view}
             onChange={changeView}
@@ -308,7 +311,68 @@ const TYPE_COUNT = {
   [LISTING_TYPE.SHORT_STAY]: (n) => `${n} ${n === 1 ? "short stay" : "short stays"}`,
 };
 
-function Results({ loading, error, items, view, otherTypes = [], onType, onRetry, onClear }) {
+// Nothing fits: say so in a few lines, then show the homes that come closest
+function NothingFound({ otherTypes, closest, onType, onClear }) {
+  const elsewhere = otherTypes.length > 0;
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-hero bg-surface p-5 shadow-soft ring-1 ring-ink/5 sm:p-7">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-card bg-primary text-on-ink max-sm:hidden">
+          <Icon name="search" className="h-6 w-6" />
+        </span>
+        <div className="min-w-0 flex-1 basis-72">
+          <p className="text-xl font-semibold tracking-tight">
+            {elsewhere ? "No homes of this type" : "No home fits this search yet"}
+          </p>
+          <p className="mt-1 text-muted">
+            {elsewhere
+              ? "The same search finds homes of another type."
+              : "Save the search and we tell you when one comes, or look at the homes below."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {otherTypes.map(({ type, total }) => (
+            <Button key={type} onClick={() => onType(type)}>
+              {TYPE_COUNT[type](total)}
+            </Button>
+          ))}
+          {onClear && (
+            <Button variant="secondary" onClick={onClear}>
+              Clear all filters
+            </Button>
+          )}
+        </div>
+      </div>
+      {closest?.items.length > 0 && (
+        <section aria-labelledby="closest-title" className="mt-10">
+          <h2 id="closest-title" className="text-title-sm font-semibold tracking-tight">
+            {closest.related ? "These come closest" : "Other homes on Aawas"}
+          </h2>
+          <TourNote homes={closest.items} className="mt-2" />
+          <div className={`mt-6 ${GRID}`}>
+            {closest.items.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-3";
+
+function Results({
+  loading,
+  error,
+  items,
+  view,
+  otherTypes = [],
+  closest,
+  onType,
+  onRetry,
+  onClear,
+}) {
   if (error) {
     return (
       <ErrorState
@@ -325,39 +389,8 @@ function Results({ loading, error, items, view, otherTypes = [], onType, onRetry
       />
     );
   }
-  if (!loading && items.length === 0 && otherTypes.length > 0) {
-    return (
-      <EmptyState
-        icon="search"
-        title="No homes of this type"
-        text="The same search finds homes of another type."
-        action={
-          <div className="flex flex-wrap justify-center gap-2">
-            {otherTypes.map(({ type, total }) => (
-              <Button key={type} onClick={() => onType(type)}>
-                {TYPE_COUNT[type](total)}
-              </Button>
-            ))}
-          </div>
-        }
-      />
-    );
-  }
   if (!loading && items.length === 0) {
-    return (
-      <EmptyState
-        icon="search"
-        title="No homes match these filters"
-        text="Try a wider price range, another district or fewer words in the search box."
-        action={
-          onClear && (
-            <Button variant="secondary" onClick={onClear}>
-              Clear all filters
-            </Button>
-          )
-        }
-      />
-    );
+    return <NothingFound {...{ otherTypes, closest, onType, onClear }} />;
   }
   if (view === "map") {
     return (
@@ -367,10 +400,7 @@ function Results({ loading, error, items, view, otherTypes = [], onType, onRetry
     );
   }
   return (
-    <div
-      className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-12 xl:grid-cols-3"
-      aria-busy={loading}
-    >
+    <div className={GRID} aria-busy={loading}>
       {loading
         ? Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} />)
         : items.map((listing) => <ListingCard key={listing.id} listing={listing} />)}

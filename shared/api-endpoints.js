@@ -76,6 +76,11 @@ export const API = {
     LIST: "/api/admin/reports", // admin, ?status=open|resolved
     RESOLVE: "/api/admin/reports/:id", // admin
   },
+  CONTACT: {
+    SEND: "/api/contact", // open to everyone
+    LIST: "/api/admin/messages", // admin, ?status=waiting|answered
+    ANSWERED: "/api/admin/messages/:id", // admin
+  },
   NOTIFICATIONS: {
     LIST: "/api/notifications", // -> { notifications, unread }
     READ_ALL: "/api/notifications/read-all",

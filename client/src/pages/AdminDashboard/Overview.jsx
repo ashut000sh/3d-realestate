@@ -10,22 +10,30 @@ import { ROUTES, withView } from "../../constants/routes.js";
 import { useLoad } from "../../hooks/useLoad.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { getAllBookings, getInsights, getStats } from "../../services/admin.service.js";
+import { getMessages } from "../../services/contact.service.js";
 import { getReports } from "../../services/reports.service.js";
 import Insights from "./Insights.jsx";
 
 async function loadOverview() {
-  const [stats, insights, reports, cancelled] = await Promise.all([
+  const [stats, insights, reports, messages, cancelled] = await Promise.all([
     getStats(),
     getInsights(),
     getReports("open"),
+    getMessages("waiting"),
     getAllBookings(BOOKING_STATUS.CANCELLED),
   ]);
   const refunds = cancelled.filter((b) => b.paymentStatus === PAYMENT_STATUS.REFUND_DUE);
-  return { stats, insights, reports: reports.length, refunds: refunds.length };
+  return {
+    stats,
+    insights,
+    reports: reports.length,
+    messages: messages.length,
+    refunds: refunds.length,
+  };
 }
 
 // Only what is really waiting: [{ count, text, to }]
-function waitingWork({ insights, reports, refunds }) {
+function waitingWork({ insights, reports, messages, refunds }) {
   const scans = (status) => insights.scanFunnel.find((row) => row.status === status)?.count ?? 0;
   const words = (count, one, many) => (count === 1 ? one : many);
   const work = [
@@ -46,6 +54,12 @@ function waitingWork({ insights, reports, refunds }) {
       "report about a listing to check",
       "reports about listings to check",
       withView(ROUTES.ADMIN, "reports"),
+    ],
+    [
+      messages,
+      "message to the team to answer",
+      "messages to the team to answer",
+      withView(ROUTES.ADMIN, "messages"),
     ],
     [
       refunds,

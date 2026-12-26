@@ -90,8 +90,9 @@ Booking = {
   userId: 7,
   kind: "viewing",              // BOOKING_KIND
   date: "2026-11-05",
+  viewingTime: "afternoon",     // VIEWING_TIME (morning | midday | afternoon); null for stays and old viewings
   checkOut: null,               // only for kind "stay"
-  message: "Can I come after 4pm?",
+  message: "There will be three of us.",
   status: "requested",          // BOOKING_STATUS
   createdAt: "...",
   totalPrice: null,             // stays: nights x nightly price, fixed when booked; viewings: null
@@ -153,7 +154,7 @@ account's last password change answers `401` everywhere, including the chat sock
 
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
-| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total, understood? }` · `q` is read as words (`shared/search-words.js`): places, kinds of homes, bedrooms, prices, English or Nepali, with small typing mistakes; best match first unless `sort` says otherwise. With `q` there is `understood: { corrected: [{ from, to }], loose (true = nothing fits everything, these come closest), otherTypes: [{ type, total }] (nothing of the chosen type, but of these) }` |
+| `API.LISTINGS.LIST` | `GET /api/listings` | public | `query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft; homes that don't say are left out by both), minRoadWidth (feet), waterSupply (WATER_SUPPLY), facing (FACING), parking (PARKING_FILTER) (homes that don't say are left out by these four too), verifiedSeller (true = verified sellers only), sort (LISTING_SORT, default newest), page` | `200 { items: ListingSummary[], page, total, understood? }` · `q` is read as words (`shared/search-words.js`): places, kinds of homes, bedrooms, prices, English or Nepali, with small typing mistakes; best match first unless `sort` says otherwise. With `q` there is `understood: { corrected: [{ from, to }], loose (true = nothing fits everything, these come closest), otherTypes: [{ type, total }] (nothing of the chosen type, but of these) }` · with `total: 0` there is also `closest: { items: ListingSummary[] (LIMITS.CLOSEST), related }`, the live homes that come closest (`listings/closest.js`); `related: false` = they have nothing in common with the search |
 | `API.LISTINGS.BY_IDS` | `GET /api/listings/by-ids` | public | `query: ?ids=7,3,12`, at most `LIMITS.RECENT_HOMES` (8) | `200 { items: ListingSummary[] }` in this order, live homes only · `400` without ids or with too many |
 | `API.LISTINGS.SUGGEST` | `GET /api/listings/suggest` | public | `query: ?q=what is typed so far` (empty: the districts with homes) | `200 { items: Suggestion[] }`, at most 7. `{ kind: "district", label, total }`, `{ kind: "area", label, district, total }` or `{ kind: "home", label, district, id }` |
 | `API.LISTINGS.SIMILAR` | `GET /api/listings/:id/similar` | public | `-` | `200 { items: ListingSummary[] }` at most `LIMITS.SIMILAR` (4): the same type first, then the district, then the closest price · `404` like `ONE` |
@@ -178,7 +179,7 @@ account's last password change answers `401` everywhere, including the chat sock
 
 | Constant | Method & path | Who can call | Request | Response |
 |---|---|---|---|---|
-| `API.BOOKINGS.CREATE` | `POST /api/bookings` | logged in | `{ listingId, kind: "viewing" \| "stay", date, checkOut?, message }` | `201 { booking: Booking }` · `409` the home is `unconfirmed`, `paused` or `closed` |
+| `API.BOOKINGS.CREATE` | `POST /api/bookings` | logged in | `{ listingId, kind: "viewing" \| "stay", date, viewingTime (a viewing needs it), checkOut (a stay needs it), message }` | `201 { booking: Booking }` · `409` the home is `unconfirmed`, `paused` or `closed` |
 | `API.BOOKINGS.MINE` | `GET /api/bookings/mine` | logged in | `query: ?as=seller (bookings on my listings instead of bookings I made)` | `200 { items: Booking[] }` |
 | `API.BOOKINGS.UPDATE_STATUS` | `PATCH /api/bookings/:id/status` | listing owner | `{ status }` | `200 { booking: Booking }` |
 | `API.LISTINGS.AVAILABILITY` | `GET /api/listings/:id/availability` | anyone (same visibility as `GET /api/listings/:id`) | `query: ?from=YYYY-MM-DD&to=YYYY-MM-DD` (both optional) | `200 { from, to, blocked: [{ start, end }] }` · `400` not a short stay, bad dates or range too long · `404` listing can't be seen |
@@ -350,6 +351,30 @@ Report = {
 - **dismiss:** only this report is closed; the listing stays up.
 - **hide:** the listing becomes `archived` and **every** open report on it is closed as `actioned` (`closed` says how many). The seller gets `listing_hidden`.
 - Each person whose report is closed gets `report_resolved`. The seller never sees who reported.
+
+## CONTACT  ·  `server/src/modules/contact/`
+
+The Contact page, and "Contact messages" in the admin dashboard. Admins answer from their own email program.
+
+```js
+ContactMessage = {
+  id: 3,
+  userId: null,                   // set when the person was logged in
+  fullName: "Sita Rai",
+  email: "sita@example.com",
+  topic: "tour",                  // CONTACT_TOPIC (labels: CONTACT_TOPIC_LABEL)
+  message: "The tour does not open on my phone.",
+  createdAt: "2026-12-26T12:00:00.000Z",
+  answeredAt: null,               // null = waiting for an answer
+  answeredBy: null                // admin's name
+}
+```
+
+| Constant | Method + URL | Who | Send | Get back |
+|---|---|---|---|---|
+| `API.CONTACT.SEND` | `POST /api/contact` | anyone | `{ fullName, email, topic, message }` (message max `CONTACT.MESSAGE_MAX_LENGTH` = 2000) | `201 { sent: true }` · `400` something missing or wrong · `429` more than `CONTACT.PER_HOUR` (10) tries from one visitor in an hour |
+| `API.CONTACT.LIST` | `GET /api/admin/messages?status=waiting\|answered` | admin | `-` | `200 { items: ContactMessage[] }` waiting: oldest first · answered: newest first (max 100) |
+| `API.CONTACT.ANSWERED` | `PATCH /api/admin/messages/:id` | admin | `-` | `200 { message }` · a second time changes nothing · `404` |
 
 ## NEARBY  ·  `server/src/modules/nearby/`
 

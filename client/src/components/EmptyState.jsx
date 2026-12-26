@@ -2,6 +2,8 @@
 // <EmptyState icon="search" title="No homes match" text="Try fewer filters." action={<Button>..</Button>} />
 // <ErrorState title="Listings could not be loaded" text={error} onRetry={reload} />
 // On its own white card. plain: only the words, inside a frame or a column that is already there.
+import { useEffect, useEffectEvent, useState } from "react";
+import { isBack, isUnreachable } from "../services/api.js";
 import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
@@ -42,6 +44,35 @@ export default function EmptyState({
   );
 }
 
+const ASK_AGAIN_MS = 4000;
+
+// While Aawas cannot be reached: ask quietly now and then, and load the page once it answers.
+// Nothing moves on the screen in between.
+function useComeBack(onBack) {
+  const [waiting] = useState(() => Boolean(onBack) && isUnreachable());
+  const back = useEffectEvent(() => onBack?.());
+  useEffect(() => {
+    if (!waiting) return undefined;
+    let gone = false;
+    let timer;
+    const look = async () => {
+      clearTimeout(timer);
+      const there = !document.hidden && (await isBack());
+      if (gone) return;
+      if (there) back();
+      else timer = setTimeout(look, ASK_AGAIN_MS);
+    };
+    timer = setTimeout(look, ASK_AGAIN_MS);
+    window.addEventListener("online", look);
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+      window.removeEventListener("online", look);
+    };
+  }, [waiting]);
+  return waiting;
+}
+
 export function ErrorState({
   title = "This could not be loaded",
   text,
@@ -49,17 +80,22 @@ export function ErrorState({
   action,
   ...props
 }) {
+  const waiting = useComeBack(onRetry);
   return (
     <div role="alert">
       <EmptyState
         icon="alert"
         tone="danger"
         title={title}
-        text={text}
+        text={
+          waiting
+            ? "Aawas cannot be reached at the moment. This page loads by itself as soon as it can."
+            : text
+        }
         action={
           (onRetry || action) && (
             <>
-              {onRetry && <Button onClick={onRetry}>Try again</Button>}
+              {onRetry && <Button onClick={onRetry}>{waiting ? "Try now" : "Try again"}</Button>}
               {action}
             </>
           )

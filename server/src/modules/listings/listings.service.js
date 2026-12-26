@@ -19,6 +19,7 @@ import {
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
+import { CLOSEST_COLUMNS, closestHomes } from "./closest.js";
 
 // pg returns NUMERIC columns as strings ("32500000.00"), so turn price into a number.
 const toNumber = (value) => (value === null || value === undefined ? null : Number(value));
@@ -160,7 +161,20 @@ export async function listListings({ page, sort = LISTING_SORT.NEWEST, q, ...fil
     const otherTypes = await countOtherTypes(filters);
     if (otherTypes.length) found.understood = { corrected: [], loose: false, otherTypes };
   }
+  if (total === 0) found.closest = await listClosest(filters);
   return found;
+}
+
+// Nothing was found: a few homes that come closest, so that nobody stands before an empty page.
+// { items: ListingSummary[], related } related false = they have nothing in common with the search
+async function listClosest(filters, wish = readWords("")) {
+  const { rows } = await query(
+    `SELECT ${CLOSEST_COLUMNS} FROM listings l WHERE l.status = $1 ORDER BY ${ORDER_BY[LISTING_SORT.NEWEST]}`,
+    [LISTING_STATUS.LIVE],
+  );
+  const { rows: best, related } = closestHomes(rows, filters, wish);
+  const ids = best.slice(0, LIMITS.CLOSEST).map(({ id }) => id);
+  return { ...(await listingsByIds(ids)), related };
 }
 
 // The columns that words are looked for in (shared/search-words.js)
@@ -232,6 +246,7 @@ async function listByWords({ page, sort, q, filters }) {
     page,
     total: ids.length,
     understood: { corrected: wish.corrected, loose, otherTypes },
+    ...(ids.length === 0 && { closest: await listClosest(filters, wish) }),
   };
 }
 

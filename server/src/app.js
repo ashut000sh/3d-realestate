@@ -20,6 +20,7 @@ import reportsRoutes from "./modules/reports/reports.routes.js";
 import paymentsRoutes from "./modules/payments/payments.routes.js";
 import savedSearchesRoutes from "./modules/saved-searches/saved-searches.routes.js";
 import stillAvailableRoutes from "./modules/still-available/still-available.routes.js";
+import contactRoutes from "./modules/contact/contact.routes.js";
 
 export const app = express();
 
@@ -52,6 +53,7 @@ app.use(reportsRoutes);
 app.use(paymentsRoutes);
 app.use(savedSearchesRoutes);
 app.use(stillAvailableRoutes);
+app.use(contactRoutes);
 
 if (env.SITE_DIR) app.use(site(env.SITE_DIR));
 

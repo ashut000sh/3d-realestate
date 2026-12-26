@@ -13,6 +13,7 @@ import EmptyState, { ErrorState } from "../../components/EmptyState.jsx";
 import Icon from "../../components/Icon.jsx";
 import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
 import Tabs, { tabPanel } from "../../components/Tabs.jsx";
+import TourNote from "../../components/TourNote.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { searchListings } from "../../services/listings.service.js";
@@ -102,9 +103,12 @@ export default function Home() {
       <section className="after-cover" aria-labelledby="latest-title">
         <div className="wide">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <h2 id="latest-title" className="poster-2">
-              Popular homes
-            </h2>
+            <div>
+              <h2 id="latest-title" className="poster-2">
+                Popular homes
+              </h2>
+              <TourNote homes={page?.items} className="mt-3" />
+            </div>
             <Tabs id="latest" label="Type of home" value={tab} onChange={setTab} items={TABS} />
           </div>
           <div {...tabPanel("latest", tab)} className="mt-10">

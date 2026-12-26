@@ -4,11 +4,17 @@
 // Wireframe: 9 Book / Request Viewing
 // Job:       Pick a date for a viewing or a short stay. Calls BOOKINGS.CREATE.
 //
-// Sale or rent listing -> a viewing on one date.
+// Sale or rent listing -> a viewing on one date, in the morning, around midday or in the afternoon.
 // Short stay listing   -> a stay from check-in to check-out.
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { BOOKING_KIND, LISTING_STATUS, LISTING_TYPE } from "@realestate/shared";
+import {
+  BOOKING_KIND,
+  LISTING_STATUS,
+  LISTING_TYPE,
+  VIEWING_HOURS,
+  VIEWING_TIME,
+} from "@realestate/shared";
 import BookingFacts from "../../components/BookingFacts.jsx";
 import Button from "../../components/Button.jsx";
 import { ErrorState } from "../../components/EmptyState.jsx";
@@ -39,6 +45,26 @@ import { formatPrice } from "../../utils/formatPrice.js";
 import HomeSummary from "./HomeSummary.jsx";
 
 const MAX_MESSAGE_LENGTH = 1000;
+
+const TIMES = [
+  { value: VIEWING_TIME.MORNING, label: "Morning", hours: "8 to 11 am" },
+  { value: VIEWING_TIME.MIDDAY, label: "Midday", hours: "11 am to 2 pm" },
+  { value: VIEWING_TIME.AFTERNOON, label: "Afternoon", hours: "2 to 5 pm" },
+];
+// Is this part of today over already?
+const isOver = (time) => new Date().getHours() >= VIEWING_HOURS[time][1];
+
+// Days and times are tiles to press
+const TILE =
+  "rounded-card border border-control bg-surface px-2 py-3 leading-none transition hover:border-text hover:shadow-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-ink disabled:pointer-events-none disabled:opacity-45";
+
+function FieldError({ children }) {
+  return (
+    <p role="alert" className="mt-2 flex items-start gap-2 text-sm text-danger">
+      <Icon name="alert" className="mt-0.5 h-4 w-4" /> {children}
+    </p>
+  );
+}
 
 // The calendar with the days that are taken. While it loads, a grey block in its place.
 function StayDates({ availability, form, maxDate, onChange, error }) {
@@ -71,24 +97,20 @@ function StayDates({ availability, form, maxDate, onChange, error }) {
         maxDate={maxDate}
         onChange={onChange}
       />
-      {error && (
-        <p role="alert" className="mt-2 flex items-start gap-2 text-sm text-danger">
-          <Icon name="alert" className="mt-0.5 h-4 w-4" /> {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
     </div>
   );
 }
 
 // The next days as tiles to press. Any other day: the field below them, which always has the choice.
-function NextDays({ today, value, onChange }) {
+function NextDays({ from, value, onChange }) {
   return (
     <div role="group" aria-labelledby="next-days">
       <p id="next-days" className="label">
         Day of the viewing
       </p>
       <div className="scroll-row -m-0.5 flex gap-2 overflow-x-auto p-0.5">
-        {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((iso) => {
+        {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((iso) => {
           const { weekday, day, month } = dayParts(iso);
           return (
             <button
@@ -97,7 +119,7 @@ function NextDays({ today, value, onChange }) {
               aria-pressed={value === iso}
               aria-label={shortDate(iso, true)}
               onClick={() => onChange(iso)}
-              className="flex min-w-17 flex-1 flex-col items-center gap-1 rounded-card border border-control bg-surface px-2 py-3 leading-none transition hover:border-text hover:shadow-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-ink"
+              className={`flex min-w-17 flex-1 flex-col items-center gap-1 ${TILE}`}
             >
               <span className="text-sm">{weekday}</span>
               <span className="text-2xl font-semibold tracking-tight tabular-nums">{day}</span>
@@ -110,16 +132,53 @@ function NextDays({ today, value, onChange }) {
   );
 }
 
+function TimeOfDay({ value, onChange, isToday, error }) {
+  return (
+    // focusFirstError() jumps here when the time is missing
+    <div
+      role="group"
+      aria-labelledby="viewing-time"
+      tabIndex={-1}
+      aria-invalid={error ? true : undefined}
+      className="outline-none"
+    >
+      <p id="viewing-time" className="label">
+        Time of the viewing
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        {TIMES.map((time) => (
+          <button
+            key={time.value}
+            type="button"
+            aria-pressed={value === time.value}
+            disabled={isToday && isOver(time.value)}
+            onClick={() => onChange(time.value)}
+            className={`flex min-h-18 flex-col items-center justify-center gap-2 ${TILE}`}
+          >
+            <span className="text-lg font-semibold tracking-tight max-sm:text-base">
+              {time.label}
+            </span>
+            <span className="text-sm">{time.hours}</span>
+          </button>
+        ))}
+      </div>
+      {error && <FieldError>{error}</FieldError>}
+    </div>
+  );
+}
+
 function BookingForm({ listing, onBooked }) {
   const { user, ready } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [form, setForm] = useState({ date: "", checkOut: "", message: "" });
+  const [form, setForm] = useState({ date: "", viewingTime: "", checkOut: "", message: "" });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   const isStay = listing.type === LISTING_TYPE.SHORT_STAY;
   const today = localToday();
+  // In the evening nobody can visit a home today any more
+  const firstDay = TIMES.every(({ value }) => isOver(value)) ? addDays(today, 1) : today;
   const maxDate = addMonths(today, 12); // the most the API gives in one request
   const availability = useLoad(() =>
     isStay
@@ -132,11 +191,20 @@ function BookingForm({ listing, onBooked }) {
   const loginLink = { to: ROUTES.LOGIN, state: { from: location.pathname } };
   const goToLogin = () => navigate(loginLink.to, { state: loginLink.state });
 
+  // Today some times may be over: a time that no longer fits is taken out again
+  function chooseDay(date) {
+    const over = date === today && form.viewingTime && isOver(form.viewingTime);
+    setForm({ ...form, date, viewingTime: over ? "" : form.viewingTime });
+    setErrors((e) => ({ ...e, date: undefined }));
+  }
+
   function validate() {
     const found = {};
     if (!form.date) found.date = isStay ? "Choose your check-in date" : "Choose a day";
     else if (form.date < today) found.date = "This day has already passed";
     else if (isStay && !form.checkOut) found.date = "Choose your check-out date";
+    else if (!isStay && form.date < firstDay) found.date = "Choose a day from tomorrow on";
+    if (!isStay && !form.viewingTime) found.viewingTime = "Choose a time";
     return found;
   }
 
@@ -154,7 +222,7 @@ function BookingForm({ listing, onBooked }) {
         listingId: listing.id,
         kind: isStay ? BOOKING_KIND.STAY : BOOKING_KIND.VIEWING,
         date: form.date,
-        ...(isStay ? { checkOut: form.checkOut } : {}),
+        ...(isStay ? { checkOut: form.checkOut } : { viewingTime: form.viewingTime }),
         message: form.message.trim() || null,
       });
       onBooked(booking);
@@ -202,23 +270,25 @@ function BookingForm({ listing, onBooked }) {
         />
       ) : (
         <div className="space-y-5">
-          <NextDays
-            today={today}
-            value={form.date}
-            onChange={(date) => {
-              setForm({ ...form, date });
-              setErrors((e) => ({ ...e, date: undefined }));
-            }}
-          />
+          <NextDays from={firstDay} value={form.date} onChange={chooseDay} />
           <Input
             label="Another day"
             name="date"
             type="date"
-            min={today}
+            min={firstDay}
             value={form.date}
-            onChange={(e) => setForm({ ...form, date: e.target.value })}
+            onChange={(e) => chooseDay(e.target.value)}
             error={errors.date}
             className="sm:max-w-64"
+          />
+          <TimeOfDay
+            value={form.viewingTime}
+            isToday={form.date === today}
+            error={errors.viewingTime}
+            onChange={(viewingTime) => {
+              setForm({ ...form, viewingTime });
+              setErrors((e) => ({ ...e, viewingTime: undefined }));
+            }}
           />
         </div>
       )}
@@ -230,7 +300,7 @@ function BookingForm({ listing, onBooked }) {
         rows={4}
         maxLength={MAX_MESSAGE_LENGTH}
         placeholder={
-          isStay ? "How many guests, and when you arrive" : "The time of day that suits you best"
+          isStay ? "How many guests, and when you arrive" : "How many people come, or a question"
         }
         value={form.message}
         onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -382,7 +452,7 @@ export default function Booking() {
         text={
           listing.type === LISTING_TYPE.SHORT_STAY
             ? "Choose your dates. The seller confirms them before you pay."
-            : "Choose a day to visit. The seller confirms it."
+            : "Choose a day and a time to visit. The seller confirms it."
         }
       />
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">

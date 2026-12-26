@@ -46,7 +46,7 @@ export default function ResultRow({ listing, active, onActive }) {
           {listing.hasTour && (
             <span className="flex items-center gap-1 text-primary">
               <Icon name="cube" className="h-4 w-4" />
-              {listing.sampleTour ? "Sample tour" : "3D tour"}
+              3D tour
             </span>
           )}
         </span>

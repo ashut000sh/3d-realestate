@@ -87,6 +87,19 @@ export const BOOKING_KIND = {
   STAY: "stay",
 };
 
+// The part of the day that suits a visitor (bookings.viewing_time; CHECK in 017_viewing_time.sql).
+// hours: from, to. Stays have none.
+export const VIEWING_TIME = {
+  MORNING: "morning",
+  MIDDAY: "midday",
+  AFTERNOON: "afternoon",
+};
+export const VIEWING_HOURS = {
+  [VIEWING_TIME.MORNING]: [8, 11],
+  [VIEWING_TIME.MIDDAY]: [11, 14],
+  [VIEWING_TIME.AFTERNOON]: [14, 17],
+};
+
 export const BOOKING_STATUS = {
   REQUESTED: "requested",
   CONFIRMED: "confirmed",
@@ -163,6 +176,30 @@ export const REPORT_STATUS = {
 export const REPORTS = {
   DETAILS_MAX_LENGTH: 1000,
   PER_DAY: 10, // reports one person can send in 24 hours
+};
+
+// The Contact page (contact_messages.topic; CHECK constraint in 018_contact_messages.sql)
+export const CONTACT_TOPIC = {
+  HOME: "home",
+  OWNER: "owner",
+  TOUR: "tour",
+  ACCOUNT: "account",
+  PRIVACY: "privacy",
+  OTHER: "other",
+};
+export const CONTACT_TOPIC_LABEL = {
+  [CONTACT_TOPIC.HOME]: "Finding or booking a home",
+  [CONTACT_TOPIC.OWNER]: "Listing my property",
+  [CONTACT_TOPIC.TOUR]: "A 3D tour",
+  [CONTACT_TOPIC.ACCOUNT]: "My account",
+  [CONTACT_TOPIC.PRIVACY]: "My data",
+  [CONTACT_TOPIC.OTHER]: "Something else",
+};
+export const CONTACT = {
+  NAME_MAX_LENGTH: 100,
+  EMAIL_MAX_LENGTH: 200,
+  MESSAGE_MAX_LENGTH: 2000,
+  PER_HOUR: 10, // tries from one visitor
 };
 
 // "Save this search" on the Search page, with an alert when a new home matches
@@ -325,6 +362,7 @@ export const PARKING_FILTER = {
 
 export const LIMITS = {
   SIMILAR: 4, // homes under a listing
+  CLOSEST: 3, // homes shown when a search finds nothing
   CARD_PHOTOS: 5, // to swipe through on a listing card
   RECENT_HOMES: 8, // "Recently viewed" on the home page
   OTP_LENGTH: 6,

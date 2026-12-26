@@ -160,7 +160,7 @@ describe("the answer on the dashboard", () => {
   test("a hidden home can be opened, but not booked", async () => {
     const id = await addListing({ status: "unconfirmed" });
     assert.equal((await api.call("GET", `/api/listings/${id}`)).status, 200);
-    const booking = { listingId: id, kind: "viewing", date: "2099-01-01" };
+    const booking = { listingId: id, kind: "viewing", date: "2099-01-01", viewingTime: "morning" };
     assert.equal(
       (await api.call("POST", "/api/bookings", { as: buyer, body: booking })).status,
       409,

@@ -5,6 +5,8 @@
 // <ListingCard listing={listingSummary} large />   a wide picture, on computers title and price beside each other
 // <ListingCardSkeleton />                     grey placeholder while loading, takes large too
 // One row or grid has one kind of card: two kinds side by side make a page restless.
+// Only the type of offer and the heart lie on the photo at rest. That tours are samples is said once,
+// above the cards (TourNote.jsx).
 //
 // The title is the link, and its click area covers the whole card (after:inset-0). The save button is
 // not inside that link, because a button inside a link confuses screen readers. It comes after the
@@ -76,12 +78,6 @@ export default function ListingCard({ listing, large = false }) {
         {peek && <RoomPeek {...peek} paused={browsing || photo > 0} />}
         <div className="pointer-events-none absolute inset-x-4 top-4 z-3 flex items-start gap-2">
           <span className="chip">{LISTING_TYPE_LABEL[listing.type] ?? listing.type}</span>
-          {listing.hasTour && (
-            <span className="chip bg-void! text-white!">
-              <Icon name="cube" className="h-4 w-4 text-sun" />
-              {listing.sampleTour ? "Sample tour" : "3D tour"}
-            </span>
-          )}
         </div>
         <span
           aria-hidden="true"
@@ -121,6 +117,12 @@ export default function ListingCard({ listing, large = false }) {
               <Icon name="area" className="h-4 w-4" />
               {formatAreaShort(listing.areaSqft, listing.district)}
             </span>
+            {listing.hasTour && (
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="cube" className="h-4 w-4" />
+                3D <span className="sr-only">tour</span>
+              </span>
+            )}
           </p>
         </div>
         <p className="shrink-0 text-xl font-semibold tracking-tight text-text tabular-nums">

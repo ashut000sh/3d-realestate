@@ -79,6 +79,12 @@ The black bar at the top stays with you on every page.
 The logo takes you to the home page. A small number beside **Compare** shows how many homes you
 picked, one beside **Messages** how many messages you have not read.
 
+### Help, contact and privacy
+At the foot of every page are **About**, **Help** with short answers, **Contact** and **Privacy**. **Contact** sends a
+message to the Aawas team, also without an account. The answer comes by email.
+
+If the connection stops for a moment, the page tries again by itself and loads as soon as it can.
+
 ### Install Aawas like an app
 
 Press **Get app** at the bottom of a page (on a phone also in the ☰ menu). Aawas then gets its own icon
@@ -109,8 +115,8 @@ around; the day passes by itself, from morning to night. The round button stops 
 Further down are the house taken apart floor by floor, the homes by district and how to list a property.
 
 Each card shows the price, the title, the district, the bedrooms and the size, in sq ft and in the
-local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D tour** on the photo means that
-you can walk through it online, **Sample tour** that the tour is made for demonstration.
+local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D** in that line means that
+you can walk through it online. One line above the homes says when the tours are samples, made for demonstration.
 
 Every card shows up to five photos: **swipe** them with your finger, or press the arrows that appear under the
 mouse. (In the rows of the home page a finger moves the row instead.) Press a photo to open the home.
@@ -137,7 +143,8 @@ the location, the district, the bedrooms and the highest price. **All filters** 
 Words in the search count by meaning: a district finds every home in it, *3 bedroom* finds homes with three
 or more, *flat* also finds an apartment. A small typing mistake is corrected and the page says so. If
 nothing fits everything, the homes that come closest are shown. If there is nothing of the chosen type,
-the page offers the other types.
+the page offers the other types. If nothing fits at all, three homes that come closest stand below, for example
+homes in the district next to yours.
 
 Every filter counts as soon as you choose it, and the number of homes changes with it. What you chose
 stands above the results: press it to take it out, or **Clear all**. The web address changes too, so you
@@ -302,7 +309,8 @@ Press **Remove** to take one out. Your choice stays even if you close the browse
 On a home's page press **Book a viewing** (homes for sale or rent) or **Book a stay**
 (short stays).
 
-- **Viewing**: press one of the next seven days, or pick **Another day**.
+- **Viewing**: press one of the next seven days, or pick **Another day**. Then press **Morning** (8 to 11 am),
+  **Midday** (11 am to 2 pm) or **Afternoon** (2 to 5 pm).
 - **Stay**: pick **check-in** and **check-out**. Aawas shows the number of nights and the total.
 
 Add a message if you like (for example "two adults, arriving by bus") and press
@@ -460,6 +468,8 @@ Requests are grouped by status: **Requested**, **Visit booked**, **Scanned**, **
   confirmed**, shows homes whose seller was asked and did not answer yet, and homes that left the
   search because of it. **Paused or closed** shows what sellers took out of the search.
 - **Reports**: listings that people reported. Keep the listing, or hide it.
+- **Contact messages**: what people wrote to the team on the **Contact** page. **Answer by email** opens your own
+  email program; press **Mark as answered** afterwards.
 - **All bookings**: every viewing and stay on Aawas, with the guest, the seller and the status.
 - **People**: every account, by kind. **Verify seller** gives a seller the badge after you have checked their
   documents in person.

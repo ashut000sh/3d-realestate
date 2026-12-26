@@ -284,7 +284,7 @@ export async function getInsights() {
 // Every booking on the platform (or one status), newest first, with listing, booker and seller.
 export async function listAllBookings(status) {
   const { rows } = await query(
-    `SELECT b.id, b.listing_id, b.user_id, b.kind,
+    `SELECT b.id, b.listing_id, b.user_id, b.kind, b.viewing_time,
             to_char(b.date, 'YYYY-MM-DD') AS date,
             to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
             b.message, b.status, b.created_at, b.total_price, b.payment_status, b.paid_at,
@@ -306,6 +306,7 @@ export async function listAllBookings(status) {
       userId: row.user_id,
       kind: row.kind,
       date: row.date,
+      viewingTime: row.viewing_time,
       checkOut: row.check_out,
       message: row.message,
       status: row.status,

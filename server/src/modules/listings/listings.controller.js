@@ -21,7 +21,8 @@ const LISTING_SORTS = Object.values(LISTING_SORT);
 // GET /api/listings   (public)
 // in:  query: ?q, type, minPrice, maxPrice, district, minBedrooms, minArea (sq ft),
 //             minRoadWidth (feet), waterSupply, facing, parking (PARKING_FILTER), verifiedSeller (true = verified sellers only), sort (LISTING_SORT), page
-// out: 200 { items: ListingSummary[], page, total }
+// out: 200 { items: ListingSummary[], page, total }, with nothing found also
+//      closest: { items: ListingSummary[], related }
 export async function list(req, res) {
   // The filters are read the same way for saved searches (shared/search-filters.js)
   const { filters, error } = readSearchFilters(req.query);

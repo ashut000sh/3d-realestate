@@ -1,0 +1,150 @@
+// Screen:    Privacy
+// URL:       ROUTES.PRIVACY  ("/privacy")
+// Job:       What the website keeps about people, why, and who sees it.
+//
+// Every sentence describes what the code does. Whoever changes that (a new service, a new field, a
+// cookie) changes this page and its date too.
+import { Link } from "react-router-dom";
+import { CONTACT_TOPIC } from "@realestate/shared";
+import AskUs from "../../components/AskUs.jsx";
+import InfoPage from "../../components/InfoPage.jsx";
+import { ROUTES } from "../../constants/routes.js";
+import { shortDate } from "../../utils/dates.js";
+
+const AS_OF = "2026-12-26";
+
+function Facts({ items }) {
+  return (
+    <dl className="divide-y divide-border border-y border-border">
+      {items.map(([name, text]) => (
+        <div key={name} className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[11rem_minmax(0,1fr)]">
+          <dt className="font-semibold">{name}</dt>
+          <dd className="text-muted">{text}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const PARTS = [
+  {
+    id: "keep",
+    title: "What we keep",
+    body: (
+      <>
+        <p>
+          You can look at homes without an account. We keep the following once you use these parts
+          of Aawas:
+        </p>
+        <Facts
+          items={[
+            [
+              "Your account",
+              "Your name, your email address and, if you give it, your phone number. Your password is stored in a form that nobody can read, not even we.",
+            ],
+            ["Bookings", "The home, the day, the time and your message to the seller."],
+            [
+              "Payments",
+              "The amount, the date and the number of the payment. You pay on the pages of Khalti or eSewa, so we never see your PIN or password there.",
+            ],
+            ["Messages", "What you and a seller write to each other, and what you write to us."],
+            ["Saved homes", "The homes and searches that you save."],
+            ["Listings", "The details and photos of a home that you want to sell or rent out."],
+          ]}
+        />
+      </>
+    ),
+  },
+  {
+    id: "visits",
+    title: "How we count visits",
+    body: (
+      <p>
+        We count how often a home and its 3D tour are opened, so that sellers see whether people are
+        interested. If you are logged in, the visit is stored with your account. If not, your
+        browser keeps a random number that says nothing about you. Sellers and visitors only ever
+        see totals, never who it was.
+      </p>
+    ),
+  },
+  {
+    id: "who",
+    title: "Who sees it",
+    body: (
+      <Facts
+        items={[
+          [
+            "Sellers",
+            "Your name and your messages when you book or write to them. Not your email address or phone number.",
+          ],
+          [
+            "Other visitors",
+            "The name of a seller on the listing. Nothing about people who only look.",
+          ],
+          ["Our team", "What is needed to help you, to arrange a scan and to check reports."],
+          [
+            "Advertisers",
+            "Nobody. There are no advertisements and no advertising trackers on Aawas.",
+          ],
+        ]}
+      />
+    ),
+  },
+  {
+    id: "device",
+    title: "On your device",
+    body: (
+      <p>
+        Aawas uses no cookies. Your browser itself remembers that you are logged in, dark or light
+        colours, the homes you compare and viewed last, how you use the map, and the random number
+        for counting visits. You can delete all of it in your browser with the data of this website.
+      </p>
+    ),
+  },
+  {
+    id: "services",
+    title: "Other services",
+    body: (
+      <>
+        <p>Some things come from others. They see the internet address of your device:</p>
+        <Facts
+          items={[
+            ["Google Fonts", "The letters of this website, on every page."],
+            ["OpenFreeMap", "The map, only where you see one."],
+            ["Khalti and eSewa", "Only when you pay for a stay."],
+          ]}
+        />
+        <p>
+          Nearby places and walking routes come from OpenStreetMap services. Our server asks them
+          for you, so they do not see your device.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "rights",
+    title: "Your choices",
+    body: (
+      <p>
+        You can change your name and phone number and turn off emails in your{" "}
+        <Link to={ROUTES.ACCOUNT} className="link">
+          account settings
+        </Link>
+        . To see what we keep about you, or to have your account deleted, write to us.
+      </p>
+    ),
+  },
+];
+
+export default function Privacy() {
+  return (
+    <InfoPage
+      title="Privacy"
+      text="What Aawas keeps about you, what for, and who sees it."
+      parts={PARTS}
+    >
+      <AskUs title="A question about your data?" topic={CONTACT_TOPIC.PRIVACY} />
+      <p className="mt-6 text-sm text-muted">As of {shortDate(AS_OF)}</p>
+    </InfoPage>
+  );
+}

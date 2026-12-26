@@ -30,6 +30,8 @@ by `npm run db:migrate -w server`. Sample data: `npm run db:seed` (empties every
 | `014_still_available.sql` | `listings.last_confirmed_at`, `is_sample`, three new listing statuses and `availability_reminders` |
 | `015_time_of_day.sql` | `listings.north_offset_degrees` and `tour_lit_url` for the time of day in the 3D tour |
 | `016_home_details.sql` | Optional land area, furnishing and amenities on `listings` |
+| `017_viewing_time.sql` | `bookings.viewing_time`: morning, midday or afternoon, the time of day that suits a visitor for a viewing |
+| `018_contact_messages.sql` | `contact_messages`: what people write to the team on the Contact page, and when it was answered |
 
 `schema_migrations` (made by the migration runner) remembers which files already ran.
 

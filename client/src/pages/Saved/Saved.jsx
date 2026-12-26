@@ -7,6 +7,7 @@ import EmptyState from "../../components/EmptyState.jsx";
 import ListingCard, { ListingCardSkeleton } from "../../components/ListingCard.jsx";
 import LoadState from "../../components/LoadState.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
+import TourNote from "../../components/TourNote.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { useLoad } from "../../hooks/useLoad.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
@@ -49,11 +50,14 @@ export default function Saved() {
         }
       >
         {(items) => (
-          <div className={GRID}>
-            {items.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
-            ))}
-          </div>
+          <>
+            <TourNote homes={items} className="mb-6" />
+            <div className={GRID}>
+              {items.map((listing) => (
+                <ListingCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          </>
         )}
       </LoadState>
       <SavedSearches />

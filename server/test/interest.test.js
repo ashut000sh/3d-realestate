@@ -145,7 +145,7 @@ describe("the numbers everyone sees", () => {
     const ask = (as) =>
       api.call("POST", "/api/bookings", {
         as,
-        body: { listingId: id, kind: "viewing", date: "2099-01-01" },
+        body: { listingId: id, kind: "viewing", date: "2099-01-01", viewingTime: "morning" },
       });
     for (const person of [buyers[0], buyers[0], buyers[1]]) {
       assert.equal((await ask(person)).status, 201);

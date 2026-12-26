@@ -21,7 +21,8 @@ wanted the site clearly more modern.
 4. Marigold is the sun, the one main button and the place where you are. It is never a colour for text on white.
    Red, amber and green only say that something failed, waits or worked.
 5. No glow, floating shapes, gradients as decoration, emoji, stock drawings, or rows of three identical icon cards.
-6. No invented reviews, partners, awards or numbers. A sample tour is always called "Sample tour";
+6. No invented reviews, partners, awards or numbers. A sample tour is always called a sample: on the page of a home, in the tour and in Compare with
+   "Sample tour", for a group of cards once above them (`TourNote.jsx`), never on every photo;
    as long as this is a demo the large pictures of our Blender house carry no note; it comes back before the site goes public
    (the user's decision, 25 December 2026).
 7. No colour, size or corner outside the tokens.
@@ -65,7 +66,7 @@ Visitors switch it in the header (`ThemeSwitch.jsx`, `utils/theme.js`); light is
 
 ## Type
 Geist for everything, 400 and 500 in running text, 600 for titles, prices and buttons, with tight letter spacing from
-20 px on. The big "AAWAS" behind the house and in the footer has its own lettering, drawn for this site (`WordMark.jsx`): low, broad, sharp corners. White, on the home page like frosted glass (60% see-through), almost as wide as the window and behind the house: the top roof hides a little of its lower edge. Never set the big name in a font. "404" is Geist, semibold. No strong colours in it: the user wants it calm and part of the site. Figures that are compared are `tabular-nums`.
+20 px on. The big "AAWAS" behind the house has its own lettering, drawn for this site (`WordMark.jsx`): low, broad, sharp corners. White, on the home page like frosted glass (60% see-through), almost as wide as the window and behind the house: the top roof hides a little of its lower edge. Never set the big name in a font. "404" is Geist, semibold. No strong colours in it: the user wants it calm and part of the site. Figures that are compared are `tabular-nums`.
 
 | Class | Phone | Computer | Use |
 |---|---|---|---|
@@ -133,7 +134,7 @@ An icon never stands alone without a name for screen readers.
 | Slider | `.range`, `MortgageCalculator.jsx` | Thin rail, black up to the round handle (`--at`), 44 px high to touch. The chosen value stands beside the label |
 | Segmented, tabs | `Segmented.jsx`, `Tabs.jsx` | The chosen one is a white tile on a soft ground. Segmented changes the view, tabs the content. Arrow keys move. On phones a long row scrolls |
 | Search bar | `SearchDock.jsx`, `PlaceInput.jsx` | All, Buy, Rent or Stay, then the place with suggestions while typing (a combobox: arrow keys, Enter, Escape). District, bedrooms and price open their own lists (radio buttons), upwards on the home page, downwards on Explore. Below 1280 px only the place, the filter button and the arrow stand in the bar |
-| Listing card | `ListingCard.jsx`, `CardPhotos.jsx`, `RoomPeek.jsx` | The photo is the card, the facts stand under it. On the photo: kind of home, 3D tour, heart, each on solid ground. "Step inside" rises under the pointer Homes with a 360° picture show the room on the photo while the mouse rests on the card, or after the 360° button (`peek` in `utils/sampleTours.js`). Up to five photos to swipe, dots at the foot, arrows only under a mouse. One row or grid has one kind of card: wide ones (16:9), two in a row, on the home page, 4:3 everywhere else |
+| Listing card | `ListingCard.jsx`, `CardPhotos.jsx`, `RoomPeek.jsx` | The photo is the card, the facts stand under it. At rest only two signs lie on the photo, the kind of offer and the heart, each on solid ground; the 360° button, the arrows and the dots come with the mouse (phones always show 360° and dots). "3D" stands in the line under the photo. "Step inside" rises under the pointer Homes with a 360° picture show the room on the photo while the mouse rests on the card, or after the 360° button (`peek` in `utils/sampleTours.js`). Up to five photos to swipe, dots at the foot, arrows only under a mouse. One row or grid has one kind of card: wide ones (16:9), two in a row, on the home page, 4:3 everywhere else |
 | Install button | `InstallButton.jsx` | Only where the browser can install the site: in the footer and the phone menu. iPhones see the three steps |
 | House | `HouseCover.jsx` | Our sample house with "AAWAS" behind the roofs: each picture lies there twice, the upper one cut out with `cover-mask-*.webp`. `HouseStill` for a frame of any size |
 | Sun | `SunPath.jsx` | One day as a line. An ordinary slider lies over the drawing |
@@ -144,7 +145,9 @@ An icon never stands alone without a name for screen readers.
 | Pop-up, question, drawer | `Dialog.jsx` | From the bottom on phones, in the middle on computers. The buttons stay in view while the rest scrolls. Escape closes, focus stays inside and goes back |
 | Message in the page | `Notice.jsx` | Soft ground in the colour of its kind. On phones the button stands below the words |
 | Short message | `useToast.jsx` | Dark, with a coloured sign. Only for what the page does not show itself. On phones under the header |
-| Nothing here, error | `EmptyState.jsx` | White card, a sign, what it is, why, and one next step. `plain` inside a frame |
+| Nothing here, error | `EmptyState.jsx` | White card, a sign, what it is, why, and one next step. `plain` inside a frame. While Aawas cannot be reached, `ErrorState` asks quietly every 4 seconds and loads the page by itself |
+| A page to read | `InfoPage.jsx`, `AskUs.jsx` | Help and Privacy: its parts in a list beside the text (computers), lines instead of cards, questions to open. At the end the way to Contact |
+| Footer | `Footer.jsx` | Low, about 300 px on computers: four short columns, no big name. Phones leave the districts out |
 | Result of an action | `ResultCard.jsx` | White card in the middle: sign, title, one sentence, the next step |
 | Loading | `Loader.jsx` | Grey blocks in the exact shape of what comes, so nothing jumps |
 | Numbers | `Stats.jsx` | One white tile each, with an icon on a soft ground. Real data only |

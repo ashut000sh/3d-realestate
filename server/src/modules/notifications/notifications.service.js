@@ -9,6 +9,7 @@ import {
   NOTIFICATION_KIND,
   NOTIFICATIONS,
   REPORT_REASON_LABEL,
+  VIEWING_TIME,
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { env } from "../../config/env.js";
@@ -178,10 +179,16 @@ function dateTime(value) {
   });
 }
 
+const PART_OF_DAY = {
+  [VIEWING_TIME.MORNING]: " in the morning",
+  [VIEWING_TIME.MIDDAY]: " around midday",
+  [VIEWING_TIME.AFTERNOON]: " in the afternoon",
+};
+
 function bookingWhen(booking) {
   return booking.kind === BOOKING_KIND.STAY
     ? `a stay from ${day(booking.date)} to ${day(booking.checkOut)}`
-    : `a viewing on ${day(booking.date)}`;
+    : `a viewing on ${day(booking.date)}${PART_OF_DAY[booking.viewingTime] ?? ""}`;
 }
 
 // booking: the Booking returned by the bookings service

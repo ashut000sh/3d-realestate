@@ -94,7 +94,7 @@ export default function CardPhotos({ photos, to, state, name, onOpen, onMove, on
           </div>
           <div
             aria-hidden="true"
-            className="card-dots pointer-events-none absolute bottom-4 left-1/2 z-3 flex -translate-x-1/2 gap-1.5 rounded-full bg-void/45 px-2 py-1.5 transition-transform duration-500 ease-soft group-hover/home:-translate-y-16"
+            className="card-dots pointer-events-none absolute bottom-4 left-1/2 z-3 flex -translate-x-1/2 gap-1.5 rounded-full bg-void/45 px-2 py-1.5 transition duration-500 ease-soft group-hover/home:-translate-y-16 pointer-fine:opacity-0 pointer-fine:group-hover/home:opacity-100"
           >
             {photos.map((url, i) => (
               <span
