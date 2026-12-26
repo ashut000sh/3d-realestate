@@ -5,7 +5,10 @@
 // A spot is any node of the model whose glTF extras have "panorama": the path of an
 // equirectangular JPEG (2:1, its centre facing -Z, taken at eye height above the node),
 // relative to the tour file. "panoramaDetailed" (optional) is a sharper copy for computers.
+// "panoramaTimes" (optional) has pictures of the same spot at other times of the day; at a time
+// without one, the model itself stays on screen.
 // The guided walk-through stops are the natural spots (docs/3D-PIPELINE.md).
+import { TOUR_TIME } from "@realestate/shared";
 import * as THREE from "three";
 
 const SPOT_RADIUS_M = 0.3; // how close across the floor the eye has to be to a spot
@@ -17,18 +20,30 @@ const PRELOAD_M = 6; // pictures of spots this close are loaded ahead, one at a 
 const KEEP = 3; // pictures kept in memory (a 4096 px one takes about 45 MB of graphics memory)
 const SPHERE_RADIUS = 10;
 
-// [{ position: Vector3 (the node), url }] for every node with a panorama in its extras
+// { day: url, evening: url, … }: a spot's picture for every time of day it has one for, from the
+// node's extras. detailed: the sharper picture where there is one.
+export function pictureUrls(extras, base, detailed) {
+  const urls = {};
+  for (const time of Object.values(TOUR_TIME)) {
+    const pictures = time === TOUR_TIME.DAY ? extras : extras.panoramaTimes?.[time];
+    if (typeof pictures?.panorama !== "string") continue;
+    const sharper = detailed && typeof pictures.panoramaDetailed === "string";
+    const file = sharper ? pictures.panoramaDetailed : pictures.panorama;
+    urls[time] = new URL(file, base).href;
+  }
+  return urls;
+}
+
+// [{ position: Vector3 (the node), urls }] for every node with a panorama in its extras
 export function findPanoramaSpots(model, tourUrl, detailed) {
   const base = new URL(tourUrl, window.location.href);
   const spots = [];
   model.updateMatrixWorld(true);
   model.traverse((node) => {
-    const { panorama, panoramaDetailed } = node.userData;
-    if (typeof panorama !== "string") return;
-    const file = detailed && typeof panoramaDetailed === "string" ? panoramaDetailed : panorama;
+    if (typeof node.userData.panorama !== "string") return;
     spots.push({
       position: node.getWorldPosition(new THREE.Vector3()),
-      url: new URL(file, base).href,
+      urls: pictureUrls(node.userData, base, detailed),
     });
   });
   return spots;
@@ -39,11 +54,12 @@ export class PanoramaView {
     this.scene = scene;
     this.camera = camera;
     this.spots = spots;
+    this.time = TOUR_TIME.DAY;
     this.anisotropy = renderer.capabilities.getMaxAnisotropy();
     this.loader = new THREE.TextureLoader();
     this.cache = new Map(); // url -> { texture, loading, failed, used }
     this.loading = false;
-    this.shown = null; // spot whose picture is on the sphere
+    this.shown = null; // url of the picture on the sphere
     this.opacity = 0;
     this.still = 0;
     this.lastEye = new THREE.Vector3(Infinity, 0, 0);
@@ -69,6 +85,11 @@ export class PanoramaView {
     scene.add(this.sphere);
   }
 
+  // The pictures of this time of day from now on (the one on screen fades out by itself)
+  setTime(time) {
+    this.time = time;
+  }
+
   // Once per frame. walking: the first-person view is on (pictures are never shown in orbit view).
   update(dt, walking) {
     const eye = this.camera.position;
@@ -76,8 +97,8 @@ export class PanoramaView {
     this.lastEye.copy(eye);
 
     const spot = walking ? this.spotAt(eye) : null;
-    const target = spot && this.still >= STILL_S ? spot : null;
-    const entry = target && this.request(target.url);
+    const target = (this.still >= STILL_S && spot?.urls[this.time]) || null;
+    const entry = target && this.request(target);
     const ready = entry?.texture && !entry.loading;
 
     // Fade out first when the picture on the sphere is not the one wanted, then swap
@@ -120,11 +141,11 @@ export class PanoramaView {
     if (this.preloadIn > 0 || this.loading) return;
     this.preloadIn = 0.5;
     const next = this.spots
-      .filter((spot) => !this.cache.has(spot.url))
-      .map((spot) => ({ spot, distance: spot.position.distanceTo(eye) }))
+      .map((spot) => ({ url: spot.urls[this.time], distance: spot.position.distanceTo(eye) }))
+      .filter(({ url }) => url && !this.cache.has(url))
       .filter(({ distance }) => distance < PRELOAD_M)
       .sort((a, b) => a.distance - b.distance)[0];
-    if (next) this.request(next.spot.url);
+    if (next) this.request(next.url);
   }
 
   request(url) {

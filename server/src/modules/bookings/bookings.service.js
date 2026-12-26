@@ -5,6 +5,7 @@ import {
   BOOKING_KIND,
   BOOKING_STATUS,
   LISTING_STATUS,
+  MARKET_STATUSES,
   LISTING_TYPE,
   PAYMENT_STATUS,
 } from "@realestate/shared";
@@ -17,7 +18,7 @@ import { getVisibleListing } from "../listings/listings.service.js";
 // so time zones can never shift them by a day. Always used with BOOKING_FROM, which adds
 // the listing (title, photo, type) and the person who booked, so screens never show bare ids.
 const BOOKING_COLUMNS = `
-  b.id, b.listing_id, b.user_id, b.kind,
+  b.id, b.listing_id, b.user_id, b.kind, b.viewing_time,
   to_char(b.date, 'YYYY-MM-DD') AS date,
   to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
   b.message, b.status, b.created_at,
@@ -40,6 +41,7 @@ function toBooking(row) {
     userId: row.user_id,
     kind: row.kind,
     date: row.date,
+    viewingTime: row.viewing_time,
     checkOut: row.check_out,
     message: row.message,
     status: row.status,
@@ -82,16 +84,24 @@ async function assertNoOverlappingStay(listingId, date, checkOut, ignoreBookingI
   if (rows.length > 0) throw httpError(409, "These dates are already booked");
 }
 
-// fields: { listingId, kind, date, checkOut, message } (format already checked by the controller)
-export async function createBooking(userId, { listingId, kind, date, checkOut, message }) {
+// fields: { listingId, kind, date, viewingTime, checkOut, message } (already checked by the controller)
+export async function createBooking(
+  userId,
+  { listingId, kind, date, viewingTime, checkOut, message },
+) {
   const { rows } = await query(
     "SELECT seller_id, type, status, price FROM listings WHERE id = $1",
     [listingId],
   );
   const listing = rows[0];
-  if (!listing || listing.status !== LISTING_STATUS.LIVE) {
-    throw httpError(404, "Listing not found");
+  if (
+    listing &&
+    listing.status !== LISTING_STATUS.LIVE &&
+    MARKET_STATUSES.includes(listing.status)
+  ) {
+    throw httpError(409, "This home takes no bookings at the moment");
   }
+  if (listing?.status !== LISTING_STATUS.LIVE) throw httpError(404, "Listing not found");
   if (listing.seller_id === userId) throw httpError(400, "You can't book your own listing");
 
   if (kind === BOOKING_KIND.STAY) {
@@ -104,9 +114,9 @@ export async function createBooking(userId, { listingId, kind, date, checkOut, m
   const inserted = await query(
     // A stay's price is fixed now: nights x nightly price. It is paid after the host confirms.
     `INSERT INTO bookings (listing_id, user_id, kind, date, check_out, message, status,
-                          total_price, payment_status)
+                          total_price, payment_status, viewing_time)
      VALUES ($1, $2, $3, $4::date, $5::date, $6, $7,
-             ($5::date - $4::date) * $8::numeric, $9)
+             ($5::date - $4::date) * $8::numeric, $9, $10)
      RETURNING id`,
     [
       listingId,
@@ -118,6 +128,7 @@ export async function createBooking(userId, { listingId, kind, date, checkOut, m
       BOOKING_STATUS.REQUESTED,
       listing.price,
       kind === BOOKING_KIND.STAY ? PAYMENT_STATUS.UNPAID : null,
+      viewingTime,
     ],
   );
   const booking = await getBooking(inserted.rows[0].id);

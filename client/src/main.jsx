@@ -4,7 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { AuthProvider } from "./hooks/useAuth.jsx";
 import { ToastProvider } from "./hooks/useToast.jsx";
+import { startOffline } from "./utils/installApp.js";
 import "./styles/index.css";
+
+startOffline();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

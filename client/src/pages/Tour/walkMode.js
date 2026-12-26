@@ -2,14 +2,14 @@
 // Plain three.js, no React. TourViewer creates one WalkController after the model loads.
 //
 //   const walk = new WalkController({ camera, domElement, model, onChange });
-//   walk.spawns            // [{ key: "outside" | "ground" | "upstairs", label }] found in the model
+//   walk.spawns            // [{ key: "outside" | "ground" | "upstairs" | "top", label }] found in the model
 //   walk.enter("ground");  walk.teleport("upstairs");  walk.exit();
 //   walk.setMoveInput(x, y)   // on-screen joystick, -1..1 (y = forward)
 //   walk.update(dt)           // every frame while walking
 //   walk.route                // the guided walk-through in the model ({ stops }), or null
 //   walk.startGuide();  walk.guideStep(1);  walk.guideStep(-1);  walk.stopGuide();
 //
-// Start points: empty nodes Spawn_Outside / Spawn_Level_1 / Spawn_Level_2 in the .glb (their
+// Start points: empty nodes Spawn_Outside / Spawn_Level_1 to Spawn_Level_3 in the .glb (their
 // position = the feet on the floor, their rotation = the facing direction, -Z = forward). A model
 // without them starts in the middle of its lowest floor.
 //
@@ -33,7 +33,8 @@
 //     height at the front of the body; anything above step height there blocks the move
 //   - floors: a ray down from STEP_UP_M above the feet; a floor up to that high is a step
 //     (stairs), lower means a fall with simple gravity. Nothing higher can be climbed
-// Glass is not solid on purpose, so visitors can walk out through sliding doors.
+// Glass is not solid on purpose, so visitors can walk out through sliding doors. Only the glass of a
+// listed floor is (docs/3D-PIPELINE.md, "One floor of a building"): behind it is a drop to the street.
 import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 
@@ -56,6 +57,7 @@ const EYE_SMOOTHING = 14; // per second: steps up feel smooth, not jerky
 const ROUTE_NODE = /^Walk_(\d+)(?:_(.+))?$/; // Walk_<number>[_<stop name>]
 const ROUTE_DIVISIONS = 40; // curve samples between two points, for distances along the path
 const GUIDE_SPEED = 0.9; // m/s, a slow stroll
+const GUIDE_LONG_WALK_S = 12; // a longer way is walked faster than that, up to WALK_SPEED
 const GUIDE_EASE_M = 1.2; // slow down into a stop and speed up out of it over this distance
 const GUIDE_MIN_SPEED_SHARE = 0.15;
 const GUIDE_LOOK_AHEAD_M = 1.5; // on the way, look at the path this far ahead
@@ -67,6 +69,7 @@ const SPAWNS = [
   { key: "outside", node: "Spawn_Outside", label: "Outside" },
   { key: "ground", node: "Spawn_Level_1", label: "Ground floor" },
   { key: "upstairs", node: "Spawn_Level_2", label: "Upstairs" },
+  { key: "top", node: "Spawn_Level_3", label: "Top floor" },
 ];
 
 // Material names that are never solid (glass, water and the like). Any transparent material is
@@ -103,6 +106,8 @@ function isSolid(mesh) {
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   return materials.every((m) => m && !m.transparent && !NOT_SOLID.has(m.name));
 }
+
+const isGlass = (mesh) => [mesh.material].flat().every((m) => m?.name.startsWith("glass"));
 
 // The shortest turn from one angle to another, in radians (-PI..PI)
 function angleDelta(from, to) {
@@ -307,7 +312,8 @@ class TriangleGrid {
 }
 
 export class WalkController {
-  constructor({ camera, domElement, model, onChange }) {
+  // listed: the level of a building that the listing is about, if there is one ({ number, objects })
+  constructor({ camera, domElement, model, listed = null, onChange }) {
     this.camera = camera;
     this.domElement = domElement;
     this.onChange = onChange;
@@ -320,6 +326,11 @@ export class WalkController {
     model.traverse((object) => {
       if (object.isMesh && isSolid(object)) this.colliders.push(object);
     });
+    listed?.objects.forEach((part) =>
+      part.traverse((object) => {
+        if (object.isMesh && !isSolid(object) && isGlass(object)) this.colliders.push(object);
+      }),
+    );
     this.box = new THREE.Box3().setFromObject(model);
     this.grid = new TriangleGrid(this.colliders, this.box);
 
@@ -334,10 +345,15 @@ export class WalkController {
       );
       this.spawnPoints[spawn.key] = { position, yaw: Math.atan2(-forward.x, -forward.z) };
     }
-    this.spawns = SPAWNS.filter((s) => this.spawnPoints[s.key]).map(({ key, label }) => ({
+    // A listed floor is called by its number: "Level 3", not "Top floor"
+    const listedNode = listed && `Spawn_Level_${listed.number}`;
+    this.spawns = SPAWNS.filter((s) => this.spawnPoints[s.key]).map(({ key, node, label }) => ({
       key,
-      label,
+      label: node === listedNode ? `Level ${listed.number}` : label,
     }));
+    this.firstSpawn =
+      SPAWNS.find((s) => s.node === listedNode && this.spawnPoints[s.key])?.key ??
+      (this.spawnPoints.ground ? "ground" : "outside");
 
     // Guided walk-through: the path in the model, and where the visitor is on it while it plays
     this.route = findRoute(model);
@@ -386,7 +402,7 @@ export class WalkController {
     this.domElement.addEventListener("pointerup", this.handlePointerUp);
     this.domElement.addEventListener("pointercancel", this.handlePointerUp);
     this.domElement.style.cursor = "grab";
-    this.teleport(key ?? (this.spawnPoints.ground ? "ground" : "outside"));
+    this.teleport(key ?? this.firstSpawn);
     this.emit();
   }
 
@@ -704,7 +720,9 @@ export class WalkController {
       const left = Math.abs(goal - guide.at);
       const done = Math.abs(guide.at - guide.from);
       const ease = Math.sqrt(Math.min(1, Math.min(left, done) / GUIDE_EASE_M));
-      const step = GUIDE_SPEED * Math.max(GUIDE_MIN_SPEED_SHARE, ease) * dt;
+      const way = Math.abs(goal - guide.from);
+      const speed = THREE.MathUtils.clamp(way / GUIDE_LONG_WALK_S, GUIDE_SPEED, WALK_SPEED);
+      const step = speed * Math.max(GUIDE_MIN_SPEED_SHARE, ease) * dt;
       if (direction === 0 || step >= left) {
         // Arrived: turn to the room's own view (if the visitor isn't looking around), then it's theirs
         const stop = stops[guide.target];

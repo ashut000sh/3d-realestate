@@ -1,15 +1,21 @@
 node_modules/
 server/uploads/
+server/.cache/
 dist/
 .env
 *.log
 .DS_Store
 # 3D scan exports are big: keep them out of git (upload to storage instead)
 *.glb
-# ...except the scan-style demo house (made in Blender; docs/3D-PIPELINE.md): under 25 MB, plus its
-# full-detail version for computers (under 50 MB)
-!client/public/tours/aawas-scan-style-house.glb
-!client/public/tours/aawas-scan-style-house-hd.glb
+# The Nepali house: 384 pictures for the 360° walkthrough (48 spots, four times of day, two sizes) and its video
+client/public/tours/nepali-house-360/*.jpg
+client/public/tours/aawas-nepali-house-walkthrough.mp4
+# The farm house: 352 pictures for its 360° walkthrough (44 spots, four times of day, two sizes)
+client/public/tours/farm-house-360/*.jpg
+# The office building: pictures for its 360° walkthrough (four times of day, two sizes)
+client/public/tours/office-360/*.jpg
+# The eco house: 288 pictures for its 360° walkthrough (36 spots, four times of day, two sizes)
+client/public/tours/eco-house-360/*.jpg
 *.obj
 *.usdz
 *.ply

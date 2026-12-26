@@ -1,17 +1,25 @@
-// "Where it is" + "What's nearby" on the Listing page.
-// Map with category markers (chips above it show/hide each category), then a list grouped by
-// category with distance and walking time. Data: GET /api/listings/:id/nearby (OpenStreetMap).
+// "Location" and "Nearby places" on the Listing page.
+// Map with category markers (the buttons above it show/hide each category), and beside it a list
+// grouped by category with distance and walking time. Data: GET /api/listings/:id/nearby (OpenStreetMap).
 // Pick a place (in the list, on a marker, or anywhere on the map) to see the real walking
 // route drawn on the map: GET /api/listings/:id/route.
 // <NearbySection listingId={7} lat={27.71} lng={85.32} district="Kathmandu" />
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { NEARBY } from "@realestate/shared";
 import Icon from "../../components/Icon.jsx";
+import Input from "../../components/Input.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
+import Notice from "../../components/Notice.jsx";
+import { useNearScreen } from "../../hooks/useNearScreen.js";
 import { getNearbyPlaces, getWalkingRoute } from "../../services/listings.service.js";
-import ListingMap from "./ListingMap.jsx";
 import RouteCard from "./RouteCard.jsx";
 import { CATEGORIES, formatDistance, walkTime } from "./nearbyCategories.js";
+
+// The map program and its tiles are only fetched when the visitor gets near the map.
+// The flat one is for browsers that cannot draw the 3D map
+const ListingMap3D = lazy(() => import("./ListingMap3D.jsx"));
+const ListingMap = lazy(() => import("./ListingMap.jsx"));
+const MAP_PLACE = <Skeleton className="h-[26rem] rounded-hero lg:h-[40rem]" />;
 
 const SHOWN_PER_GROUP = 3; // the rest behind "Show all"
 const NO_ROUTE = { status: "idle", target: null, data: null, error: "" };
@@ -25,7 +33,9 @@ export default function NearbySection({ listingId, lat, lng, district }) {
   // Walking route: { status: "idle" | "loading" | "ready" | "error", target, data, error }
   const [route, setRoute] = useState(NO_ROUTE);
   const routeTicket = useRef(0); // only the newest route answer is shown
-  const mapBox = useRef(null);
+  const [mapBox, mapNear] = useNearScreen();
+  const [flat, setFlat] = useState(false); // the 3D map could not be drawn
+  const NearbyMap = flat ? ListingMap : ListingMap3D;
   const loading = loaded.loadedId !== listingId;
 
   useEffect(() => {
@@ -94,15 +104,25 @@ export default function NearbySection({ listingId, lat, lng, district }) {
     });
 
   return (
-    <section>
-      <h2 className="display text-2xl text-ink">Where it is</h2>
-      <p className="mt-1 text-muted">
-        {district}, Nepal · places within {NEARBY.RADIUS_METERS / 1000} km
+    <section aria-labelledby="map-title">
+      <h2 id="map-title" className="page-title-sm">
+        Location
+      </h2>
+      <p className="mt-2 max-w-2xl text-muted">
+        {district}, with places within {NEARBY.RADIUS_METERS / 1000} km. Choose a place in the list,
+        or any point on the map, to see the walking route.
       </p>
 
-      {/* Category chips: show/hide markers on the map */}
+      {/* Show or hide each kind of place on the map */}
+      {loading && (
+        <div className="mt-8 flex flex-wrap gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-10 w-28 rounded-full max-lg:h-11" />
+          ))}
+        </div>
+      )}
       {!loading && groups.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2" aria-label="Show on map">
+        <div role="group" aria-label="Show on the map" className="mt-8 flex flex-wrap gap-2">
           {groups.map((g) => {
             const on = !hidden.has(g.key);
             return (
@@ -111,162 +131,111 @@ export default function NearbySection({ listingId, lat, lng, district }) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggle(setHidden, g.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                className={`inline-flex h-10 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-semibold transition-colors max-lg:h-11 ${
                   on
-                    ? "border-transparent bg-ink text-white"
-                    : "border-border bg-surface text-muted hover:text-ink"
+                    ? "bg-ink text-on-ink hover:bg-ink-soft hover:text-white"
+                    : "bg-surface text-muted ring-1 ring-border hover:bg-subtle"
                 }`}
               >
-                <span
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-white"
-                  style={{ background: on ? g.color : "#b9bdb9" }}
-                >
-                  <Icon name={g.icon} className="h-3 w-3" strokeWidth={2.4} />
-                </span>
+                <Icon name={on ? g.icon : "eyeOff"} className="h-4 w-4" />
                 {g.label}
-                <span className={on ? "text-white/60" : "text-muted/70"}>{g.places.length}</span>
+                <span className="font-normal tabular-nums">{g.places.length}</span>
               </button>
             );
           })}
         </div>
       )}
-      {loading && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-8 w-28 rounded-full" />
-          ))}
+
+      {/* Computers: the list has a frame as high as the map and scrolls in it */}
+      <div className="mt-4 grid gap-4 lg:h-[40rem] lg:grid-cols-[minmax(0,1fr)_25rem]">
+        <div ref={mapBox} className="min-w-0">
+          {mapNear ? (
+            <Suspense fallback={MAP_PLACE}>
+              <NearbyMap
+                onFail={() => setFlat(true)}
+                lat={lat}
+                lng={lng}
+                places={loading ? [] : visiblePlaces}
+                route={route.status === "ready" ? route.data : null}
+                destination={route.status === "idle" ? null : route.target}
+                onPlaceClick={walkTo}
+                onMapClick={(point) =>
+                  walkTo({ id: "map-point", name: "the point you chose", ...point })
+                }
+                overlay={
+                  route.status !== "idle" && <RouteCard state={route} onClear={clearRoute} />
+                }
+              />
+            </Suspense>
+          ) : (
+            MAP_PLACE
+          )}
         </div>
-      )}
 
-      <div ref={mapBox} className="mt-4">
-        <ListingMap
-          lat={lat}
-          lng={lng}
-          places={loading ? [] : visiblePlaces}
-          route={route.status === "ready" ? route.data : null}
-          destination={route.status === "idle" ? null : route.target}
-          onPlaceClick={walkTo}
-          onMapClick={(point) =>
-            walkTo({ id: "map-point", name: "the point you picked", ...point })
-          }
-          overlay={route.status !== "idle" && <RouteCard state={route} onClear={clearRoute} />}
-        />
-      </div>
-      <p className="mt-2 text-xs text-muted">
-        Tap a place below or on the map (or any spot on the map) to see the walking route.
-      </p>
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-hero bg-surface shadow-soft ring-1 ring-ink/5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
+            <h3 className="text-xl font-semibold tracking-tight">Nearby places</h3>
+            {!loading && groups.length > 0 && (
+              <Input
+                type="search"
+                name="nearby"
+                icon="search"
+                aria-label="Find a place nearby"
+                placeholder="Find a place nearby"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                className="w-full sm:w-64 lg:w-full"
+              />
+            )}
+          </div>
 
-      <div className="mt-10 flex flex-wrap items-end justify-between gap-3">
-        <h3 className="display text-xl text-ink">What's nearby</h3>
-        {!loading && groups.length > 0 && (
-          <label className="relative w-full sm:w-64">
-            <span className="sr-only">Find a place nearby</span>
-            <Icon
-              name="search"
-              className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted"
-            />
-            <input
-              type="search"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder="Find a place nearby"
-              className="field py-2 pl-9 text-sm"
-            />
-          </label>
-        )}
-      </div>
-
-      {loading ? (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="card space-y-3 p-5">
-              <Skeleton className="h-5 w-1/2" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-            </div>
-          ))}
-        </div>
-      ) : error ? (
-        <p className="mt-3 flex items-start gap-2 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-          <Icon name="alert" className="mt-0.5 h-4 w-4" /> Couldn't load nearby places: {error}
-        </p>
-      ) : groups.length === 0 ? (
-        <div className="mt-3 flex items-start gap-3 rounded-2xl bg-sand/70 p-5 text-muted">
-          <Icon name="map" className="mt-0.5 h-5 w-5 text-accent-dark" />
-          <div>
-            <p className="font-semibold text-ink">No nearby data for this area yet</p>
-            <p className="text-sm">
-              {message ??
-                "OpenStreetMap has no schools, shops or bus stops mapped close to here. You can still tap the map to see a walking route."}
-            </p>
+          <div className="p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
+            {loading ? (
+              <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1" aria-busy="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="space-y-4">
+                    <Skeleton className="h-5 w-1/2" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                ))}
+              </div>
+            ) : error ? (
+              <Notice tone="danger" title="The nearby places could not be loaded">
+                {error}
+              </Notice>
+            ) : groups.length === 0 ? (
+              <Notice title={message ? undefined : "No nearby places are known for this area"}>
+                {message ??
+                  "OpenStreetMap has no schools, shops or bus stops close to here. You can still choose a point on the map to see a walking route."}
+              </Notice>
+            ) : shownGroups.length === 0 ? (
+              <p className="text-muted" role="status">
+                No nearby place matches “{filter.trim()}”. Try another name.
+              </p>
+            ) : (
+              <div className="grid items-start gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-1">
+                {shownGroups.map((g) => {
+                  const open = expanded.has(g.key) || Boolean(query);
+                  const shown = open ? g.places : g.places.slice(0, SHOWN_PER_GROUP);
+                  return (
+                    <PlaceGroup
+                      key={g.key}
+                      group={g}
+                      shown={shown}
+                      open={open}
+                      onToggle={query ? null : () => toggle(setExpanded, g.key)}
+                      activeId={route.status === "idle" ? null : route.target?.id}
+                      onPick={walkTo}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
-      ) : shownGroups.length === 0 ? (
-        <p className="mt-4 rounded-2xl bg-sand/70 p-5 text-sm text-muted">
-          No nearby place matches &ldquo;{filter.trim()}&rdquo;. Try another name, or tap the map.
-        </p>
-      ) : (
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {shownGroups.map((g) => {
-            const open = expanded.has(g.key) || Boolean(query);
-            const shown = open ? g.places : g.places.slice(0, SHOWN_PER_GROUP);
-            return (
-              <div key={g.key} className="card min-w-0 p-5">
-                <p className="flex items-center gap-2.5 font-semibold text-ink">
-                  <span
-                    className="flex h-8 w-8 items-center justify-center rounded-xl text-white"
-                    style={{ background: g.color }}
-                  >
-                    <Icon name={g.icon} className="h-4 w-4" />
-                  </span>
-                  {g.label}
-                </p>
-                <ul className="mt-3 divide-y divide-border">
-                  {shown.map((p) => {
-                    const active = route.status !== "idle" && route.target?.id === p.id;
-                    return (
-                      <li key={p.id ?? `${p.lat}-${p.lng}`}>
-                        <button
-                          type="button"
-                          onClick={() => walkTo(p)}
-                          aria-pressed={active}
-                          aria-label={`Show the walking route to ${p.name}, ${formatDistance(p.distanceMeters)} away`}
-                          className={`-mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm transition ${
-                            active ? "bg-primary-soft" : "hover:bg-sand/70"
-                          }`}
-                        >
-                          <span
-                            className={`min-w-0 truncate ${active ? "font-semibold text-primary" : "text-text"}`}
-                            title={p.name}
-                          >
-                            {p.name}
-                          </span>
-                          <span className="shrink-0 text-right whitespace-nowrap">
-                            <span className="font-semibold text-ink">
-                              {formatDistance(p.distanceMeters)}
-                            </span>
-                            <span className="ml-2 text-muted">{walkTime(p.distanceMeters)}</span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {g.places.length > SHOWN_PER_GROUP && !query && (
-                  <button
-                    type="button"
-                    onClick={() => toggle(setExpanded, g.key)}
-                    className="mt-2 text-sm font-semibold text-primary hover:underline"
-                  >
-                    {open ? "Show less" : `Show all ${g.places.length}`}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-      <p className="mt-4 text-xs text-muted">
+      </div>
+      <p className="mt-4 text-sm text-muted">
         Places and routes from{" "}
         <a
           href="https://www.openstreetmap.org/copyright"
@@ -276,9 +245,53 @@ export default function NearbySection({ listingId, lat, lng, district }) {
         >
           OpenStreetMap
         </a>
-        . List times are a straight-line guide at {NEARBY.WALK_METERS_PER_MINUTE} m per minute; tap
-        a place for the real walking route.
+        . Times in the list are measured in a straight line, at {NEARBY.WALK_METERS_PER_MINUTE} m a
+        minute.
       </p>
     </section>
+  );
+}
+
+// One kind of place with its nearest few. onToggle: "Show all" / "Show fewer" (null = no button)
+function PlaceGroup({ group, shown, open, onToggle, activeId, onPick }) {
+  return (
+    <div className="min-w-0">
+      <h4 className="flex items-center gap-3 font-semibold">
+        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary-soft text-primary">
+          <Icon name={group.icon} className="h-5 w-5" />
+        </span>
+        {group.label}
+      </h4>
+      <ul className="mt-2">
+        {shown.map((place) => {
+          const active = activeId !== null && activeId === place.id;
+          return (
+            <li key={place.id ?? `${place.lat}-${place.lng}`}>
+              <button
+                type="button"
+                onClick={() => onPick(place)}
+                aria-pressed={active}
+                aria-label={`Show the walking route to ${place.name}, ${formatDistance(place.distanceMeters)} away`}
+                className={`flex min-h-11 w-full items-center justify-between gap-4 rounded-md px-3 py-2 text-left text-sm transition-colors ${
+                  active ? "bg-primary-soft font-semibold text-primary" : "hover:bg-subtle"
+                }`}
+              >
+                <span className="min-w-0 truncate" title={place.name}>
+                  {place.name}
+                </span>
+                <span className="shrink-0 text-right font-normal text-muted tabular-nums">
+                  {formatDistance(place.distanceMeters)}, {walkTime(place.distanceMeters)}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {group.places.length > SHOWN_PER_GROUP && onToggle && (
+        <button type="button" onClick={onToggle} className="link -mb-2 h-11 px-3 text-sm">
+          {open ? "Show fewer" : `Show all ${group.places.length}`}
+        </button>
+      )}
+    </div>
   );
 }

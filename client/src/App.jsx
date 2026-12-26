@@ -9,6 +9,7 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Loader from "./components/Loader.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import { ROUTES } from "./constants/routes.js";
+import DashboardLayout from "./layouts/DashboardLayout.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import Splash from "./pages/Splash/Splash.jsx";
 import Onboarding from "./pages/Onboarding/Onboarding.jsx";
@@ -31,7 +32,12 @@ const MyBookings = lazy(() => import("./pages/MyBookings/MyBookings.jsx"));
 const MyListings = lazy(() => import("./pages/MyListings/MyListings.jsx"));
 const ScanRequest = lazy(() => import("./pages/ScanRequest/ScanRequest.jsx"));
 const PaymentReturn = lazy(() => import("./pages/PaymentReturn/PaymentReturn.jsx"));
+const StillAvailable = lazy(() => import("./pages/StillAvailable/StillAvailable.jsx"));
 const Account = lazy(() => import("./pages/Account/Account.jsx"));
+const About = lazy(() => import("./pages/About/About.jsx"));
+const Help = lazy(() => import("./pages/Help/Help.jsx"));
+const Contact = lazy(() => import("./pages/Contact/Contact.jsx"));
+const Privacy = lazy(() => import("./pages/Privacy/Privacy.jsx"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.jsx"));
 
 export default function App() {
@@ -58,6 +64,11 @@ export default function App() {
             <Route path={ROUTES.COMPARE} element={<Compare />} />
             <Route path={ROUTES.MORTGAGE} element={<Mortgage />} />
             <Route path={ROUTES.BOOKING} element={<Booking />} />
+            <Route path={ROUTES.STILL_AVAILABLE} element={<StillAvailable />} />
+            <Route path={ROUTES.ABOUT} element={<About />} />
+            <Route path={ROUTES.HELP} element={<Help />} />
+            <Route path={ROUTES.CONTACT} element={<Contact />} />
+            <Route path={ROUTES.PRIVACY} element={<Privacy />} />
             <Route
               path={ROUTES.CHAT}
               element={
@@ -74,54 +85,39 @@ export default function App() {
                 </RequireAuth>
               }
             />
+
+            {/* The user's own pages, with a navigation beside them */}
             <Route
-              path={ROUTES.MY_BOOKINGS}
               element={
                 <RequireAuth>
-                  <MyBookings />
+                  <DashboardLayout />
                 </RequireAuth>
               }
-            />
+            >
+              <Route path={ROUTES.MY_BOOKINGS} element={<MyBookings />} />
+              <Route path={ROUTES.SAVED} element={<Saved />} />
+              <Route path={ROUTES.ACCOUNT} element={<Account />} />
+            </Route>
             <Route
-              path={ROUTES.SAVED}
-              element={
-                <RequireAuth>
-                  <Saved />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={ROUTES.ACCOUNT}
-              element={
-                <RequireAuth>
-                  <Account />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={ROUTES.MY_LISTINGS}
               element={
                 <RequireAuth role={ROLES.SELLER}>
-                  <MyListings />
+                  <DashboardLayout />
                 </RequireAuth>
               }
-            />
+            >
+              <Route path={ROUTES.MY_LISTINGS} element={<MyListings />} />
+              <Route path={ROUTES.SCAN_REQUEST} element={<ScanRequest />} />
+            </Route>
             <Route
-              path={ROUTES.SCAN_REQUEST}
-              element={
-                <RequireAuth role={ROLES.SELLER}>
-                  <ScanRequest />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path={ROUTES.ADMIN}
               element={
                 <RequireAuth role={ROLES.ADMIN}>
-                  <AdminDashboard />
+                  <DashboardLayout />
                 </RequireAuth>
               }
-            />
+            >
+              <Route path={ROUTES.ADMIN} element={<AdminDashboard />} />
+            </Route>
+
             <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
           </Route>
         </Routes>

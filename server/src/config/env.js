@@ -1,4 +1,6 @@
 // Every environment variable is read HERE and nowhere else. Missing one? Check server/.env.example.
+import path from "node:path";
+
 const DEV_JWT_SECRET = "dev-only-secret";
 
 const PORT = Number(process.env.PORT ?? 4000);
@@ -12,6 +14,23 @@ export const env = {
   // This API server as the public internet sees it. Used for absolute links in share previews
   // (og:image, og:url), which WhatsApp/Facebook must be able to download.
   PUBLIC_SERVER_URL: trimSlash(process.env.PUBLIC_SERVER_URL ?? `http://localhost:${PORT}`),
+  // Which addresses may open this server. Empty = all. "127.0.0.1" = only this computer
+  // (behind a tunnel or nginx, so nobody on the same Wi-Fi goes around it).
+  HOST: process.env.HOST ?? "",
+  // Behind a proxy or tunnel on this computer: "loopback". Then req.ip is the visitor's address.
+  TRUST_PROXY: process.env.TRUST_PROXY ?? "",
+  // The built website (client/dist), to serve it from the same address as the API. Empty = API only.
+  SITE_DIR: process.env.SITE_DIR ?? "",
+  // Where uploaded photos and tours are kept. Empty = server/uploads.
+  UPLOADS_DIR: path.resolve(
+    process.env.UPLOADS_DIR || path.join(import.meta.dirname, "../../uploads"),
+  ),
+  // "yes": ask Google and other search engines not to list this site (a demo, a test server)
+  HIDE_FROM_SEARCH: process.env.HIDE_FROM_SEARCH === "yes",
+  // A demo server only: the emails of two made-up accounts that everybody may use without a
+  // password (buttons on the log in page). Empty = off. Never an admin.
+  DEMO_BUYER: process.env.DEMO_BUYER ?? "",
+  DEMO_SELLER: process.env.DEMO_SELLER ?? "",
   DATABASE_URL: process.env.DATABASE_URL ?? "",
   JWT_SECRET: process.env.JWT_SECRET ?? DEV_JWT_SECRET,
   SMTP_HOST: process.env.SMTP_HOST ?? "",

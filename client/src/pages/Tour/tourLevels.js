@@ -1,7 +1,7 @@
 // Finds the storeys (levels) of a 3D tour model, for the "Floors" view. Pure three.js, no DOM.
 //
 //   const levels = findLevels(gltf.scene);
-//   // [{ number: 1, objects: [Object3D...], box: Box3, height, summary, source, isRoof }]
+//   // [{ number: 1, objects: [Object3D...], box: Box3, height, summary, source, isRoof, listed }]
 //
 // Nodes that are not levels (e.g. "Site": garden, street) are never lifted or faded.
 //
@@ -18,7 +18,9 @@
 //        roof slab) is folded into the level below: single-storey homes stay single-storey
 //   3. Fewer than 2 levels: [] (the Floors button is hidden).
 //   4. Named levels only: the top one is the roof (isRoof) if it rises less than LEVEL_GAP_M
-//      above the top of the level below.
+//      above the top of the level below, or if its extras say so: { roof: true }.
+//   5. Named levels only: { listed: true } marks the one floor of a building that is for rent or for
+//      sale (listed). The tour then opens with the whole building (listedFloor.js).
 import * as THREE from "three";
 
 // A storey is ~2.8-3 m: two floor slabs closer than this belong to the same level start
@@ -69,6 +71,8 @@ function namedLevels(model) {
       number,
       objects: [node],
       summary: typeof node.userData?.summary === "string" ? node.userData.summary : null,
+      listed: node.userData?.listed === true,
+      roof: node.userData?.roof === true,
       source: "named",
     }));
 }
@@ -145,5 +149,6 @@ export function findLevels(model) {
   const below = levels[levels.length - 2];
   levels.forEach((level) => (level.isRoof = false));
   if (top.source === "named" && top.box.max.y - below.box.max.y < LEVEL_GAP_M) top.isRoof = true;
+  if (top.roof) top.isRoof = true;
   return levels;
 }
