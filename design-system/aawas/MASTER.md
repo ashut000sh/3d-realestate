@@ -69,10 +69,10 @@ Geist for everything, 400 and 500 in running text, 600 for titles, prices and bu
 
 | Class | Phone | Computer | Use |
 |---|---|---|---|
-| `poster`, `display` | 44 | 104 | First words of a page that starts with the house |
-| `poster-2`, `headline` | 34 | 76 | Sections of the home page, title of a listing, Explore |
-| `page-title` | 36 | 56 | Title of every other page |
-| `page-title-sm` | 28 | 40 | Sections of a listing, title in a narrow box |
+| `poster`, `display` | 32 | 56 | First words of a page that starts with the house |
+| `headline` | 28 | 44 | The name of a home on its first photo |
+| `page-title`, `poster-2` | 28 | 36 | Title of every other page, every section of the home page |
+| `page-title-sm` | 24 | 28 | Sections of a listing, title in a narrow box |
 | `section-title` | 24 | 28 | Heading of a section in a card |
 | `text-xl font-semibold` | 20 | 20 | Heading of a panel or pop-up, price on a card |
 | `text-lg` | 18 | 18 | Line under the page title |
@@ -94,7 +94,7 @@ marks. Prices "Rs. 8,50,00,000", areas in sq ft and ropani-aana (`formatPrice`, 
 
 - Where photos lead 1760 px of content (`.wide`), else 1280 px (`.wrap`, `.page`), dashboards 1408 px. Black rooms run
   almost to the edge of the screen, 8 to 12 px short of it; the first picture of a page fills the window.
-- Cards of one board stand 16 to 24 px apart, sections of a page `mt-section` (72 px on phones, 128 px on computers).
+- Cards of one board stand 16 to 24 px apart, sections of a page `mt-section` (56 px on phones, 88 px on computers).
 - The header is a bar of dark glass that floats over the page (`h-header`). What sticks under it: `top-under-header`.
 - Works from 360 px without sideways scrolling. Phones get their own arrangement: a grid of homes becomes one
   row to swipe (`.swipe-row`), the filters a drawer, the main button of a listing a bar at the bottom.
