@@ -206,11 +206,15 @@ export class TourLight {
     const { look, fixed } = this;
     const paintOne = (material) => {
       if (!material) return;
-      if (fixed) {
+      const { shade } = material.userData; // the levels beside a listed floor are a little darker
+      if (fixed || shade !== undefined) {
         material.userData.ownColor ??= material.color.getHex(THREE.LinearSRGBColorSpace);
         material.color
           .setHex(material.userData.ownColor, THREE.LinearSRGBColorSpace)
-          .multiply(look.fixedTint);
+          .multiplyScalar(shade ?? 1);
+      }
+      if (fixed) {
+        material.color.multiply(look.fixedTint);
       } else if (hasPaintedLamps(material)) {
         const others = Math.max(0, look.lampShare * 2 - 1);
         material.emissive.setRGB(1, others, 0, THREE.LinearSRGBColorSpace);

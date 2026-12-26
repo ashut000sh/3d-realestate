@@ -1,7 +1,7 @@
 // Small map of the 360° walkthrough: the spots of the floor you are on, seen from above (the
 // street at the bottom). The gold dot is where you are; click another dot to go there.
 // map: from panoramaTour.js ({ floors, plans, spots: [{ name, room, x, z, floor }], links }). A floor
-// with a plan shows it behind the dots.
+// with a plan shows it behind the dots. label: the name of the only floor there is ("Level 3").
 const PAD_M = 1;
 
 function floorName(floor, floors) {
@@ -9,7 +9,8 @@ function floorName(floor, floors) {
   return floor === 0 ? "Ground floor" : `Floor ${floor + 1}`;
 }
 
-export default function PanoMap({ map, floor, current, onGo }) {
+export default function PanoMap({ map, floor, current, label, onGo }) {
+  const name = label ?? floorName(floor, map.floors);
   // One scale for every floor, so the dots stay put when you go up or down
   const xs = map.spots.map((spot) => spot.x);
   const zs = map.spots.map((spot) => spot.z);
@@ -26,12 +27,12 @@ export default function PanoMap({ map, floor, current, onGo }) {
       aria-label="Map of the 360° spots"
       className="tour-ui tour-panel absolute top-22 right-edge-4 z-20 w-52 animate-fade-in p-4 max-sm:hidden"
     >
-      <p className="pb-2 text-sm font-medium">{floorName(floor, map.floors)}</p>
+      <p className="pb-2 text-sm font-medium">{name}</p>
       <svg
         viewBox={`${left} ${top} ${width} ${height}`}
         className="max-h-48 w-full"
         role="group"
-        aria-label={`${floorName(floor, map.floors)}: spots`}
+        aria-label={`${name}: spots`}
       >
         {plan && (
           <image

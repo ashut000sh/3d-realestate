@@ -19,8 +19,10 @@ const PREVIEWS = {
 };
 
 const FLOORS = ["Ground floor", "First floor", "Second floor"];
-const floorPlans = (name, count) =>
-  FLOORS.slice(0, count).map((label, i) => ({
+// floors: how many there are, counted from the ground, or their names. The one floor of a building is
+// called by its number: floorPlans("aawas-office-building", ["Level 3"])
+const floorPlans = (name, floors) =>
+  (Array.isArray(floors) ? floors : FLOORS.slice(0, floors)).map((label, i) => ({
     label,
     small: `/tours/plans/${name}-${i}-750.webp`,
     src: `/tours/plans/${name}-${i}-1500.webp`,

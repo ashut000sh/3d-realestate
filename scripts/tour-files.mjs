@@ -37,6 +37,8 @@ const ARCHIVES = {
   "nepali-house-360.tar": [/^nepali-house-360\/.*\.jpg$/],
   "farm-house.tar": [/^aawas-farm-house.*\.(glb|mp4)$/],
   "farm-house-360.tar": [/^farm-house-360\/.*\.jpg$/],
+  "office-building.tar": [/^aawas-office-building.*\.glb$/],
+  "office-360.tar": [/^office-360\/.*\.jpg$/],
   "eco-house.tar": [/^aawas-eco-house.*\.glb$/],
   "eco-house-360.tar": [/^eco-house-360\/.*\.jpg$/],
 };

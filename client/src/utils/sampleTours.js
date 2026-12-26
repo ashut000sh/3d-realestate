@@ -32,6 +32,11 @@ const SAMPLE_TOUR_EXTRAS = {
       yaw: 0.9,
     },
   },
+  "/tours/aawas-office-building.glb": {
+    detailed: "/tours/aawas-office-building-hd.glb",
+    lit: "/tours/aawas-office-building-lit.glb",
+    litDetailed: "/tours/aawas-office-building-lit-hd.glb",
+  },
   "/tours/aawas-farm-house.glb": {
     detailed: "/tours/aawas-farm-house-hd.glb",
     lit: "/tours/aawas-farm-house-lit.glb",

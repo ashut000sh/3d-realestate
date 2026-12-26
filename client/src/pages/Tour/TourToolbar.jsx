@@ -51,6 +51,7 @@ export function ToolGroup({ label, children }) {
 }
 
 // label: the word under the icon ("Full"), more: the rest of it where there is room (" screen")
+// before: all the words where there is room ("Whole building"), instead of label
 // name: what a screen reader says instead
 // title: shown when the mouse rests on it, until the tool is on (its panel opens in the same place)
 // small: on computers only the icon
@@ -58,6 +59,7 @@ export function Tool({
   icon,
   label,
   more,
+  before,
   name,
   title,
   active,
@@ -79,7 +81,14 @@ export function Tool({
     >
       <Icon name={icon} />
       <span className={small ? "md:hidden" : ""}>
-        {label}
+        {before ? (
+          <>
+            <span className="md:hidden">{label}</span>
+            <span className="max-md:hidden">{before}</span>
+          </>
+        ) : (
+          label
+        )}
         {more && <span className="max-sm:hidden">{more}</span>}
       </span>
       <span

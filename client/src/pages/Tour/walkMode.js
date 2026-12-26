@@ -33,7 +33,8 @@
 //     height at the front of the body; anything above step height there blocks the move
 //   - floors: a ray down from STEP_UP_M above the feet; a floor up to that high is a step
 //     (stairs), lower means a fall with simple gravity. Nothing higher can be climbed
-// Glass is not solid on purpose, so visitors can walk out through sliding doors.
+// Glass is not solid on purpose, so visitors can walk out through sliding doors. Only the glass of a
+// listed floor is (docs/3D-PIPELINE.md, "One floor of a building"): behind it is a drop to the street.
 import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
 
@@ -105,6 +106,8 @@ function isSolid(mesh) {
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   return materials.every((m) => m && !m.transparent && !NOT_SOLID.has(m.name));
 }
+
+const isGlass = (mesh) => [mesh.material].flat().every((m) => m?.name.startsWith("glass"));
 
 // The shortest turn from one angle to another, in radians (-PI..PI)
 function angleDelta(from, to) {
@@ -309,7 +312,8 @@ class TriangleGrid {
 }
 
 export class WalkController {
-  constructor({ camera, domElement, model, onChange }) {
+  // listed: the level of a building that the listing is about, if there is one ({ number, objects })
+  constructor({ camera, domElement, model, listed = null, onChange }) {
     this.camera = camera;
     this.domElement = domElement;
     this.onChange = onChange;
@@ -322,6 +326,11 @@ export class WalkController {
     model.traverse((object) => {
       if (object.isMesh && isSolid(object)) this.colliders.push(object);
     });
+    listed?.objects.forEach((part) =>
+      part.traverse((object) => {
+        if (object.isMesh && !isSolid(object) && isGlass(object)) this.colliders.push(object);
+      }),
+    );
     this.box = new THREE.Box3().setFromObject(model);
     this.grid = new TriangleGrid(this.colliders, this.box);
 
@@ -336,10 +345,15 @@ export class WalkController {
       );
       this.spawnPoints[spawn.key] = { position, yaw: Math.atan2(-forward.x, -forward.z) };
     }
-    this.spawns = SPAWNS.filter((s) => this.spawnPoints[s.key]).map(({ key, label }) => ({
+    // A listed floor is called by its number: "Level 3", not "Top floor"
+    const listedNode = listed && `Spawn_Level_${listed.number}`;
+    this.spawns = SPAWNS.filter((s) => this.spawnPoints[s.key]).map(({ key, node, label }) => ({
       key,
-      label,
+      label: node === listedNode ? `Level ${listed.number}` : label,
     }));
+    this.firstSpawn =
+      SPAWNS.find((s) => s.node === listedNode && this.spawnPoints[s.key])?.key ??
+      (this.spawnPoints.ground ? "ground" : "outside");
 
     // Guided walk-through: the path in the model, and where the visitor is on it while it plays
     this.route = findRoute(model);
@@ -388,7 +402,7 @@ export class WalkController {
     this.domElement.addEventListener("pointerup", this.handlePointerUp);
     this.domElement.addEventListener("pointercancel", this.handlePointerUp);
     this.domElement.style.cursor = "grab";
-    this.teleport(key ?? (this.spawnPoints.ground ? "ground" : "outside"));
+    this.teleport(key ?? this.firstSpawn);
     this.emit();
   }
 

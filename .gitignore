@@ -12,6 +12,8 @@ client/public/tours/nepali-house-360/*.jpg
 client/public/tours/aawas-nepali-house-walkthrough.mp4
 # The farm house: 352 pictures for its 360° walkthrough (44 spots, four times of day, two sizes)
 client/public/tours/farm-house-360/*.jpg
+# The office building: pictures for its 360° walkthrough (four times of day, two sizes)
+client/public/tours/office-360/*.jpg
 # The eco house: 288 pictures for its 360° walkthrough (36 spots, four times of day, two sizes)
 client/public/tours/eco-house-360/*.jpg
 *.obj

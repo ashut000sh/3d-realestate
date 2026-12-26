@@ -72,6 +72,36 @@ Scene
 - In the Floors view, picking one level **hides the levels above it** (so its rooms are clear from
   above) and fades the ones below. "All" shows everything again.
 
+### One floor of a building (optional)
+
+When only one floor of a building is for rent or for sale, the model shows the **whole building** and that
+floor. Mark its level in the glTF **extras**:
+
+```json
+{ "listed": true, "summary": "This office" }
+```
+
+The tour then opens with the whole building, seen from its front corner about as high as the floor. The floor
+has a gold outline and a warm glow that pulses three times and stays on, and the other levels are a little
+darker. A label tells which level it is ("Level 3 of 5", with the area of the listing). **See inside**, or a
+click on the floor, hides the levels above, turns those below see-through and flies to its rooms, seen from
+above. Two buttons, **Whole building** and the `summary`, replace **Floors**. All of this is drawn by the
+viewer (`client/src/pages/Tour/listedFloor.js`), so it works at every time of day. Models without a listed
+level have none of it.
+
+- The street front faces **+Z** and the right side **+X** (in Blender: -Y and +X), so the first view shows both.
+- Name **every** level (`Level_1` …). Cut walls, glass and stair towers at every floor, so that each level can
+  be hidden alone. The **ceiling** of the listed floor and its lamps belong to the level **above**: when that is
+  hidden, the rooms are open from above.
+- A roof with a lift tower is taller than a storey: give its level the extras `{ "roof": true }`, or it is
+  counted as a level.
+- **Names of the rooms:** empty nodes `Room_<name>` on the floor (`Room_Open_office` → "Open office").
+- **Walk** starts at `Spawn_Level_<number>` of the listed floor, and that button says "Level 3", not "Top floor".
+  The **glass** of the listed floor (materials whose name starts with `glass`) is solid there, so nobody falls
+  out of the building. Leave out `Spawn_Outside`.
+- Only the listed floor needs rooms and see-through glass. The windows of the others are plain dark surfaces: in
+  a **lit** file see-through glass glows at night.
+
 ### Walk start points (optional)
 
 The **Walk** button (or P) puts the visitor inside the home in first person. Add **empty nodes**
@@ -244,6 +274,9 @@ These samples are **not** made by `npm run tours`:
 | `aawas-eco-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender in the scan style: unlit pictures with the light painted in, simple plants, a ragged edge where the scan stops, and clear panes (material `glass`) in windows and railings; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, a guided walk (`Walk_*`) and 36 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `eco-house-360/` |
 | `aawas-eco-house-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
 | `aawas-eco-house-lit.glb`, `aawas-eco-house-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
+| `aawas-office-building.glb` (under 25 MB) | Office floor in Pulchowk | a five-storey office building made in Blender in the scan style, of which only level 3 has rooms: nodes `Site`, `Level_1` to `Level_5`, `Level_6` (roof), `Level_3` marked as **listed** (see "One floor of a building"), names of the rooms (`Room_*`), a start point in the reception (`Spawn_Level_3`) and a guided walk with 6 stops |
+| `aawas-office-building-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
+| `aawas-office-building-lit.glb`, `aawas-office-building-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 | `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3`, a guided walk-through (`Walk_*`, 13 stops), floor maps and a 360° walkthrough with 48 spots (`Pano_*`), photos for four times of day in `nepali-house-360/` |
 | `aawas-nepali-house-hd.glb` (34 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
 | `aawas-nepali-house-lit.glb` (5 MB), `aawas-nepali-house-lit-hd.glb` (16 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |

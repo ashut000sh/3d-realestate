@@ -50,6 +50,8 @@ const PATHS = {
   key: "M15 8a4 4 0 1 1-3.5 6L4 21l-1-1 1-3h3v-3h3l1.5-1.5A4 4 0 0 1 15 8Zm1 0h.01",
   layers: "m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
   // Two storeys pulled apart (the tour's "Floors" button)
+  building:
+    "M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M9 7.5h1.5m3 0H15M9 11.5h1.5m3 0H15M10 21v-5h4v5",
   floors: "M3 17.5 12 22l9-4.5L12 13l-9 4.5ZM3 6.5 12 11l9-4.5L12 2 3 6.5Zm9 7.5v-2",
   chart: "M4 20V10m6 10V4m6 16v-7m4 7H2",
   users:

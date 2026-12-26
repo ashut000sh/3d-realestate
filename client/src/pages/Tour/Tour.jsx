@@ -21,6 +21,7 @@ import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
 import HouseDirection from "./HouseDirection.jsx";
 import Joystick from "./Joystick.jsx";
+import ListedLabel from "./ListedLabel.jsx";
 import MeasurePanel from "./MeasurePanel.jsx";
 import PanoMap from "./PanoMap.jsx";
 import PhotoTourScreen from "./PhotoTourScreen.jsx";
@@ -63,7 +64,10 @@ export default function Tour() {
   // Floors view: levels found in the model ([] or 1 level = no Floors button)
   const [levels, setLevels] = useState([]);
   const [floors, setFloors] = useState({ exploded: false, focusedLevel: null });
-  const hasFloors = levels.length > 1;
+  // One floor of a building (docs/3D-PIPELINE.md): the level this listing is about, or undefined
+  const listed = levels.find((level) => level.listed);
+  const [listedView, setListedView] = useState("building"); // "building" | "floor"
+  const hasFloors = levels.length > 1 && !listed;
   // Walk view: first person inside the model
   const [walk, setWalk] = useState({ walking: false, locked: false, guide: null });
   const [spawns, setSpawns] = useState([]); // quick-jump start points found in the model
@@ -135,6 +139,7 @@ export default function Tour() {
       },
       onLevels: setLevels,
       onFloorsChange: setFloors,
+      onListed: ({ view }) => setListedView(view),
       onWalkChange: setWalk,
       onWalkSpawns: setSpawns,
       onWalkRoute: setRouteStops,
@@ -201,7 +206,19 @@ export default function Tour() {
   // Everything back as it was at first: the view, the floors and the daylight
   function reset() {
     viewerRef.current?.resetView();
+    if (listed) showListed("building"); // from the rooms too
     changeTime(TOUR_TIME.DAY);
+  }
+
+  // One floor of a building: the whole building from outside, or its rooms from above
+  function showListed(view) {
+    const viewer = viewerRef.current;
+    if (!viewer || !listed) return;
+    if (inPano) viewer.exitPanoTour();
+    if (walk.walking) viewer.exitWalk();
+    setShowHelp(false);
+    setAutoRotate(false);
+    viewer.showListed(view);
   }
 
   // 360° walkthrough in / out: photo by photo through the home
@@ -313,6 +330,9 @@ export default function Tour() {
       } else if (guide && (event.key === "b" || event.key === "B")) {
         event.preventDefault();
         viewerRef.current?.guideStep(-1);
+      } else if ((event.key === "f" || event.key === "F") && listed) {
+        event.preventDefault();
+        showListed(listedView === "building" ? "floor" : "building");
       } else if ((event.key === "f" || event.key === "F") && hasFloors && !walk.walking) {
         event.preventDefault();
         toggleFloors();
@@ -383,13 +403,14 @@ export default function Tour() {
     routeStops > 0 && ["G", "Guided walk-through"],
     pano && ["V", "360° pictures"],
     hasFloors && ["F", "Separate the floors"],
+    listed && ["F", "Whole building or this office"],
     ["T", "Time of day"],
   ].filter(Boolean);
   // The browser of an iPhone can't do this
   const canFullScreen = document.fullscreenEnabled;
   // Measure, Rotate, Reset, Full screen and the ones above. Across a phone fit eight, so the least
   // needed ones are left out there: first Help, then Rotate.
-  const tools = 3 + keys.length + (canFullScreen ? 1 : 0);
+  const tools = 3 + keys.length + (canFullScreen ? 1 : 0) + (listed ? 1 : 0);
 
   return (
     // tour-dark: dark glass over the model, the same as on the photo tours (index.css)
@@ -409,7 +430,25 @@ export default function Tour() {
           backTo={backTo}
           progress={progress}
           done={ready}
-          onGone={() => setCovered(false)}
+          onGone={() => {
+            setCovered(false);
+            viewerRef.current?.pulseListed();
+          }}
+        />
+      )}
+
+      {listed && (
+        <ListedLabel
+          title={listed.summary || "This floor"}
+          text={[
+            `${listed.name} of ${levels.filter((level) => !level.isRoof).length}`,
+            listing.areaSqft && `${listing.areaSqft.toLocaleString("en-IN")} sq ft`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          viewer={viewerRef}
+          shown={ready && !covered && !turning && !inside && listedView === "building"}
+          onOpen={() => showListed("floor")}
         />
       )}
 
@@ -497,6 +536,7 @@ export default function Tour() {
           map={pano.map}
           floor={pano.floor}
           current={pano.name}
+          label={listed?.name}
           onGo={(name) => viewerRef.current?.panoTourGo(name)}
         />
       )}
@@ -626,6 +666,30 @@ export default function Tour() {
                 title="360° pictures, room by room (V)"
                 name={inPano ? "Leave the 360° pictures" : "360° pictures"}
               />
+            )}
+            {listed && (
+              <>
+                <Tool
+                  icon="building"
+                  label="Building"
+                  before="Whole building"
+                  active={!inside && listedView === "building"}
+                  onClick={() => showListed("building")}
+                  shortcut="F"
+                  title="The whole building from outside (F)"
+                  name="Whole building"
+                />
+                <Tool
+                  icon="floors"
+                  label="Office"
+                  before={listed.summary || "This floor"}
+                  active={!inside && listedView === "floor"}
+                  onClick={() => showListed("floor")}
+                  shortcut="F"
+                  title="The rooms of this floor from above (F)"
+                  name={listed.summary || "This floor"}
+                />
+              </>
             )}
             {hasFloors && !inside && (
               <Tool
