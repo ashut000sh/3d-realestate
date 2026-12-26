@@ -2,9 +2,9 @@
 // The photos fill the card (CardPhotos.jsx), the facts stand under them. Under the pointer the photo comes closer and
 // "Step inside" rises. Homes with a 360° picture show the room itself then (RoomPeek.jsx).
 // <ListingCard listing={listingSummary} />   (ListingSummary shape: docs/API.md)
-// <ListingCard listing={listingSummary} large />   a wide picture, title and price beside each other
-// <ListingCard listing={listingSummary} tall />    an upright picture, for a row of four
-// <ListingCardSkeleton />                     grey placeholder while loading, takes large and tall too
+// <ListingCard listing={listingSummary} large />   a wide picture, on computers title and price beside each other
+// <ListingCardSkeleton />                     grey placeholder while loading, takes large too
+// One row or grid has one kind of card: two kinds side by side make a page restless.
 //
 // The title is the link, and its click area covers the whole card (after:inset-0). The save button is
 // not inside that link, because a button inside a link confuses screen readers. It comes after the
@@ -42,12 +42,9 @@ export function TypeLabel({ type, className = "" }) {
 }
 
 const FRAME = "relative overflow-hidden rounded-hero bg-subtle";
-function shape(large, tall) {
-  if (large) return "aspect-4/3 sm:aspect-16/9";
-  return tall ? "aspect-4/3 sm:aspect-4/5" : "aspect-4/3";
-}
+const shape = (large) => (large ? "aspect-4/3 sm:aspect-16/9" : "aspect-4/3");
 
-export default function ListingCard({ listing, large = false, tall = false }) {
+export default function ListingCard({ listing, large = false }) {
   const cover = mediaUrl(listing.coverImageUrl);
   const { peek } = sampleTourExtras(listing.tourUrl);
   const { amount, period } = priceParts(listing.price, listing.type);
@@ -63,7 +60,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
       onPointerLeave={() => setBrowsing(false)}
       className="group/home relative flex flex-col rounded-hero has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-primary"
     >
-      <div className={`${FRAME} ${shape(large, tall)}`}>
+      <div className={`${FRAME} ${shape(large)}`}>
         {listing.photoUrls?.length > 0 ? (
           <CardPhotos
             {...link}
@@ -95,7 +92,7 @@ export default function ListingCard({ listing, large = false, tall = false }) {
         </span>
       </div>
       <div
-        className={`flex pt-5 ${large ? "items-start justify-between gap-6 max-sm:flex-col-reverse max-sm:justify-end max-sm:gap-1" : "flex-col-reverse justify-end gap-1"}`}
+        className={`flex pt-5 ${large ? "items-start justify-between gap-6 max-lg:flex-col-reverse max-lg:justify-end max-lg:gap-1" : "flex-col-reverse justify-end gap-1"}`}
       >
         <div className="min-w-0">
           <h3
@@ -136,10 +133,10 @@ export default function ListingCard({ listing, large = false, tall = false }) {
   );
 }
 
-export function ListingCardSkeleton({ large = false, tall = false }) {
+export function ListingCardSkeleton({ large = false }) {
   return (
     <div aria-hidden="true">
-      <Skeleton className={`rounded-hero! ${shape(large, tall)}`} />
+      <Skeleton className={`rounded-hero! ${shape(large)}`} />
       <Skeleton className="mt-6 h-5 w-3/5" />
       <Skeleton className="mt-3 h-4 w-2/5" />
     </div>

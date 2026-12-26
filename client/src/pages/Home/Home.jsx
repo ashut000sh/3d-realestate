@@ -78,7 +78,7 @@ function useDistricts() {
   return known;
 }
 
-// Under "All" the two largest homes with a tour come first, in wide pictures
+// Under "All" the two largest homes with a tour come first
 function arrange(items, tab) {
   if (tab !== ALL) return items;
   const large = items
@@ -130,7 +130,7 @@ export default function Home() {
   );
 }
 
-// Two wide pictures, then a row of four. Phones: one row to swipe.
+// Wide pictures, two in a row, all of one kind. Phones: one row to swipe.
 function LatestHomes({ page, tab, onRetry }) {
   if (page?.error) {
     return <ErrorState title="The homes could not be loaded" text={page.error} onRetry={onRetry} />;
@@ -144,25 +144,20 @@ function LatestHomes({ page, tab, onRetry }) {
       />
     );
   }
-  const place = (i) => (i < 2 ? "lg:col-span-2" : "");
   return (
     <div
-      className="swipe-row gap-x-4 gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6"
+      className="swipe-row gap-x-4 gap-y-10 sm:grid-cols-2 lg:gap-x-6 lg:gap-y-12"
       aria-busy={!page}
     >
       {page
         ? arrange(page.items, tab)
             .slice(0, 6)
-            .map((listing, i) => (
-              <div key={listing.id} className={`reveal ${place(i)}`}>
-                <ListingCard listing={listing} large={i < 2} tall />
+            .map((listing) => (
+              <div key={listing.id} className="reveal">
+                <ListingCard listing={listing} large />
               </div>
             ))
-        : Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className={place(i)}>
-              <ListingCardSkeleton large={i < 2} tall />
-            </div>
-          ))}
+        : Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i} large />)}
     </div>
   );
 }
