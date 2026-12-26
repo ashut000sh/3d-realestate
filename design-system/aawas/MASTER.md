@@ -65,7 +65,7 @@ Visitors switch it in the header (`ThemeSwitch.jsx`, `utils/theme.js`); light is
 
 ## Type
 Geist for everything, 400 and 500 in running text, 600 for titles, prices and buttons, with tight letter spacing from
-20 px on. The big "AAWAS" behind the house and in the footer has its own lettering, drawn for this site (`WordMark.jsx`): low, broad, sharp corners. White, on the home page 30% see-through, almost as wide as the window and behind the house: the top roof hides a little of its lower edge. Never set the big name in a font. "404" is Geist, semibold. No strong colours in it: the user wants it calm and part of the site. Figures that are compared are `tabular-nums`.
+20 px on. The big "AAWAS" behind the house and in the footer has its own lettering, drawn for this site (`WordMark.jsx`): low, broad, sharp corners. White, on the home page 10% see-through, almost as wide as the window and behind the house: the top roof hides a little of its lower edge. Never set the big name in a font. "404" is Geist, semibold. No strong colours in it: the user wants it calm and part of the site. Figures that are compared are `tabular-nums`.
 
 | Class | Phone | Computer | Use |
 |---|---|---|---|
