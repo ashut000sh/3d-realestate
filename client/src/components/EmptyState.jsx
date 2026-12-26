@@ -60,7 +60,8 @@ function useComeBack(onBack) {
       const there = !document.hidden && (await isBack());
       if (gone) return;
       if (there) back();
-      else timer = setTimeout(look, ASK_AGAIN_MS);
+      // Still here after that? Then it failed once more: ask again, less often
+      timer = setTimeout(look, there ? 3 * ASK_AGAIN_MS : ASK_AGAIN_MS);
     };
     timer = setTimeout(look, ASK_AGAIN_MS);
     window.addEventListener("online", look);

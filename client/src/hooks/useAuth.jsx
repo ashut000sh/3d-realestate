@@ -19,6 +19,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   // With no saved token there is nothing to check, so we are ready straight away
   const [ready, setReady] = useState(() => !tokenStore.get());
+  // Logged in as it seems, but Aawas did not answer yet: nobody is sent to the log in page meanwhile
+  const [waiting, setWaiting] = useState(false);
 
   useEffect(() => {
     if (!tokenStore.get()) return undefined;
@@ -27,9 +29,14 @@ export function AuthProvider({ children }) {
     const check = () =>
       authService
         .getMe()
-        .then((me) => !cancelled && setUser(me))
+        .then((me) => {
+          if (cancelled) return;
+          setUser(me);
+          setWaiting(false);
+        })
         .catch((err) => {
           if (cancelled) return;
+          setWaiting(!err.status);
           // Expired or invalid token: forget it. Without any answer it may still be good: ask later.
           if (err.status) tokenStore.clear();
           else timer = setTimeout(check, ASK_AGAIN_MS);
@@ -79,8 +86,18 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, ready, login, loginDemo, logout, finishSignup, finishReset, updateUser }),
-    [user, ready, login, loginDemo, logout, finishSignup, finishReset, updateUser],
+    () => ({
+      user,
+      ready,
+      waiting,
+      login,
+      loginDemo,
+      logout,
+      finishSignup,
+      finishReset,
+      updateUser,
+    }),
+    [user, ready, waiting, login, loginDemo, logout, finishSignup, finishReset, updateUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

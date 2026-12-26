@@ -13,10 +13,10 @@ import ResultCard from "./ResultCard.jsx";
 const roleWords = (role) => `${role === ROLES.ADMIN ? "an" : "a"} ${role} account`;
 
 export default function RequireAuth({ role, children }) {
-  const { user, ready } = useAuth();
+  const { user, ready, waiting } = useAuth();
   const location = useLocation();
 
-  if (!ready) return <Loader fullScreen label="Checking your account" />;
+  if (!ready || waiting) return <Loader fullScreen label="Checking your account" />;
   if (!user) {
     return (
       <Navigate to={ROUTES.LOGIN} replace state={{ from: location.pathname + location.search }} />

@@ -95,9 +95,10 @@ const PARTS = [
     title: "On your device",
     body: (
       <p>
-        Aawas uses no cookies. Your browser itself remembers that you are logged in, dark or light
-        colours, the homes you compare and viewed last, how you use the map, and the random number
-        for counting visits. You can delete all of it in your browser with the data of this website.
+        Aawas uses no cookies. Your browser itself remembers that you are logged in, that you have
+        seen the welcome page, dark or light colours, the homes you compare and viewed last, how you
+        use the map, and the random number for counting visits. You can delete all of it in your
+        browser with the data of this website.
       </p>
     ),
   },

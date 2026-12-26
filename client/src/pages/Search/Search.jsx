@@ -322,12 +322,18 @@ function NothingFound({ otherTypes, closest, onType, onClear }) {
         </span>
         <div className="min-w-0 flex-1 basis-72">
           <p className="text-xl font-semibold tracking-tight">
-            {elsewhere ? "No homes of this type" : "No home fits this search yet"}
+            {elsewhere
+              ? "No homes of this type"
+              : onClear
+                ? "No home fits this search yet"
+                : "No homes at the moment"}
           </p>
           <p className="mt-1 text-muted">
             {elsewhere
               ? "The same search finds homes of another type."
-              : "Save the search and we tell you when one comes, or look at the homes below."}
+              : onClear
+                ? "Save the search and we tell you when one comes, or look at the homes below."
+                : "Please come back later."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

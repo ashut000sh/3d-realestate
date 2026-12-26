@@ -227,7 +227,7 @@ function useAtTop() {
 export default function Navbar({ stays = true }) {
   const atTop = useAtTop();
   const pages = useMainPages();
-  const { user, ready, logout } = useAuth();
+  const { user, ready, waiting, logout } = useAuth();
   const navigate = useNavigate();
   const counts = useCounts();
 
@@ -286,7 +286,8 @@ export default function Navbar({ stays = true }) {
             </>
           ) : (
             // Not while a saved login is still being checked: "Log in" would flash up
-            ready && (
+            ready &&
+            !waiting && (
               <>
                 <Link to={ROUTES.LOGIN} className="ios-glass pill px-3.5 max-lg:hidden">
                   Log in

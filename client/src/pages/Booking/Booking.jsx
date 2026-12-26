@@ -168,7 +168,7 @@ function TimeOfDay({ value, onChange, isToday, error }) {
 }
 
 function BookingForm({ listing, onBooked }) {
-  const { user, ready } = useAuth();
+  const { user, ready, waiting } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [form, setForm] = useState({ date: "", viewingTime: "", checkOut: "", message: "" });
@@ -244,7 +244,7 @@ function BookingForm({ listing, onBooked }) {
       noValidate
       className="space-y-8 rounded-hero bg-surface p-5 shadow-soft ring-1 ring-ink/5 sm:p-8"
     >
-      {ready && !user && (
+      {ready && !waiting && !user && (
         <Notice
           title="Log in to send your request"
           action={
