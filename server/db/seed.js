@@ -64,12 +64,16 @@ const TOUR_BY_KIND = {
   // Scan-style sample, made in Blender, not a real scan or a real property: a clay and timber farm
   // house round a courtyard (nodes Site, Level_1 to Level_3, Level_3 = roofs). Too big for git.
   courtyardFarm: "/tours/aawas-farm-house.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a five-storey office
+  // building of which only level 3 is for rent and has rooms (nodes Site, Level_1 to Level_6,
+  // Level_6 = roof, Level_3 marked as "listed"). Too big for git.
+  officeBuilding: "/tours/aawas-office-building.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
   "Thamel studio for travellers": "room",
   "Bungalow in Bhaisepati": "house",
-  "Office floor in Pulchowk": "office",
+  "Office floor in Pulchowk": "officeBuilding",
   "Family flat in Suryabinayak": "apartment",
   "Apartment in Sanepa Heights": "apartment",
   "Hotel building in Pokhara": "room",
@@ -119,12 +123,28 @@ const LISTINGS = [
     district: "Lalitpur",
     title: "Office floor in Pulchowk",
     address: "Pulchowk, opposite Labim Mall",
+    // A map point next to Labim Mall (an area, not a building)
+    lat: 27.6771,
+    lng: 85.3171,
+    // The street front of the model faces west
+    northOffsetDegrees: 270,
     price: 120000,
     bedrooms: 0,
     bathrooms: 2,
     areaSqft: 2500,
     floors: 1,
+    // A demo office made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
     scan: null,
+    description:
+      "Furnished office floor of about 232 m² (2,500 sq ft) on level 3 of a five-storey building " +
+      "with a lift. Reception: a desk, a sofa and a felt wall with a Dhaka pattern. Open office: 20 " +
+      "desks in five groups and a corner with two sofas, along a glass front to the street. " +
+      "Meeting room: a table for ten and a screen, behind a glass wall. Manager's room: a desk, two " +
+      "visitor chairs and a bookcase. Pantry: a counter with a sink, a fridge and two round tables. " +
+      "Two bathrooms and a room for storage and the server. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
   },
   {
     seller: "sita",
@@ -505,9 +525,10 @@ async function seed(client) {
 
     const { rows } = await client.query(
       `INSERT INTO listings (seller_id, title, description, type, status, price, district, address,
-                             lat, lng, bedrooms, bathrooms, area_sqft, floors, tour_url, is_sample, created_at)
+                             lat, lng, bedrooms, bathrooms, area_sqft, floors, tour_url, is_sample, created_at,
+                             north_offset_degrees)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, true,
-               now() - make_interval(days => $16))
+               now() - make_interval(days => $16), $17)
        RETURNING id`,
       [
         userId[listing.seller],
@@ -529,6 +550,7 @@ async function seed(client) {
           ? TOUR_BY_KIND[TOUR_KIND[listing.title]]
           : null,
         LISTINGS.length - i, // older listings first
+        listing.northOffsetDegrees ?? null,
       ],
     );
     const listingId = rows[0].id;

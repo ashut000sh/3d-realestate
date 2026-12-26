@@ -80,7 +80,7 @@ const SAMPLE_HOMES = {
     UNFURNISHED,
     "living_room kitchen dining_room puja_room laundry store_room balcony terrace garden garage water_tank security_camera",
   ),
-  "Office floor in Pulchowk": home(null, UNFURNISHED, "lift internet security_camera power_backup"),
+  "Office floor in Pulchowk": home(null, FURNISHED, "lift internet security_camera power_backup"),
   "Family flat in Suryabinayak": home(
     null,
     UNFURNISHED,

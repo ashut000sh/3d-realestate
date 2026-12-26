@@ -38,6 +38,8 @@ const lines = [
   "or a real property.",
   "The photos of **Farm house in Bharatpur** are renders of a demo house made in Blender for this",
   "project (`client/public/tours/aawas-farm-house.glb`). It is not a real scan or a real property.",
+  "The photos of **Office floor in Pulchowk** are renders of a demo building made in Blender for this",
+  "project (`client/public/tours/aawas-office-building.glb`). It is not a real scan or a real property.",
   "",
 ];
 for (const [listing, credits] of byListing) {
