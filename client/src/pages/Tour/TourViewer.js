@@ -536,22 +536,28 @@ export class TourViewer {
     const { clientWidth: width, clientHeight: tall } = this.container;
     const small = width < 640;
     const upright = width < tall;
+    const tools = this.toolsHeight() || (small ? 64 : 58); // the row of tools at the bottom, higher with a menu
     if (view === "building") {
       return this.fitted(this.listed.building, {
         azimuth: LISTED_AZIMUTH,
         height: (level.box.min.y + level.box.max.y) / 2,
         edge: small
-          ? { top: 84, bottom: 212, left: 18, right: 18 }
-          : { top: 96, bottom: 100, left: 40, right: width < 1024 ? 40 : 200 },
+          ? { top: 84, bottom: tools + 124, left: 18, right: 18 }
+          : { top: 96, bottom: tools + 42, left: 40, right: width < 1024 ? 40 : 200 },
       });
     }
     return this.fitted(this.listed.own, {
       azimuth: upright ? 0 : LISTED_ROOMS_AZIMUTH,
       rise: upright ? LISTED_ROOMS_HEIGHT_TALL : LISTED_ROOMS_HEIGHT,
       edge: small
-        ? { top: 84, bottom: 92, left: 10, right: 10 }
-        : { top: 92, bottom: 96, left: 24, right: 24 },
+        ? { top: 84, bottom: tools + 28, left: 10, right: 10 }
+        : { top: 92, bottom: tools + 38, left: 24, right: 24 },
     });
+  }
+
+  // TourToolbar.jsx keeps its height here
+  toolsHeight() {
+    return parseFloat(this.container.parentElement?.style.getPropertyValue("--tour-tools")) || 0;
   }
 
   // Everything in the look of the building for one moment of the flight (0 = whole, 1 = the floor only)
@@ -606,6 +612,20 @@ export class TourViewer {
     const { floor, rooms, open } = this.listed;
     floor.update(dt);
     const inside = this.walk?.walking || this.panoTour?.active;
+    // A menu opened above the tools, or closed: the building moves into the space that is free
+    const tools = this.toolsHeight();
+    if (tools && tools !== this.listed.tools && !this.tween) {
+      const known = this.listed.tools !== undefined;
+      this.listed.tools = tools;
+      if (!inside && !this.listed.moved) {
+        const { view } = this.listed;
+        this.startTween({
+          camera: this.listedCamera(view),
+          openTo: open,
+          duration: known ? EXPLODE_MS : 0,
+        });
+      }
+    }
     const point = new THREE.Vector3();
     for (const { el } of rooms) el.style.opacity = inside || open < 1 ? "0" : "1";
     if (!inside && open >= 1) this.placeRooms(rect);
