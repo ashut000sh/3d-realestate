@@ -1,82 +1,102 @@
 // Shared form fields with label, hint and error message.
 // <Input label="Email" type="email" icon="mail" error={errors.email} value={email} onChange={...} />
-// <Textarea label="Message" rows={4} ... />   <Select label="District">{options}</Select>
+// <Textarea label="Message" rows={4} optional ... />   <Select label="District">{options}</Select>
+// The error stands under its own field and is read out with it (aria-describedby).
 import Icon from "./Icon.jsx";
 
-function Field({ label, hint, error, id, className, children }) {
+function Field({ id, label, optional, hint, error, className, children }) {
   return (
     <div className={className}>
       {label && (
         <label htmlFor={id} className="label">
           {label}
+          {optional && <span className="font-normal text-muted"> (optional)</span>}
         </label>
       )}
       {children}
       {error ? (
-        <p className="mt-1.5 flex items-center gap-1 text-sm text-danger">
-          <Icon name="alert" className="h-3.5 w-3.5" />
+        <p id={`${id}-note`} className="mt-2 flex items-start gap-2 text-sm text-danger">
+          <Icon name="alert" className="mt-0.5 h-4 w-4" />
           {error}
         </p>
       ) : (
-        hint && <p className="mt-1.5 text-sm text-muted">{hint}</p>
+        hint && (
+          <p id={`${id}-note`} className="mt-2 text-sm text-muted">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
 }
 
-export default function Input({ label, hint, error, id, icon, right, className = "", ...props }) {
+// What every kind of field needs to be tied to its label, hint and error
+const fieldProps = (id, { hint, error }) => ({
+  id,
+  "aria-invalid": error ? true : undefined,
+  "aria-describedby": error || hint ? `${id}-note` : undefined,
+});
+
+export default function Input({
+  label,
+  optional,
+  hint,
+  error,
+  id,
+  icon,
+  right,
+  className = "",
+  ...props
+}) {
   const inputId = id ?? props.name;
   return (
-    <Field label={label} hint={hint} error={error} id={inputId} className={className}>
+    <Field {...{ label, optional, hint, error, className }} id={inputId}>
       <div className="relative">
         {icon && (
           <Icon
             name={icon}
-            className="pointer-events-none absolute top-1/2 left-3.5 h-[18px] w-[18px] -translate-y-1/2 text-muted"
+            className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted"
           />
         )}
         <input
-          id={inputId}
-          aria-invalid={error ? true : undefined}
-          className={`field ${icon ? "pl-10" : ""} ${right ? "pr-11" : ""} ${error ? "field-error" : ""}`}
+          {...fieldProps(inputId, { hint, error })}
+          className={`field ${icon ? "pl-12" : ""} ${right ? "pr-13" : ""} ${error ? "field-error" : ""}`}
           {...props}
         />
-        {right && <div className="absolute top-1/2 right-2 -translate-y-1/2">{right}</div>}
+        {right && <div className="absolute top-0 right-0">{right}</div>}
       </div>
     </Field>
   );
 }
 
-export function Textarea({ label, hint, error, id, className = "", ...props }) {
+export function Textarea({ label, optional, hint, error, id, className = "", ...props }) {
   const inputId = id ?? props.name;
   return (
-    <Field label={label} hint={hint} error={error} id={inputId} className={className}>
+    <Field {...{ label, optional, hint, error, className }} id={inputId}>
       <textarea
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        className={`field min-h-24 resize-y ${error ? "field-error" : ""}`}
+        {...fieldProps(inputId, { hint, error })}
+        className={`field ${error ? "field-error" : ""}`}
         {...props}
       />
     </Field>
   );
 }
 
-export function Select({ label, hint, error, id, className = "", children, ...props }) {
+export function Select({ label, optional, hint, error, id, className = "", children, ...props }) {
   const inputId = id ?? props.name;
   return (
-    <Field label={label} hint={hint} error={error} id={inputId} className={className}>
+    <Field {...{ label, optional, hint, error, className }} id={inputId}>
       <div className="relative">
         <select
-          id={inputId}
-          aria-invalid={error ? true : undefined}
-          className={`field appearance-none pr-10 ${error ? "field-error" : ""}`}
+          {...fieldProps(inputId, { hint, error })}
+          className={`field appearance-none pr-12 ${error ? "field-error" : ""}`}
           {...props}
         >
           {children}
         </select>
         <Icon
           name="chevronDown"
-          className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-muted"
         />
       </div>
     </Field>

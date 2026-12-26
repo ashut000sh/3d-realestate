@@ -5,6 +5,7 @@ import {
   BOOKING_KIND,
   BOOKING_STATUS,
   LISTING_STATUS,
+  MARKET_STATUSES,
   LISTING_TYPE,
   PAYMENT_STATUS,
 } from "@realestate/shared";
@@ -89,9 +90,14 @@ export async function createBooking(userId, { listingId, kind, date, checkOut, m
     [listingId],
   );
   const listing = rows[0];
-  if (!listing || listing.status !== LISTING_STATUS.LIVE) {
-    throw httpError(404, "Listing not found");
+  if (
+    listing &&
+    listing.status !== LISTING_STATUS.LIVE &&
+    MARKET_STATUSES.includes(listing.status)
+  ) {
+    throw httpError(409, "This home takes no bookings at the moment");
   }
+  if (listing?.status !== LISTING_STATUS.LIVE) throw httpError(404, "Listing not found");
   if (listing.seller_id === userId) throw httpError(400, "You can't book your own listing");
 
   if (kind === BOOKING_KIND.STAY) {

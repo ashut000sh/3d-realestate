@@ -8,6 +8,7 @@ export const API = {
     VERIFY_OTP: "/api/auth/verify-otp",
     RESEND_OTP: "/api/auth/resend-otp",
     LOGIN: "/api/auth/login",
+    DEMO_LOGIN: "/api/auth/demo-login", // only on a demo server (DEMO_BUYER, DEMO_SELLER)
     ME: "/api/auth/me", // GET who am I · PATCH update my profile
     FORGOT_PASSWORD: "/api/auth/forgot-password",
     RESET_PASSWORD: "/api/auth/reset-password",
@@ -16,22 +17,32 @@ export const API = {
   LISTINGS: {
     LIST: "/api/listings",
     COMPARE: "/api/listings/compare",
+    SUGGEST: "/api/listings/suggest", // ?q= while somebody types
+    BY_IDS: "/api/listings/by-ids", // ?ids=7,3,12
     MINE: "/api/listings/mine",
     MINE_STATS: "/api/listings/mine/stats",
     ONE: "/api/listings/:id",
     CREATE: "/api/listings",
     UPDATE: "/api/listings/:id",
     UPLOAD_IMAGES: "/api/listings/:id/images",
+    SIMILAR: "/api/listings/:id/similar",
     NEARBY: "/api/listings/:id/nearby",
     AVAILABILITY: "/api/listings/:id/availability",
     RECORD_VIEW: "/api/listings/:id/views",
     WALKING_ROUTE: "/api/listings/:id/route", // ?lat=&lng= of the destination
+  },
+  STILL_AVAILABLE: {
+    ANSWER: "/api/listings/:id/still-available", // owner seller, from the dashboard
+    // The link in a reminder email: no login, the signed token says which listing it is about
+    LINK_CHECK: "/api/still-available/check", // what is this link about? Changes nothing
+    LINK_ANSWER: "/api/still-available/answer",
   },
   SCANS: {
     CREATE: "/api/scan-requests",
     MINE: "/api/scan-requests/mine",
     UPDATE_STATUS: "/api/scan-requests/:id/status",
     UPLOAD_TOUR: "/api/scan-requests/:id/tour",
+    UPLOAD_LIT_TOUR: "/api/scan-requests/:id/tour/lit", // the second file for the time of day
   },
   BOOKINGS: {
     CREATE: "/api/bookings",
@@ -78,13 +89,14 @@ export const API = {
     UNVERIFY_SELLER: "/api/admin/users/:id/unverify-seller",
     INSIGHTS: "/api/admin/insights",
     BOOKINGS: "/api/admin/bookings",
+    LISTINGS: "/api/admin/listings", // ?filter=unconfirmed|off_market|all
   },
 };
 
 // Not under /api: tiny HTML pages with link-preview tags (WhatsApp, Facebook...) that then
 // send people on to the website. Served by the API server.
 export const SHARE = {
-  LISTING: "/share/listings/:id", // ?view=tour opens the 3D tour instead of the listing page
+  LISTING: "/share/listings/:id", // ?view=tour opens the 3D tour (&time=evening)
 };
 
 export function buildPath(pattern, params = {}) {

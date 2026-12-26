@@ -28,11 +28,16 @@ const lines = [
   "",
   "The photos of **Modern eco house in Jhamsikhel** are not listed here: they are renders of a",
   "demo house made in Blender for this project, whose scan-style tour is",
-  "`client/public/tours/aawas-scan-style-house.glb`. It is not a real scan or a real property.",
+  "`client/public/tours/aawas-eco-house.glb`. It is not a real scan or a real property.",
   "The photos of **Newari brick house in Kirtipur** aren't listed either: they are stops of its photo",
   "walkthrough (`client/public/tours/newari-brick-house/`), from pictures supplied by the project",
   "owner for this demo. It is not a real property.",
   "The same goes for **Modern Nepali house in Dhapakhel** (`client/public/tours/modern-nepali-house/`).",
+  "The photos of **Carved brick Nepali house in Bungamati** are renders of a demo house made in",
+  "Blender for this project (`client/public/tours/aawas-nepali-house.glb`). It is not a real scan",
+  "or a real property.",
+  "The photos of **Farm house in Bharatpur** are renders of a demo house made in Blender for this",
+  "project (`client/public/tours/aawas-farm-house.glb`). It is not a real scan or a real property.",
   "",
 ];
 for (const [listing, credits] of byListing) {
