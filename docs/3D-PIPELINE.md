@@ -229,6 +229,46 @@ It may also hold baked light that does not move, which looks better than live la
 **Which way the house stands** is not in the file. The seller sets it on the tour with a compass
 (`northOffsetDegrees`: degrees clockwise, seen from above, from the model's −Z axis to north).
 
+### The landscape around the plot (optional)
+
+In Walk mode a visitor sees a plain sky behind the model. A model with a real view (mountains, a lake, a
+street) can bring it as one long picture. Give any node, for example an empty one called `Far_View`,
+these **extras**:
+
+```json
+{
+  "farView": {
+    "center": [0, 0],
+    "from": -30,
+    "to": 22,
+    "pictures": { "day": "my-house-360/view-day-4k.webp", "evening": "my-house-360/view-evening-4k.webp" },
+    "detailed": { "day": "my-house-360/view-day.webp", "evening": "my-house-360/view-evening.webp" }
+  }
+}
+```
+
+- The picture is the middle strip of a 360° picture (equirectangular, its centre facing **-Z**), taken at
+  about balcony height over the middle of the plot, **without** the house, the garden walls and the trees that
+  are in the model itself. `"from"` and `"to"` are its lower and upper edge in degrees above the horizon.
+- `"center"`: where it was taken (x and z in metres of the model). It stands as a ring of 80 m around that point.
+- `"pictures"` are for phones (4096 px wide), `"detailed"` (optional) for computers (8192 px). Times of day
+  that are missing keep the plain sky.
+- `"light"` (optional): the light of these pictures, for the times where the usual light of the tour does not
+  fit them (a pink evening sky over a yellow landscape). Any value of `LOOKS` in `timeOfDay.js`, colours as
+  text, for example `"light": { "evening": { "light": { "color": "#ffd6a0" }, "sky": { "middle": "#9dbfdc" } } }`.
+- It is loaded and shown only while walking (Walk and Guided). From outside the model stays on its calm
+  background. Models without `"farView"` look exactly as before. The code is in `farView.js`.
+
+### Solid things nobody sees (optional)
+
+A mesh whose name starts with `Solid_` is only there to be walked on or bumped into. The viewer never draws,
+measures or lights it. Keep it inside the size of the model. Useful for:
+
+- a **ramp over steep stairs**: a visitor climbs at most 0.4 m at once, so steps of 22 cm that are only
+  22 cm deep are too steep to walk up without one
+- a **pane in an open railing** and a **floor just under boards** with real gaps between them
+- the **end of the garden**, so that nobody walks past the last piece of ground
+
 ### If the levels aren't named
 
 The viewer then finds the levels by height (`client/src/pages/Tour/tourLevels.js`):
@@ -281,6 +321,10 @@ These samples are **not** made by `npm run tours`:
 | `aawas-nepali-house-hd.glb` (34 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
 | `aawas-nepali-house-lit.glb` (5 MB), `aawas-nepali-house-lit-hd.glb` (16 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
+| `aawas-sarangkot-cottage.glb` (under 25 MB) | Cottage near Sarangkot | a small round cottage of stone made in Blender in the scan style: unlit pictures with the light painted in, clear glasses and jars, leaves as pictures with holes; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_*`, a guided walk with 12 stops (`Walk_*`) and 23 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `sarangkot-cottage-360/` |
+| `aawas-sarangkot-cottage-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
+| `aawas-sarangkot-cottage-lit.glb`, `aawas-sarangkot-cottage-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
+
 The eco house is made in Blender: it is not a real scan or a real property. Its listing photos
 (`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the model, not photos
 of a real home. Its models and its 360° pictures are not in git (see below).
@@ -297,6 +341,12 @@ command that publishes them.
 The office building is made in Blender too: it is not a real scan or a real property. Its listing photos
 (`server/db/seed-assets/listings/office-floor-in-pulchowk/`), its floor plan and its 360° pictures are
 renders of the model. The models and the 360° pictures are not in git.
+
+The cottage near Sarangkot is made in Blender as well: it is not a real scan or a real property. Its
+listing photos (`server/db/seed-assets/listings/cottage-near-sarangkot/`), its floor plans and its 360°
+pictures are renders of the model. The mountains, the lake and the far houses are only in the photos and
+in the 360° pictures, not in the 3D model. The models and the 360° pictures are not in git. Some textures
+and objects are from [Poly Haven](https://polyhaven.com) (CC0).
 
 The farm house (`aawas-farm-house.glb`, `-hd`, `-lit` and `-lit-hd`, with `farm-house-360/`) is made
 the same way for the Farm house in Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),

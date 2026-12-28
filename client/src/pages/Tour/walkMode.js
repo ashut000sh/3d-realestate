@@ -107,6 +107,10 @@ function isSolid(mesh) {
   return materials.every((m) => m && !m.transparent && !NOT_SOLID.has(m.name));
 }
 
+// Meshes named Solid_* are only there to be walked on or bumped into: a ramp over steep stairs, a pane
+// in an open railing, the end of the garden. They leave the model again once the grid has them.
+const isWalkOnly = (mesh) => mesh.name.startsWith("Solid_");
+
 const isGlass = (mesh) => [mesh.material].flat().every((m) => m?.name.startsWith("glass"));
 
 // The shortest turn from one angle to another, in radians (-PI..PI)
@@ -333,6 +337,10 @@ export class WalkController {
     );
     this.box = new THREE.Box3().setFromObject(model);
     this.grid = new TriangleGrid(this.colliders, this.box);
+    this.colliders.filter(isWalkOnly).forEach((mesh) => {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+    });
 
     // Start points found in the model
     this.spawnPoints = {};

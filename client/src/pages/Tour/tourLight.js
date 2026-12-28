@@ -13,7 +13,7 @@
 import * as THREE from "three";
 import { TOUR_TIME } from "@realestate/shared";
 import { HouseLights } from "./houseLights.js";
-import { MOON, blendLooks, copyLook, directionTo, lookAt } from "./timeOfDay.js";
+import { MOON, blendLooks, copyLook, directionTo, lookAt, lookWith } from "./timeOfDay.js";
 import { TourSky } from "./tourSky.js";
 
 const CHANGE_SECONDS = 1.5;
@@ -31,12 +31,14 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 // A "lit" file can hold the light of its lamps in a picture (docs/3D-PIPELINE.md): red is the light
 // of the lamps that are on in the evening and at night, green of those that are on at night only.
 // Here both are mixed by their brightness and coloured by the lamps and by the surface.
+const lampColor = { value: new THREE.Color() };
 function lampLight(shader) {
-  shader.fragmentShader = shader.fragmentShader.replace(
+  shader.uniforms.lampColor = lampColor;
+  shader.fragmentShader = `uniform vec3 lampColor;\n${shader.fragmentShader}`.replace(
     "#include <emissivemap_fragment>",
     `#include <emissivemap_fragment>
     totalEmissiveRadiance = (totalEmissiveRadiance.r + totalEmissiveRadiance.g)
-      * vec3(1.0, 0.75, 0.47) * diffuseColor.rgb;`,
+      * lampColor * diffuseColor.rgb;`,
   );
 }
 const hasPaintedLamps = (material) => Boolean(material.emissiveMap && material.userData.lamps);
@@ -55,6 +57,7 @@ export class TourLight {
     this.time = TOUR_TIME.DAY;
     this.look = lookAt(this.time);
     this.change = null; // { from, to, passed } (seconds)
+    this.own = null; // { evening: {...} }: values that a model brings itself (setOwn)
     this.model = null;
     this.fixed = false;
     this.lamps = null;
@@ -127,8 +130,17 @@ export class TourLight {
   setTime(time, { instant = false } = {}) {
     if (time === this.time && !this.change) return;
     this.time = time;
-    this.change = { from: copyLook(this.look), to: lookAt(time), passed: 0 };
+    this.change = { from: copyLook(this.look), to: lookWith(time, this.own?.[time]), passed: 0 };
     if (instant || reducedMotion()) this.finish();
+  }
+
+  // The light that belongs to a model's own landscape (farView.js), by time of day. null: the usual
+  setOwn(own) {
+    if (own === this.own) return;
+    this.own = own;
+    const { time } = this;
+    this.change = { from: copyLook(this.look), to: lookWith(time, own?.[time]), passed: 0 };
+    if (reducedMotion()) this.finish();
   }
 
   finish() {
@@ -183,6 +195,7 @@ export class TourLight {
     this.ambient.intensity = look.ambient.intensity;
     this.scene.environmentIntensity = look.environment;
     this.renderer.toneMappingExposure = look.exposure;
+    lampColor.value.copy(look.lampColor);
     if (this.ground) {
       // A low sun throws the shadow of the whole plot far out: pale then, or it looks like a hole
       const { intensity, altitude } = look.light;

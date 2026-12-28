@@ -48,6 +48,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { TOUR_TIME } from "@realestate/shared";
+import { FarView, findFarView } from "./farView.js";
 import { FrameRate } from "./frameRate.js";
 import { ListedFloor } from "./listedFloor.js";
 import { makeShadowGround } from "./shadowGround.js";
@@ -207,6 +208,7 @@ export class TourViewer {
     this.walk = null;
     this.panoramas = null;
     this.panoTour = null;
+    this.farView = null; // the landscape around the plot, if the model brings one (farView.js)
     this.orbitBeforeWalk = null; // { position, target } to restore on the way out
     this.lastFrame = performance.now();
 
@@ -289,6 +291,11 @@ export class TourViewer {
             onChange: (state) => this.callbacks.onPanoTour?.(state),
           });
           this.panoTour.notify();
+        }
+        const view = findFarView(this.model, file, file === detailedUrl);
+        if (view) {
+          const { scene, renderer, light } = this;
+          this.farView = new FarView({ scene, renderer, light, view });
         }
         this.light.setModel(this.model, { levels: this.levels, grid: this.walk.grid });
         this.shadeOthers();
@@ -921,6 +928,7 @@ export class TourViewer {
     this.light.setTime(time, { instant });
     this.panoramas?.setTime(time);
     this.panoTour?.setTime(time);
+    this.farView?.setTime(time);
     if (time !== TOUR_TIME.DAY && this.litUrl && !this.lit?.shown) {
       if (this.lit) this.showLit(true);
       else if (this.litLoading === null) this.loadLit();
@@ -1377,6 +1385,7 @@ export class TourViewer {
       this.frameRate.tick(dt);
     }
     this.light.step(dt);
+    this.farView?.step(dt, this.camera, Boolean(this.walk?.walking));
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -1429,6 +1438,8 @@ export class TourViewer {
     this.panoramas = null;
     this.panoTour?.dispose();
     this.panoTour = null;
+    this.farView?.dispose();
+    this.farView = null;
     this.ktx2Loader?.dispose(); // stops its decoder workers
     this.ktx2Loader = null;
     this.dracoLoader?.dispose();

@@ -30,6 +30,8 @@ export function timeFromParam(value) {
 // skyShade: how much a lit file's own picture of the sky's light darkens its rooms. Low sun that
 // comes far into a room also lights its ceiling, from the floor, so the morning has less of it.
 // fixedTint: what a scan with its light painted in is multiplied by (it has no lights of its own).
+// lampColor: the colour of lamps whose light is in the model's own pictures.
+const LAMP_COLOR = { r: 1, g: 0.75, b: 0.47 };
 const LOOKS = {
   [TOUR_TIME.MORNING]: {
     light: { azimuth: 98, altitude: 17, color: 0xffb765, intensity: 4.2 },
@@ -44,6 +46,7 @@ const LOOKS = {
     moonDisc: 0,
     stars: 0,
     lamps: 0,
+    lampColor: LAMP_COLOR,
     lampShare: 0.5,
     windows: 0,
     fixedTint: { r: 1.0, g: 0.9, b: 0.74 },
@@ -61,6 +64,7 @@ const LOOKS = {
     moonDisc: 0,
     stars: 0,
     lamps: 0,
+    lampColor: LAMP_COLOR,
     lampShare: 0.5,
     windows: 0,
     fixedTint: { r: 1, g: 1, b: 1 },
@@ -78,6 +82,7 @@ const LOOKS = {
     moonDisc: 0,
     stars: 0.12,
     lamps: 0.75,
+    lampColor: LAMP_COLOR,
     lampShare: 0.5,
     windows: 0.35,
     fixedTint: { r: 0.88, g: 0.6, b: 0.46 },
@@ -95,6 +100,7 @@ const LOOKS = {
     moonDisc: 1,
     stars: 1,
     lamps: 1,
+    lampColor: LAMP_COLOR,
     lampShare: 1,
     windows: 0.9,
     fixedTint: { r: 0.16, g: 0.21, b: 0.36 },
@@ -108,7 +114,7 @@ const ARC_FULL_TURN_DEG = 162;
 
 // Colours become THREE.Colors, so that every look can be blended
 function prepare(value, key) {
-  if (key === "fixedTint") return new THREE.Color(value.r, value.g, value.b);
+  if (key === "fixedTint" || key === "lampColor") return new THREE.Color(value.r, value.g, value.b);
   if (typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, prepare(v, k)]));
   }
@@ -134,6 +140,20 @@ export function copyLook(look) {
 
 export function lookAt(time) {
   return copyLook(PREPARED[time]);
+}
+
+// The usual look with some values of a model's own: { light: { color: "#ffe2bd" }, ambient: {...} }
+export function lookWith(time, own) {
+  const look = lookAt(time);
+  const put = (target, values) => {
+    for (const [key, value] of Object.entries(values ?? {})) {
+      if (target[key]?.isColor) target[key].set(value);
+      else if (typeof target[key] === "object") put(target[key], value);
+      else if (typeof target[key] === typeof value) target[key] = value;
+    }
+  };
+  put(look, own);
+  return look;
 }
 
 function blend(a, b, k) {
