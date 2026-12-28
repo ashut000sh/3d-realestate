@@ -1,7 +1,8 @@
 // Makes a 3D tour smaller to download, usually to a third: shapes packed with Draco, pictures as WebP.
 //
-//   node scripts/pack-tour.mjs <tour.glb> <smaller.glb> [picture quality, default 84]
+//   node scripts/pack-tour.mjs <tour.glb> <smaller.glb> [picture quality, default 84, or "lossless"]
 //
+// "lossless" keeps every point of the pictures as it is: about two thirds of the size of PNG.
 // Run it last, on the finished .glb, and keep the unpacked file: packing twice loses quality.
 // Node names, extras (start points, stops, floor maps) and materials stay as they are.
 // Files that are packed already (KTX2 pictures, meshopt shapes) keep those parts.
@@ -152,13 +153,20 @@ function packShape(draco, glb, primitive) {
   return { bytes, ids };
 }
 
+// exact: also the colour under see-through points stays, or leaves would get dark rims
 async function packPicture(bytes, quality) {
-  return sharp(bytes).webp({ quality, effort: 6, smartSubsample: true }).toBuffer();
+  const options =
+    quality === "lossless"
+      ? { lossless: true, exact: true, effort: 4 }
+      : { quality: Number(quality), effort: 6, smartSubsample: true };
+  return sharp(bytes).webp(options).toBuffer();
 }
 
 const [input, output, quality = "84"] = process.argv.slice(2);
 if (!input || !output || fileURLToPath(import.meta.url) === output) {
-  console.error("node scripts/pack-tour.mjs <tour.glb> <smaller.glb> [picture quality]");
+  console.error(
+    "node scripts/pack-tour.mjs <tour.glb> <smaller.glb> [picture quality or lossless]",
+  );
   process.exit(1);
 }
 
@@ -211,7 +219,7 @@ const pictures = await Promise.all(
     if (!source) return null;
     const bytes = view(source);
     if (!/^image\/(jpeg|png)$/.test(image.mimeType)) return bytes;
-    const small = await packPicture(bytes, Number(quality));
+    const small = await packPicture(bytes, quality);
     if (small.length >= bytes.length) return bytes;
     image.mimeType = "image/webp";
     return small;
