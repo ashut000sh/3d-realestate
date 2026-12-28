@@ -56,6 +56,18 @@ const SAMPLE_TOUR_EXTRAS = {
       yaw: 0.35,
     },
   },
+  "/tours/aawas-sarangkot-cottage.glb": {
+    detailed: "/tours/aawas-sarangkot-cottage-hd.glb",
+    lit: "/tours/aawas-sarangkot-cottage-lit.glb",
+    litDetailed: "/tours/aawas-sarangkot-cottage-lit-hd.glb",
+    peek: {
+      room: "Living room",
+      pictures: ["morning", "day", "evening", "night"].map(
+        (time) => `/tours/peek/aawas-sarangkot-cottage-${time}.webp`,
+      ),
+      yaw: 0.9,
+    },
+  },
 };
 
 export function sampleTourExtras(tourUrl) {

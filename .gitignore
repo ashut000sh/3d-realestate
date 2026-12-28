@@ -16,6 +16,10 @@ client/public/tours/farm-house-360/*.jpg
 client/public/tours/office-360/*.jpg
 # The eco house: 288 pictures for its 360° walkthrough (36 spots, four times of day, two sizes)
 client/public/tours/eco-house-360/*.jpg
+# The cottage near Sarangkot: 184 pictures for its 360° walkthrough (23 spots, four times of day, two sizes)
+# and the landscape around its garden
+client/public/tours/sarangkot-cottage-360/*.jpg
+client/public/tours/sarangkot-cottage-360/view-*.webp
 *.obj
 *.usdz
 *.ply

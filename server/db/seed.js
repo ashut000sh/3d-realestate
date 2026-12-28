@@ -70,6 +70,9 @@ const TOUR_BY_KIND = {
   // building of which only level 3 is for rent and has rooms (nodes Site, Level_1 to Level_6,
   // Level_6 = roof, Level_3 marked as "listed"). Too big for git.
   officeBuilding: "/tours/aawas-office-building.glb",
+  // Scan-style sample, made in Blender, not a real scan or a real property: a small round cottage of
+  // stone with a slate roof (nodes Site, Level_1, Level_2, Level_3 = roof). Too big for git.
+  roundCottage: "/tours/aawas-sarangkot-cottage.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
@@ -79,7 +82,7 @@ const TOUR_KIND = {
   "Family flat in Suryabinayak": "apartment",
   "Apartment in Sanepa Heights": "apartment",
   "Hotel building in Pokhara": "room",
-  "Cottage near Sarangkot": "house",
+  "Cottage near Sarangkot": "roundCottage",
   "Jungle lodge in Sauraha": "room",
   "Farm house in Bharatpur": "courtyardFarm",
   "Modern eco house in Jhamsikhel": "scanStyle",
@@ -196,6 +199,17 @@ const LISTINGS = [
     bathrooms: 1,
     areaSqft: 800,
     floors: 2,
+    northOffsetDegrees: 180,
+    // A demo home made in Blender (see TOUR_BY_KIND), not scanned by our team: no scan request,
+    // so it never gets the "verified tour" badge. Its photos are renders of the same model.
+    description:
+      "Small round cottage of natural stone with a slate roof, about 74 m² (800 sq ft) on two " +
+      "floors, in a walled garden with a slate terrace. Ground floor: one open room with the sofa " +
+      "corner, the dining table and the kitchen, and a bathroom with a slate-tiled shower. First " +
+      "floor: two bedrooms, a landing and a wooden balcony with a view of the Annapurna range. The " +
+      "lake is seen from the garden. " +
+      "Scan-style sample, made in Blender, not a real scan or a real property. " +
+      "Sample listing for testing.",
     scan: null,
   },
   {
