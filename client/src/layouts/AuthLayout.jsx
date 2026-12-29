@@ -9,10 +9,12 @@ import { HouseStill } from "../components/HouseCover.jsx";
 import Icon from "../components/Icon.jsx";
 import Logo from "../components/Logo.jsx";
 import { ROUTES } from "../constants/routes.js";
+import { useGoBack } from "../hooks/useGoBack.js";
 import { nowInNepal } from "../utils/daytime.js";
 
 export default function AuthLayout({ title, text, children, footer }) {
   const [{ clock }] = useState(() => nowInNepal());
+  const { link: back } = useGoBack(ROUTES.HOME);
   return (
     <div className="relative flex min-h-dvh flex-col bg-surface lg:grid lg:grid-cols-2">
       <figure className="relative isolate m-2 h-56 shrink-0 overflow-hidden rounded-[2.5rem] bg-void text-white sm:h-72 lg:sticky lg:top-3 lg:m-3 lg:mr-0 lg:h-[calc(100dvh-1.5rem)]">
@@ -32,7 +34,7 @@ export default function AuthLayout({ title, text, children, footer }) {
             <Logo />
           </Link>
           <Link
-            to={ROUTES.HOME}
+            {...back}
             className="ios-glass pill isolate gap-1 pr-3.5 pl-2.5 transition-transform active:scale-[0.98]"
           >
             <Icon name="chevronLeft" className="h-4.5 w-4.5" /> Back

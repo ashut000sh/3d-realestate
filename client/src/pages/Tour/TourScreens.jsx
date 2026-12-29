@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon.jsx";
 import Photo from "../../components/Photo.jsx";
 import ResultCard from "../../components/ResultCard.jsx";
+import { useBackTo } from "../../hooks/useGoBack.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { tourPreview } from "../../utils/tourPictures.js";
 
@@ -40,7 +41,7 @@ export function TourLoading({ listing, backTo, progress, done = false, onGone })
         />
       )}
       <Link
-        to={backTo}
+        {...useBackTo(backTo)}
         className="tour-panel group/back absolute top-2 left-edge-2 flex h-13 items-center gap-3 pr-5 pl-1.5 text-sm font-semibold sm:top-4 sm:left-edge-4 sm:h-14 sm:text-base"
       >
         <span className="flex h-10 w-10 items-center justify-center rounded-photo bg-white/12 transition-colors group-hover/back:bg-brass group-hover/back:text-ink sm:h-11 sm:w-11">

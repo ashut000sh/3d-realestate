@@ -9,6 +9,7 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import Loader from "./components/Loader.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import { ROUTES } from "./constants/routes.js";
+import { useTrail } from "./hooks/useGoBack.js";
 import DashboardLayout from "./layouts/DashboardLayout.jsx";
 import MainLayout from "./layouts/MainLayout.jsx";
 import Splash from "./pages/Splash/Splash.jsx";
@@ -42,6 +43,7 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard/AdminDashboard.
 
 export default function App() {
   const { pathname } = useLocation();
+  useTrail();
   return (
     // A crash on one page shows a friendly message; a new page starts fresh
     <ErrorBoundary key={pathname}>

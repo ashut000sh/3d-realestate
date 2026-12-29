@@ -24,6 +24,7 @@ import ShareButton from "../../components/ShareButton.jsx";
 import { VerifiedBadge } from "../../components/TrustBadges.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
 import { useAuth } from "../../hooks/useAuth.jsx";
+import { useGoBack } from "../../hooks/useGoBack.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 import { getListing } from "../../services/listings.service.js";
 import { recordView } from "../../services/stats.service.js";
@@ -310,20 +311,33 @@ export default function Listing() {
   );
 }
 
+// "Back" to the page the visitor came from, then where the home stands in the search. Opened with a
+// shared link there is nothing to go back to: "Explore" stands there.
 function Breadcrumb({ listing }) {
+  const home = buildRoute(ROUTES.LISTING, { id: listing.id });
+  // The tour and the booking of this home belong to it: "Back" jumps over them
+  const { came, link: back } = useGoBack(
+    ROUTES.SEARCH,
+    (path) => path === home || path.startsWith(`${home}/`),
+  );
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex flex-wrap items-center gap-x-1 rounded-md bg-void/70 px-4 text-sm ring-1 ring-white/20 ring-inset">
         <li>
           <Link
-            to={ROUTES.SEARCH}
-            className="inline-flex h-11 items-center font-medium text-white hover:underline"
+            {...back}
+            className="inline-flex h-11 items-center gap-1 font-medium text-white hover:underline"
           >
-            Explore
+            {came && <Icon name="chevronLeft" className="-ml-1.5 h-5 w-5" />}
+            {came ? "Back" : "Explore"}
           </Link>
         </li>
         <li className="flex items-center gap-1">
-          <Icon name="chevronRight" className="h-4 w-4 text-white/60" />
+          {came ? (
+            <span aria-hidden="true" className="mx-2 h-4 w-px bg-white/30" />
+          ) : (
+            <Icon name="chevronRight" className="h-4 w-4 text-white/60" />
+          )}
           <Link
             to={`${ROUTES.SEARCH}?district=${listing.district}`}
             className="inline-flex h-11 min-w-11 items-center font-medium text-white hover:underline"

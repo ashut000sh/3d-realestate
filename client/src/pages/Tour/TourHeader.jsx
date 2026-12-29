@@ -6,6 +6,7 @@ import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
 import ShareButton from "../../components/ShareButton.jsx";
 import { ROUTES, buildRoute } from "../../constants/routes.js";
+import { useBackTo } from "../../hooks/useGoBack.js";
 import { bookLabel } from "../../utils/bookLabel.js";
 import { formatPrice } from "../../utils/formatPrice.js";
 import { shareLink, shareText } from "../../utils/shareLink.js";
@@ -15,7 +16,7 @@ export default function TourHeader({ listing, backTo, time }) {
   return (
     <header className="tour-ui pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 pt-2 pr-edge-2 pl-edge-2 sm:pt-4 sm:pr-edge-4 sm:pl-edge-4">
       <Link
-        to={backTo}
+        {...useBackTo(backTo)}
         aria-label={`Back to ${listing.title}`}
         className="tour-panel group/back pointer-events-auto flex h-13 min-w-0 items-center gap-3 pr-4 pl-1.5 sm:h-14"
       >

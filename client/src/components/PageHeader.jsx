@@ -2,12 +2,13 @@
 // <PageHeader title="My bookings" text="Viewings and stays you asked for." actions={<Button>..</Button>} />
 // <PageHeader back={{ to: ROUTES.SEARCH, label: "All homes" }} title="Compare" />
 import { Link } from "react-router-dom";
+import { useBackTo } from "../hooks/useGoBack.js";
 import Icon from "./Icon.jsx";
 
 export function BackLink({ to, children, ...props }) {
   return (
     <Link
-      to={to}
+      {...useBackTo(to)}
       className="-ml-1 inline-flex h-11 items-center gap-1 rounded-md pr-2 text-sm font-medium text-muted transition-colors hover:text-primary"
       {...props}
     >
