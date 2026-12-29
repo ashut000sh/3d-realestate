@@ -4988,6 +4988,804 @@
           "size": 635481
         }
       ]
+    },
+    {
+      "name": "sarangkot-cottage.tar",
+      "size": 459247104,
+      "sha256": "aa9fb306808510c4339e9cad7f6ac1585f08bbbb1adc64543b7076d60e0c97d9",
+      "files": [
+        {
+          "name": "aawas-sarangkot-cottage-hd.glb",
+          "size": 209056668
+        },
+        {
+          "name": "aawas-sarangkot-cottage-lit-hd.glb",
+          "size": 212136764
+        },
+        {
+          "name": "aawas-sarangkot-cottage-lit.glb",
+          "size": 21339800
+        },
+        {
+          "name": "aawas-sarangkot-cottage.glb",
+          "size": 16709696
+        }
+      ]
+    },
+    {
+      "name": "sarangkot-cottage-360.tar",
+      "size": 151494656,
+      "sha256": "85076ddcc4b8bd99463d1294ba21ae58afb5df19eec738d4d35da9836bd4730d",
+      "files": [
+        {
+          "name": "sarangkot-cottage-360/01-2k.jpg",
+          "size": 332562
+        },
+        {
+          "name": "sarangkot-cottage-360/01-evening-2k.jpg",
+          "size": 369916
+        },
+        {
+          "name": "sarangkot-cottage-360/01-evening.jpg",
+          "size": 1621077
+        },
+        {
+          "name": "sarangkot-cottage-360/01-morning-2k.jpg",
+          "size": 406038
+        },
+        {
+          "name": "sarangkot-cottage-360/01-morning.jpg",
+          "size": 1786199
+        },
+        {
+          "name": "sarangkot-cottage-360/01-night-2k.jpg",
+          "size": 236865
+        },
+        {
+          "name": "sarangkot-cottage-360/01-night.jpg",
+          "size": 1055859
+        },
+        {
+          "name": "sarangkot-cottage-360/01.jpg",
+          "size": 1497497
+        },
+        {
+          "name": "sarangkot-cottage-360/02-2k.jpg",
+          "size": 355753
+        },
+        {
+          "name": "sarangkot-cottage-360/02-evening-2k.jpg",
+          "size": 349883
+        },
+        {
+          "name": "sarangkot-cottage-360/02-evening.jpg",
+          "size": 1552856
+        },
+        {
+          "name": "sarangkot-cottage-360/02-morning-2k.jpg",
+          "size": 382266
+        },
+        {
+          "name": "sarangkot-cottage-360/02-morning.jpg",
+          "size": 1696797
+        },
+        {
+          "name": "sarangkot-cottage-360/02-night-2k.jpg",
+          "size": 240559
+        },
+        {
+          "name": "sarangkot-cottage-360/02-night.jpg",
+          "size": 1100330
+        },
+        {
+          "name": "sarangkot-cottage-360/02.jpg",
+          "size": 1624724
+        },
+        {
+          "name": "sarangkot-cottage-360/03-2k.jpg",
+          "size": 298559
+        },
+        {
+          "name": "sarangkot-cottage-360/03-evening-2k.jpg",
+          "size": 351120
+        },
+        {
+          "name": "sarangkot-cottage-360/03-evening.jpg",
+          "size": 1465290
+        },
+        {
+          "name": "sarangkot-cottage-360/03-morning-2k.jpg",
+          "size": 359486
+        },
+        {
+          "name": "sarangkot-cottage-360/03-morning.jpg",
+          "size": 1549108
+        },
+        {
+          "name": "sarangkot-cottage-360/03-night-2k.jpg",
+          "size": 216938
+        },
+        {
+          "name": "sarangkot-cottage-360/03-night.jpg",
+          "size": 944910
+        },
+        {
+          "name": "sarangkot-cottage-360/03.jpg",
+          "size": 1300263
+        },
+        {
+          "name": "sarangkot-cottage-360/04-2k.jpg",
+          "size": 500129
+        },
+        {
+          "name": "sarangkot-cottage-360/04-evening-2k.jpg",
+          "size": 343447
+        },
+        {
+          "name": "sarangkot-cottage-360/04-evening.jpg",
+          "size": 1510973
+        },
+        {
+          "name": "sarangkot-cottage-360/04-morning-2k.jpg",
+          "size": 279947
+        },
+        {
+          "name": "sarangkot-cottage-360/04-morning.jpg",
+          "size": 1259650
+        },
+        {
+          "name": "sarangkot-cottage-360/04-night-2k.jpg",
+          "size": 259669
+        },
+        {
+          "name": "sarangkot-cottage-360/04-night.jpg",
+          "size": 1181928
+        },
+        {
+          "name": "sarangkot-cottage-360/04.jpg",
+          "size": 2233080
+        },
+        {
+          "name": "sarangkot-cottage-360/05-2k.jpg",
+          "size": 452513
+        },
+        {
+          "name": "sarangkot-cottage-360/05-evening-2k.jpg",
+          "size": 336379
+        },
+        {
+          "name": "sarangkot-cottage-360/05-evening.jpg",
+          "size": 1443574
+        },
+        {
+          "name": "sarangkot-cottage-360/05-morning-2k.jpg",
+          "size": 352375
+        },
+        {
+          "name": "sarangkot-cottage-360/05-morning.jpg",
+          "size": 1544719
+        },
+        {
+          "name": "sarangkot-cottage-360/05-night-2k.jpg",
+          "size": 325632
+        },
+        {
+          "name": "sarangkot-cottage-360/05-night.jpg",
+          "size": 1430078
+        },
+        {
+          "name": "sarangkot-cottage-360/05.jpg",
+          "size": 1970028
+        },
+        {
+          "name": "sarangkot-cottage-360/06-2k.jpg",
+          "size": 439896
+        },
+        {
+          "name": "sarangkot-cottage-360/06-evening-2k.jpg",
+          "size": 400278
+        },
+        {
+          "name": "sarangkot-cottage-360/06-evening.jpg",
+          "size": 1707119
+        },
+        {
+          "name": "sarangkot-cottage-360/06-morning-2k.jpg",
+          "size": 466458
+        },
+        {
+          "name": "sarangkot-cottage-360/06-morning.jpg",
+          "size": 1980729
+        },
+        {
+          "name": "sarangkot-cottage-360/06-night-2k.jpg",
+          "size": 395034
+        },
+        {
+          "name": "sarangkot-cottage-360/06-night.jpg",
+          "size": 1652609
+        },
+        {
+          "name": "sarangkot-cottage-360/06.jpg",
+          "size": 1865313
+        },
+        {
+          "name": "sarangkot-cottage-360/07-2k.jpg",
+          "size": 458580
+        },
+        {
+          "name": "sarangkot-cottage-360/07-evening-2k.jpg",
+          "size": 275316
+        },
+        {
+          "name": "sarangkot-cottage-360/07-evening.jpg",
+          "size": 1236549
+        },
+        {
+          "name": "sarangkot-cottage-360/07-morning-2k.jpg",
+          "size": 356404
+        },
+        {
+          "name": "sarangkot-cottage-360/07-morning.jpg",
+          "size": 1566165
+        },
+        {
+          "name": "sarangkot-cottage-360/07-night-2k.jpg",
+          "size": 313387
+        },
+        {
+          "name": "sarangkot-cottage-360/07-night.jpg",
+          "size": 1408780
+        },
+        {
+          "name": "sarangkot-cottage-360/07.jpg",
+          "size": 2041809
+        },
+        {
+          "name": "sarangkot-cottage-360/08-2k.jpg",
+          "size": 343008
+        },
+        {
+          "name": "sarangkot-cottage-360/08-evening-2k.jpg",
+          "size": 314457
+        },
+        {
+          "name": "sarangkot-cottage-360/08-evening.jpg",
+          "size": 1316447
+        },
+        {
+          "name": "sarangkot-cottage-360/08-morning-2k.jpg",
+          "size": 381983
+        },
+        {
+          "name": "sarangkot-cottage-360/08-morning.jpg",
+          "size": 1579358
+        },
+        {
+          "name": "sarangkot-cottage-360/08-night-2k.jpg",
+          "size": 231945
+        },
+        {
+          "name": "sarangkot-cottage-360/08-night.jpg",
+          "size": 999742
+        },
+        {
+          "name": "sarangkot-cottage-360/08.jpg",
+          "size": 1444615
+        },
+        {
+          "name": "sarangkot-cottage-360/09-2k.jpg",
+          "size": 339238
+        },
+        {
+          "name": "sarangkot-cottage-360/09-evening-2k.jpg",
+          "size": 331492
+        },
+        {
+          "name": "sarangkot-cottage-360/09-evening.jpg",
+          "size": 1382172
+        },
+        {
+          "name": "sarangkot-cottage-360/09-morning-2k.jpg",
+          "size": 358187
+        },
+        {
+          "name": "sarangkot-cottage-360/09-morning.jpg",
+          "size": 1499155
+        },
+        {
+          "name": "sarangkot-cottage-360/09-night-2k.jpg",
+          "size": 300829
+        },
+        {
+          "name": "sarangkot-cottage-360/09-night.jpg",
+          "size": 1264970
+        },
+        {
+          "name": "sarangkot-cottage-360/09.jpg",
+          "size": 1428611
+        },
+        {
+          "name": "sarangkot-cottage-360/10-2k.jpg",
+          "size": 334856
+        },
+        {
+          "name": "sarangkot-cottage-360/10-evening-2k.jpg",
+          "size": 337579
+        },
+        {
+          "name": "sarangkot-cottage-360/10-evening.jpg",
+          "size": 1376467
+        },
+        {
+          "name": "sarangkot-cottage-360/10-morning-2k.jpg",
+          "size": 361273
+        },
+        {
+          "name": "sarangkot-cottage-360/10-morning.jpg",
+          "size": 1476332
+        },
+        {
+          "name": "sarangkot-cottage-360/10-night-2k.jpg",
+          "size": 279107
+        },
+        {
+          "name": "sarangkot-cottage-360/10-night.jpg",
+          "size": 1155133
+        },
+        {
+          "name": "sarangkot-cottage-360/10.jpg",
+          "size": 1385826
+        },
+        {
+          "name": "sarangkot-cottage-360/11-2k.jpg",
+          "size": 311033
+        },
+        {
+          "name": "sarangkot-cottage-360/11-evening-2k.jpg",
+          "size": 288418
+        },
+        {
+          "name": "sarangkot-cottage-360/11-evening.jpg",
+          "size": 1219881
+        },
+        {
+          "name": "sarangkot-cottage-360/11-morning-2k.jpg",
+          "size": 353481
+        },
+        {
+          "name": "sarangkot-cottage-360/11-morning.jpg",
+          "size": 1481354
+        },
+        {
+          "name": "sarangkot-cottage-360/11-night-2k.jpg",
+          "size": 239291
+        },
+        {
+          "name": "sarangkot-cottage-360/11-night.jpg",
+          "size": 1030314
+        },
+        {
+          "name": "sarangkot-cottage-360/11.jpg",
+          "size": 1327394
+        },
+        {
+          "name": "sarangkot-cottage-360/12-2k.jpg",
+          "size": 328510
+        },
+        {
+          "name": "sarangkot-cottage-360/12-evening-2k.jpg",
+          "size": 324341
+        },
+        {
+          "name": "sarangkot-cottage-360/12-evening.jpg",
+          "size": 1360454
+        },
+        {
+          "name": "sarangkot-cottage-360/12-morning-2k.jpg",
+          "size": 324821
+        },
+        {
+          "name": "sarangkot-cottage-360/12-morning.jpg",
+          "size": 1372606
+        },
+        {
+          "name": "sarangkot-cottage-360/12-night-2k.jpg",
+          "size": 320053
+        },
+        {
+          "name": "sarangkot-cottage-360/12-night.jpg",
+          "size": 1344813
+        },
+        {
+          "name": "sarangkot-cottage-360/12.jpg",
+          "size": 1385498
+        },
+        {
+          "name": "sarangkot-cottage-360/13-2k.jpg",
+          "size": 284224
+        },
+        {
+          "name": "sarangkot-cottage-360/13-evening-2k.jpg",
+          "size": 275234
+        },
+        {
+          "name": "sarangkot-cottage-360/13-evening.jpg",
+          "size": 1148213
+        },
+        {
+          "name": "sarangkot-cottage-360/13-morning-2k.jpg",
+          "size": 253716
+        },
+        {
+          "name": "sarangkot-cottage-360/13-morning.jpg",
+          "size": 1088463
+        },
+        {
+          "name": "sarangkot-cottage-360/13-night-2k.jpg",
+          "size": 283105
+        },
+        {
+          "name": "sarangkot-cottage-360/13-night.jpg",
+          "size": 1173844
+        },
+        {
+          "name": "sarangkot-cottage-360/13.jpg",
+          "size": 1207404
+        },
+        {
+          "name": "sarangkot-cottage-360/14-2k.jpg",
+          "size": 263471
+        },
+        {
+          "name": "sarangkot-cottage-360/14-evening-2k.jpg",
+          "size": 260864
+        },
+        {
+          "name": "sarangkot-cottage-360/14-evening.jpg",
+          "size": 1082969
+        },
+        {
+          "name": "sarangkot-cottage-360/14-morning-2k.jpg",
+          "size": 235218
+        },
+        {
+          "name": "sarangkot-cottage-360/14-morning.jpg",
+          "size": 1007127
+        },
+        {
+          "name": "sarangkot-cottage-360/14-night-2k.jpg",
+          "size": 272817
+        },
+        {
+          "name": "sarangkot-cottage-360/14-night.jpg",
+          "size": 1120594
+        },
+        {
+          "name": "sarangkot-cottage-360/14.jpg",
+          "size": 1113841
+        },
+        {
+          "name": "sarangkot-cottage-360/15-2k.jpg",
+          "size": 226805
+        },
+        {
+          "name": "sarangkot-cottage-360/15-evening-2k.jpg",
+          "size": 227112
+        },
+        {
+          "name": "sarangkot-cottage-360/15-evening.jpg",
+          "size": 984366
+        },
+        {
+          "name": "sarangkot-cottage-360/15-morning-2k.jpg",
+          "size": 240030
+        },
+        {
+          "name": "sarangkot-cottage-360/15-morning.jpg",
+          "size": 1027985
+        },
+        {
+          "name": "sarangkot-cottage-360/15-night-2k.jpg",
+          "size": 255445
+        },
+        {
+          "name": "sarangkot-cottage-360/15-night.jpg",
+          "size": 1090012
+        },
+        {
+          "name": "sarangkot-cottage-360/15.jpg",
+          "size": 982921
+        },
+        {
+          "name": "sarangkot-cottage-360/16-2k.jpg",
+          "size": 155995
+        },
+        {
+          "name": "sarangkot-cottage-360/16-evening-2k.jpg",
+          "size": 157512
+        },
+        {
+          "name": "sarangkot-cottage-360/16-evening.jpg",
+          "size": 710444
+        },
+        {
+          "name": "sarangkot-cottage-360/16-morning-2k.jpg",
+          "size": 172800
+        },
+        {
+          "name": "sarangkot-cottage-360/16-morning.jpg",
+          "size": 769981
+        },
+        {
+          "name": "sarangkot-cottage-360/16-night-2k.jpg",
+          "size": 147960
+        },
+        {
+          "name": "sarangkot-cottage-360/16-night.jpg",
+          "size": 680226
+        },
+        {
+          "name": "sarangkot-cottage-360/16.jpg",
+          "size": 719154
+        },
+        {
+          "name": "sarangkot-cottage-360/17-2k.jpg",
+          "size": 211714
+        },
+        {
+          "name": "sarangkot-cottage-360/17-evening-2k.jpg",
+          "size": 202090
+        },
+        {
+          "name": "sarangkot-cottage-360/17-evening.jpg",
+          "size": 878888
+        },
+        {
+          "name": "sarangkot-cottage-360/17-morning-2k.jpg",
+          "size": 191655
+        },
+        {
+          "name": "sarangkot-cottage-360/17-morning.jpg",
+          "size": 847031
+        },
+        {
+          "name": "sarangkot-cottage-360/17-night-2k.jpg",
+          "size": 175442
+        },
+        {
+          "name": "sarangkot-cottage-360/17-night.jpg",
+          "size": 782102
+        },
+        {
+          "name": "sarangkot-cottage-360/17.jpg",
+          "size": 922747
+        },
+        {
+          "name": "sarangkot-cottage-360/18-2k.jpg",
+          "size": 215737
+        },
+        {
+          "name": "sarangkot-cottage-360/18-evening-2k.jpg",
+          "size": 211146
+        },
+        {
+          "name": "sarangkot-cottage-360/18-evening.jpg",
+          "size": 923049
+        },
+        {
+          "name": "sarangkot-cottage-360/18-morning-2k.jpg",
+          "size": 259486
+        },
+        {
+          "name": "sarangkot-cottage-360/18-morning.jpg",
+          "size": 1098706
+        },
+        {
+          "name": "sarangkot-cottage-360/18-night-2k.jpg",
+          "size": 191642
+        },
+        {
+          "name": "sarangkot-cottage-360/18-night.jpg",
+          "size": 837035
+        },
+        {
+          "name": "sarangkot-cottage-360/18.jpg",
+          "size": 944351
+        },
+        {
+          "name": "sarangkot-cottage-360/19-2k.jpg",
+          "size": 258116
+        },
+        {
+          "name": "sarangkot-cottage-360/19-evening-2k.jpg",
+          "size": 275675
+        },
+        {
+          "name": "sarangkot-cottage-360/19-evening.jpg",
+          "size": 1165692
+        },
+        {
+          "name": "sarangkot-cottage-360/19-morning-2k.jpg",
+          "size": 253174
+        },
+        {
+          "name": "sarangkot-cottage-360/19-morning.jpg",
+          "size": 1084576
+        },
+        {
+          "name": "sarangkot-cottage-360/19-night-2k.jpg",
+          "size": 267906
+        },
+        {
+          "name": "sarangkot-cottage-360/19-night.jpg",
+          "size": 1126429
+        },
+        {
+          "name": "sarangkot-cottage-360/19.jpg",
+          "size": 1097976
+        },
+        {
+          "name": "sarangkot-cottage-360/20-2k.jpg",
+          "size": 306541
+        },
+        {
+          "name": "sarangkot-cottage-360/20-evening-2k.jpg",
+          "size": 309734
+        },
+        {
+          "name": "sarangkot-cottage-360/20-evening.jpg",
+          "size": 1316164
+        },
+        {
+          "name": "sarangkot-cottage-360/20-morning-2k.jpg",
+          "size": 319527
+        },
+        {
+          "name": "sarangkot-cottage-360/20-morning.jpg",
+          "size": 1358799
+        },
+        {
+          "name": "sarangkot-cottage-360/20-night-2k.jpg",
+          "size": 270191
+        },
+        {
+          "name": "sarangkot-cottage-360/20-night.jpg",
+          "size": 1142521
+        },
+        {
+          "name": "sarangkot-cottage-360/20.jpg",
+          "size": 1300991
+        },
+        {
+          "name": "sarangkot-cottage-360/21-2k.jpg",
+          "size": 317091
+        },
+        {
+          "name": "sarangkot-cottage-360/21-evening-2k.jpg",
+          "size": 322779
+        },
+        {
+          "name": "sarangkot-cottage-360/21-evening.jpg",
+          "size": 1319769
+        },
+        {
+          "name": "sarangkot-cottage-360/21-morning-2k.jpg",
+          "size": 340338
+        },
+        {
+          "name": "sarangkot-cottage-360/21-morning.jpg",
+          "size": 1381380
+        },
+        {
+          "name": "sarangkot-cottage-360/21-night-2k.jpg",
+          "size": 259966
+        },
+        {
+          "name": "sarangkot-cottage-360/21-night.jpg",
+          "size": 1053290
+        },
+        {
+          "name": "sarangkot-cottage-360/21.jpg",
+          "size": 1321039
+        },
+        {
+          "name": "sarangkot-cottage-360/22-2k.jpg",
+          "size": 258593
+        },
+        {
+          "name": "sarangkot-cottage-360/22-evening-2k.jpg",
+          "size": 219143
+        },
+        {
+          "name": "sarangkot-cottage-360/22-evening.jpg",
+          "size": 951978
+        },
+        {
+          "name": "sarangkot-cottage-360/22-morning-2k.jpg",
+          "size": 219253
+        },
+        {
+          "name": "sarangkot-cottage-360/22-morning.jpg",
+          "size": 955352
+        },
+        {
+          "name": "sarangkot-cottage-360/22-night-2k.jpg",
+          "size": 245533
+        },
+        {
+          "name": "sarangkot-cottage-360/22-night.jpg",
+          "size": 1019750
+        },
+        {
+          "name": "sarangkot-cottage-360/22.jpg",
+          "size": 1102748
+        },
+        {
+          "name": "sarangkot-cottage-360/23-2k.jpg",
+          "size": 230528
+        },
+        {
+          "name": "sarangkot-cottage-360/23-evening-2k.jpg",
+          "size": 196501
+        },
+        {
+          "name": "sarangkot-cottage-360/23-evening.jpg",
+          "size": 868408
+        },
+        {
+          "name": "sarangkot-cottage-360/23-morning-2k.jpg",
+          "size": 204698
+        },
+        {
+          "name": "sarangkot-cottage-360/23-morning.jpg",
+          "size": 905035
+        },
+        {
+          "name": "sarangkot-cottage-360/23-night-2k.jpg",
+          "size": 203279
+        },
+        {
+          "name": "sarangkot-cottage-360/23-night.jpg",
+          "size": 887600
+        },
+        {
+          "name": "sarangkot-cottage-360/23.jpg",
+          "size": 1002331
+        },
+        {
+          "name": "sarangkot-cottage-360/view-day-4k.webp",
+          "size": 445532
+        },
+        {
+          "name": "sarangkot-cottage-360/view-day.webp",
+          "size": 1999278
+        },
+        {
+          "name": "sarangkot-cottage-360/view-evening-4k.webp",
+          "size": 432040
+        },
+        {
+          "name": "sarangkot-cottage-360/view-evening.webp",
+          "size": 1871446
+        },
+        {
+          "name": "sarangkot-cottage-360/view-morning-4k.webp",
+          "size": 445862
+        },
+        {
+          "name": "sarangkot-cottage-360/view-morning.webp",
+          "size": 1953898
+        },
+        {
+          "name": "sarangkot-cottage-360/view-night-4k.webp",
+          "size": 304372
+        },
+        {
+          "name": "sarangkot-cottage-360/view-night.webp",
+          "size": 1422326
+        }
+      ]
     }
   ]
 }

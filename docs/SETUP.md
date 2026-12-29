@@ -61,7 +61,7 @@ Sample 3D tours (so the Tour screen works without a LiDAR scan):
 
 ```bash
 npm run tours                            # writes client/public/tours/*.glb (incl. 2 multi-storey models)
-npm run tours:get                        # downloads the big sample homes: Bungamati, Bharatpur, Jhamsikhel, the office in Pulchowk (670 MB)
+npm run tours:get                        # downloads the big 3D homes: Bungamati, Bharatpur, Jhamsikhel, the office in Pulchowk, the cottage near Sarangkot (1.3 GB)
 ```
 
 ## 5. Run it
