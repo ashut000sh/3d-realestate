@@ -108,7 +108,7 @@ export default function HouseApart({ home }) {
           </h2>
           {home && (
             <Button to={buildRoute(ROUTES.TOUR, { id: home.id })} variant="light">
-              Open the sample tour <Icon name="arrowRight" className="h-5 w-5" />
+              Open the 3D tour <Icon name="arrowRight" className="h-5 w-5" />
             </Button>
           )}
         </div>

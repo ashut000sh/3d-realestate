@@ -182,7 +182,6 @@ export default function Listing() {
           <div className="mb-4 flex flex-wrap items-center gap-2 lg:mb-5">
             <TypeLabel type={listing.type} />
             {SAMPLE_SITE && <Badge tone="primary">Sample home</Badge>}
-            {listing.sampleTour && <Badge tone="primary">Sample tour</Badge>}
             {listing.tourVerified && <VerifiedBadge kind="tour" />}
             {listing.sellerVerified && <VerifiedBadge kind="seller" />}
             {live && listing.lastConfirmedAt && (
@@ -286,9 +285,7 @@ export default function Listing() {
 
       {video && <VideoWalkthrough video={video} poster={videoPoster} className={PART} />}
 
-      {plans.length > 0 && (
-        <FloorPlans plans={plans} title={listing.title} sample={listing.sampleTour} />
-      )}
+      {plans.length > 0 && <FloorPlans plans={plans} title={listing.title} />}
 
       {hasLocation && (
         <div id="location" className={PART}>

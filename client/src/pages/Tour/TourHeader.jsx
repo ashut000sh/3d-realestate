@@ -27,7 +27,6 @@ export default function TourHeader({ listing, backTo, time }) {
           <span className="block truncate text-xs text-muted">
             {price}
             <span className="max-sm:hidden">, {listing.district}</span>
-            {listing.sampleTour && ", sample tour"}
           </span>
         </span>
       </Link>

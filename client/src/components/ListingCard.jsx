@@ -5,8 +5,8 @@
 // <ListingCard listing={listingSummary} large />   a wide picture, on computers title and price beside each other
 // <ListingCardSkeleton />                     grey placeholder while loading, takes large too
 // One row or grid has one kind of card: two kinds side by side make a page restless.
-// Only the type of offer and the heart lie on the photo at rest. That tours are samples is said once,
-// above the cards (TourNote.jsx).
+// Only the type of offer and the heart lie on the photo at rest. Which homes have a 3D tour is said
+// once, above the cards (TourNote.jsx).
 //
 // The title is the link, and its click area covers the whole card (after:inset-0). The save button is
 // not inside that link, because a button inside a link confuses screen readers. It comes after the

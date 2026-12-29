@@ -116,7 +116,7 @@ Further down are the house taken apart floor by floor, the homes by district and
 
 Each card shows the price, the title, the district, the bedrooms and the size, in sq ft and in the
 local unit ("1,250 sq ft · 3.7 aana"; bigha or kattha for Chitwan). **3D** in that line means that
-you can walk through it online. One line above the homes says when the tours are samples, made for demonstration.
+you can walk through it online. One line above the homes says which of them have a 3D tour.
 
 Every card shows up to five photos: **swipe** them with your finger, or press the arrows that appear under the
 mouse. (In the rows of the home page a finger moves the row instead.) Press a photo to open the home.
@@ -174,7 +174,7 @@ and **Book a viewing**. You see:
   Homes without an area simply don't show the card.
 - **Property facts**: road width and type, water supply, facing direction, year built (BS and AD),
   car and bike parking. They are **provided by the seller** and not checked by us. A fact the
-  seller left out says **Not provided**. The sample homes show made-up **sample facts**.
+  seller left out says **Not provided**.
 - **Confirmed available 3 days ago**: when the seller last said that the home is still available
 - **Video walkthrough** (some homes): a short film through the home. It loads when you press play
 - **Interest in this home**: how many people viewed it in the last 7 days, how many saved it and

@@ -145,9 +145,7 @@ const LISTINGS = [
       "desks in five groups and a corner with two sofas, along a glass front to the street. " +
       "Meeting room: a table for ten and a screen, behind a glass wall. Manager's room: a desk, two " +
       "visitor chairs and a bookcase. Pantry: a counter with a sink, a fridge and two round tables. " +
-      "Two bathrooms and a room for storage and the server. " +
-      "Scan-style sample, made in Blender, not a real scan or a real property. " +
-      "Sample listing for testing.",
+      "Two bathrooms and a room for storage and the server.",
   },
   {
     seller: "sita",
@@ -209,9 +207,7 @@ const LISTINGS = [
       "floors, in a walled garden with a slate terrace. Ground floor: one open room with the sofa " +
       "corner, the dining table and the kitchen, and a bathroom with a slate-tiled shower. First " +
       "floor: two bedrooms, a landing and a wooden balcony with a view of the Annapurna range. The " +
-      "lake is seen from the garden. " +
-      "Scan-style sample, made in Blender, not a real scan or a real property. " +
-      "Sample listing for testing.",
+      "lake is seen from the garden.",
     scan: null,
   },
   {
@@ -251,9 +247,7 @@ const LISTINGS = [
       "hall with the dining table, a living hall up to the roof timbers, a family sitting room, a " +
       "kitchen, the master bedroom with its bathroom, a guest bedroom, a second bathroom, a " +
       "washroom, a prayer room and a store. Loft: two bedrooms and an open balcony between them. " +
-      "Bamboo lookout tower, vegetable beds and banana plants. " +
-      "Scan-style sample, made in Blender, not a real scan or a real property. " +
-      "Sample listing for testing.",
+      "Bamboo lookout tower, vegetable beds and banana plants.",
   },
   {
     seller: "ram",
@@ -282,8 +276,7 @@ const LISTINGS = [
       "bedrooms, a shared bathroom and a family lounge overlooking the living room. Attached " +
       "garage and a covered parking space, behind a front wall with a walk gate and a double gate " +
       "for cars. Eco features: three rooftop solar panels, rainwater " +
-      "harvesting into a 5,000 L tank, an EV charger, vegetable beds and a compost bin. " +
-      "Sample listing for testing.",
+      "harvesting into a 5,000 L tank, an EV charger, vegetable beds and a compost bin.",
   },
   {
     seller: "sita",
@@ -309,9 +302,7 @@ const LISTINGS = [
       "dining area opening onto a back deck with a pergola, a guest bedroom, a bathroom and a " +
       "utility room. First floor: the master bedroom with a balcony and an en-suite, a second " +
       "bedroom, a bathroom and a lounge. Top floor: a fourth bedroom, a second lounge and a roof " +
-      "terrace. Carport with a green roof, solar panels, a rainwater tank and vegetable beds. " +
-      "Scan-style sample, made in Blender, not a real scan or a real property. " +
-      "Sample listing for testing.",
+      "terrace. Carport with a green roof, solar panels, a rainwater tank and vegetable beds.",
   },
 ];
 
@@ -503,7 +494,7 @@ async function seed(client) {
         userId[listing.seller],
         listing.title,
         listing.description ??
-          `${listing.title}. Sample listing for testing. ${listing.bedrooms} ${listing.bedrooms === 1 ? "bedroom" : "bedrooms"}, ${listing.areaSqft} sq ft.`,
+          `${listing.title}. ${listing.bedrooms} ${listing.bedrooms === 1 ? "bedroom" : "bedrooms"}, ${listing.areaSqft} sq ft.`,
         listing.type,
         listingStatusFor(listing.scan),
         listing.price,

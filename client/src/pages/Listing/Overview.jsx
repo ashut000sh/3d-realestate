@@ -10,11 +10,7 @@ export default function Overview({ listing, className = "" }) {
       <h2 id="overview-title" className="page-title-sm">
         Overview
       </h2>
-      <p className="mt-2 text-muted">
-        {listing.sampleFacts
-          ? "Sample facts and amenities, made up for demonstration."
-          : "Provided by the seller."}
-      </p>
+      {!listing.sampleFacts && <p className="mt-2 text-muted">Provided by the seller.</p>}
       {/* 11 facts; the water supply is the longest and takes two places, so that no corner stays open */}
       <dl className="mt-7 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-6">
         {overviewFacts(listing).map(({ key, icon, label, value, note }) => (

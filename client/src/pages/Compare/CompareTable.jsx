@@ -22,7 +22,6 @@ function TourCell({ home }) {
       <Link to={buildRoute(ROUTES.TOUR, { id: home.id })} className="link">
         Open tour
       </Link>
-      {home.sampleTour && <span className="block text-sm">{quiet("Sample tour")}</span>}
       {home.tourVerified && (
         <span className="block text-sm font-normal text-success">Verified tour</span>
       )}
@@ -94,7 +93,7 @@ const GROUPS = [
       {
         icon: "info",
         label: "Source",
-        cell: (home) => quiet(home.sampleFacts ? "Sample facts" : "The seller"),
+        cell: (home) => quiet(home.sampleFacts ? NOT_PROVIDED : "The seller"),
       },
     ],
   },

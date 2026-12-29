@@ -1,5 +1,5 @@
 // Floor plans: each floor of the 3D model seen from above. Each opens in the viewer, to zoom in.
-// <FloorPlans plans={tourPlans(listing.tourUrl)} title={listing.title} sample />
+// <FloorPlans plans={tourPlans(listing.tourUrl)} title={listing.title} />
 import { useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import Photo from "../../components/Photo.jsx";
@@ -7,17 +7,14 @@ import PictureViewer from "./PictureViewer.jsx";
 
 const COLUMNS = { 1: "max-w-3xl", 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3" };
 
-export default function FloorPlans({ plans, title, sample }) {
+export default function FloorPlans({ plans, title }) {
   const [open, setOpen] = useState(null);
   return (
     <section id="plans" aria-labelledby="plans-title" className="wide mt-section scroll-mt-24">
       <h2 id="plans-title" className="page-title-sm">
         {plans.length === 1 ? "Floor plan" : "Floor plans"}
       </h2>
-      <p className="mt-2 max-w-2xl text-muted">
-        Open a plan and zoom in to see the rooms.
-        {sample && " Taken from the sample model, not from a survey."}
-      </p>
+      <p className="mt-2 max-w-2xl text-muted">Open a plan and zoom in to see the rooms.</p>
       <ul className={`mt-6 grid gap-4 ${COLUMNS[Math.min(plans.length, 3)]}`}>
         {plans.map((plan, i) => (
           <li key={plan.src}>
