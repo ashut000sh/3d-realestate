@@ -31,7 +31,7 @@ const USERS = [
   { key: "anita", fullName: "Anita Magar", email: "anita.buyer@aawas.com", role: ROLES.BUYER },
 ];
 
-// Rough centre of each district, so map markers land in the right place
+// Rough centre of each district, for a listing without a map point of its own
 const DISTRICT_CENTRE = {
   Kathmandu: [27.7172, 85.324],
   Lalitpur: [27.6644, 85.3188],
@@ -99,7 +99,10 @@ const LISTINGS = [
     type: SHORT_STAY,
     district: "Kathmandu",
     title: "Thamel studio for travellers",
-    address: "Thamel Marg",
+    address: "Thamel Marg, Thamel",
+    // A house on Thamel Marg
+    lat: 27.71615,
+    lng: 85.31155,
     price: 3500,
     bedrooms: 1,
     bathrooms: 1,
@@ -112,7 +115,10 @@ const LISTINGS = [
     type: SALE,
     district: "Lalitpur",
     title: "Bungalow in Bhaisepati",
-    address: "Bhaisepati Awas",
+    address: "Bhaisepati, Lalitpur-25",
+    // In the colony
+    lat: 27.65715,
+    lng: 85.3052,
     price: 58000000,
     bedrooms: 5,
     bathrooms: 4,
@@ -126,9 +132,9 @@ const LISTINGS = [
     district: "Lalitpur",
     title: "Office floor in Pulchowk",
     address: "Pulchowk, opposite Labim Mall",
-    // A map point next to Labim Mall (an area, not a building)
-    lat: 27.6771,
-    lng: 85.3171,
+    // Across the lane from Labim Mall, on the main road to the west
+    lat: 27.67718,
+    lng: 85.31654,
     // The street front of the model faces west
     northOffsetDegrees: 270,
     price: 120000,
@@ -152,7 +158,10 @@ const LISTINGS = [
     type: RENT,
     district: "Bhaktapur",
     title: "Family flat in Suryabinayak",
-    address: "Suryabinayak-4",
+    address: "Suryabinayak-8, Bhaktapur",
+    // South of the Araniko Highway
+    lat: 27.66519,
+    lng: 85.42644,
     price: 22000,
     bedrooms: 3,
     bathrooms: 2,
@@ -163,9 +172,12 @@ const LISTINGS = [
   {
     seller: "sita",
     type: SALE,
-    district: "Kathmandu",
+    district: "Lalitpur",
     title: "Apartment in Sanepa Heights",
-    address: "Sanepa, Lalitpur border",
+    address: "Sanepa, Lalitpur-2",
+    // Shanti Bhawan Marga
+    lat: 27.68436,
+    lng: 85.30683,
     price: 21000000,
     bedrooms: 3,
     bathrooms: 2,
@@ -178,7 +190,10 @@ const LISTINGS = [
     type: SALE,
     district: "Kaski",
     title: "Hotel building in Pokhara",
-    address: "Baidam, Pokhara",
+    address: "Baidam, Pokhara-6",
+    // Near the lake
+    lat: 28.2087,
+    lng: 83.9631,
     price: 95000000,
     bedrooms: 12,
     bathrooms: 12,
@@ -215,7 +230,10 @@ const LISTINGS = [
     type: SHORT_STAY,
     district: "Chitwan",
     title: "Jungle lodge in Sauraha",
-    address: "Sauraha, Chitwan",
+    address: "Sauraha, Ratnanagar-6",
+    // Under the trees by the river
+    lat: 27.57558,
+    lng: 84.49436,
     price: 6000,
     bedrooms: 1,
     bathrooms: 1,
@@ -228,11 +246,10 @@ const LISTINGS = [
     type: SALE,
     district: "Chitwan",
     title: "Farm house in Bharatpur",
-    address: "Bharatpur-10",
-    // A map point in Bharatpur-10 (an area, not a house) so "What's nearby" has places: the middle
-    // of the district is the national park
-    lat: 27.6696,
-    lng: 84.4262,
+    address: "Sharadanagar, Bharatpur-19",
+    // An open field, with the village lane on its east side
+    lat: 27.64663,
+    lng: 84.32228,
     price: 18500000,
     bedrooms: 4,
     bathrooms: 3,
@@ -254,10 +271,10 @@ const LISTINGS = [
     type: SALE,
     district: "Lalitpur",
     title: "Modern eco house in Jhamsikhel",
-    address: "Jhamsikhel, Lalitpur",
-    // A map point in Jhamsikhel (an area, not a house) so "What's nearby" has places
-    lat: 27.6795,
-    lng: 85.3075,
+    address: "Jhamsikhel, Lalitpur-3",
+    // A free plot with trees, with the road on its south side
+    lat: 27.67797,
+    lng: 85.30767,
     price: 79500000,
     bedrooms: 4,
     bathrooms: 3,
@@ -283,10 +300,10 @@ const LISTINGS = [
     type: SALE,
     district: "Lalitpur",
     title: "Carved brick Nepali house in Bungamati",
-    address: "Bungamati, Lalitpur",
-    // A map point in Bungamati (an area, not a house) so "What's nearby" has places
-    lat: 27.6295,
-    lng: 85.3035,
+    address: "Bungamati, Lalitpur-22",
+    // An empty walled plot, with the road on its south side
+    lat: 27.62713,
+    lng: 85.30743,
     price: 78000000,
     bedrooms: 4,
     bathrooms: 4,

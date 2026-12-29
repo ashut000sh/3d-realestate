@@ -151,8 +151,8 @@ stands above the results: press it to take it out, or **Clear all**. The web add
 can copy it to share the same search. **Save search** keeps it under **Saved homes** and can tell you when a
 new home matches.
 
-**Map** shows the same homes on a map with the list beside it. It opens where most of the homes are; the
-buttons on the map (**Kathmandu valley**, **Kaski**, **All of Nepal**) take you to the others. Point at a home in the list and its price
+**Map** shows the same homes on a map with the list beside it. It opens with every home in view; the
+buttons on the map (**Kathmandu valley**, **Chitwan**, **Kaski**) take you closer. Point at a home in the list and its price
 lights up on the map. A dark tag such as **6 homes** opens up when you press it. On a phone, **List** and
 **Map** stand at the bottom of the screen.
 

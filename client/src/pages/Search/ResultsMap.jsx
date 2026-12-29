@@ -66,12 +66,11 @@ export default function ResultsMap({ listings, loading }) {
   const located = listings.filter(
     (listing) => typeof listing.lat === "number" && typeof listing.lng === "number",
   );
-  // Most homes in one place: the map starts there, so that their prices show at once
   const regions = regionsOf(located);
-  const first = regions[0]?.homes.length > located.length / 2 ? regions[0].name : ALL_REGIONS;
   const key = located.map((listing) => listing.id).join(",");
   const [choice, setChoice] = useState({ key: null, name: null }); // kept until the results change
-  const region = choice.key === key ? choice.name : first;
+  // The map starts with every home in view, each where it really is
+  const region = choice.key === key ? choice.name : ALL_REGIONS;
   const inView = regions.find(({ name }) => name === region)?.homes ?? located;
   const missing = listings.length - located.length;
 
