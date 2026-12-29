@@ -98,7 +98,7 @@ is installed already, or this browser cannot do it.
 
 ### Home page
 
-The first picture shows our sample house at the time of day it is in Nepal right now. Move the **sun**
+The first picture shows our house at the time of day it is in Nepal right now. Move the **sun**
 on its line to see the same house in the morning, by day, in the evening and at night.
 
 In the search below it type what you are looking for and press **Search**. You can write as you speak:
@@ -125,7 +125,7 @@ Some homes have a **360°** button on the photo. Rest the mouse on such a card a
 without opening it: the room turns with the mouse. On a phone, press **360°** and turn the room with your finger;
 press the button again to see the photo.
 
-> 📷 `04-home.png`: the home page with the sample house in the evening
+> 📷 `04-home.png`: the home page with the house in the evening
 
 ### Explore (search)
 

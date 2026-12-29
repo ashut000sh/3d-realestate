@@ -183,7 +183,7 @@ export async function demoLogin(role) {
     `SELECT ${USER_COLUMNS} FROM users WHERE email = $1 AND role = $2 AND is_verified`,
     [DEMO_EMAIL[role], role],
   );
-  if (!rows[0]) throw httpError(404, "This site has no demo accounts");
+  if (!rows[0]) throw httpError(404, "This site has no shared accounts");
   return withToken(rows[0]);
 }
 
@@ -243,7 +243,7 @@ const PROFILE_COLUMNS = {
 export async function updateProfile(userId, changes) {
   const account = await findUserById(userId);
   if (account && isDemo(account.email)) {
-    throw httpError(403, "Everybody shares this demo account, so its details stay as they are");
+    throw httpError(403, "Everybody shares this account, so its details stay as they are");
   }
   const fields = Object.keys(PROFILE_COLUMNS).filter((key) => changes[key] !== undefined);
   const sets = fields.map((key, i) => `${PROFILE_COLUMNS[key]} = $${i + 2}`);

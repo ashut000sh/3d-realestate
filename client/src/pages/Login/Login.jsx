@@ -136,7 +136,7 @@ export default function Login() {
 
       {import.meta.env.DEV && (
         <div className="mt-8">
-          <p className="text-sm text-muted">Test accounts, shown during development only</p>
+          <p className="text-sm text-muted">Quick log in</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {DEMO_ACCOUNTS.map((account) => (
               <Button

@@ -5,7 +5,6 @@ import { ROUTES } from "../constants/routes.js";
 import { useAuth } from "../hooks/useAuth.jsx";
 import InstallButton from "./InstallButton.jsx";
 import Logo from "./Logo.jsx";
-import SampleNote, { SAMPLE_SITE } from "./SampleNote.jsx";
 
 const FIND = [
   { to: `${ROUTES.SEARCH}?type=${LISTING_TYPE.SALE}`, label: "Homes for sale" },
@@ -94,11 +93,6 @@ export default function Footer() {
         />
         <Column title="Aawas" links={ABOUT} />
       </div>
-      {SAMPLE_SITE && (
-        <div className="wide">
-          <SampleNote className="border-t border-white/15 py-5 text-white/70" />
-        </div>
-      )}
     </footer>
   );
 }

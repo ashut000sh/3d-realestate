@@ -69,7 +69,7 @@ const COLUMNS = [
     label: "Last confirmed",
     cell: (listing) =>
       listing.isSample ? (
-        <span className="text-muted">Sample, never asked</span>
+        <span className="text-muted">Not asked</span>
       ) : listing.lastConfirmedAt ? (
         <span className="first-letter:uppercase">
           {dayAgo(listing.lastConfirmedAt)}

@@ -8,7 +8,6 @@ import Button from "../../components/Button.jsx";
 import HouseCover from "../../components/HouseCover.jsx";
 import Icon from "../../components/Icon.jsx";
 import Logo from "../../components/Logo.jsx";
-import SampleNote from "../../components/SampleNote.jsx";
 import { ROUTES } from "../../constants/routes.js";
 import { usePageTitle } from "../../hooks/usePageTitle.js";
 
@@ -72,7 +71,6 @@ export default function Onboarding() {
               <p className="mt-4 animate-arrive text-sm text-white/80 delay-200">
                 You can look at homes and open 3D tours without an account.
               </p>
-              <SampleNote className="mt-1 animate-arrive text-white/80 delay-200" />
             </div>
           </>
         )}

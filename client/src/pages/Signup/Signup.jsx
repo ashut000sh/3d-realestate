@@ -92,10 +92,10 @@ export default function Signup() {
     return (
       <AuthLayout
         title="New accounts are closed"
-        text="This is a demo. You can try everything with one of the two demo accounts."
+        text="You can use one of the two shared accounts."
       >
         <Button to={ROUTES.LOGIN} size="lg">
-          Go to the demo accounts
+          Go to the shared accounts
         </Button>
       </AuthLayout>
     );
