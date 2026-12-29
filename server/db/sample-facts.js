@@ -134,7 +134,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   await client.connect();
   const { rows } = await client.query(
     `SELECT l.id, l.title FROM listings l JOIN users u ON u.id = l.seller_id
-      WHERE l.title = ANY($1) AND u.email LIKE '%@test.com'
+      WHERE l.title = ANY($1) AND u.email LIKE '%@aawas.com'
         AND num_nonnulls(l.land_area_sqft, l.furnishing, l.amenities) = 0
         AND (l.sample_facts
              OR num_nonnulls(l.road_width_ft, l.road_type, l.water_supply, l.facing,

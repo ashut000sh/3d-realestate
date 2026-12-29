@@ -22,13 +22,13 @@ const PASSWORD = "Password123!";
 // ---------- the sample data ----------
 
 const USERS = [
-  { key: "admin", fullName: "Admin Team", email: "admin@test.com", role: ROLES.ADMIN },
-  { key: "ram", fullName: "Ram Thapa", email: "ram.seller@test.com", role: ROLES.SELLER },
-  { key: "sita", fullName: "Sita Shrestha", email: "sita.seller@test.com", role: ROLES.SELLER },
-  { key: "hari", fullName: "Hari Gurung", email: "hari.seller@test.com", role: ROLES.SELLER },
-  { key: "gita", fullName: "Gita Rai", email: "gita.buyer@test.com", role: ROLES.BUYER },
-  { key: "bikash", fullName: "Bikash Tamang", email: "bikash.buyer@test.com", role: ROLES.BUYER },
-  { key: "anita", fullName: "Anita Magar", email: "anita.buyer@test.com", role: ROLES.BUYER },
+  { key: "admin", fullName: "Admin Team", email: "admin@aawas.com", role: ROLES.ADMIN },
+  { key: "ram", fullName: "Ram Thapa", email: "ram.seller@aawas.com", role: ROLES.SELLER },
+  { key: "sita", fullName: "Sita Shrestha", email: "sita.seller@aawas.com", role: ROLES.SELLER },
+  { key: "hari", fullName: "Hari Gurung", email: "hari.seller@aawas.com", role: ROLES.SELLER },
+  { key: "gita", fullName: "Gita Rai", email: "gita.buyer@aawas.com", role: ROLES.BUYER },
+  { key: "bikash", fullName: "Bikash Tamang", email: "bikash.buyer@aawas.com", role: ROLES.BUYER },
+  { key: "anita", fullName: "Anita Magar", email: "anita.buyer@aawas.com", role: ROLES.BUYER },
 ];
 
 // Rough centre of each district, so map markers land in the right place

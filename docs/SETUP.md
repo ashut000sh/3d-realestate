@@ -53,9 +53,9 @@ The seed prints the test accounts. All of them use the password `Password123!`:
 
 | Email | Role |
 |---|---|
-| admin@test.com | admin |
-| ram.seller@test.com · sita.seller@test.com · hari.seller@test.com | seller |
-| gita.buyer@test.com · bikash.buyer@test.com · anita.buyer@test.com | buyer |
+| admin@aawas.com | admin |
+| ram.seller@aawas.com · sita.seller@aawas.com · hari.seller@aawas.com | seller |
+| gita.buyer@aawas.com · bikash.buyer@aawas.com · anita.buyer@aawas.com | buyer |
 
 Sample 3D tours (so the Tour screen works without a LiDAR scan):
 

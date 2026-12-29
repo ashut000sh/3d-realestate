@@ -23,18 +23,18 @@ Every account uses the password **`Password123!`** and is already verified.
 
 | Role | Email | Use it for |
 |---|---|---|
-| Buyer | `gita.buyer@test.com` | Exploring, saving, booking, chatting |
-| Buyer | `bikash.buyer@test.com`, `anita.buyer@test.com` | Spare buyers |
-| Seller | `ram.seller@test.com` | Listing a property, answering bookings |
-| Seller | `sita.seller@test.com`, `hari.seller@test.com` | Spare sellers |
-| Admin | `admin@test.com` | Scan requests, tour upload, overview |
+| Buyer | `gita.buyer@aawas.com` | Exploring, saving, booking, chatting |
+| Buyer | `bikash.buyer@aawas.com`, `anita.buyer@aawas.com` | Spare buyers |
+| Seller | `ram.seller@aawas.com` | Listing a property, answering bookings |
+| Seller | `sita.seller@aawas.com`, `hari.seller@aawas.com` | Spare sellers |
+| Admin | `admin@aawas.com` | Scan requests, tour upload, overview |
 
 Use two browser windows (or one normal and one private window) so the buyer and the
 seller can be logged in at the same time for the live chat.
 
 ## 3. The 5-minute demo
 
-### Buyer explores (2 minutes): window 1, log in as `gita.buyer@test.com`
+### Buyer explores (2 minutes): window 1, log in as `gita.buyer@aawas.com`
 
 1. **Home**: choose **Morning**, **Day**, **Evening** and **Night** in the first picture, then scroll down to the
    living room: the day passes there by itself, from morning to night.
@@ -50,7 +50,7 @@ seller can be logged in at the same time for the live chat.
    the menu under your name: it's under Upcoming.
 7. Back on the listing, press **Message the seller** and send "Is it still available?".
 
-### Seller (1.5 minutes): window 2, log in as `ram.seller@test.com`
+### Seller (1.5 minutes): window 2, log in as `ram.seller@aawas.com`
 
 1. Open **Messages**: Gita's message is there. Reply. **In window 1 the reply appears without a refresh.**
 2. The menu under your name, **My listings**: totals, filters and the actions on each home. The
@@ -58,7 +58,7 @@ seller can be logged in at the same time for the live chat.
 3. **List your property**: fill in a title and price, click the map to set the location, **Save and continue**,
    add 2 photos, **Upload and continue**, pick a date, **Request the scan**.
 
-### Admin (1.5 minutes): window 2, log out, then log in as `admin@test.com`
+### Admin (1.5 minutes): window 2, log out, then log in as `admin@aawas.com`
 
 1. **Overview**: what is waiting for the team, the numbers, 8 weeks of activity, the homes by district and
    type, and the most wanted homes.

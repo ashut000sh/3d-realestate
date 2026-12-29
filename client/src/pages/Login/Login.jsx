@@ -25,9 +25,9 @@ import DemoLogin, { DEMO_LOGIN } from "./DemoLogin.jsx";
 
 // Seed accounts (npm run db:seed). Only shown while developing, never in a real build.
 const DEMO_ACCOUNTS = [
-  { label: "Buyer", email: "gita.buyer@test.com" },
-  { label: "Seller", email: "ram.seller@test.com" },
-  { label: "Admin", email: "admin@test.com" },
+  { label: "Buyer", email: "gita.buyer@aawas.com" },
+  { label: "Seller", email: "ram.seller@aawas.com" },
+  { label: "Admin", email: "admin@aawas.com" },
 ];
 const DEMO_PASSWORD = "Password123!";
 
