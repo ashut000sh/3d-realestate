@@ -1204,6 +1204,7 @@ body .maplibregl-map {
   outline-offset: -4px;
 }
 body .maplibregl-ctrl-attrib.maplibregl-ctrl-attrib.maplibregl-ctrl-attrib {
+  max-width: 26rem; /* beside the legend of the search */
   font-size: 0.75rem;
   background: color-mix(in oklab, var(--color-surface) 82%, transparent);
   color: var(--color-text);

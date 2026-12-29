@@ -84,7 +84,7 @@ function MapClicks({ onMapClick }) {
 // The walking route: the whole of it comes into view, then it is drawn along the way. The buildings
 // turn to glass meanwhile, so that the narrow lanes behind them can be seen.
 function RouteLine({ coordinates }) {
-  const { map, view } = useMap3D();
+  const { map, view, seeThrough } = useMap3D();
   useEffect(() => {
     if (!coordinates?.length) return undefined;
     const line = coordinates.map(([lat, lng]) => [lng, lat]);
@@ -102,7 +102,7 @@ function RouteLine({ coordinates }) {
       });
       map.addLayer(layer("route-edge", "#08110f", 9), FIRST_LABEL);
       map.addLayer(layer("route", "#ffb01f", 5.5), FIRST_LABEL);
-      map.setPaintProperty("buildings", "fill-extrusion-opacity", 0.45);
+      seeThrough(true);
       // Room for the route card over the top of the map (it is full width on phones)
       const narrow = map.getContainer().clientWidth < 560;
       map.fitBounds(boundsOf(coordinates.map(([lat, lng]) => ({ lat, lng }))), {
@@ -128,9 +128,9 @@ function RouteLine({ coordinates }) {
       map.removeLayer("route");
       map.removeLayer("route-edge");
       map.removeSource("route");
-      map.setPaintProperty("buildings", "fill-extrusion-opacity", 1);
+      seeThrough(false);
     };
-  }, [map, view, coordinates]);
+  }, [map, view, seeThrough, coordinates]);
   return null;
 }
 
@@ -139,7 +139,7 @@ function Pin({ icon, name, colors }) {
   return (
     <span className="flex flex-col items-center" title={name}>
       <span
-        className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-surface shadow-lift ${colors}`}
+        className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-white shadow-lift ${colors}`}
       >
         <Icon name={icon} className="h-6 w-6" />
         <span className="sr-only">{name}</span>

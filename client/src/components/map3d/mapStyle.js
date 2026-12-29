@@ -1,12 +1,23 @@
-// How the 3D map looks: the site's own calm colours, light and dark, for MapLibre.
-// Data, all free and without a key:
+// How the 3D map looks, for MapLibre: photos from the air, or drawn in the site's own calm colours.
+// Both looks have a light and a dark side, and the same layers: a look only hides some of them.
+// Data:
 //   OpenFreeMap  roads, water, woods, names and buildings with their height (from OpenStreetMap)
 //   Terrain Tiles on AWS  the height of the land: hills and mountains are real
+//   Esri World Imagery  the photos. With VITE_ESRI_KEY in client/.env they come from Esri's address
+//     for accounts (docs/SETUP.md), otherwise from its open one
 // Heights of buildings: from OpenStreetMap where somebody gave the storeys, otherwise a low house.
 const TILES = "https://tiles.openfreemap.org";
 const TERRAIN = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const CREDIT_TERRAIN =
   '<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a>';
+const ESRI_KEY = import.meta.env.VITE_ESRI_KEY;
+const PHOTOS = "arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const PHOTO = ESRI_KEY
+  ? `https://ibasemaps-api.arcgis.com/${PHOTOS}?token=${ESRI_KEY}`
+  : `https://server.arcgisonline.com/${PHOTOS.replace("arcgis", "ArcGIS")}`;
+const PHOTO_SHARP = 18; // closer photos exist for the Kathmandu valley only
+const CREDIT_PHOTO =
+  'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community';
 
 const LIGHT = {
   ground: "#e6eae5",
@@ -56,7 +67,50 @@ const DARK = {
   fog: "#18231f",
   sun: 0.3,
 };
-export const mapColors = (dark) => (dark ? DARK : LIGHT);
+// Over the photos: white names, houses in the colour of plaster
+const OVER_PHOTO = {
+  low: "#dccfbb",
+  middle: "#d8c3a6",
+  high: "#cfa988",
+  road: "#ffffff",
+  border: "#ffffff",
+  label: "#ffffff",
+  place: "#ffffff",
+  halo: "rgba(8, 17, 15, 0.8)",
+  sky: "#4f93d2",
+  horizon: "#d9e8f2",
+  fog: "#d5e1e8",
+  sun: 0.5,
+};
+const OVER_DARK_PHOTO = {
+  low: "#6e675c",
+  middle: "#776e60",
+  high: "#857a69",
+  road: "#ffffff",
+  border: "#ffffff",
+  label: "#e6ebe8",
+  place: "#ffffff",
+  halo: "rgba(8, 17, 15, 0.85)",
+};
+const colorsOf = (dark, photo) => ({
+  ...(dark ? DARK : LIGHT),
+  ...(photo && (dark ? OVER_DARK_PHOTO : OVER_PHOTO)),
+});
+const ON_PHOTO = { small: 0.16, middle: 0.3, big: 0.42 }; // the photo itself shows the roads
+const DRAWN_ONLY = new Set([
+  "built",
+  "field",
+  "grass",
+  "wood",
+  "park",
+  "shades",
+  "water",
+  "river",
+  "path",
+  "small-edge",
+  "middle-edge",
+  "big-edge",
+]);
 
 // The own layers of a page (a route, a circle) go under the names
 export const FIRST_LABEL = "road-name";
@@ -71,8 +125,12 @@ const BIG = ["motorway", "trunk", "primary"];
 const MIDDLE = ["secondary", "tertiary"];
 const SMALL = ["minor", "service"];
 
-export function mapStyle(dark) {
-  const c = mapColors(dark);
+// photo: photos from the air instead of the drawn map. flat: seen from straight above, where the photo
+// shows the real roofs. glass: the houses let a route behind them be seen
+export function mapStyle(dark, { photo = false, flat = false, glass = false } = {}) {
+  const c = colorsOf(dark, photo);
+  const hidden = (id) =>
+    photo ? DRAWN_ONLY.has(id) || (flat && id === "buildings") : id === "photo";
   const fill = (id, layer, color, filter, more) => ({
     id,
     type: "fill",
@@ -90,7 +148,11 @@ export function mapStyle(dark) {
     minzoom,
     filter: is("class", ...kinds),
     layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": color, "line-width": width },
+    paint: {
+      "line-color": color,
+      "line-width": width,
+      "line-opacity": photo ? (ON_PHOTO[id] ?? 1) : 1,
+    },
   });
   const label = (id, layer, filter, layout, color, minzoom, maxzoom = 24) => ({
     id,
@@ -109,7 +171,7 @@ export function mapStyle(dark) {
     paint: { "text-color": color, "text-halo-color": c.halo, "text-halo-width": 1.6 },
   });
 
-  return {
+  const style = {
     version: 8,
     glyphs: `${TILES}/fonts/{fontstack}/{range}.pbf`,
     sources: {
@@ -121,6 +183,13 @@ export function mapStyle(dark) {
         tileSize: 256,
         maxzoom: 12,
         attribution: CREDIT_TERRAIN,
+      },
+      photo: {
+        type: "raster",
+        tiles: [PHOTO],
+        tileSize: 256,
+        maxzoom: PHOTO_SHARP,
+        attribution: CREDIT_PHOTO,
       },
       // The same once more: MapLibre wants the shades and the shape of the land from two sources
       shades: {
@@ -143,6 +212,18 @@ export function mapStyle(dark) {
     light: { anchor: "map", position: [1.4, 215, 42], color: "#ffffff", intensity: c.sun },
     layers: [
       { id: "ground", type: "background", paint: { "background-color": c.ground } },
+      {
+        id: "photo",
+        type: "raster",
+        source: "photo",
+        paint: {
+          "raster-fade-duration": 200,
+          "raster-brightness-min": dark ? 0.02 : 0.07,
+          "raster-brightness-max": dark ? 0.5 : 1,
+          "raster-saturation": dark ? -0.35 : 0.08,
+          "raster-contrast": 0.04,
+        },
+      },
       fill("built", "landuse", c.built, is("class", "residential", "commercial", "industrial")),
       fill("field", "landcover", c.field, is("class", "farmland")),
       fill("grass", "landcover", c.grass, is("class", "grass", "wetland")),
@@ -227,7 +308,7 @@ export function mapStyle(dark) {
           ],
           "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
           "fill-extrusion-vertical-gradient": true,
-          "fill-extrusion-opacity": 1,
+          "fill-extrusion-opacity": glass ? 0.4 : photo ? 0.6 : 1,
         },
       },
       label(
@@ -270,4 +351,9 @@ export function mapStyle(dark) {
       ),
     ],
   };
+  const layers = style.layers.map((layer) => ({
+    ...layer,
+    layout: { ...layer.layout, visibility: hidden(layer.id) ? "none" : "visible" },
+  }));
+  return { ...style, layers };
 }

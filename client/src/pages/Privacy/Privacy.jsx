@@ -112,6 +112,8 @@ const PARTS = [
           items={[
             ["Google Fonts", "The letters of this website, on every page."],
             ["OpenFreeMap", "The map, only where you see one."],
+            ["Terrain Tiles on Amazon", "The hills of the map."],
+            ["Esri", "The photos from the air on the map. Not if you choose the drawn map."],
             ["Khalti and eSewa", "Only when you pay for a stay."],
           ]}
         />

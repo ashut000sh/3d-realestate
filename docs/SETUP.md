@@ -87,6 +87,17 @@ npm run build
 
 CI runs the same three on every pull request; a red check can't be merged.
 
+## The photos on the map
+
+The map shows photos from the air by Esri. It works without a key, but Esri gives its free allowance to people with an
+account, so get one before other people use the website:
+
+1. Create a free account at https://location.arcgis.com and make an API key that may read basemaps.
+2. Put it in `client/.env`: `VITE_ESRI_KEY=your-key`, then start the website again (or build it again).
+
+The browser sends this key with every photo, so visitors can see it: allow it only for the address of your website.
+Where the photos do not come, visitors get the drawn map.
+
 ## Every day
 
 ```bash

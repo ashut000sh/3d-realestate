@@ -182,7 +182,8 @@ and **Book a viewing**. You see:
   once, and a number under 3 is not shown. You never see who it was, only how many.
 - **Floor plans** (some homes): press **Enlarge** to look at the rooms
 - a **map** of where it is, with **nearby places** (schools, clinics, pharmacies, bus stops,
-  temples, markets, banks) within 1 km
+  temples, markets, banks) within 1 km. **Photo** shows it from the air, **Map** shows it drawn, with
+  the streets easier to read. **2D** looks straight down, **3D** shows hills and houses
 - **walking routes**: tap a place in the list, tap its marker, or tap **any spot on
   the map**. The real walking route is drawn on the map with a card like **"8 min · 600 m, From
   this home to Kamalpokhari Bus Stop"**. Tap another place to switch, or **Clear** to remove it.
