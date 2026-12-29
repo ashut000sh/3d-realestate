@@ -1,4 +1,5 @@
-// Floor plans: each floor of the 3D model seen from above. Each opens in the viewer, to zoom in.
+// Floor plans: a drawn plan of each floor. Each opens in the viewer, to zoom in; the drawings are
+// vector files and stay sharp.
 // <FloorPlans plans={tourPlans(listing.tourUrl)} title={listing.title} />
 import { useState } from "react";
 import Icon from "../../components/Icon.jsx";
@@ -24,15 +25,13 @@ export default function FloorPlans({ plans, title }) {
               className="group/plan block w-full cursor-zoom-in rounded-card bg-surface p-1.5 text-left shadow-soft ring-1 ring-ink/5 transition duration-300 hover:shadow-raise"
             >
               <span
-                className={`block aspect-5/4 overflow-hidden rounded-photo ${plan.drawing ? "bg-void p-6" : "bg-subtle"}`}
+                className={`block aspect-5/4 overflow-hidden rounded-photo ${plan.drawing ? "bg-void p-6" : "bg-white"}`}
               >
                 <Photo
-                  src={plan.small ?? plan.src}
-                  srcSet={plan.small && `${plan.small} 750w, ${plan.src} 1500w`}
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  alt={`${plan.label} of ${title}, seen from above`}
+                  src={plan.src}
+                  alt={`Plan of the ${plan.label.toLowerCase()}: ${title}`}
                   loading="lazy"
-                  className={`h-full w-full transition-transform duration-700 motion-safe:group-hover/plan:scale-[1.04] ${plan.drawing ? "object-contain" : "object-cover"}`}
+                  className="h-full w-full object-contain transition-transform duration-700 motion-safe:group-hover/plan:scale-[1.03]"
                 />
               </span>
               <span className="flex items-center justify-between gap-4 py-3 pr-2 pl-3 text-lg font-semibold tracking-tight">
@@ -51,7 +50,7 @@ export default function FloorPlans({ plans, title }) {
           title={`Floor plans of ${title}`}
           pictures={plans.map((plan) => ({
             ...plan,
-            alt: `${plan.label} of ${title}, seen from above`,
+            alt: `Plan of the ${plan.label.toLowerCase()}: ${title}`,
           }))}
           start={open}
           onClose={() => setOpen(null)}

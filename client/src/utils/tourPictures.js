@@ -1,8 +1,8 @@
 // Pictures that belong to the sample tours in client/public/tours, by the listing's tourUrl.
 //   preview: a picture taken inside that tour, 16:9, in two widths (tours/previews/*.webp).
 //            Take it again when the tour looks different.
-//   plans:   each floor of the same model, seen from straight above (tours/plans/*.webp), 5:4, or a
-//            drawing with white lines (drawing: true), which needs a dark background
+//   plans:   a drawn plan of each floor (tours/plans/*.svg), 5:4, on white, or an older drawing with
+//            white lines (drawing: true), which needs a dark background
 // Tours that people upload have none of these: pages then show the listing's own photo.
 const PREVIEWS = {
   "/tours/house-two-storey.glb": "house-two-storey",
@@ -26,8 +26,7 @@ const FLOORS = ["Ground floor", "First floor", "Second floor"];
 const floorPlans = (name, floors) =>
   (Array.isArray(floors) ? floors : FLOORS.slice(0, floors)).map((label, i) => ({
     label,
-    small: `/tours/plans/${name}-${i}-750.webp`,
-    src: `/tours/plans/${name}-${i}-1500.webp`,
+    src: `/tours/plans/${name}-${i}.svg`,
   }));
 
 const PLANS = {
