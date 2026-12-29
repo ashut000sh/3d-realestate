@@ -1,5 +1,5 @@
 // What the seller wrote about the home, as short points (utils/textPoints.js): easier to read than one
-// block. A long text is folded on phones and tablets, so that the seller and the amenities below
+// block. A long text is folded on phones and tablets, so that the seller and the 3D tour below
 // it are not far away. Computers show all of it.
 // <Description text={listing.description} />
 import { useId, useState } from "react";

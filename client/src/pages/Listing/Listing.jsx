@@ -136,8 +136,8 @@ export default function Listing() {
 
   const sections = [
     { id: "overview", label: "Overview" },
-    { id: "about", label: "Description" },
     listing.amenities?.length > 0 && { id: "amenities", label: "Amenities", wideOnly: true },
+    { id: "about", label: "Description" },
     listing.tourUrl && { id: "tour", label: "3D tour" },
     plans.length > 0 && { id: "plans", label: plans.length === 1 ? "Floor plan" : "Floor plans" },
     hasLocation && { id: "location", label: "Location" },
@@ -218,6 +218,12 @@ export default function Listing() {
           {forSale && <PriceBlock listing={listing} className="mb-7 lg:hidden" />}
           <Overview listing={listing} className="scroll-mt-24" />
 
+          <Amenities
+            key={`amenities-${listing.id}`}
+            listing={listing}
+            className="mt-12 scroll-mt-24 lg:mt-14"
+          />
+
           <section id="about" aria-labelledby="about-title" className="mt-12 scroll-mt-24 lg:mt-14">
             <h2 id="about-title" className="page-title-sm">
               Description
@@ -227,12 +233,6 @@ export default function Listing() {
               <p className="mt-6 text-muted">There is no 3D tour of this home yet.</p>
             )}
           </section>
-
-          <Amenities
-            key={`amenities-${listing.id}`}
-            listing={listing}
-            className="mt-12 scroll-mt-24 lg:mt-14"
-          />
         </div>
         <aside aria-label="Contact" className="self-start lg:sticky lg:top-24" ref={cardRef}>
           <ContactBox key={listing.id} listing={listing} isOwner={isOwner} />
