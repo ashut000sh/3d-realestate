@@ -21,8 +21,9 @@ Blender for this project (`client/public/tours/aawas-nepali-house.glb`). It is n
 or a real property.
 The photos of **Farm house in Bharatpur** are renders of a demo house made in Blender for this
 project (`client/public/tours/aawas-farm-house.glb`). It is not a real scan or a real property.
-The photos of **Office floor in Pulchowk** are renders of a demo building made in Blender for this
-project (`client/public/tours/aawas-office-building.glb`). It is not a real scan or a real property.
+The photos of **Office floor in Pulchowk** were supplied by the project owner and made with an AI
+picture tool. They are not photos of a real property. Its 3D tour
+(`client/public/tours/aawas-office-building.glb`) was built in Blender after them.
 The photos of **Cottage near Sarangkot** are renders of a demo house made in Blender for this
 project (`client/public/tours/aawas-sarangkot-cottage.glb`). It is not a real scan or a real property.
 The view behind it is made with three photos from the
