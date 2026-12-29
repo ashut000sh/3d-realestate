@@ -278,12 +278,6 @@ export default function Listing() {
                 <Button to={tourLink} variant="sun" size="lg" className="mt-8 max-sm:w-full">
                   <Icon name="cube" /> Open 3D tour
                 </Button>
-                {listing.sampleTour && (
-                  <p className="mt-8 max-w-md text-sm text-white/70">
-                    This is a sample tour made for demonstration. It is not a scan of a real
-                    property.
-                  </p>
-                )}
               </div>
             </div>
           </div>

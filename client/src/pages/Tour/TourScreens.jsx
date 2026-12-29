@@ -81,11 +81,6 @@ export function TourLoading({ listing, backTo, progress, done = false, onGone })
             style={{ transform: `scaleX(${known ? progress / 100 : 1})` }}
           />
         </div>
-        {listing?.sampleTour && (
-          <p className="mt-4 text-sm text-white/80">
-            This is a sample tour made for demonstration. It is not a scan of a real property.
-          </p>
-        )}
       </div>
     </div>
   );
