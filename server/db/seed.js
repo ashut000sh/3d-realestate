@@ -190,7 +190,7 @@ const LISTINGS = [
   },
   {
     seller: "hari",
-    type: RENT,
+    type: SHORT_STAY,
     district: "Kaski",
     title: "Cottage near Sarangkot",
     address: "Sarangkot Road, Pokhara-18",
