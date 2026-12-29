@@ -196,7 +196,7 @@ const LISTINGS = [
     address: "Sarangkot Road, Pokhara-18",
     lat: 28.2503,
     lng: 83.9425,
-    price: 28000,
+    price: 8000,
     bedrooms: 2,
     bathrooms: 1,
     areaSqft: 800,
