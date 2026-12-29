@@ -189,7 +189,7 @@ export default function NearbySection({ listingId, lat, lng, district }) {
             )}
           </div>
 
-          <div className="p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
+          <div className="scroll-card p-4 sm:p-5 lg:min-h-0 lg:overflow-y-auto">
             {loading ? (
               <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1" aria-busy="true">
                 {[0, 1, 2, 3].map((i) => (

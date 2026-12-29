@@ -60,7 +60,9 @@ export default function Dialog({ title, onClose, children, wide = false }) {
         className={`flex max-h-[92dvh] w-full animate-rise flex-col overflow-hidden rounded-t-hero bg-surface shadow-lift outline-none sm:rounded-hero ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
       >
         <TitleBar id={titleId} title={title} onClose={onClose} />
-        <div className="overflow-y-auto overscroll-contain p-5 pb-edge-5 sm:p-7">{children}</div>
+        <div className="scroll-card overflow-y-auto overscroll-contain p-5 pb-edge-5 sm:p-7">
+          {children}
+        </div>
       </div>
     </Overlay>
   );

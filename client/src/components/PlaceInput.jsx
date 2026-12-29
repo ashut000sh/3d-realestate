@@ -102,7 +102,7 @@ export default function PlaceInput({ value, onChange, onPick, up = false }) {
       </label>
       {shown && (
         <div
-          className={`absolute inset-x-0 z-30 max-h-96 animate-rise overflow-y-auto rounded-hero bg-surface p-2 text-text shadow-lift ring-1 ring-ink/8 max-xl:top-[calc(100%+0.5rem)] xl:right-auto xl:w-[26rem] ${
+          className={`scroll-round absolute inset-x-0 z-30 max-h-96 animate-rise overflow-y-auto rounded-hero bg-surface p-2 text-text shadow-lift ring-1 ring-ink/8 max-xl:top-[calc(100%+0.5rem)] xl:right-auto xl:w-[26rem] ${
             up ? "xl:bottom-[calc(100%+1.25rem)]" : "xl:top-[calc(100%+1rem)]"
           }`}
         >

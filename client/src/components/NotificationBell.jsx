@@ -120,7 +120,7 @@ export default function NotificationBell() {
           {items.length === 0 ? (
             <PanelMessage status={status} onRetry={retry} />
           ) : (
-            <ul className="max-h-[min(30rem,70vh)] space-y-1 overflow-y-auto p-2">
+            <ul className="scroll-card max-h-[min(30rem,70vh)] space-y-1 overflow-y-auto p-2">
               {items.map((n) => (
                 <li key={n.id}>
                   <button
