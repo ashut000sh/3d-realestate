@@ -90,22 +90,7 @@ Made for phones as well, and installable like an app
 
 ## Architecture
 
-```mermaid
-flowchart TB
-  web["client<br/>React website<br/>Three.js tours"]
-  api["server<br/>Express API<br/>Socket.IO chat"]
-  shared["shared<br/>constants, endpoints,<br/>common rules"]
-  db[("PostgreSQL")]
-  files["Photos and<br/>3D models"]
-  services["Khalti, eSewa, email,<br/>OpenStreetMap"]
-
-  web <-->|"REST and live events"| api
-  shared -.- web
-  shared -.- api
-  api --> db
-  api --> files
-  api --> services
-```
+<img src="docs/screenshots/readme/architecture.svg" alt="The website in client talks to the API in server over REST and live events. The API uses PostgreSQL, the file storage and other services: Khalti, eSewa, email and OpenStreetMap. Both sides use the rules in shared." width="100%">
 
 The project is one repository with three npm workspaces:
 
