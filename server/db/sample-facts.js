@@ -33,11 +33,27 @@ const facts = (
 
 // Listing title -> road width (ft), road type, water supply, facing, year built (BS), cars, bikes
 export const SAMPLE_FACTS = {
-  "Thamel studio for travellers": facts(10, BLACKTOPPED, [MUNICIPAL, TANKER], null, null, 0, 2),
-  "Bungalow in Bhaisepati": facts(20, BLACKTOPPED, [MUNICIPAL, BORING], SOUTH_EAST, 2076, 2, 4),
-  "Office floor in Pulchowk": facts(26, BLACKTOPPED, [BORING, TANKER], WEST, 2068, 4, 20),
-  "Family flat in Suryabinayak": facts(13, BLACKTOPPED, [BORING], NORTH_EAST, 2072, 1, 2),
-  "Apartment in Sanepa Heights": facts(
+  "Furnished studio apartment, Thamel": facts(
+    10,
+    BLACKTOPPED,
+    [MUNICIPAL, TANKER],
+    null,
+    null,
+    0,
+    2,
+  ),
+  "Detached bungalow, Bhaisepati": facts(
+    20,
+    BLACKTOPPED,
+    [MUNICIPAL, BORING],
+    SOUTH_EAST,
+    2076,
+    2,
+    4,
+  ),
+  "Furnished office floor, Pulchowk": facts(26, BLACKTOPPED, [BORING, TANKER], WEST, 2068, 4, 20),
+  "Family apartment, Suryabinayak": facts(13, BLACKTOPPED, [BORING], NORTH_EAST, 2072, 1, 2),
+  "Three-bedroom apartment, Sanepa": facts(
     20,
     BLACKTOPPED,
     [MUNICIPAL, BORING],
@@ -46,12 +62,28 @@ export const SAMPLE_FACTS = {
     1,
     2,
   ),
-  "Hotel building in Pokhara": facts(26, BLACKTOPPED, [MUNICIPAL, BORING], SOUTH_WEST, 2069, 8, 20),
-  "Cottage near Sarangkot": facts(10, GRAVEL, [TANKER], NORTH, 2070, 1, 2),
-  "Jungle lodge in Sauraha": facts(13, GRAVEL, [BORING], EAST, null, 3, 5),
-  "Farm house in Bharatpur": facts(16, EARTHEN, [WELL, BORING], EAST, 2059, 2, 4),
-  "Modern eco house in Jhamsikhel": facts(16, BLACKTOPPED, [MUNICIPAL, BORING], SOUTH, 2079, 2, 2),
-  "Carved brick Nepali house in Bungamati": facts(
+  "Hotel building, Pokhara": facts(26, BLACKTOPPED, [MUNICIPAL, BORING], SOUTH_WEST, 2069, 8, 20),
+  "Stone cottage with Annapurna view, Sarangkot": facts(10, GRAVEL, [TANKER], NORTH, 2070, 1, 2),
+  "Jungle lodge, Sauraha": facts(13, GRAVEL, [BORING], EAST, null, 3, 5),
+  "Traditional courtyard farmhouse, Bharatpur": facts(
+    16,
+    EARTHEN,
+    [WELL, BORING],
+    EAST,
+    2059,
+    2,
+    4,
+  ),
+  "Contemporary eco residence, Jhamsikhel": facts(
+    16,
+    BLACKTOPPED,
+    [MUNICIPAL, BORING],
+    SOUTH,
+    2079,
+    2,
+    2,
+  ),
+  "Nepali-style brick residence, Bungamati": facts(
     16,
     BLACKTOPPED,
     [MUNICIPAL, BORING],
@@ -72,41 +104,49 @@ const home = (landAreaSqft, furnishing, amenities) => ({
 // The homes with a 3D model or a long description have what is in it, and the land of the houses in
 // Jhamsikhel and Bungamati is the size of their modelled plots.
 const SAMPLE_HOMES = {
-  "Thamel studio for travellers": home(null, FURNISHED, "kitchen hot_water internet"),
-  "Bungalow in Bhaisepati": home(
+  "Furnished studio apartment, Thamel": home(null, FURNISHED, "hot_water internet"),
+  "Detached bungalow, Bhaisepati": home(
     3423,
     UNFURNISHED,
     "living_room kitchen dining_room puja_room laundry store_room balcony terrace garden garage water_tank security_camera",
   ),
-  "Office floor in Pulchowk": home(null, FURNISHED, "lift internet security_camera power_backup"),
-  "Family flat in Suryabinayak": home(
+  "Furnished office floor, Pulchowk": home(
+    null,
+    FURNISHED,
+    "lift internet security_camera power_backup",
+  ),
+  "Family apartment, Suryabinayak": home(
     null,
     UNFURNISHED,
     "living_room kitchen dining_room balcony water_tank",
   ),
-  "Apartment in Sanepa Heights": home(
+  "Three-bedroom apartment, Sanepa": home(
     null,
     SEMI_FURNISHED,
     "living_room kitchen dining_room balcony lift internet security_camera power_backup",
   ),
-  "Hotel building in Pokhara": home(
+  "Hotel building, Pokhara": home(
     5476,
     SEMI_FURNISHED,
     "kitchen dining_room laundry terrace lift hot_water water_tank internet security_camera power_backup",
   ),
-  "Cottage near Sarangkot": home(1369, SEMI_FURNISHED, "living_room kitchen balcony garden"),
-  "Jungle lodge in Sauraha": home(null, FURNISHED, "dining_room garden hot_water internet"),
-  "Farm house in Bharatpur": home(
+  "Stone cottage with Annapurna view, Sarangkot": home(
+    1369,
+    SEMI_FURNISHED,
+    "living_room kitchen balcony garden",
+  ),
+  "Jungle lodge, Sauraha": home(null, FURNISHED, "dining_room garden hot_water internet"),
+  "Traditional courtyard farmhouse, Bharatpur": home(
     14580,
     FURNISHED,
     "living_room kitchen dining_room puja_room store_room balcony garden",
   ),
-  "Modern eco house in Jhamsikhel": home(
+  "Contemporary eco residence, Jhamsikhel": home(
     7670,
     FURNISHED,
     "living_room kitchen dining_room laundry balcony terrace garden garage air_conditioning water_tank solar_power rainwater ev_charger",
   ),
-  "Carved brick Nepali house in Bungamati": home(
+  "Nepali-style brick residence, Bungamati": home(
     7790,
     FURNISHED,
     "living_room kitchen dining_room laundry balcony terrace garden solar_power rainwater",

@@ -73,20 +73,23 @@ const TOUR_BY_KIND = {
   // Scan-style sample, made in Blender, not a real scan or a real property: a small round cottage of
   // stone with a slate roof (nodes Site, Level_1, Level_2, Level_3 = roof). Too big for git.
   roundCottage: "/tours/aawas-sarangkot-cottage.glb",
+  // Made in Blender after photos and a plan of the owner, not a real scan: a studio flat with a
+  // bathroom (one node, Level_1). Too big for git.
+  studioFlat: "/tours/aawas-studio-flat.glb",
 };
 // Listing title -> kind of tour
 const TOUR_KIND = {
-  "Thamel studio for travellers": "room",
-  "Bungalow in Bhaisepati": "house",
-  "Office floor in Pulchowk": "officeBuilding",
-  "Family flat in Suryabinayak": "apartment",
-  "Apartment in Sanepa Heights": "apartment",
-  "Hotel building in Pokhara": "room",
-  "Cottage near Sarangkot": "roundCottage",
-  "Jungle lodge in Sauraha": "room",
-  "Farm house in Bharatpur": "courtyardFarm",
-  "Modern eco house in Jhamsikhel": "scanStyle",
-  "Carved brick Nepali house in Bungamati": "carvedBrick",
+  "Furnished studio apartment, Thamel": "studioFlat",
+  "Detached bungalow, Bhaisepati": "house",
+  "Furnished office floor, Pulchowk": "officeBuilding",
+  "Family apartment, Suryabinayak": "apartment",
+  "Three-bedroom apartment, Sanepa": "apartment",
+  "Hotel building, Pokhara": "room",
+  "Stone cottage with Annapurna view, Sarangkot": "roundCottage",
+  "Jungle lodge, Sauraha": "room",
+  "Traditional courtyard farmhouse, Bharatpur": "courtyardFarm",
+  "Contemporary eco residence, Jhamsikhel": "scanStyle",
+  "Nepali-style brick residence, Bungamati": "carvedBrick",
 };
 
 // scan: the status of this listing's scan request (null = no request yet).
@@ -98,7 +101,7 @@ const LISTINGS = [
     seller: "ram",
     type: SHORT_STAY,
     district: "Kathmandu",
-    title: "Thamel studio for travellers",
+    title: "Furnished studio apartment, Thamel",
     address: "Thamel Marg, Thamel",
     // A house on Thamel Marg
     lat: 27.71615,
@@ -106,15 +109,22 @@ const LISTINGS = [
     price: 3500,
     bedrooms: 1,
     bathrooms: 1,
-    areaSqft: 400,
+    areaSqft: 260,
     floors: 1,
+    // The bed wall looks north (the owner's plan)
+    northOffsetDegrees: 0,
+    description:
+      "Bright studio flat in Thamel, about 24 m² (260 sq ft). One room for living and sleeping, " +
+      "13 by 17 feet, with a double bed, a desk with a mirror, a sofa with a small table, a TV and " +
+      "a tall cupboard. The large window has white and beige curtains. The bathroom has a walk-in " +
+      "shower behind glass, a wash basin and a toilet.",
     scan: null,
   },
   {
     seller: "ram",
     type: SALE,
     district: "Lalitpur",
-    title: "Bungalow in Bhaisepati",
+    title: "Detached bungalow, Bhaisepati",
     address: "Bhaisepati, Lalitpur-25",
     // In the colony
     lat: 27.65715,
@@ -130,7 +140,7 @@ const LISTINGS = [
     seller: "ram",
     type: RENT,
     district: "Lalitpur",
-    title: "Office floor in Pulchowk",
+    title: "Furnished office floor, Pulchowk",
     address: "Pulchowk, opposite Labim Mall",
     // Across the lane from Labim Mall, on the main road to the west
     lat: 27.67718,
@@ -157,7 +167,7 @@ const LISTINGS = [
     seller: "sita",
     type: RENT,
     district: "Bhaktapur",
-    title: "Family flat in Suryabinayak",
+    title: "Family apartment, Suryabinayak",
     address: "Suryabinayak-8, Bhaktapur",
     // South of the Araniko Highway
     lat: 27.66519,
@@ -173,7 +183,7 @@ const LISTINGS = [
     seller: "sita",
     type: SALE,
     district: "Lalitpur",
-    title: "Apartment in Sanepa Heights",
+    title: "Three-bedroom apartment, Sanepa",
     address: "Sanepa, Lalitpur-2",
     // Shanti Bhawan Marga
     lat: 27.68436,
@@ -189,7 +199,7 @@ const LISTINGS = [
     seller: "hari",
     type: SALE,
     district: "Kaski",
-    title: "Hotel building in Pokhara",
+    title: "Hotel building, Pokhara",
     address: "Baidam, Pokhara-6",
     // Near the lake
     lat: 28.2087,
@@ -205,7 +215,7 @@ const LISTINGS = [
     seller: "hari",
     type: SHORT_STAY,
     district: "Kaski",
-    title: "Cottage near Sarangkot",
+    title: "Stone cottage with Annapurna view, Sarangkot",
     address: "Sarangkot Road, Pokhara-18",
     lat: 28.2503,
     lng: 83.9425,
@@ -229,7 +239,7 @@ const LISTINGS = [
     seller: "hari",
     type: SHORT_STAY,
     district: "Chitwan",
-    title: "Jungle lodge in Sauraha",
+    title: "Jungle lodge, Sauraha",
     address: "Sauraha, Ratnanagar-6",
     // Under the trees by the river
     lat: 27.57558,
@@ -245,7 +255,7 @@ const LISTINGS = [
     seller: "hari",
     type: SALE,
     district: "Chitwan",
-    title: "Farm house in Bharatpur",
+    title: "Traditional courtyard farmhouse, Bharatpur",
     address: "Sharadanagar, Bharatpur-19",
     // An open field, with the village lane on its east side
     lat: 27.64663,
@@ -270,7 +280,7 @@ const LISTINGS = [
     seller: "ram",
     type: SALE,
     district: "Lalitpur",
-    title: "Modern eco house in Jhamsikhel",
+    title: "Contemporary eco residence, Jhamsikhel",
     address: "Jhamsikhel, Lalitpur-3",
     // A free plot with trees, with the road on its south side
     lat: 27.67797,
@@ -299,7 +309,7 @@ const LISTINGS = [
     seller: "sita",
     type: SALE,
     district: "Lalitpur",
-    title: "Carved brick Nepali house in Bungamati",
+    title: "Nepali-style brick residence, Bungamati",
     address: "Bungamati, Lalitpur-22",
     // An empty walled plot, with the road on its south side
     lat: 27.62713,
@@ -326,7 +336,7 @@ const LISTINGS = [
 // Bookings: title of the listing, who booked, what.
 const BOOKINGS = [
   {
-    listing: "Modern eco house in Jhamsikhel",
+    listing: "Contemporary eco residence, Jhamsikhel",
     user: "gita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 3,
@@ -335,7 +345,7 @@ const BOOKINGS = [
     message: "There will be three of us.",
   },
   {
-    listing: "Office floor in Pulchowk",
+    listing: "Furnished office floor, Pulchowk",
     user: "bikash",
     kind: BOOKING_KIND.VIEWING,
     inDays: 5,
@@ -344,7 +354,7 @@ const BOOKINGS = [
     message: "Is parking included?",
   },
   {
-    listing: "Carved brick Nepali house in Bungamati",
+    listing: "Nepali-style brick residence, Bungamati",
     user: "anita",
     kind: BOOKING_KIND.VIEWING,
     inDays: 2,
@@ -353,7 +363,7 @@ const BOOKINGS = [
     message: null,
   },
   {
-    listing: "Thamel studio for travellers",
+    listing: "Furnished studio apartment, Thamel",
     user: "gita",
     kind: BOOKING_KIND.STAY,
     inDays: 10,
@@ -362,7 +372,7 @@ const BOOKINGS = [
     message: "Two adults, arriving by bus.",
   },
   {
-    listing: "Thamel studio for travellers",
+    listing: "Furnished studio apartment, Thamel",
     user: "bikash",
     kind: BOOKING_KIND.STAY,
     inDays: 14,
@@ -371,7 +381,7 @@ const BOOKINGS = [
     message: null,
   },
   {
-    listing: "Thamel studio for travellers",
+    listing: "Furnished studio apartment, Thamel",
     user: "anita",
     kind: BOOKING_KIND.STAY,
     inDays: 20,
@@ -384,7 +394,7 @@ const BOOKINGS = [
 // Chats: title of the listing, buyer, then messages alternating buyer / seller.
 const CHATS = [
   {
-    listing: "Modern eco house in Jhamsikhel",
+    listing: "Contemporary eco residence, Jhamsikhel",
     buyer: "gita",
     messages: [
       "Hello, is the price negotiable?",
@@ -393,12 +403,12 @@ const CHATS = [
     ],
   },
   {
-    listing: "Thamel studio for travellers",
+    listing: "Furnished studio apartment, Thamel",
     buyer: "bikash",
     messages: ["Does the room have hot water?", "Yes, solar and electric."],
   },
   {
-    listing: "Carved brick Nepali house in Bungamati",
+    listing: "Nepali-style brick residence, Bungamati",
     buyer: "anita",
     messages: ["How old is the house?", "It was built in 2080 BS.", "Thanks!"],
   },

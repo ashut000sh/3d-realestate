@@ -40,10 +40,10 @@ seller can be logged in at the same time for the live chat.
    living room: the day passes there by itself, from morning to night.
 2. **Explore** (top bar): choose district **Kaski**. The results and the web address change. Press **Map**.
 3. Press the **heart** on two homes. Open the menu under your name: **Saved homes** shows the count.
-4. Open **Farm house in Bharatpur**, then **Add to compare**. Open **Carved brick Nepali house in Bungamati** and add
+4. Open **Traditional courtyard farmhouse, Bharatpur**, then **Add to compare**. Open **Nepali-style brick residence, Bungamati** and add
    it too.
    Open **Compare** (top bar): the two homes side by side.
-5. Open **Modern eco house in Jhamsikhel** (Ram's home, so he gets the booking and the chat).
+5. Open **Contemporary eco residence, Jhamsikhel** (Ram's home, so he gets the booking and the chat).
    Press **Open 3D tour**. Drag to look around, press **Measure** and click two points on the floor:
    the distance shows in metres and feet.
 6. Back on the listing, **Book a viewing**: press one of the next days and send. Then open **My bookings** in
