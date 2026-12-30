@@ -95,7 +95,7 @@ function ListProperty() {
           icon="check"
           tone="success"
           title="Scan visit requested"
-          text={`Our team will call you to agree on the time. ${listing.title} goes live with its 3D tour after the scan.`}
+          text={`Our team will call you to arrange a time. ${listing.title} goes live with its 3D tour after the scan.`}
           actions={
             <>
               <Button to={ROUTES.MY_LISTINGS}>Go to My listings</Button>

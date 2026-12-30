@@ -75,7 +75,7 @@ export default function Compare() {
       />
       {someGone && (
         <Notice tone="warning" className="mb-6">
-          A home you had chosen is no longer listed, so it is not shown here.
+          A home you selected is no longer listed and is not shown here.
         </Notice>
       )}
       {error && (
@@ -98,8 +98,8 @@ export default function Compare() {
       {!error && !loading && homes.length === 0 && (
         <EmptyState
           icon="compare"
-          title="You have not chosen a home yet"
-          text="Open a home and press “Add to compare”."
+          title="No homes selected yet"
+          text="Open a home and select “Add to compare”."
           action={<Button to={ROUTES.SEARCH}>Explore homes</Button>}
         />
       )}

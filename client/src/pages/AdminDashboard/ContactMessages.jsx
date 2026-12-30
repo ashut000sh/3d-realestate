@@ -16,7 +16,7 @@ import { getMessages, markAnswered } from "../../services/contact.service.js";
 import { momentDay } from "../../utils/dates.js";
 
 const TABS = [
-  { value: "waiting", label: "To answer" },
+  { value: "waiting", label: "Open" },
   { value: "answered", label: "Answered" },
 ];
 
@@ -79,7 +79,7 @@ export default function ContactMessages({ tab, onTab }) {
     <>
       <PageHeader
         title="Contact messages"
-        text="What people wrote to the team on the Contact page."
+        text="Messages sent to the team through the Contact page."
       />
       <Tabs id="messages" label="Messages" value={status} onChange={onTab} items={TABS} />
       <div {...tabPanel("messages", status)} className="mt-5">
@@ -90,10 +90,10 @@ export default function ContactMessages({ tab, onTab }) {
           empty={
             <EmptyState
               icon="mail"
-              title={status === "waiting" ? "No messages to answer" : "No messages answered yet"}
+              title={status === "waiting" ? "No open messages" : "No messages answered yet"}
               text={
                 status === "waiting"
-                  ? "When someone writes to the team, it shows here."
+                  ? "Messages to the team will appear here."
                   : "Messages that you mark as answered are kept here."
               }
             />

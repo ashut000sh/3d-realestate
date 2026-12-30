@@ -13,12 +13,12 @@ const ACCOUNTS = [
   {
     role: ROLES.BUYER,
     label: "Log in as a buyer",
-    text: "Save homes, book a viewing, write to a seller",
+    text: "Save homes, book viewings and message sellers",
   },
   {
     role: ROLES.SELLER,
     label: "Log in as a seller",
-    text: "See your homes, visitors and bookings",
+    text: "View your listings, statistics and bookings",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function DemoLogin({ onDone }) {
         </Notice>
       )}
       <p className="mt-6 text-sm text-muted">
-        Everybody shares these two accounts. Please write nothing private.
+        These two accounts are shared. Please do not enter private information.
       </p>
       <p className="mt-8 flex items-center gap-4 text-sm text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
         or with a password

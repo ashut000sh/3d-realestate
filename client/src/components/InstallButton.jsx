@@ -8,9 +8,9 @@ import Button from "./Button.jsx";
 import Icon from "./Icon.jsx";
 
 const STEPS = [
-  { icon: "upload", text: "Press the Share button of Safari" },
+  { icon: "upload", text: "Select the Share button in Safari" },
   { icon: "plus", text: "Choose “Add to Home Screen”" },
-  { icon: "check", text: "Press “Add”" },
+  { icon: "check", text: "Select “Add”" },
 ];
 
 export default function InstallButton({ wide = false, className = "" }) {

@@ -120,7 +120,7 @@ function CancelDialog({ booking, onClose, onDone }) {
   return (
     <ConfirmDialog
       title={booking.kind === BOOKING_KIND.STAY ? "Cancel this stay?" : "Cancel this viewing?"}
-      text={`The seller will be told.${paid ? ` We send your ${formatPrice(booking.totalPrice)} back to you.` : ""}`}
+      text={`The seller will be notified.${paid ? ` We send your ${formatPrice(booking.totalPrice)} back to you.` : ""}`}
       confirmLabel="Cancel booking"
       cancelLabel="Keep booking"
       danger
@@ -144,7 +144,7 @@ export default function MyBookings() {
     <main>
       <PageHeader
         title="My bookings"
-        text="Viewings and stays you asked for. The seller confirms each one."
+        text="Your viewings and stays. The seller confirms each request."
       />
       <LoadState
         of={bookings}
@@ -159,8 +159,8 @@ export default function MyBookings() {
         empty={
           <EmptyState
             icon="calendar"
-            title="You have no bookings yet"
-            text="Book a viewing or a short stay on the page of any home."
+            title="No bookings yet"
+            text="You can book a viewing or a short stay on the page of any home."
             action={<Button to={ROUTES.SEARCH}>Explore homes</Button>}
           />
         }
@@ -199,15 +199,15 @@ export default function MyBookings() {
                 ) : tab === "upcoming" ? (
                   <EmptyState
                     icon="calendar"
-                    title="Nothing is coming up"
-                    text="Book a viewing or a short stay on the page of any home."
+                    title="No upcoming bookings"
+                    text="You can book a viewing or a short stay on the page of any home."
                     action={<Button to={ROUTES.SEARCH}>Explore homes</Button>}
                   />
                 ) : (
                   <EmptyState
                     icon="calendar"
                     title="No past bookings"
-                    text="Bookings that are over, declined or cancelled show here."
+                    text="Completed, declined and cancelled bookings appear here."
                   />
                 )}
               </div>
@@ -224,7 +224,7 @@ export default function MyBookings() {
               items.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)),
             );
             setCancelling(null);
-            toast("Booking cancelled. The seller has been told.");
+            toast("Booking cancelled. The seller has been notified.");
           }}
         />
       )}

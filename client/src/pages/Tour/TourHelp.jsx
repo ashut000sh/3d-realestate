@@ -16,11 +16,11 @@ export default function TourHelp({ touch, keys, onClose }) {
   const rows = touch ? TOUCH : [...MOUSE, ...keys];
   return (
     <section
-      aria-label="How to look around"
+      aria-label="How to navigate"
       className="tour-panel absolute top-18 left-edge-2 z-20 w-76 animate-fade-in pb-5 pl-5 sm:top-22 sm:left-edge-4"
     >
       <div className="flex items-center justify-between pt-1 pr-1">
-        <h2 className="font-semibold">How to look around</h2>
+        <h2 className="font-semibold">How to navigate</h2>
         <button
           type="button"
           onClick={onClose}

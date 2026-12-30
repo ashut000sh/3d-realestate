@@ -30,7 +30,7 @@ const OPEN_SCAN = [SCAN_STATUS.PENDING, SCAN_STATUS.SCHEDULED, SCAN_STATUS.SCANN
 const SCAN_TEXT = {
   [SCAN_STATUS.PENDING]: "Scan requested, our team will call you",
   [SCAN_STATUS.SCHEDULED]: "Scan visit booked",
-  [SCAN_STATUS.SCANNED]: "Scanned, the 3D tour is being made",
+  [SCAN_STATUS.SCANNED]: "Scanned, the 3D tour is being created",
   [SCAN_STATUS.CANCELLED]: "The last scan request was cancelled",
 };
 
@@ -53,7 +53,9 @@ function Fact({ icon, children }) {
 // On wide screens a block beside the home, else four columns below it
 function Numbers({ stats, failed, windowDays }) {
   if (failed) {
-    return <p className="text-sm text-muted">The numbers of this listing could not be loaded.</p>;
+    return (
+      <p className="text-sm text-muted">The statistics of this listing could not be loaded.</p>
+    );
   }
   const numbers = stats?.last30Days;
   const items = [
@@ -183,7 +185,7 @@ export default function ListingRow({
                 onClick={() => handleAnswer(AVAILABILITY_ANSWER.AVAILABLE)}
                 loading={busy === AVAILABILITY_ANSWER.AVAILABLE}
               >
-                Show it in the search again
+                Show in search again
               </Button>
             )}
             <input
@@ -246,8 +248,8 @@ export default function ListingRow({
           }
         >
           {item.pendingBookings === 1
-            ? "1 booking request is waiting for your answer."
-            : `${item.pendingBookings} booking requests are waiting for your answer.`}
+            ? "1 booking request is waiting for your response."
+            : `${item.pendingBookings} booking requests are waiting for your response.`}
         </Notice>
       )}
       {error && (

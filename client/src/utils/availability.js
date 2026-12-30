@@ -6,17 +6,17 @@ export const availabilityAnswers = (type) => [
   {
     value: AVAILABILITY_ANSWER.AVAILABLE,
     label: "Still available",
-    hint: `Buyers find it in the search. We ask again in ${STILL_AVAILABLE.FIRST_REMINDER_DAYS} days.`,
+    hint: `Buyers can find it in search. We will ask again in ${STILL_AVAILABLE.FIRST_REMINDER_DAYS} days.`,
   },
   {
     value: AVAILABILITY_ANSWER.CLOSED,
     label: CLOSED_LABEL[type],
-    hint: "It leaves the search and takes no more bookings.",
+    hint: "It is removed from search and no longer accepts bookings.",
   },
   {
     value: AVAILABILITY_ANSWER.PAUSED,
     label: "Pause",
-    hint: "It leaves the search until you show it again.",
+    hint: "It is hidden from search until you show it again.",
   },
 ];
 
@@ -25,15 +25,15 @@ export function answerSaved(answer, type) {
   return {
     [AVAILABILITY_ANSWER.AVAILABLE]: {
       title: "Confirmed as available",
-      text: "Buyers find this home in the search, with the day you confirmed it.",
+      text: "Buyers can find this home in search, with the date of your confirmation.",
     },
     [AVAILABILITY_ANSWER.CLOSED]: {
       title: `Marked as ${CLOSED_LABEL[type].toLowerCase()}`,
-      text: "This home has left the search. Nothing was deleted: you can show it again in My listings.",
+      text: "This home has been removed from search. Nothing has been deleted, and you can show it again in My listings.",
     },
     [AVAILABILITY_ANSWER.PAUSED]: {
       title: "Listing paused",
-      text: "This home has left the search. You can show it again in My listings at any time.",
+      text: "This home has been removed from search. You can show it again in My listings at any time.",
     },
   }[answer];
 }

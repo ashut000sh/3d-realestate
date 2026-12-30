@@ -10,7 +10,7 @@ export default function TourNote({ homes = [], className = "" }) {
     <p className={`flex items-start gap-2 text-muted ${className}`}>
       <Icon name="cube" className="mt-0.5 h-5 w-5 shrink-0" />
       <span>
-        {everyHome ? "You can walk through every home in 3D." : "Homes marked 3D have a tour."}
+        {everyHome ? "Every home can be explored in 3D." : "Homes marked 3D include a tour."}
       </span>
     </p>
   );

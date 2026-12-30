@@ -299,7 +299,7 @@ function Understood({ understood }) {
       <span>
         {corrected.length > 0 &&
           `We read ${corrected.map(({ from, to }) => `“${from}” as “${properName(to)}”`).join(" and ")}. `}
-        {loose && "No home fits everything you typed. These come closest."}
+        {loose && "No home matches your entire search. These are the closest matches."}
       </span>
     </p>
   );
@@ -325,15 +325,15 @@ function NothingFound({ otherTypes, closest, onType, onClear }) {
             {elsewhere
               ? "No homes of this type"
               : onClear
-                ? "No home fits this search yet"
+                ? "No homes match this search yet"
                 : "No homes at the moment"}
           </p>
           <p className="mt-1 text-muted">
             {elsewhere
-              ? "The same search finds homes of another type."
+              ? "This search has results for other types of homes."
               : onClear
-                ? "Save the search and we tell you when one comes, or look at the homes below."
-                : "Please come back later."}
+                ? "Save this search and we will notify you when a match is added, or explore the homes below."
+                : "Please check again later."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -352,7 +352,7 @@ function NothingFound({ otherTypes, closest, onType, onClear }) {
       {closest?.items.length > 0 && (
         <section aria-labelledby="closest-title" className="mt-10">
           <h2 id="closest-title" className="text-title-sm font-semibold tracking-tight">
-            {closest.related ? "These come closest" : "Other homes on Aawas"}
+            {closest.related ? "Closest matches" : "More homes on Aawas"}
           </h2>
           <TourNote homes={closest.items} className="mt-2" />
           <div className={`mt-6 ${GRID}`}>

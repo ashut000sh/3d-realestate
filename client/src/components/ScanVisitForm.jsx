@@ -37,11 +37,11 @@ export default function ScanVisitForm({ listing, onRequested, cancelLabel, onCan
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <p>
-        Our team visits <span className="font-semibold">{listing.title}</span>, scans it and makes
-        the 3D tour. The listing goes live after that. We call you first to agree on the time.
+        Our team visits <span className="font-semibold">{listing.title}</span>, scans it and creates
+        the 3D tour. Your listing then goes live. We will call you first to arrange a time.
       </p>
       <Input
-        label="Which day suits you?"
+        label="Preferred day"
         name="preferredDate"
         type="date"
         min={localToday()}

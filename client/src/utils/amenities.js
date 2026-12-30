@@ -49,6 +49,6 @@ export function amenityTiles(listing) {
       label: "Parking",
     },
     water.includes("municipal") && { key: "drinking", icon: "tap", label: "Drinking water" },
-    water.includes("boring") && { key: "boring", icon: "pump", label: "Boring water" },
+    water.includes("boring") && { key: "boring", icon: "pump", label: "Borehole water" },
   ].filter(Boolean);
 }

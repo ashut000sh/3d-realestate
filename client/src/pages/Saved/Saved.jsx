@@ -29,7 +29,7 @@ export default function Saved() {
 
   return (
     <main>
-      <PageHeader title="Saved homes" text="The homes you want to come back to." />
+      <PageHeader title="Saved homes" text="The homes you have saved for later." />
       <LoadState
         of={homes}
         errorTitle="Your saved homes could not be loaded"
@@ -43,8 +43,8 @@ export default function Saved() {
         empty={
           <EmptyState
             icon="heart"
-            title="You have not saved a home yet"
-            text="Press the heart on any home to keep it here."
+            title="No saved homes yet"
+            text="Select the heart on any home to save it here."
             action={<Button to={ROUTES.SEARCH}>Explore homes</Button>}
           />
         }

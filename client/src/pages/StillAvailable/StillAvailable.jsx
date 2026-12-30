@@ -123,8 +123,8 @@ export default function StillAvailable() {
         <p className="mt-4 text-lg font-semibold">{listing.title}</p>
         <p className="mt-1 text-muted">
           {listing.status === LISTING_STATUS.LIVE
-            ? "It is in the search now. Nothing changes until you confirm your answer."
-            : "It is not in the search now. Nothing changes until you confirm your answer."}
+            ? "It is currently shown in search. Nothing changes until you confirm your answer."
+            : "It is currently not shown in search. Nothing changes until you confirm your answer."}
         </p>
         <div className="mt-8">
           <AvailabilityChoice type={listing.type} value={answer} onChange={setAnswer} />

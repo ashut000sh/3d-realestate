@@ -4,9 +4,12 @@ import Icon from "../../components/Icon.jsx";
 import { ROUTES } from "../../constants/routes.js";
 
 const STEPS = [
-  { title: "Send the details", text: "Price, size, photos and a date for the scan." },
-  { title: "We visit and scan", text: "Our team scans the rooms and makes the 3D tour." },
-  { title: "Your listing goes live", text: "People walk through it, then ask for a viewing." },
+  {
+    title: "Submit your property",
+    text: "Add the price, size, photos and a preferred date for the scan.",
+  },
+  { title: "Our team scans your home", text: "We visit, scan every room and create the 3D tour." },
+  { title: "Your listing goes live", text: "People explore it in 3D, then request a viewing." },
 ];
 
 export default function Owners() {
@@ -16,11 +19,11 @@ export default function Owners() {
         <div className="wide">
           <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
             <h2 id="owners-title" className="poster-2">
-              Let people walk through your home
+              Present your property in 3D
             </h2>
             <div>
               <p className="max-w-xs text-lg font-medium">
-                Listing is free for owners. Our team makes the 3D tour.
+                Listing is free for owners. Our team creates the 3D tour.
               </p>
               <Button to={ROUTES.SCAN_REQUEST} variant="primary" size="lg" className="mt-6">
                 List your property <Icon name="arrowRight" className="h-5 w-5" />

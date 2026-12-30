@@ -30,7 +30,7 @@ const { LIVE, AWAITING_SCAN, DRAFT, UNCONFIRMED, PAUSED, CLOSED, ARCHIVED } = LI
 const TABS = [
   { value: "all", label: "All" },
   { value: "live", label: "Live", statuses: [LIVE] },
-  { value: "off", label: "Not in the search", statuses: [UNCONFIRMED, PAUSED, CLOSED, ARCHIVED] },
+  { value: "off", label: "Not in search", statuses: [UNCONFIRMED, PAUSED, CLOSED, ARCHIVED] },
   { value: "scan", label: "Waiting for scan", statuses: [AWAITING_SCAN] },
   { value: "drafts", label: "Drafts", statuses: [DRAFT] },
 ];
@@ -62,8 +62,8 @@ export default function MyListings() {
   function handleAnswered(listing, answer) {
     handleSaved(
       answer === AVAILABILITY_ANSWER.AVAILABLE
-        ? "Confirmed. This home is in the search."
-        : `${answerSaved(answer, listing.type).title}. This home has left the search.`,
+        ? "Confirmed. This home is shown in search."
+        : `${answerSaved(answer, listing.type).title}. This home has been removed from search.`,
     );
   }
 
@@ -71,7 +71,7 @@ export default function MyListings() {
     <main>
       <PageHeader
         title="My listings"
-        text="Edit details, add photos and ask our team for a 3D scan."
+        text="Manage your listings, add photos and request a 3D scan."
         actions={
           listings.data?.length > 0 && (
             <Button to={ROUTES.SCAN_REQUEST}>
@@ -92,8 +92,8 @@ export default function MyListings() {
         empty={
           <EmptyState
             icon="home"
-            title="You have no listings yet"
-            text="Add your first property. Our team then visits, scans it and makes a 3D tour."
+            title="No listings yet"
+            text="Add your first property. Our team will visit, scan it and create a 3D tour."
             action={<Button to={ROUTES.SCAN_REQUEST}>List your property</Button>}
           />
         }
@@ -108,7 +108,7 @@ export default function MyListings() {
                   { label: "Live", value: inTab(items, "live").length, icon: "eye" },
                   { label: "Times saved", value: sum(items, "saves"), icon: "heart" },
                   {
-                    label: "Bookings to answer",
+                    label: "Pending bookings",
                     value: sum(items, "pendingBookings"),
                     icon: "calendar",
                   },
@@ -128,7 +128,7 @@ export default function MyListings() {
               />
               <div {...tabPanel("listings", tab)} className="mt-5">
                 {shown.length === 0 ? (
-                  <EmptyState icon="home" title="No listing here now" />
+                  <EmptyState icon="home" title="No listings in this group" />
                 ) : (
                   <ul className="space-y-4">
                     {shown.map((item) => (

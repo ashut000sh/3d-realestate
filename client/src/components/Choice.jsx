@@ -1,5 +1,5 @@
 // Something to tick, with its text. The whole framed row can be clicked.
-// <Checkbox name="alerts" label="Tell me about new homes" hint="By email" checked={on} onChange={...} />
+// <Checkbox name="alerts" label="Notify me about new homes" hint="By email" checked={on} onChange={...} />
 // <Radio name="reason" value="fake" label="Fake listing" checked={reason === "fake"} onChange={...} />
 // Several Radios with the same name belong in a <fieldset> with a <legend>.
 // icon: a large sign above the text, for two or three choices beside each other

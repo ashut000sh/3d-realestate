@@ -129,8 +129,8 @@ export default function ContactBox({ listing, isOwner }) {
         live &&
         (reported ? (
           <p className="mt-4 flex items-center gap-2 text-sm text-muted">
-            <Icon name="check" className="h-4 w-4" /> You reported this listing. Our team will check
-            it.
+            <Icon name="check" className="h-4 w-4" /> You reported this listing. Our team will
+            review it.
           </p>
         ) : (
           <button
@@ -149,7 +149,7 @@ export default function ContactBox({ listing, isOwner }) {
           onSent={() => {
             setReporting(false);
             setReported(true);
-            toast("Report sent. Our team will check this listing.");
+            toast("Report sent. Our team will review this listing.");
           }}
         />
       )}

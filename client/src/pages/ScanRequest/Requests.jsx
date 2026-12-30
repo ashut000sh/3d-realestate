@@ -40,7 +40,7 @@ const homeColumn = (title) => ({
 const SCAN_COLUMNS = [
   homeColumn((scan) => scan.listingTitle),
   {
-    label: "Day you asked for",
+    label: "Requested day",
     cell: (scan) => (scan.preferredDate ? prettyDay(scan.preferredDate) : "Any day"),
   },
   {
@@ -77,7 +77,7 @@ export default function Requests() {
       bookings.setData((items) => items.map((b) => (b.id === updated.id ? updated : b)));
       setDeclining(null);
       toast(
-        `${status === CONFIRMED ? "Booking confirmed" : "Request declined"}. ${booking.userFullName} has been told.`,
+        `${status === CONFIRMED ? "Booking confirmed" : "Request declined"}. ${booking.userFullName} has been notified.`,
       );
     } catch (err) {
       setError(err.message);
@@ -141,10 +141,7 @@ export default function Requests() {
 
   return (
     <main>
-      <PageHeader
-        title="Requests"
-        text="People who want to visit or stay in your homes, and the scan visits you asked for."
-      />
+      <PageHeader title="Requests" text="Booking requests for your homes, and your scan visits." />
       <div className="grid gap-4 lg:gap-6">
         <Panel title="Booking requests" flush>
           <LoadState
@@ -157,7 +154,7 @@ export default function Requests() {
                 plain
                 icon="calendar"
                 title="No booking requests yet"
-                text="When someone asks to see or to stay in one of your homes, you answer here."
+                text="Requests to view or stay in your homes will appear here."
               />
             }
           >
@@ -191,7 +188,7 @@ export default function Requests() {
                 plain
                 icon="scan"
                 title="No scan visits yet"
-                text="Ask for one when you list a property, or in My listings."
+                text="You can request one when you list a property, or in My listings."
                 action={
                   <Button to={ROUTES.MY_LISTINGS} variant="secondary">
                     Open My listings
@@ -207,7 +204,7 @@ export default function Requests() {
       {declining && (
         <ConfirmDialog
           title="Decline this request?"
-          text={`${declining.userFullName} will be told. You cannot change your answer afterwards.`}
+          text={`${declining.userFullName} will be notified. You cannot change this decision later.`}
           confirmLabel="Decline"
           danger
           busy={busyId === declining.id}

@@ -40,8 +40,8 @@ export default function ReportDialog({ listing, onClose, onSent }) {
     <Dialog title="Report this listing" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         <p>
-          Our team checks every report about <strong>{listing.title}</strong>. The seller is not
-          told who sent it.
+          Our team reviews every report about <strong>{listing.title}</strong>. The seller does not
+          see who sent it.
         </p>
 
         <fieldset aria-describedby={errors.reason ? "reason-note" : undefined}>

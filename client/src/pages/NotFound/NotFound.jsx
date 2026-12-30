@@ -22,7 +22,7 @@ export default function NotFound() {
               was not found
             </h1>
             <p className="mt-4 max-w-md text-lg font-medium text-white/90 lg:text-xl">
-              The address may be wrong, or the page may have been removed.
+              The address may be incorrect, or the page may have been removed.
             </p>
             <div className="mt-7 flex flex-wrap gap-2 max-sm:flex-col">
               <Button to={ROUTES.HOME} variant="sun" size="lg">

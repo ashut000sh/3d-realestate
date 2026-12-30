@@ -274,7 +274,7 @@ export const WATER_SUPPLY = {
 export const WATER_SUPPLY_LABEL = {
   municipal: "Municipal or Melamchi",
   well: "Well",
-  boring: "Boring",
+  boring: "Borehole",
   tanker: "Tanker",
 };
 

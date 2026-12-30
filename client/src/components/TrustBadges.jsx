@@ -12,7 +12,7 @@ const BADGES = {
   tour: {
     icon: "scan",
     label: "Verified tour",
-    tip: "Our team scanned this property in person. The 3D tour is the real home.",
+    tip: "Our team scanned this property in person. The 3D tour shows the actual home.",
     tone: "bg-primary-soft text-primary",
   },
   seller: {

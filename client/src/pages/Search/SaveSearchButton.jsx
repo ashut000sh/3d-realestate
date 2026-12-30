@@ -100,8 +100,8 @@ function SaveSearchDialog({ filters, onClose, onSaved }) {
       await createSavedSearch({ name: name.trim(), filters, alerts });
       toast(
         alerts
-          ? "Search saved. You will be told when a new home matches."
-          : "Search saved. It is on your Saved homes page.",
+          ? "Search saved. We will notify you when a new home matches."
+          : "Search saved. You can find it under Saved homes.",
       );
       onSaved();
     } catch (err) {
@@ -130,7 +130,7 @@ function SaveSearchDialog({ filters, onClose, onSaved }) {
         />
         <Checkbox
           name="alerts"
-          label="Tell me about new homes"
+          label="Notify me about new homes"
           hint="A notification when a new home matches, and an email if your email notifications are on."
           checked={alerts}
           onChange={(e) => setAlerts(e.target.checked)}

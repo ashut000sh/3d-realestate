@@ -75,7 +75,7 @@ export default function ForgotPassword() {
 
   async function handleResend() {
     setNote("");
-    if (await sendCode()) setNote("If this email has an account, we have sent it a new code.");
+    if (await sendCode()) setNote("If an account exists for this email, we have sent a new code.");
   }
 
   async function handleReset(event) {
@@ -86,7 +86,7 @@ export default function ForgotPassword() {
     if (form.password.length < LIMITS.PASSWORD_MIN_LENGTH) {
       found.password = `Use at least ${LIMITS.PASSWORD_MIN_LENGTH} characters`;
     }
-    if (form.confirm !== form.password) found.confirm = "The two passwords are not the same";
+    if (form.confirm !== form.password) found.confirm = "The passwords do not match";
     setErrors(found);
     if (Object.keys(found).length > 0) return focusFirstError(event.currentTarget);
 
@@ -108,7 +108,10 @@ export default function ForgotPassword() {
 
   if (step === "done") {
     return (
-      <AuthDone title="Your password is changed" text="You are logged in. Opening your account." />
+      <AuthDone
+        title="Your password has been changed"
+        text="You are now logged in. Opening your account."
+      />
     );
   }
 
@@ -184,7 +187,7 @@ export default function ForgotPassword() {
           error={errors.password}
         />
         <PasswordInput
-          label="New password again"
+          label="Confirm new password"
           name="confirm"
           autoComplete="new-password"
           value={form.confirm}

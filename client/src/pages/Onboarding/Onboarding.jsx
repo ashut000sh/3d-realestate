@@ -55,7 +55,7 @@ export default function Onboarding() {
           <>
             <div className="max-w-3xl">
               <h1 id="welcome-title" className="poster animate-arrive">
-                See a home in 3D before you visit it
+                See homes in 3D before you visit
               </h1>
               <p className="mt-4 animate-arrive text-lg font-medium text-white/90 delay-100 lg:text-xl">
                 Homes for sale, for rent and for short stays in Nepal.
@@ -69,7 +69,7 @@ export default function Onboarding() {
                 </Button>
               </div>
               <p className="mt-4 animate-arrive text-sm text-white/80 delay-200">
-                You can look at homes and open 3D tours without an account.
+                You can view homes and 3D tours without an account.
               </p>
             </div>
           </>

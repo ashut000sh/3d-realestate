@@ -39,7 +39,7 @@ function DeleteDialog({ search, onClose, onDone }) {
   return (
     <ConfirmDialog
       title="Delete this saved search?"
-      text={`“${search.name}” goes away, and you get no more alerts for it.`}
+      text={`“${search.name}” will be deleted, and you will no longer receive alerts for it.`}
       confirmLabel="Delete"
       danger
       busy={busy}
@@ -61,7 +61,7 @@ export default function SavedSearches() {
     try {
       const updated = await updateSavedSearch(search.id, { alerts: !search.alerts });
       searches.setData((items) => items.map((s) => (s.id === updated.id ? updated : s)));
-      toast(updated.alerts ? "We will tell you about new homes." : "Alerts are off.");
+      toast(updated.alerts ? "We will notify you about new homes." : "Alerts are off.");
     } catch (err) {
       toast(err.message, { tone: "error" });
     } finally {
@@ -127,8 +127,8 @@ export default function SavedSearches() {
         waiting={<Skeleton className="h-32" />}
         empty={
           <p className="max-w-xl text-muted">
-            You have not saved a search yet. Choose filters in Explore and press “Save search”. We
-            can tell you when a new home matches.
+            No saved searches yet. Choose filters in Explore and select “Save search”. We can notify
+            you when a new home matches.
           </p>
         }
       >

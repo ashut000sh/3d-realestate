@@ -99,7 +99,7 @@ export async function createBooking(
     listing.status !== LISTING_STATUS.LIVE &&
     MARKET_STATUSES.includes(listing.status)
   ) {
-    throw httpError(409, "This home takes no bookings at the moment");
+    throw httpError(409, "This home is not accepting bookings at the moment");
   }
   if (listing?.status !== LISTING_STATUS.LIVE) throw httpError(404, "Listing not found");
   if (listing.seller_id === userId) throw httpError(400, "You can't book your own listing");

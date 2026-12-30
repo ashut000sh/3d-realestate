@@ -195,7 +195,7 @@ function bookingWhen(booking) {
 export function onBookingRequested(sellerId, booking) {
   return notify(sellerId, NOTIFICATION_KIND.BOOKING_REQUESTED, {
     title: `New booking request: ${booking.listing.title}`,
-    body: `${booking.userFullName} asked for ${bookingWhen(booking)}. Confirm or decline it.`,
+    body: `${booking.userFullName} requested ${bookingWhen(booking)}. Please confirm or decline.`,
     link: PATHS.sellerDesk,
   });
 }
@@ -213,7 +213,7 @@ export function onBookingAnswered(booking) {
   const [kind, word] = BOOKING_ANSWER[booking.status];
   const payNow =
     booking.status === "confirmed" && booking.paymentStatus === "unpaid"
-      ? ` Pay ${rupees(booking.totalPrice)} with Khalti or eSewa to lock in your stay.`
+      ? ` Pay ${rupees(booking.totalPrice)} with Khalti or eSewa to secure your stay.`
       : "";
   return notify(booking.userId, kind, {
     title: `Booking ${word}: ${booking.listing.title}`,
@@ -237,7 +237,7 @@ export function onBookingPaid(sellerId, booking, provider) {
 export function onRefundSent(booking) {
   return notify(booking.userId, NOTIFICATION_KIND.REFUND_SENT, {
     title: `Refund sent: ${booking.listing.title}`,
-    body: `We sent back ${rupees(booking.totalPrice)} for your cancelled stay. It can take a few days to show in your wallet.`,
+    body: `We have refunded ${rupees(booking.totalPrice)} for your cancelled stay. It may take a few days to appear in your wallet.`,
     link: PATHS.myBookings,
   });
 }
@@ -258,17 +258,17 @@ export function onScanStatusChanged(scanRequest, { rescheduled = false } = {}) {
     scheduled: {
       kind: NOTIFICATION_KIND.SCAN_SCHEDULED,
       title: rescheduled ? `3D scan moved: ${t}` : `3D scan booked: ${t}`,
-      body: `Our team will come to scan your home on ${dateTime(scanRequest.scheduledFor)}.`,
+      body: `Our team will visit to scan your home on ${dateTime(scanRequest.scheduledFor)}.`,
     },
     scanned: {
       kind: NOTIFICATION_KIND.SCAN_SCANNED,
       title: `Your home was scanned: ${t}`,
-      body: "We're building the 3D tour now. Your listing goes live as soon as it's ready.",
+      body: "We are creating the 3D tour now. Your listing will go live as soon as it is ready.",
     },
     cancelled: {
       kind: NOTIFICATION_KIND.SCAN_CANCELLED,
       title: `3D scan cancelled: ${t}`,
-      body: "The scan request was cancelled. You can ask for a new scan any time.",
+      body: "The scan request was cancelled. You can request a new scan at any time.",
     },
   }[scanRequest.status];
   if (!content) return Promise.resolve();
@@ -286,16 +286,16 @@ export function onTourPublished(scanRequest, live) {
       ? `Your 3D tour is live: ${scanRequest.listingTitle}`
       : `Your 3D tour is ready: ${scanRequest.listingTitle}`,
     body: live
-      ? "Your listing is now live with its 3D tour. Buyers can walk through it today."
-      : "The tour is on your listing. The listing itself is still not in the search.",
+      ? "Your listing is now live with its 3D tour. Buyers can now explore it in 3D."
+      : "The tour has been added to your listing. The listing is not shown in search yet.",
     link: PATHS.listing(scanRequest.listingId),
   });
 }
 
 export function onSellerVerified(sellerId) {
   return notify(sellerId, NOTIFICATION_KIND.SELLER_VERIFIED, {
-    title: "You're a verified seller",
-    body: "Your listings now show the Verified seller badge, so buyers can trust them more.",
+    title: "You are now a verified seller",
+    body: "Your listings now show the Verified seller badge.",
     link: PATHS.myListings,
   });
 }
@@ -304,7 +304,7 @@ export function onSellerVerified(sellerId) {
 export function onListingHidden(listing, reason) {
   return notify(listing.sellerId, NOTIFICATION_KIND.LISTING_HIDDEN, {
     title: `Listing hidden: ${listing.title}`,
-    body: `Our team hid this listing after buyers reported it (${REPORT_REASON_LABEL[reason]}). Buyers can't see it now. If you think this is a mistake, contact the Aawas team.`,
+    body: `Our team hid this listing after buyers reported it (${REPORT_REASON_LABEL[reason]}). It is no longer visible to buyers. If you think this is a mistake, please contact the Aawas team.`,
     link: PATHS.myListings,
   });
 }
@@ -314,8 +314,8 @@ export function onReportResolved(reporterId, listing, hidden) {
   return notify(reporterId, NOTIFICATION_KIND.REPORT_RESOLVED, {
     title: `Thanks for your report: ${listing.title}`,
     body: hidden
-      ? "We checked it and hid the listing. Thank you for keeping Aawas safe."
-      : "We checked it and it follows our rules, so it stays up. Thank you for letting us know.",
+      ? "We reviewed your report and hid the listing. Thank you for helping to keep Aawas safe."
+      : "We reviewed the listing and found that it follows our rules. Thank you for letting us know.",
     link: hidden ? null : PATHS.listing(listing.id),
   });
 }
@@ -340,11 +340,11 @@ export function onAvailabilityReminder({ listing, stage, days, daysLeft, token, 
   const title = {
     first: `Still available? ${listing.title}`,
     second: `Second reminder: is ${listing.title} still available?`,
-    hidden: `No longer in the search: ${listing.title}`,
+    hidden: `No longer shown in search: ${listing.title}`,
   }[stage];
   const body = hidden
-    ? `You last confirmed this home ${days} days ago, so buyers can't find it in the search any more. Nothing was deleted. If it is still available, one click brings it back.`
-    : `You last confirmed this home ${days} days ago. Is it still available? Without an answer it leaves the search in ${daysLeft} days. Nothing is deleted.`;
+    ? `You last confirmed this home ${days} days ago, so it is no longer shown in search. Nothing has been deleted. If it is still available, you can restore it with one click.`
+    : `You last confirmed this home ${days} days ago. Is it still available? Without a confirmation, it will be removed from search in ${daysLeft} days. Nothing will be deleted.`;
   const answer = (label, value) => ({ label, link: PATHS.stillAvailable(value, token) });
   return notify(
     listing.sellerId,

@@ -20,7 +20,7 @@ export default function Mortgage() {
     <main className="page">
       <PageHeader
         title="Home loan calculator"
-        text="What you would pay each month with a bank loan. You can change every number."
+        text="Estimate your monthly payment with a bank loan. You can adjust every figure."
       />
       <MortgageCalculator initialPrice={initialPrice} title={null} />
       <Button to={`${ROUTES.SEARCH}?type=sale`} variant="secondary" className="mt-8 max-sm:w-full">

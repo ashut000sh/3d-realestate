@@ -27,7 +27,7 @@ export async function send(req, res) {
     topic,
   };
   if (!EMAIL_PATTERN.test(fields.email)) throw httpError(400, "Enter a valid email address");
-  if (!TOPICS.includes(topic)) throw httpError(400, "Choose what your message is about");
+  if (!TOPICS.includes(topic)) throw httpError(400, "Choose a topic for your message");
   const viewer = await readViewer(req);
   await service.saveMessage(viewer?.id ?? null, fields);
   res.status(201).json({ sent: true });

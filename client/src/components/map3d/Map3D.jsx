@@ -143,7 +143,7 @@ export default function Map3D({ label, start, className = "", onFail, children }
     { icon: "minus", name: "Zoom out", press: (map) => map.zoomOut() },
     {
       icon: "rotate",
-      name: "Turn the map",
+      name: "Rotate the map",
       press: (map) => map.easeTo({ bearing: map.getBearing() + 45, duration: 700 }),
     },
   ];
@@ -154,7 +154,7 @@ export default function Map3D({ label, start, className = "", onFail, children }
       {place && <MapContext value={place}>{children}</MapContext>}
       <div
         role="group"
-        aria-label="Look of the map"
+        aria-label="Map style"
         className={`ios-glass absolute right-17 ${above} z-10 isolate flex rounded-full! p-1`}
       >
         {[

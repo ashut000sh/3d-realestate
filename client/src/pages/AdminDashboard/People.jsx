@@ -20,7 +20,7 @@ import { momentDay } from "../../utils/dates.js";
 import VerifySellerDialog from "./VerifySellerDialog.jsx";
 
 const TABS = [
-  { value: "all", label: "Everyone" },
+  { value: "all", label: "All" },
   { value: ROLES.BUYER, label: "Buyers" },
   { value: ROLES.SELLER, label: "Sellers" },
   { value: ROLES.ADMIN, label: "Admins" },
@@ -32,7 +32,7 @@ const ROLE_LABEL = {
 };
 
 function SellerCheck({ person, onChange }) {
-  if (person.role !== ROLES.SELLER) return <span className="text-muted">Not needed</span>;
+  if (person.role !== ROLES.SELLER) return <span className="text-muted">Not applicable</span>;
   const { sellerVerifiedAt: since, sellerVerifiedBy: by } = person;
   return (
     <div className="flex flex-col items-start gap-2 max-md:items-end">
@@ -53,7 +53,7 @@ function SellerCheck({ person, onChange }) {
 }
 
 export default function People({ tab, onTab }) {
-  usePageTitle("People");
+  usePageTitle("Users");
   const { user } = useAuth();
   const toast = useToast();
   const role = TABS.some((item) => item.value === tab) ? tab : "all";
@@ -104,25 +104,25 @@ export default function People({ tab, onTab }) {
       cell: (person) => <span className="whitespace-nowrap">{momentDay(person.createdAt)}</span>,
     },
     {
-      label: "Seller check",
+      label: "Seller verification",
       cell: (person) => <SellerCheck person={person} onChange={() => setChecking(person)} />,
     },
   ];
 
   return (
     <>
-      <PageHeader title="People" text="Everyone with an account on Aawas." />
-      <Tabs id="people" label="Kind of account" value={role} onChange={onTab} items={TABS} />
+      <PageHeader title="Users" text="All registered accounts on Aawas." />
+      <Tabs id="people" label="Account type" value={role} onChange={onTab} items={TABS} />
       <div {...tabPanel("people", role)} className="mt-5">
         <LoadState
           of={people}
-          errorTitle="The list of people could not be loaded"
+          errorTitle="The accounts could not be loaded"
           waiting={<RowsSkeleton rows={6} />}
-          empty={<EmptyState icon="users" title="Nobody has this kind of account yet" />}
+          empty={<EmptyState icon="users" title="No accounts of this type yet" />}
         >
           {(items) => (
             <div className="card overflow-hidden p-0">
-              <Table caption="People" columns={columns} rows={items} />
+              <Table caption="Users" columns={columns} rows={items} />
             </div>
           )}
         </LoadState>

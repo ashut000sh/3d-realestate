@@ -24,12 +24,12 @@ const TABS = [
 
 const EMPTY = {
   [ADMIN_LISTING_FILTER.UNCONFIRMED]: {
-    title: "Every home is confirmed",
-    text: "A home shows here when its seller has not confirmed it for 25 days.",
+    title: "All homes are confirmed",
+    text: "Homes appear here when the seller has not confirmed them for 25 days.",
   },
   [ADMIN_LISTING_FILTER.OFF_MARKET]: {
     title: "No home is paused, sold or rented",
-    text: "Homes that their seller took out of the search show here.",
+    text: "Homes that the seller has removed from search appear here.",
   },
   [ADMIN_LISTING_FILTER.ALL]: { title: "There are no listings yet" },
 };
@@ -94,7 +94,7 @@ export default function Listings({ tab, onTab }) {
     <>
       <PageHeader
         title="Listings"
-        text="Sellers confirm every home about once a month. What nobody confirms for 35 days leaves the search by itself."
+        text="Sellers confirm each home about once a month. Homes that are not confirmed for 35 days are removed from search automatically."
       />
       <Tabs id="all-listings" label="Listings" value={filter} onChange={onTab} items={TABS} />
       <div {...tabPanel("all-listings", filter)} className="mt-5">

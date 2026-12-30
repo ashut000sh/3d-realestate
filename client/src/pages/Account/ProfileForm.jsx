@@ -62,7 +62,7 @@ export default function ProfileForm({ user, onSaved }) {
         value={form.phone}
         onChange={(event) => change("phone", event.target.value.replace(/\D/g, ""))}
         error={errors.phone}
-        hint="Sellers see it when you book a viewing or a stay."
+        hint="Only the Aawas team can see it, not other users."
       />
       <Input
         label="Email"

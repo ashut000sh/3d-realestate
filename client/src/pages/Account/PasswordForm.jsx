@@ -29,7 +29,7 @@ export default function PasswordForm({ onChanged }) {
     if (form.password.length < LIMITS.PASSWORD_MIN_LENGTH) {
       found.password = `Use at least ${LIMITS.PASSWORD_MIN_LENGTH} characters`;
     }
-    if (form.confirm !== form.password) found.confirm = "The two passwords are not the same";
+    if (form.confirm !== form.password) found.confirm = "The passwords do not match";
     setErrors(found);
     if (Object.keys(found).length > 0) return focusFirstError(element);
 
@@ -72,7 +72,7 @@ export default function PasswordForm({ onChanged }) {
         />
       </div>
       <PasswordInput
-        label="New password again"
+        label="Confirm new password"
         name="confirmPassword"
         autoComplete="new-password"
         value={form.confirm}
@@ -86,7 +86,7 @@ export default function PasswordForm({ onChanged }) {
       )}
       <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
         <p className="text-sm text-muted">
-          You stay logged in here. Your other devices are logged out.
+          You will stay logged in on this device. All other devices will be logged out.
         </p>
         <Button type="submit" loading={busy} className="max-sm:w-full">
           Change password

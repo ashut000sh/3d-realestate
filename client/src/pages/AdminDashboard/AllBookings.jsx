@@ -47,7 +47,7 @@ function RefundDialog({ booking, onClose, onDone }) {
   return (
     <ConfirmDialog
       title="Mark as refunded?"
-      text={`Only do this after you have sent ${formatPrice(booking.totalPrice)} back to ${booking.userFullName} in Khalti or eSewa. ${booking.userFullName} will be told that the money is on its way.`}
+      text={`Only continue once you have returned ${formatPrice(booking.totalPrice)} to ${booking.userFullName} through Khalti or eSewa. ${booking.userFullName} will be notified that the refund is on its way.`}
       confirmLabel="Mark as refunded"
       busy={busy}
       error={error}
@@ -113,7 +113,7 @@ export default function AllBookings({ tab, onTab }) {
 
   return (
     <>
-      <PageHeader title="All bookings" text="Every viewing and stay, newest first." />
+      <PageHeader title="All bookings" text="All viewings and stays, newest first." />
       <Tabs id="bookings" label="Status" value={status} onChange={onTab} items={TABS} />
       <div {...tabPanel("bookings", status)} className="mt-5">
         <LoadState
@@ -123,11 +123,11 @@ export default function AllBookings({ tab, onTab }) {
           empty={
             <EmptyState
               icon="calendar"
-              title="No bookings here"
+              title="No bookings in this group"
               text={
                 status === "all"
-                  ? "Viewings and stays show here as soon as someone books."
-                  : "No booking has this status now."
+                  ? "Viewings and stays will appear here once someone books."
+                  : "There are no bookings with this status."
               }
             />
           }
@@ -147,7 +147,7 @@ export default function AllBookings({ tab, onTab }) {
             bookings.setData((items) =>
               items.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)),
             );
-            toast(`Marked as refunded. ${refunding.userFullName} has been told.`);
+            toast(`Marked as refunded. ${refunding.userFullName} has been notified.`);
             setRefunding(null);
           }}
         />

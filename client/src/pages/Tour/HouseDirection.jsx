@@ -125,13 +125,13 @@ export default function HouseDirection({
       </div>
 
       <section
-        aria-label="Direction of the house"
+        aria-label="Orientation of the house"
         className="tour-panel tour-compass-panel absolute inset-x-0 bottom-0 z-30 animate-fade-in p-4 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-safe-b sm:bottom-4 sm:mx-auto sm:max-w-lg xl:top-22 xl:right-auto xl:bottom-auto xl:left-edge-4 xl:mx-0 xl:w-80 xl:p-6"
       >
-        <h2 className="text-lg font-semibold tracking-tight">Direction of the house</h2>
+        <h2 className="text-lg font-semibold tracking-tight">Orientation of the house</h2>
         <p className="mt-1 text-sm text-muted">
-          You see the house from above. Turn the ring until N points to north. The compass on your
-          phone or a map shows you where that is.
+          This is the house from above. Turn the ring until N points north. You can check the
+          direction with a compass or a map.
         </p>
         {facing && (
           <p className="mt-2 text-sm text-muted">

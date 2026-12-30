@@ -20,20 +20,20 @@ import { focusFirstError } from "../../utils/focusFirstError.js";
 const FASTER = [
   {
     icon: "chat",
-    title: "A question about one home",
-    text: "Open the home and press “Message the seller”. The seller knows it best.",
+    title: "Questions about a home",
+    text: "Open the listing and select “Message the seller” to ask the seller directly.",
     to: ROUTES.SEARCH,
     link: "Explore homes",
   },
   {
     icon: "flag",
-    title: "Something is wrong with a listing",
-    text: "Press “Report this listing” on its page. Our team checks it.",
+    title: "Report a listing",
+    text: "Select “Report this listing” on its page. Our team will review it.",
   },
   {
     icon: "info",
-    title: "How something works",
-    text: "Booking, paying, 3D tours and listing a property are explained step by step.",
+    title: "How Aawas works",
+    text: "Answers about bookings, payments, 3D tours and listing a property.",
     to: ROUTES.HELP,
     link: "Open Help",
   },
@@ -51,7 +51,7 @@ export default function Contact() {
           icon="check"
           tone="success"
           title="Message sent"
-          text={`Thank you. Our team answers by email to ${sentTo}.`}
+          text={`Thank you. Our team will reply by email to ${sentTo}.`}
           actions={
             <>
               <Button to={ROUTES.SEARCH}>Explore homes</Button>
@@ -63,7 +63,10 @@ export default function Contact() {
         />
       ) : (
         <>
-          <PageHeader title="Contact us" text="Write to the Aawas team. We answer by email." />
+          <PageHeader
+            title="Contact us"
+            text="Send a message to the Aawas team. We reply by email."
+          />
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">
             {/* Once it is known who is logged in, the form starts with their name and email */}
             <ContactForm
@@ -106,7 +109,7 @@ function ContactForm({ user, onSent }) {
     if (!form.fullName.trim()) found.fullName = "Enter your name";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       found.email = "Enter an email address like name@example.com";
-    if (!form.topic) found.topic = "Choose what it is about";
+    if (!form.topic) found.topic = "Choose a topic";
     if (!form.message.trim()) found.message = "Write your message";
     return found;
   }
@@ -148,7 +151,7 @@ function ContactForm({ user, onSent }) {
           {...field("email")}
         />
       </div>
-      <Select label="What is it about?" {...field("topic")}>
+      <Select label="Topic" {...field("topic")}>
         <option value="" disabled>
           Choose one
         </option>
@@ -165,7 +168,7 @@ function ContactForm({ user, onSent }) {
         hint={
           form.message
             ? `${form.message.length} of ${CONTACT.MESSAGE_MAX_LENGTH} characters`
-            : "Please never send a password or a payment code."
+            : "Please do not include passwords or payment codes."
         }
         {...field("message")}
       />
@@ -189,7 +192,7 @@ function Faster() {
   return (
     <aside aria-labelledby="faster-title" className="card self-start sm:p-8!">
       <h2 id="faster-title" className="text-xl font-semibold tracking-tight">
-        Often faster
+        Quick help
       </h2>
       <ul className="mt-2 divide-y divide-border">
         {FASTER.map((way) => (

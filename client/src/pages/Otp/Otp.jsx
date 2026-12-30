@@ -120,7 +120,10 @@ export default function Otp() {
 
   if (done) {
     return (
-      <AuthDone title="Your email is confirmed" text="You are logged in. Opening your account." />
+      <AuthDone
+        title="Your email has been confirmed"
+        text="You are now logged in. Opening your account."
+      />
     );
   }
 

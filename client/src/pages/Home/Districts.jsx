@@ -14,7 +14,7 @@ export default function Districts({ known }) {
     <section className="mt-section" aria-labelledby="districts-title">
       <div className="wide">
         <h2 id="districts-title" className="poster-2">
-          Choose your part of Nepal
+          Explore homes by district
         </h2>
       </div>
       <ul className="wide scroll-row mt-6 flex gap-4 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto sm:max-lg:scroll-px-8 lg:mt-8">

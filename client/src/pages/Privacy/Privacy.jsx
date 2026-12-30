@@ -29,25 +29,25 @@ function Facts({ items }) {
 const PARTS = [
   {
     id: "keep",
-    title: "What we keep",
+    title: "Information we store",
     body: (
       <>
         <p>
-          You can look at homes without an account. We keep the following once you use these parts
-          of Aawas:
+          You can view homes without an account. We store the following information when you use
+          these parts of Aawas:
         </p>
         <Facts
           items={[
             [
               "Your account",
-              "Your name, your email address and, if you give it, your phone number. Your password is stored in a form that nobody can read, not even we.",
+              "Your name, your email address and, if you give it, your phone number. Your password is stored in a protected form that nobody can read, including us.",
             ],
             ["Bookings", "The home, the day, the time and your message to the seller."],
             [
               "Payments",
               "The amount, the date and the number of the payment. You pay on the pages of Khalti or eSewa, so we never see your PIN or password there.",
             ],
-            ["Messages", "What you and a seller write to each other, and what you write to us."],
+            ["Messages", "Your messages to and from sellers, and your messages to our team."],
             ["Saved homes", "The homes and searches that you save."],
             ["Listings", "The details and photos of a home that you want to sell or rent out."],
           ]}
@@ -69,7 +69,7 @@ const PARTS = [
   },
   {
     id: "who",
-    title: "Who sees it",
+    title: "Who can see it",
     body: (
       <Facts
         items={[
@@ -79,7 +79,7 @@ const PARTS = [
           ],
           [
             "Other visitors",
-            "The name of a seller on the listing. Nothing about people who only look.",
+            "The name of a seller on the listing. Nothing about people who only browse.",
           ],
           ["Our team", "What is needed to help you, to arrange a scan and to check reports."],
           [
@@ -97,8 +97,8 @@ const PARTS = [
       <p>
         Aawas uses no cookies. Your browser itself remembers that you are logged in, that you have
         seen the welcome page, dark or light colours, the homes you compare and viewed last, how you
-        use the map, and the random number for counting visits. You can delete all of it in your
-        browser with the data of this website.
+        use the map, and the random number for counting visits. You can delete all of this in the
+        settings of your browser.
       </p>
     ),
   },
@@ -107,10 +107,10 @@ const PARTS = [
     title: "Other services",
     body: (
       <>
-        <p>Some things come from others. They see the internet address of your device:</p>
+        <p>Some content comes from other services. They can see the IP address of your device:</p>
         <Facts
           items={[
-            ["Google Fonts", "The letters of this website, on every page."],
+            ["Google Fonts", "The typeface of this website, on every page."],
             ["OpenFreeMap", "The map, only where you see one."],
             ["Terrain Tiles on Amazon", "The hills of the map."],
             ["Esri", "The photos from the air on the map. Not if you choose the drawn map."],
@@ -118,8 +118,8 @@ const PARTS = [
           ]}
         />
         <p>
-          Nearby places and walking routes come from OpenStreetMap services. Our server asks them
-          for you, so they do not see your device.
+          Nearby places and walking routes come from OpenStreetMap services. Our server requests
+          them for you, so these services do not see your device.
         </p>
       </>
     ),
@@ -133,7 +133,7 @@ const PARTS = [
         <Link to={ROUTES.ACCOUNT} className="link">
           account settings
         </Link>
-        . To see what we keep about you, or to have your account deleted, write to us.
+        . To request a copy of your data or the deletion of your account, contact us.
       </p>
     ),
   },
@@ -143,10 +143,10 @@ export default function Privacy() {
   return (
     <InfoPage
       title="Privacy"
-      text="What Aawas keeps about you, what for, and who sees it."
+      text="What information Aawas stores, why, and who can see it."
       parts={PARTS}
     >
-      <AskUs title="A question about your data?" topic={CONTACT_TOPIC.PRIVACY} />
+      <AskUs title="Questions about your data?" topic={CONTACT_TOPIC.PRIVACY} />
       <p className="mt-6 text-sm text-muted">As of {shortDate(AS_OF)}</p>
     </InfoPage>
   );

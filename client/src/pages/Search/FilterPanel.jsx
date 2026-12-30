@@ -62,7 +62,7 @@ function priceHint({ minPrice, maxPrice }) {
 
 function areaHint({ minArea, areaUnit }) {
   const area = Number(minArea);
-  if (!(area > 0)) return "Leaves out homes without an area.";
+  if (!(area > 0)) return "Homes without a stated area are not shown.";
   return areaUnit === "aana"
     ? `About ${new Intl.NumberFormat("en-IN").format(aanaToSqft(area))} sq ft`
     : `About ${sqftToAana(area)} aana`;
@@ -101,7 +101,8 @@ export default function FilterPanel({ id, filters, onChange, onDone }) {
     const found = {};
     if (min !== null && min < 0) found.minPrice = "Enter 0 or more";
     if (max !== null && max < 0) found.maxPrice = "Enter 0 or more";
-    if (min !== null && max !== null && min > max) found.maxPrice = "Must be above the first price";
+    if (min !== null && max !== null && min > max)
+      found.maxPrice = "Must be higher than the first price";
     if (area !== null && !(area >= 0)) found.minArea = "Enter a number, 0 or more";
     setErrors(found);
     if (Object.keys(found).length > 0) return false;
@@ -284,7 +285,7 @@ export default function FilterPanel({ id, filters, onChange, onDone }) {
         </h3>
         <div id={`${id}-facts`} hidden={!factsOpen} className="space-y-6 pt-2 pb-5">
           <p className="text-sm text-muted">
-            Homes whose seller has not given a fact are left out when you choose it.
+            Homes without this information are not shown when you choose one of these filters.
           </p>
           {FACT_FILTERS.map(({ name, label, any, options }) => (
             <Select

@@ -29,7 +29,7 @@ export default function AvailabilityNotice({ item, busy, onAnswer, className = "
   return (
     <Notice
       tone="warning"
-      title={hidden ? "This home is not in the search" : "Is this home still available?"}
+      title={hidden ? "This home is not shown in search" : "Is this home still available?"}
       className={className}
       action={
         <div className="flex flex-wrap gap-2 max-sm:w-full">
@@ -45,7 +45,7 @@ export default function AvailabilityNotice({ item, busy, onAnswer, className = "
     >
       {hidden
         ? `It was not confirmed for ${STILL_AVAILABLE.HIDE_DAYS} days. Nothing was deleted. Is it still available?`
-        : `You last confirmed it on ${momentDay(item.lastConfirmedAt)}. Without an answer it leaves the search on ${momentDay(item.hidesAt)}.`}
+        : `You last confirmed it on ${momentDay(item.lastConfirmedAt)}. Without a confirmation, it will be removed from search on ${momentDay(item.hidesAt)}.`}
     </Notice>
   );
 }

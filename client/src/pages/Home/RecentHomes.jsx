@@ -36,7 +36,7 @@ export default function RecentHomes() {
           Recently viewed
         </h2>
         <button type="button" onClick={clear} className="link min-h-11">
-          Clear the list
+          Clear list
         </button>
       </div>
       <div

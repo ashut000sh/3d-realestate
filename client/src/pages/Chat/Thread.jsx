@@ -93,7 +93,7 @@ function Composer({ connected, offline, onSend, onTyping }) {
       {offline && (
         <p role="status" className="mb-2 flex items-center gap-2 px-2 text-sm text-warning">
           <Icon name="alert" className="h-4 w-4" />
-          No connection. You can send your message as soon as it is back.
+          No connection. You can send your message once you are back online.
         </p>
       )}
       <div className="flex items-end gap-2 rounded-card bg-background p-1.5 ring-1 ring-control transition-shadow has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-primary">
@@ -203,7 +203,7 @@ export default function Thread({
           <EmptyState
             plain
             icon="chat"
-            title={`Write to ${firstName}`}
+            title={`Message ${firstName}`}
             text={`Ask anything about ${conversation.listing.title}.`}
           />
         )}

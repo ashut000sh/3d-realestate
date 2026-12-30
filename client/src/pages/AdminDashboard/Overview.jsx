@@ -78,11 +78,11 @@ function Waiting({ work }) {
   return (
     <section aria-labelledby="waiting-title" className="room p-4 sm:p-7">
       <h2 id="waiting-title" className="text-xl font-semibold tracking-tight">
-        Waiting for the team
+        Action required
       </h2>
       {work.length === 0 ? (
         <p className="mt-3 flex items-center gap-2 text-white/75">
-          <Icon name="check" className="h-5 w-5 text-brass" /> Nothing is waiting.
+          <Icon name="check" className="h-5 w-5 text-brass" /> Nothing requires attention.
         </p>
       ) : (
         <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3 lg:gap-4">
@@ -135,7 +135,7 @@ export default function Overview() {
               items={[
                 { label: "Listings", value: stats.listings, icon: "home" },
                 { label: "With a 3D tour", value: insights.totals.withTour, icon: "cube" },
-                { label: "People", value: stats.users, icon: "users" },
+                { label: "Users", value: stats.users, icon: "users" },
                 {
                   label: "Email not confirmed",
                   value: insights.totals.unverifiedUsers,

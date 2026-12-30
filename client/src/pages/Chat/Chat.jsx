@@ -205,11 +205,11 @@ export default function Chat() {
         ) : (
           <EmptyState
             icon="chat"
-            title="You have no messages yet"
+            title="No messages yet"
             text={
               user.role === ROLES.SELLER
-                ? "When someone writes to you about one of your homes, you answer here."
-                : "Open a home and press “Message the seller” to ask a question. The answer comes here."
+                ? "Messages about your homes will appear here."
+                : "Open a home and select “Message the seller” to ask a question. Replies will appear here."
             }
             action={user.role !== ROLES.SELLER && <Button to={ROUTES.SEARCH}>Explore homes</Button>}
           />
@@ -292,8 +292,8 @@ export default function Chat() {
               <EmptyState
                 plain
                 icon="chat"
-                title="Choose a conversation"
-                text="Your messages with that person show here."
+                title="Select a conversation"
+                text="Your messages will appear here."
               />
             </div>
           )}

@@ -119,7 +119,7 @@ async function useCode(userId, otp, purpose) {
       [code.id, MAX_OTP_ATTEMPTS],
     );
     const left = MAX_OTP_ATTEMPTS - counted.rows[0].attempts;
-    if (left <= 0) throw httpError(429, "Too many wrong codes. Please request a new one");
+    if (left <= 0) throw httpError(429, "Too many incorrect codes. Please request a new one");
     throw httpError(400, `Wrong code. ${left} ${left === 1 ? "try" : "tries"} left`);
   }
   // Used: this one and any older ones for the same purpose
@@ -162,7 +162,7 @@ export async function login({ email, password }) {
   );
   const row = rows[0];
   const passwordOk = await bcrypt.compare(password, row?.password_hash ?? DUMMY_HASH);
-  if (!row || !passwordOk) throw httpError(401, "Wrong email or password");
+  if (!row || !passwordOk) throw httpError(401, "Incorrect email or password");
 
   if (!row.is_verified) {
     throw httpError(403, "Please verify your email first", { userId: row.id });
@@ -243,7 +243,7 @@ const PROFILE_COLUMNS = {
 export async function updateProfile(userId, changes) {
   const account = await findUserById(userId);
   if (account && isDemo(account.email)) {
-    throw httpError(403, "Everybody shares this account, so its details stay as they are");
+    throw httpError(403, "This is a shared account, so its details cannot be changed");
   }
   const fields = Object.keys(PROFILE_COLUMNS).filter((key) => changes[key] !== undefined);
   const sets = fields.map((key, i) => `${PROFILE_COLUMNS[key]} = $${i + 2}`);
@@ -261,7 +261,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   const { rows } = await query("SELECT password_hash FROM users WHERE id = $1", [userId]);
   if (!rows[0]) throw httpError(401, "Account not found, please log in again");
   if (!(await bcrypt.compare(currentPassword, rows[0].password_hash))) {
-    throw httpError(400, "Your current password is wrong");
+    throw httpError(400, "Your current password is incorrect");
   }
   const passwordHash = await bcrypt.hash(newPassword, 10);
   const updated = await query(

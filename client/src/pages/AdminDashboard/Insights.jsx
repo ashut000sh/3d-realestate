@@ -150,13 +150,13 @@ export default function Insights({ data }) {
         </Panel>
       </div>
       <Panel
-        title="Most wanted homes"
+        title="Most popular homes"
         text="The live homes with the most saves, bookings and conversations"
       >
         {data.topListings.length === 0 ? (
           <p className="text-muted">There are no live listings yet.</p>
         ) : (
-          <Table open caption="Most wanted homes" columns={homeColumns} rows={data.topListings} />
+          <Table open caption="Most popular homes" columns={homeColumns} rows={data.topListings} />
         )}
       </Panel>
     </>

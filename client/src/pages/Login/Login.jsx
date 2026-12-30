@@ -86,7 +86,7 @@ export default function Login() {
   return (
     <AuthLayout
       title="Log in"
-      text="To save homes, write to sellers and book viewings."
+      text="Save homes, message sellers and book viewings."
       footer={
         !DEMO_LOGIN && (
           <>

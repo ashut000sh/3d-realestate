@@ -43,7 +43,7 @@ function EmailSwitch({ user, onSaved }) {
   return (
     <Switch
       label="Email me about updates"
-      hint="Booking requests and answers, scan visits, your 3D tour going live, and messages you have not read. They always show under the bell at the top of the page too."
+      hint="Booking updates, scan visits, the launch of your 3D tour and unread messages. These also appear under the bell at the top of the page."
       checked={on}
       onChange={handleChange}
       disabled={busy}
@@ -85,18 +85,22 @@ export default function Account() {
             </p>
           )}
         </section>
-        <Panel aside title="Profile" text="Your name and how to reach you.">
+        <Panel aside title="Profile" text="Your name and contact details.">
           <ProfileForm key={user.id} user={user} onSaved={saved(() => "Profile saved.")} />
         </Panel>
         <Panel aside title="Notifications">
           <EmailSwitch
             user={user}
-            onSaved={saved((me) => (me.emailNotifications ? "Emails are on." : "Emails are off."))}
+            onSaved={saved((me) =>
+              me.emailNotifications
+                ? "Email notifications are on."
+                : "Email notifications are off.",
+            )}
           />
         </Panel>
         <Panel aside title="Password">
           <PasswordForm
-            onChanged={saved(() => "Password changed. Your other devices are logged out.")}
+            onChanged={saved(() => "Password changed. Your other devices have been logged out.")}
           />
         </Panel>
       </div>

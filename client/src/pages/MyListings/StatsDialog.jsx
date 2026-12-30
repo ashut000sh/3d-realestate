@@ -15,7 +15,7 @@ const openRate = ({ pageViews, tourOpens }) =>
 const ROWS = [
   { name: "Page views", of: (n) => n.pageViews },
   { name: "3D tour opened", of: (n) => n.tourOpens },
-  { name: "Share that opened the tour", of: openRate },
+  { name: "Visitors who opened the tour", of: openRate },
   { name: "Saved", of: (n) => n.saves },
   { name: "Conversations started", of: (n) => n.chats },
   { name: "Bookings", of: totalBookings },
@@ -49,7 +49,7 @@ function DailyChart({ title, unit, days, values }) {
         ) : (
           // Computers: the empty frame of the chart, so that the four stand level
           <p className="border-t border-border pt-3 text-sm text-muted sm:flex sm:h-32 sm:items-center sm:justify-center sm:border-b sm:pt-0">
-            None in this time
+            None in this period
           </p>
         )}
       </div>
@@ -69,7 +69,7 @@ export default function StatsDialog({ stats, days, windowDays, onClose }) {
       </div>
       <div className="mt-8 overflow-hidden rounded-card border border-border">
         <Table
-          caption="All numbers"
+          caption="All statistics"
           keepColumns
           rows={ROWS}
           rowKey={(row) => row.name}

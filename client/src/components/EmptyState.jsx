@@ -90,7 +90,7 @@ export function ErrorState({
         title={title}
         text={
           waiting
-            ? "Aawas cannot be reached at the moment. This page loads by itself as soon as it can."
+            ? "Aawas cannot be reached at the moment. This page will load automatically as soon as the connection is back."
             : text
         }
         action={

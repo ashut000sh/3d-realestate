@@ -10,7 +10,7 @@ const account = (req) => {
   return userId === undefined ? null : `user:${String(userId)}`;
 };
 
-const WAIT = "Too many tries. Please wait 15 minutes and try again";
+const WAIT = "Too many attempts. Please wait 15 minutes and try again";
 const wrongTries = (max, key) =>
   rateLimit({ max, windowMs: 15 * MINUTE, key, failuresOnly: true, message: WAIT });
 

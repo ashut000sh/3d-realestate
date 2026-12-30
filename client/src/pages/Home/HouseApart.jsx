@@ -1,4 +1,4 @@
-// "See every part of the house": a short film that plays by itself while it is in sight, from the whole house to
+// "Explore the house floor by floor": a short film that plays by itself while it is in sight, from the whole house to
 // every room, and starts again. The four steps under it fill up as it plays. A press on one stops the film
 // at that part, to look at it in peace: the whole film takes only four seconds. The play button goes on.
 // It is a film and not a live model, so it runs smoothly on every phone. Whoever asked for less
@@ -12,10 +12,15 @@ import { useNearScreen } from "../../hooks/useNearScreen.js";
 
 // from: second at which the part begins; show: the second a press jumps to
 const STEPS = [
-  { title: "The whole house", text: "From the street, the garden and above.", from: 0, show: 0 },
+  {
+    title: "The whole house",
+    text: "Seen from the street, the garden and above.",
+    from: 0,
+    show: 0,
+  },
   { title: "Under the roof", text: "The top floor and the terrace.", from: 0.65, show: 1.2 },
-  { title: "Floor by floor", text: "Every storey on its own.", from: 1.7, show: 2.2 },
-  { title: "Every room", text: "Walk in and measure a wall.", from: 2.7, show: 3.4 },
+  { title: "Floor by floor", text: "Each storey shown separately.", from: 1.7, show: 2.2 },
+  { title: "Every room", text: "Walk through and measure any wall.", from: 2.7, show: 3.4 },
 ];
 const END = 4;
 const stepAt = (time) => STEPS.findLastIndex((step) => time >= step.from);
@@ -104,7 +109,7 @@ export default function HouseApart({ home }) {
       <div className="wide relative py-10 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <h2 id="apart-title" className="poster-2">
-            See every part of the house
+            Explore the house floor by floor
           </h2>
           {home && (
             <Button to={buildRoute(ROUTES.TOUR, { id: home.id })} variant="light">

@@ -12,10 +12,10 @@ import SunPath from "../../components/SunPath.jsx";
 import { RoomPano, canShowPano } from "../../utils/roomPano.js";
 
 const WORDS = [
-  { title: "The first sun crosses the floor", text: "See which rooms are bright in the morning." },
-  { title: "Daylight from the garden", text: "Stand at the window and look at the view." },
-  { title: "The lamps go on", text: "The same room, an hour before dinner." },
-  { title: "Quiet after dark", text: "Find out how the room feels at night." },
+  { title: "Morning light", text: "See which rooms are bright in the morning." },
+  { title: "Daylight from the garden", text: "See the view from the window." },
+  { title: "Evening light", text: "The same room as the lamps come on." },
+  { title: "After dark", text: "See how the room feels at night." },
 ];
 const NIGHT = DAYTIMES.length - 1;
 const START = { yaw: 0.68, pitch: 0.02 };
@@ -191,7 +191,7 @@ export default function LookInside({ home }) {
         <div className="pointer-events-none mx-auto flex h-full max-w-[110rem] flex-col justify-end gap-8 p-4 pb-edge-4 sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:p-12">
           <div className="max-w-2xl">
             <h2 id="look-title" className="sr-only">
-              Look around in the living room, from morning to night
+              See the living room from morning to night
             </h2>
             {/* All four lines lie on one another, so that nothing jumps when they change */}
             <div className="grid" aria-live="off">
@@ -228,8 +228,8 @@ export default function LookInside({ home }) {
               <button
                 type="button"
                 onClick={() => setRunning(!running)}
-                aria-label={running ? "Stop the day" : "Let the day pass"}
-                title={running ? "Stop the day" : "Let the day pass"}
+                aria-label={running ? "Pause the day" : "Play the day"}
+                title={running ? "Pause the day" : "Play the day"}
                 className="glass flex h-14 w-14 shrink-0 items-center justify-center rounded-full! transition-colors hover:bg-white/15"
               >
                 <Icon name={running ? "pause" : "play"} className="h-5 w-5" />

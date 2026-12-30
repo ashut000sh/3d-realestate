@@ -137,7 +137,7 @@ export async function changePassword(req, res) {
 export async function forgotPassword(req, res) {
   const email = readEmail(req.body?.email);
   await authService.forgotPassword({ email });
-  res.json({ message: "If an account uses this email, we sent it a code" });
+  res.json({ message: "If an account exists for this email, we have sent a code" });
 }
 
 // POST /api/auth/reset-password   (public)

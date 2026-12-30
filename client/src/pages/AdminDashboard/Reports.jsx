@@ -20,8 +20,8 @@ import { getReports, resolveReport } from "../../services/reports.service.js";
 import { momentDay } from "../../utils/dates.js";
 
 const TABS = [
-  { value: "open", label: "To check" },
-  { value: "resolved", label: "Handled" },
+  { value: "open", label: "Open" },
+  { value: "resolved", label: "Closed" },
 ];
 
 const RESULT = {
@@ -55,12 +55,12 @@ function HideDialog({ report, onClose, onDone }) {
           <p className="text-muted">Listed by {report.listing.sellerFullName}</p>
         </div>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Nobody can find or book it any more. It becomes an archived listing.</li>
-          <li>The seller is told why.</li>
+          <li>It can no longer be found or booked, and it will be archived.</li>
+          <li>The seller is informed of the reason.</li>
           <li>
             {others > 0
-              ? `All ${others + 1} open reports about it are closed, and the people who sent them are told.`
-              : "The report is closed, and the person who sent it is told."}
+              ? `All ${others + 1} open reports about it will be closed, and the people who sent them will be notified.`
+              : "The report will be closed, and the person who sent it will be notified."}
           </li>
         </ul>
         {error && <Notice tone="danger">{error}</Notice>}
@@ -159,7 +159,7 @@ export default function Reports({ tab, onTab }) {
     <>
       <PageHeader
         title="Reports"
-        text="Listings that people reported as wrong, no longer available or fake."
+        text="Listings reported as incorrect, no longer available or fraudulent."
       />
       <Tabs id="reports" label="Reports" value={status} onChange={onTab} items={TABS} />
       <div {...tabPanel("reports", status)} className="mt-5">
@@ -170,11 +170,11 @@ export default function Reports({ tab, onTab }) {
           empty={
             <EmptyState
               icon="flag"
-              title={status === "open" ? "No reports to check" : "No reports handled yet"}
+              title={status === "open" ? "No open reports" : "No closed reports yet"}
               text={
                 status === "open"
-                  ? "When someone reports a listing, it shows here."
-                  : "What you decide about a report is kept here."
+                  ? "Reported listings will appear here."
+                  : "Your decisions about reports are kept here."
               }
             />
           }

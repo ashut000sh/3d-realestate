@@ -13,13 +13,13 @@ export default function OffMarketNotice({ listing, className = "" }) {
       text: `${
         listing.lastConfirmedAt
           ? `The seller last confirmed this home on ${momentDay(listing.lastConfirmedAt)}.`
-          : "The seller has not confirmed this home lately."
-      } It takes no bookings until they confirm it again. You can ask the seller.`,
+          : "The seller has not confirmed this home recently."
+      } Bookings are paused until the seller confirms it again. You can contact the seller.`,
     },
     [LISTING_STATUS.PAUSED]: {
       tone: "info",
       title: "Paused by the seller",
-      text: "This home takes no bookings at the moment.",
+      text: "This home is not accepting bookings at the moment.",
     },
     [LISTING_STATUS.CLOSED]: {
       tone: "info",

@@ -37,12 +37,12 @@ export default function PropertyForm({ onSubmit, busy, error }) {
       <PropertyFields form={form} errors={errors} onChange={setForm} />
       <div>
         <h3 className="label">
-          Place on the map <span className="font-normal text-muted">(optional)</span>
+          Location on the map <span className="font-normal text-muted">(optional)</span>
         </h3>
         <p className="mb-2 text-sm text-muted">
           {place
             ? "The pin marks your property. Click somewhere else to move it."
-            : "Click the map where your property is. Buyers then find it more easily."}
+            : "Click the location of your property on the map, so that buyers can find it more easily."}
         </p>
         <div className="isolate overflow-hidden rounded-card ring-1 ring-control/50">
           <MapContainer

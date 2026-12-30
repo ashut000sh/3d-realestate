@@ -101,7 +101,7 @@ export default function Listing() {
         <ResultCard
           icon="home"
           title="This home was not found"
-          text="The listing may have been removed, or the link may be wrong."
+          text="The listing may have been removed, or the link may be incorrect."
           actions={<Button to={ROUTES.SEARCH}>Explore other homes</Button>}
         />
       </main>
@@ -230,7 +230,7 @@ export default function Listing() {
             </h2>
             <Description key={listing.id} text={listing.description} />
             {!listing.tourUrl && (
-              <p className="mt-6 text-muted">There is no 3D tour of this home yet.</p>
+              <p className="mt-6 text-muted">A 3D tour of this home is not available yet.</p>
             )}
           </section>
         </div>
@@ -271,7 +271,7 @@ export default function Listing() {
                   See this home in 3D
                 </h2>
                 <p className="mt-4 max-w-md text-lg text-white/80">
-                  Look around every room and measure walls in your web browser.
+                  Explore every room and measure walls in your browser.
                 </p>
                 <Button to={tourLink} variant="sun" size="lg" className="mt-8 max-sm:w-full">
                   <Icon name="cube" /> Open 3D tour

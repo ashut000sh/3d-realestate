@@ -15,7 +15,7 @@ export default function FloorPlans({ plans, title }) {
       <h2 id="plans-title" className="page-title-sm">
         {plans.length === 1 ? "Floor plan" : "Floor plans"}
       </h2>
-      <p className="mt-2 max-w-2xl text-muted">Open a plan and zoom in to see the rooms.</p>
+      <p className="mt-2 max-w-2xl text-muted">Open a plan to see the rooms in detail.</p>
       <ul className={`mt-6 grid gap-4 ${COLUMNS[Math.min(plans.length, 3)]}`}>
         {plans.map((plan, i) => (
           <li key={plan.src}>

@@ -61,7 +61,8 @@ function VisitDialog({ request, busy, error, onSave, onClose }) {
     <Dialog title="Book the scan visit" onClose={onClose}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <p>
-          Call {request.sellerFullName} first to agree on the time. They are told when you save.
+          Call {request.sellerFullName} first to arrange a time. They will be notified when you
+          save.
         </p>
         <Input
           label="Date and time of the visit"
@@ -73,7 +74,7 @@ function VisitDialog({ request, busy, error, onSave, onClose }) {
             setMissing(false);
           }}
           hint={
-            request.preferredDate && `The seller asked for ${prettyDay(request.preferredDate)}.`
+            request.preferredDate && `The seller requested ${prettyDay(request.preferredDate)}.`
           }
           error={missing && "Choose a date and time"}
         />
@@ -177,7 +178,7 @@ function ScanCard({ request, onChanged }) {
 
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 rounded-photo bg-background p-4 sm:grid-cols-3 sm:gap-x-8 sm:p-5">
         <Fact label="Seller">{request.sellerFullName}</Fact>
-        <Fact label="Day the seller asked for">
+        <Fact label="Day requested by the seller">
           {request.preferredDate ? prettyDay(request.preferredDate) : "Any day"}
         </Fact>
         <Fact label="Visit">
@@ -268,19 +269,21 @@ function ScanCard({ request, onChanged }) {
           request={request}
           busy={busy === SCHEDULED}
           error={error}
-          onSave={(moment) => change(SCHEDULED, "Visit saved. The seller has been told.", moment)}
+          onSave={(moment) =>
+            change(SCHEDULED, "Visit saved. The seller has been notified.", moment)
+          }
           onClose={() => setDialog(null)}
         />
       )}
       {dialog === "cancel" && (
         <ConfirmDialog
           title="Cancel this scan request?"
-          text={`${request.sellerFullName} will be told. A listing that was waiting for this scan becomes a draft again.`}
+          text={`${request.sellerFullName} will be notified. A listing that was waiting for this scan becomes a draft again.`}
           confirmLabel="Cancel request"
           danger
           busy={busy === CANCELLED}
           error={error}
-          onConfirm={() => change(CANCELLED, "Request cancelled. The seller has been told.")}
+          onConfirm={() => change(CANCELLED, "Request cancelled. The seller has been notified.")}
           onClose={() => setDialog(null)}
         />
       )}
@@ -308,7 +311,7 @@ export default function ScanQueue({ tab, onTab }) {
     <>
       <PageHeader
         title="Scan requests"
-        text="Sellers who asked our team to visit and scan their home, oldest first."
+        text="Sellers who requested a visit and a scan of their home, oldest first."
       />
       <Tabs id="scans" label="Status" value={status} onChange={onTab} items={TABS} />
       <div {...tabPanel("scans", status)} className="mt-5">
@@ -324,8 +327,8 @@ export default function ScanQueue({ tab, onTab }) {
           empty={
             <EmptyState
               icon="scan"
-              title="No requests here"
-              text={`No scan request has the status “${SCAN_STATUS_META[status].label}” now.`}
+              title="No requests in this group"
+              text={`There are no scan requests with the status “${SCAN_STATUS_META[status].label}”.`}
             />
           }
         >

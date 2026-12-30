@@ -1,5 +1,5 @@
 // A message inside a page or form: something failed, worked or is worth knowing.
-// <Notice tone="danger">Wrong email or password.</Notice>
+// <Notice tone="danger">Incorrect email or password.</Notice>
 // <Notice tone="info" title="Waiting for your scan">Our team will contact you.</Notice>
 // Tones: info | success | warning | danger. A problem with one field belongs under that field (Input).
 import Icon from "./Icon.jsx";

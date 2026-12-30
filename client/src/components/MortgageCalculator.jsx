@@ -74,7 +74,7 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
             {title}
           </h2>
           <p className="mt-2 max-w-2xl text-muted">
-            What you would pay each month if you buy with a bank loan. You can change every number.
+            Estimate your monthly payment with a bank loan. You can adjust every figure.
           </p>
         </div>
       )}
@@ -117,7 +117,7 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
                 ? `${s.downPaymentPct}%, ${formatPrice(s.downPayment)}`
                 : `${s.downPaymentPct}%`
             }
-            hint="Banks lend only part of the price. You pay the rest yourself."
+            hint="Banks finance only part of the price. You pay the rest yourself."
             {...DOWN_PAYMENT_STEPS}
             value={downPaymentPct}
             onChange={(e) => setDownPaymentPct(Number(e.target.value))}
@@ -171,7 +171,7 @@ export default function MortgageCalculator({ initialPrice = "", title = "Home lo
             </p>
             <div className="mt-6 h-3 rounded-full bg-white/15" />
             <dl className="mt-5 divide-y divide-white/15 text-white/75">
-              {["Loan you repay", "Interest", "Total paid to the bank"].map((label) => (
+              {["Loan amount", "Interest", "Total paid to the bank"].map((label) => (
                 <div key={label} className="flex items-baseline justify-between gap-4 py-2.5">
                   <dt>{label}</dt>
                   <dd>
@@ -198,7 +198,7 @@ function Result({ summary: s }) {
   const loanShare = s.totalPaid > 0 ? (s.loan / s.totalPaid) * 100 : 100;
   // Loan and interest in the bar: white and brass, far apart in lightness too
   const parts = [
-    { key: "loan", label: "Loan you repay", value: s.loan, color: "bg-white", share: loanShare },
+    { key: "loan", label: "Loan amount", value: s.loan, color: "bg-white", share: loanShare },
     {
       key: "interest",
       label: "Interest",

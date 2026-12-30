@@ -108,7 +108,7 @@ list shows matching districts, areas and homes: press one, or use the arrow keys
 choices. On a phone, the button with the filter sign opens them.
 
 Right below are the **popular homes**, and if you have been here before, the homes you **recently viewed**. That
-list stays in your browser only: **Clear the list** or logging out forgets it. After them you stand in the living room of the house. Drag to look
+list stays in your browser only: **Clear list** or logging out forgets it. After them you stand in the living room of the house. Drag to look
 around; the day passes by itself, from morning to night. The round button stops it, and you can move the sun yourself.
 **Walk through the whole house** opens the 3D tour.
 
@@ -194,7 +194,7 @@ and **Book a viewing**. You see:
   **Save**, **Share** and **Add to compare**
 - **Home loan**: what a bank loan would cost each month (homes for sale)
 
-A home without a tour says **There is no 3D tour of this home yet**.
+A home without a tour says **A 3D tour of this home is not available yet**.
 
 An old link can open a home that is **Not confirmed as available**, **Paused**, **Sold** or
 **Rented**. The page says so at the top, and you can't book it.
@@ -408,7 +408,7 @@ new tour, set it again.
 | Waiting for scan | A scan is requested or booked |
 | Live | Visible to everyone, with its 3D tour |
 | Not confirmed | Nobody confirmed it for 35 days, so it left the search. Press **Show it again** |
-| Paused, Sold, Rented | You took it out of the search. Press **Show it in the search again** to bring it back |
+| Paused, Sold, Rented | You took it out of the search. Press **Show in search again** to bring it back |
 | Archived | Our team hid it after a report. Contact the Aawas team |
 
 **Is your home still available?**
@@ -441,7 +441,7 @@ numbers of Aawas and the charts:
 - **Activity per week**: new listings, bookings and new accounts, for the last 8 weeks
 - **Scan requests**: how many requests are at each step
 - **Listings by district** and **Listings by type** with average prices, and **bookings** by status
-- **Most wanted homes**: the 5 live homes with the most saves, bookings and conversations
+- **Most popular homes**: the 5 live homes with the most saves, bookings and conversations
 
 Every chart can be shown as a table.
 
@@ -472,7 +472,7 @@ Requests are grouped by status: **Requested**, **Visit booked**, **Scanned**, **
 - **Contact messages**: what people wrote to the team on the **Contact** page. **Answer by email** opens your own
   email program; press **Mark as answered** afterwards.
 - **All bookings**: every viewing and stay on Aawas, with the guest, the seller and the status.
-- **People**: every account, by kind. **Verify seller** gives a seller the badge after you have checked their
+- **Users**: every account, by type. **Verify seller** gives a seller the badge after you have checked their
   documents in person.
 
 ---

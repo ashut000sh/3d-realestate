@@ -1,5 +1,5 @@
 // A page to read: Help and Privacy. On computers the list of its parts stays beside the text.
-// <InfoPage title="Privacy" text="What we keep and why." parts={[{ id: "keep", title: "What we keep", body: <p>..</p> }]}>
+// <InfoPage title="Privacy" text="Information we store and why." parts={[{ id: "keep", title: "Information we store", body: <p>..</p> }]}>
 //   {something below the text}
 // </InfoPage>
 import { useEffect } from "react";

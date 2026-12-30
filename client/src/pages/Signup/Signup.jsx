@@ -30,8 +30,7 @@ function validate(form) {
   const errors = {};
   if (form.fullName.trim().length < 2) errors.fullName = "Enter your full name";
   if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address";
-  if (form.phone && !/^\d{10}$/.test(form.phone))
-    errors.phone = "Enter a phone number of 10 digits";
+  if (form.phone && !/^\d{10}$/.test(form.phone)) errors.phone = "Enter a 10-digit phone number";
   if (form.password.length < LIMITS.PASSWORD_MIN_LENGTH) {
     errors.password = `Use at least ${LIMITS.PASSWORD_MIN_LENGTH} characters`;
   }
@@ -91,8 +90,8 @@ export default function Signup() {
   if (DEMO_LOGIN) {
     return (
       <AuthLayout
-        title="New accounts are closed"
-        text="You can use one of the two shared accounts."
+        title="Registration is currently closed"
+        text="Please use one of the two shared accounts."
       >
         <Button to={ROUTES.LOGIN} size="lg">
           Go to the shared accounts
@@ -104,7 +103,7 @@ export default function Signup() {
   return (
     <AuthLayout
       title="Create an account"
-      text="We will send a code to your email address to confirm that it is yours."
+      text="We will send a code to confirm your email address."
       footer={
         <>
           Already have an account?{" "}

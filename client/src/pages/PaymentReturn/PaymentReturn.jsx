@@ -69,29 +69,29 @@ export default function PaymentReturn() {
       tone: "danger",
       title: "This payment could not be checked",
       text: parsed.unknown
-        ? "The payment link is not right. Open My bookings to see where your payment stands."
-        : `${state.error} If money left your wallet, the stay shows as paid in My bookings once ${name} confirms it.`,
+        ? "This payment link is not valid. Open My bookings to see the status of your payment."
+        : `${state.error} If your wallet was charged, the stay will be shown as paid in My bookings once ${name} confirms it.`,
     };
   } else if (result === "paid") {
     view = {
       icon: "check",
       tone: "success",
       title: "Payment received",
-      text: "Your stay is paid. The seller has been told.",
+      text: "Your stay has been paid. The seller has been notified.",
     };
   } else if (pending) {
     view = {
       icon: "clock",
       tone: "warning",
       title: "Payment not finished yet",
-      text: `${name} is still working on this payment. Check again in a minute.`,
+      text: `${name} is still processing this payment. Please check again in a minute.`,
     };
   } else {
     view = {
       icon: "alert",
       tone: "danger",
-      title: "The payment did not go through",
-      text: "No money was taken. You can try again from My bookings.",
+      title: "The payment was not completed",
+      text: "You have not been charged. You can try again from My bookings.",
     };
   }
 

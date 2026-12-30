@@ -87,7 +87,7 @@ function StayDates({ availability, form, maxDate, onChange, error }) {
     >
       {availability.error && (
         <Notice tone="warning" title="The booked days could not be loaded" className="mb-4">
-          You can still send your request. The seller checks the dates.
+          You can still send your request. The seller will check the dates.
         </Notice>
       )}
       <StayCalendar
@@ -230,7 +230,9 @@ function BookingForm({ listing, onBooked }) {
       if (err.status === 401) return goToLogin();
       if (err.status === 409 && isStay) {
         // Someone else got these nights first: show the fresh calendar and ask again
-        setErrors({ form: `${err.message}. The calendar is up to date now: choose other dates.` });
+        setErrors({
+          form: `${err.message}. The calendar has been updated. Please choose other dates.`,
+        });
         setForm((f) => ({ ...f, date: "", checkOut: "" }));
         availability.reload();
       } else setErrors({ form: err.message });
@@ -253,7 +255,7 @@ function BookingForm({ listing, onBooked }) {
             </Button>
           }
         >
-          You come back to this page afterwards.
+          You will return to this page afterwards.
         </Notice>
       )}
 
@@ -300,7 +302,7 @@ function BookingForm({ listing, onBooked }) {
         rows={4}
         maxLength={MAX_MESSAGE_LENGTH}
         placeholder={
-          isStay ? "How many guests, and when you arrive" : "How many people come, or a question"
+          isStay ? "Number of guests and your arrival time" : "Number of visitors, or a question"
         }
         value={form.message}
         onChange={(e) => setForm({ ...form, message: e.target.value })}
@@ -341,8 +343,8 @@ function BookingForm({ listing, onBooked }) {
         </Button>
         <p className="min-w-0 flex-1 basis-64 text-sm text-muted">
           {isStay
-            ? "You pay nothing now. Once the seller confirms, you pay with Khalti or eSewa."
-            : "A viewing is free. The seller confirms or declines your request."}
+            ? "No payment is due now. Once the seller confirms, you can pay with Khalti or eSewa."
+            : "Viewings are free. The seller will confirm or decline your request."}
         </p>
       </div>
     </form>
@@ -382,7 +384,7 @@ export default function Booking() {
         <ResultCard
           icon="home"
           title="This home was not found"
-          text="The listing may have been removed, or the link may be wrong."
+          text="The listing may have been removed, or the link may be incorrect."
           actions={<Button to={ROUTES.SEARCH}>Explore other homes</Button>}
         />
       </main>
@@ -407,8 +409,8 @@ export default function Booking() {
       <main className="page">
         <ResultCard
           icon="calendar"
-          title="This home takes no bookings at the moment"
-          text="Its listing says why. You can look at other homes in the meantime."
+          title="This home is not accepting bookings at the moment"
+          text="The listing explains why. You can explore other homes in the meantime."
           actions={
             <>
               <Button to={ROUTES.SEARCH}>Explore other homes</Button>
@@ -428,7 +430,7 @@ export default function Booking() {
           icon="check"
           tone="success"
           title="Request sent"
-          text="The seller answers next. We tell you as soon as there is an answer."
+          text="The seller will respond to your request. We will notify you as soon as they reply."
           actions={
             <>
               <Button to={ROUTES.MY_BOOKINGS}>Go to My bookings</Button>
@@ -451,8 +453,8 @@ export default function Booking() {
         title={bookLabel(listing)}
         text={
           listing.type === LISTING_TYPE.SHORT_STAY
-            ? "Choose your dates. The seller confirms them before you pay."
-            : "Choose a day and a time to visit. The seller confirms it."
+            ? "Choose your dates. The seller will confirm them before you pay."
+            : "Choose a day and time for your visit. The seller will confirm it."
         }
       />
       <div className="grid gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-6">

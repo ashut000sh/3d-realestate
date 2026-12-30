@@ -32,12 +32,12 @@ export default function VerifySellerDialog({ person, onClose, onDone }) {
         </div>
         {removing ? (
           <p>
-            “Verified seller” disappears from this seller’s listings and conversations at once. Do
-            this if their papers turned out to be wrong or out of date.
+            “Verified seller” is removed from the listings and conversations of this seller
+            immediately. Do this if their documents were incorrect or are out of date.
           </p>
         ) : (
           <>
-            <p>Only continue if someone from our team has seen these papers in person:</p>
+            <p>Only continue if a member of our team has checked these documents in person:</p>
             <ul className="list-disc space-y-1 pl-5">
               <li>Citizenship certificate, with the same name as this account</li>
               <li>Lalpurja (land ownership certificate) for the properties they list</li>

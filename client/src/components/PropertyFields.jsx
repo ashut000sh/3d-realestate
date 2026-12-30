@@ -74,7 +74,7 @@ export default function PropertyFields({ form, errors, onChange }) {
     <div className="grid gap-4 sm:grid-cols-2">
       <Input
         label="Title"
-        hint="For example: Brick house with a garden in Kirtipur"
+        hint="For example: Brick house with garden, Kirtipur"
         className="sm:col-span-2"
         {...field("title")}
       />
@@ -119,7 +119,7 @@ export default function PropertyFields({ form, errors, onChange }) {
       <Textarea
         label="Description"
         optional
-        hint="Tell buyers about the rooms, the light and the neighbourhood."
+        hint="Describe the rooms, the light and the neighbourhood."
         rows={5}
         className="sm:col-span-2"
         {...field("description")}
@@ -141,7 +141,9 @@ export default function PropertyFields({ form, errors, onChange }) {
           <Input
             label="Land area in sq ft"
             hint={
-              land > 0 ? formatLocalArea(land, form.district) : "The whole plot, not only the house"
+              land > 0
+                ? formatLocalArea(land, form.district)
+                : "The entire plot, not only the house"
             }
             {...number("landAreaSqft")}
           />

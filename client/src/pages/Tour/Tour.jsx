@@ -109,7 +109,7 @@ export default function Tour() {
             listing: null,
             error:
               err.status === 404
-                ? "The listing may have been removed, or the link may be wrong."
+                ? "The listing may have been removed, or the link may be incorrect."
                 : err.message,
           }),
       );
@@ -376,8 +376,8 @@ export default function Tour() {
     return (
       <TourProblem
         icon="cube"
-        title="There is no 3D tour of this home yet"
-        text="You can still look at the photos and book a viewing."
+        title="A 3D tour of this home is not available yet"
+        text="You can still view the photos and book a viewing."
         action={<Button to={backTo}>Back to the listing</Button>}
       />
     );
@@ -479,7 +479,7 @@ export default function Tour() {
             size="sm"
             onClick={() => viewerRef.current?.guideStep(-1)}
             disabled={!guide.canBack}
-            aria-label="Back to the room before"
+            aria-label="Previous room"
             title="Back (B)"
           >
             <Icon name="chevronLeft" />
@@ -490,7 +490,7 @@ export default function Tour() {
             size="sm"
             onClick={() => viewerRef.current?.guideStep(1)}
             disabled={!guide.canNext}
-            aria-label="On to the next room"
+            aria-label="Next room"
             title="Next (Space or N)"
           >
             Next
@@ -629,7 +629,7 @@ export default function Tour() {
             </>
           }
         >
-          <ToolGroup label="Ways to look">
+          <ToolGroup label="View options">
             <Tool
               icon="walk"
               label="Walk"
@@ -737,7 +737,7 @@ export default function Tour() {
                   label="Rotate"
                   active={autoRotate}
                   onClick={toggleRotate}
-                  title="Turn the model slowly"
+                  title="Rotate the model slowly"
                   className={tools > 8 ? "max-sm:hidden" : ""}
                 />
               </>
@@ -768,7 +768,7 @@ export default function Tour() {
                 label="Help"
                 active={showHelp}
                 onClick={() => setShowHelp((now) => !now)}
-                title="How to look around"
+                title="How to navigate"
                 className={tools > 7 ? "max-sm:hidden" : ""}
               />
             )}

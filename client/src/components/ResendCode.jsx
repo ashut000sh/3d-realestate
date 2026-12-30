@@ -18,7 +18,7 @@ export default function ResendCode({ sentAt, onResend, busy }) {
       <p>No email yet? Check your spam folder too.</p>
       {seconds > 0 ? (
         <p className="flex min-h-11 items-center">
-          You can ask for a new code in
+          You can request a new code in
           <span className="ml-1 font-medium text-text tabular-nums">
             {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
           </span>

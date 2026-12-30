@@ -12,18 +12,18 @@ import { coverPicture, nowInNepal } from "../../utils/daytime.js";
 const DIFFERENT = [
   {
     icon: "cube",
-    title: "Walk through it first",
-    text: "Our team scans the rooms and makes a 3D tour. You look into every room, on a computer or on a phone.",
+    title: "Explore before you visit",
+    text: "Our team scans each home and creates a 3D tour, so you can explore every room on a computer or phone.",
   },
   {
     icon: "sun",
-    title: "Morning, day, evening, night",
-    text: "Move the sun and see when the light comes into a room, before you stand in it.",
+    title: "Light at any time of day",
+    text: "Change the time of day and see how natural light reaches each room.",
   },
   {
     icon: "check",
-    title: "Homes that are still available",
-    text: "We ask every seller again about once a month. A home that nobody confirms leaves the search.",
+    title: "Up-to-date availability",
+    text: "Sellers confirm each home about once a month. Homes that are not confirmed are removed from search.",
   },
   {
     icon: "ruler",
@@ -33,14 +33,14 @@ const DIFFERENT = [
 ];
 
 const FAIR = [
-  ["Free to use", "Searching, viewings and listing a property cost nothing."],
+  ["Free to use", "Searching, booking a viewing and listing a property are free of charge."],
   [
-    "You agree with the seller",
-    "Aawas shows homes and brings people together. The price and the contract are between you and the seller.",
+    "Agreements are made with the seller",
+    "Aawas presents homes and connects people. The price and the contract are agreed directly between you and the seller.",
   ],
   [
-    "Facts come from sellers",
-    "We do not measure them again. If something is wrong, report the listing and our team checks it.",
+    "Details are provided by sellers",
+    "We do not measure each property ourselves. If something is incorrect, report the listing and our team will review it.",
   ],
 ];
 
@@ -51,7 +51,7 @@ export default function About() {
     <main className="page">
       <PageHeader
         title="About Aawas"
-        text="Aawas is the Nepali word for a place to live. Here you see homes from the inside before you travel to them."
+        text="Aawas is the Nepali word for a place to live. We let you see homes from the inside before you travel to them."
       />
       <img
         {...coverPicture(name, "wide")}
@@ -65,17 +65,17 @@ export default function About() {
         className="mt-section grid gap-x-16 gap-y-4 lg:grid-cols-[18rem_minmax(0,1fr)]"
       >
         <h2 id="why-title" className="section-title">
-          Why we do this
+          Our purpose
         </h2>
         <p className="max-w-2xl text-xl leading-relaxed text-pretty">
-          Photos show a home from its best side, and a visit can cost half a day. On Aawas you walk
-          through a home in 3D first. Then you only travel to the ones you really like.
+          Photos show a home from its best side, and a visit can take half a day. On Aawas you
+          explore a home in 3D first, so you only visit the ones that truly interest you.
         </p>
       </section>
 
       <section aria-labelledby="different-title" className="mt-section">
         <h2 id="different-title" className="section-title">
-          What is different
+          What sets Aawas apart
         </h2>
         <ul className="mt-6 grid gap-x-16 sm:grid-cols-2">
           {DIFFERENT.map((item) => (
@@ -118,6 +118,18 @@ export default function About() {
           Contact us
         </Button>
       </div>
+      <p className="mt-10 text-sm text-muted">
+        Some textures and objects in the 3D tours are from{" "}
+        <a
+          href="https://polyhaven.com"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-4 transition-colors hover:text-text"
+        >
+          Poly Haven
+        </a>{" "}
+        (CC0).
+      </p>
     </main>
   );
 }

@@ -6,14 +6,14 @@ import { useId, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { textPoints } from "../../utils/textPoints.js";
 
-const FIRST = 4; // points on phones, before "Read the whole description"
+const FIRST = 4; // points on phones, before "Read full description"
 
 export default function Description({ text }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const points = textPoints(text);
   if (points.length === 0) {
-    return <p className="mt-4 text-muted">The seller has not written a description yet.</p>;
+    return <p className="mt-4 text-muted">The seller has not added a description yet.</p>;
   }
   const folds = points.length > FIRST + 1;
   return (
@@ -42,7 +42,7 @@ export default function Description({ text }) {
           aria-controls={id}
           className="link mt-3 inline-flex h-11 items-center gap-1 rounded-md lg:hidden"
         >
-          {open ? "Show less" : "Read the whole description"}
+          {open ? "Show less" : "Read full description"}
           <Icon
             name="chevronDown"
             className={`h-5 w-5 transition-transform ${open ? "rotate-180" : ""}`}
