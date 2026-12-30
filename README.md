@@ -178,8 +178,8 @@ The project is one repository with three npm workspaces:
 
 ## Contributing
 
-Every change comes from its own branch and a pull request into `dev`. GitHub asks the owner of the files for a
-review, and the automatic checks (ESLint, Prettier and the build) have to pass. The details are in the
+Every change comes from its own branch and a pull request into `dev`. The owner of the files reviews
+it, and the automatic checks (ESLint, Prettier and the build) have to pass. The details are in the
 [Git workflow](docs/GIT-WORKFLOW.md).
 
 ## Team
