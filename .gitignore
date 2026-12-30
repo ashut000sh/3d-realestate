@@ -20,6 +20,8 @@ client/public/tours/eco-house-360/*.jpg
 # and the landscape around its garden
 client/public/tours/sarangkot-cottage-360/*.jpg
 client/public/tours/sarangkot-cottage-360/view-*.webp
+# The studio flat in Thamel: 64 pictures for its 360° walkthrough (8 spots, four times of day, two sizes)
+client/public/tours/studio-360/*.jpg
 *.obj
 *.usdz
 *.ply

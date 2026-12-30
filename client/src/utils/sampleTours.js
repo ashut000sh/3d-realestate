@@ -68,6 +68,18 @@ const SAMPLE_TOUR_EXTRAS = {
       yaw: 0.9,
     },
   },
+  "/tours/aawas-studio-flat.glb": {
+    detailed: "/tours/aawas-studio-flat-hd.glb",
+    lit: "/tours/aawas-studio-flat-lit.glb",
+    litDetailed: "/tours/aawas-studio-flat-lit-hd.glb",
+    peek: {
+      room: "Living and sleeping",
+      pictures: ["morning", "day", "evening", "night"].map(
+        (time) => `/tours/peek/aawas-studio-flat-${time}.webp`,
+      ),
+      yaw: 0.3,
+    },
+  },
 };
 
 export function sampleTourExtras(tourUrl) {

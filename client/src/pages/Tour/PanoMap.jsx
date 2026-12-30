@@ -5,6 +5,7 @@
 const PAD_M = 1;
 
 function floorName(floor, floors) {
+  if (floors === 1) return "Floor plan";
   if (floors === 2) return floor === 0 ? "Ground floor" : "Upper floor";
   return floor === 0 ? "Ground floor" : `Floor ${floor + 1}`;
 }

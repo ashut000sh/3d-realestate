@@ -16,6 +16,7 @@ const PREVIEWS = {
   "/tours/aawas-farm-house.glb": "aawas-farm-house",
   "/tours/aawas-office-building.glb": "aawas-office-building",
   "/tours/aawas-sarangkot-cottage.glb": "aawas-sarangkot-cottage",
+  "/tours/aawas-studio-flat.glb": "aawas-studio-flat",
   "/tours/newari-brick-house/tour.json": "newari-brick-house",
   "/tours/modern-nepali-house/tour.json": "modern-nepali-house",
 };
@@ -35,6 +36,7 @@ const PLANS = {
   "/tours/aawas-farm-house.glb": floorPlans("aawas-farm-house", 2),
   "/tours/aawas-office-building.glb": floorPlans("aawas-office-building", ["Level 3"]),
   "/tours/aawas-sarangkot-cottage.glb": floorPlans("aawas-sarangkot-cottage", 2),
+  "/tours/aawas-studio-flat.glb": floorPlans("aawas-studio-flat", ["Floor plan"]),
   "/tours/modern-nepali-house/tour.json": [
     { label: "Ground floor", src: "/tours/modern-nepali-house/plan.svg", drawing: true },
   ],

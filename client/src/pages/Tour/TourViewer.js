@@ -81,6 +81,7 @@ const LISTED_ROOMS_AZIMUTH = THREE.MathUtils.degToRad(24);
 const LISTED_ROOMS_HEIGHT = THREE.MathUtils.degToRad(56); // how steeply it looks down into the rooms
 const LISTED_ROOMS_HEIGHT_TALL = THREE.MathUtils.degToRad(66); // on a phone held upright
 const OTHER_LEVELS_SHADE = 0.8; // the levels beside it are a little darker
+const CEILING = /__ceiling/; // materials of the ceilings and beams of a flat, see hideCeilings()
 const ROOM_NODE = /^Room_(.+)$/;
 const ROOM_LABEL_M = 1.1; // above the floor
 
@@ -180,6 +181,7 @@ export class TourViewer {
     this.time = TOUR_TIME.DAY;
     this.litUrl = null;
     this.lit = null; // { model, shown } once the lit file is loaded
+    this.ceilings = null; // { meshes, top, shown } of a flat without a roof
     this.litLoading = null; // per cent, while it is
     this.frameRate = new FrameRate({
       wanted: touch ? WANTED_FPS_TOUCH : WANTED_FPS,
@@ -335,7 +337,22 @@ export class TourViewer {
         if (material.isMeshBasicMaterial) material.toneMapped = false;
         if (material.map) material.map.anisotropy = maxAnisotropy;
       }
+      if (!CEILING.test(child.material.name)) return;
+      const { max } = new THREE.Box3().setFromObject(child);
+      this.ceilings ??= { meshes: [], top: -Infinity, shown: true };
+      this.ceilings.meshes.push(child);
+      this.ceilings.top = Math.max(this.ceilings.top, max.y);
+      child.visible = this.ceilings.shown;
     });
+  }
+
+  // A flat has no roof to lift: from above one looks into its rooms, inside they have their ceilings
+  hideCeilings() {
+    const shown = this.camera.position.y < this.ceilings.top;
+    if (shown === this.ceilings.shown) return;
+    this.ceilings.shown = shown;
+    for (const mesh of this.ceilings.meshes) mesh.visible = shown;
+    this.light.moved();
   }
 
   addGround() {
@@ -351,10 +368,12 @@ export class TourViewer {
     const radius = size.length() / 2;
     const distance = radius / Math.sin(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const direction = new THREE.Vector3(0.9, 0.75, 1).normalize();
-    this.home = {
-      position: center.clone().add(direction.multiplyScalar(distance * 0.85)),
-      target: center.clone(),
-    };
+    this.home = this.ceilings
+      ? this.roomsCamera(outermost([this.model]))
+      : {
+          position: center.clone().add(direction.multiplyScalar(distance * 0.85)),
+          target: center.clone(),
+        };
     this.controls.maxDistance = distance * 3;
     this.controls.minDistance = Math.min(MIN_ZOOM_M, Math.max(0.3, radius * 0.05));
     this.scene.fog.near = distance * 2;
@@ -540,9 +559,8 @@ export class TourViewer {
   // "building": from the front corner, about as high as the floor. "floor": into its rooms from above
   listedCamera(view) {
     const { level } = this.listed;
-    const { clientWidth: width, clientHeight: tall } = this.container;
+    const { clientWidth: width } = this.container;
     const small = width < 640;
-    const upright = width < tall;
     const tools = this.toolsHeight() || (small ? 64 : 58); // the row of tools at the bottom, higher with a menu
     if (view === "building") {
       return this.fitted(this.listed.building, {
@@ -553,7 +571,16 @@ export class TourViewer {
           : { top: 96, bottom: tools + 42, left: 40, right: width < 1024 ? 40 : 200 },
       });
     }
-    return this.fitted(this.listed.own, {
+    return this.roomsCamera(this.listed.own);
+  }
+
+  // Into the rooms of one floor, steeply from above
+  roomsCamera(points) {
+    const { clientWidth: width, clientHeight: tall } = this.container;
+    const small = width < 640;
+    const upright = width < tall;
+    const tools = this.toolsHeight() || (small ? 64 : 58);
+    return this.fitted(points, {
       azimuth: upright ? 0 : LISTED_ROOMS_AZIMUTH,
       rise: upright ? LISTED_ROOMS_HEIGHT_TALL : LISTED_ROOMS_HEIGHT,
       edge: small
@@ -1378,6 +1405,7 @@ export class TourViewer {
     // On the way back to day the picture waits until the scan itself is back
     const photos = this.walk?.walking && !(this.time === TOUR_TIME.DAY && this.lit?.shown);
     if (!this.panoTour?.active) this.panoramas?.update(dt, Boolean(photos));
+    if (this.ceilings) this.hideCeilings();
     if (this.model) {
       const covered = this.panoTour?.covering;
       this.model.visible = !covered && !this.lit?.shown;

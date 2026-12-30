@@ -615,8 +615,8 @@ export default function Tour() {
                   }))}
                 />
               )}
-              {/* Only the start points this model has */}
-              {walk.walking && spawns.length > 0 && (
+              {/* Only the start points this model has; a home on one floor needs no choice */}
+              {walk.walking && spawns.length > 1 && (
                 <TourChoices
                   label="Jump to"
                   items={spawns.map((spawn) => ({

@@ -4,7 +4,7 @@
     {
       "name": "nepali-house.tar",
       "size": 85078528,
-      "sha256": "ebc96666af4008399a45ede288b1d47356b8ba9a99468b6a80ef304614bb5eb4",
+      "sha256": "6398c09019a3c86180a5911672e41cb3a4e347ba769ce4dbbcb3c3a16ff2d03f",
       "files": [
         {
           "name": "aawas-nepali-house-hd.glb",
@@ -1574,7 +1574,7 @@
     {
       "name": "farm-house.tar",
       "size": 81346048,
-      "sha256": "33ba9a5c44608d51941cfd77a36c7fefa84b24494fb2eff4ede904f60ac88a60",
+      "sha256": "a6a73ea605970c66699ae7fe233bfbcf69731f62eb894012b5a4483dbd753e3f",
       "files": [
         {
           "name": "aawas-farm-house-hd.glb",
@@ -5784,6 +5784,292 @@
         {
           "name": "sarangkot-cottage-360/view-night.webp",
           "size": 1422326
+        }
+      ]
+    },
+    {
+      "name": "studio-flat.tar",
+      "size": 171111936,
+      "sha256": "7082694f071cfce18ae535eee2223253361a21645234c95bd0b7202073339bb7",
+      "files": [
+        {
+          "name": "aawas-studio-flat-hd.glb",
+          "size": 88043508
+        },
+        {
+          "name": "aawas-studio-flat-lit-hd.glb",
+          "size": 69578152
+        },
+        {
+          "name": "aawas-studio-flat-lit.glb",
+          "size": 6096276
+        },
+        {
+          "name": "aawas-studio-flat.glb",
+          "size": 7390396
+        }
+      ]
+    },
+    {
+      "name": "studio-360.tar",
+      "size": 21363712,
+      "sha256": "7b7332be13a65a3996f0ea1efc3a132834bbd9a9d302c051e84d76cbcd8a2e18",
+      "files": [
+        {
+          "name": "studio-360/01-2k.jpg",
+          "size": 105683
+        },
+        {
+          "name": "studio-360/01-evening-2k.jpg",
+          "size": 101968
+        },
+        {
+          "name": "studio-360/01-evening.jpg",
+          "size": 413190
+        },
+        {
+          "name": "studio-360/01-morning-2k.jpg",
+          "size": 105139
+        },
+        {
+          "name": "studio-360/01-morning.jpg",
+          "size": 428489
+        },
+        {
+          "name": "studio-360/01-night-2k.jpg",
+          "size": 94991
+        },
+        {
+          "name": "studio-360/01-night.jpg",
+          "size": 385178
+        },
+        {
+          "name": "studio-360/01.jpg",
+          "size": 429935
+        },
+        {
+          "name": "studio-360/02-2k.jpg",
+          "size": 127146
+        },
+        {
+          "name": "studio-360/02-evening-2k.jpg",
+          "size": 138943
+        },
+        {
+          "name": "studio-360/02-evening.jpg",
+          "size": 557635
+        },
+        {
+          "name": "studio-360/02-morning-2k.jpg",
+          "size": 124556
+        },
+        {
+          "name": "studio-360/02-morning.jpg",
+          "size": 515151
+        },
+        {
+          "name": "studio-360/02-night-2k.jpg",
+          "size": 122359
+        },
+        {
+          "name": "studio-360/02-night.jpg",
+          "size": 500273
+        },
+        {
+          "name": "studio-360/02.jpg",
+          "size": 522026
+        },
+        {
+          "name": "studio-360/03-2k.jpg",
+          "size": 172876
+        },
+        {
+          "name": "studio-360/03-evening-2k.jpg",
+          "size": 177747
+        },
+        {
+          "name": "studio-360/03-evening.jpg",
+          "size": 733060
+        },
+        {
+          "name": "studio-360/03-morning-2k.jpg",
+          "size": 177670
+        },
+        {
+          "name": "studio-360/03-morning.jpg",
+          "size": 753309
+        },
+        {
+          "name": "studio-360/03-night-2k.jpg",
+          "size": 163665
+        },
+        {
+          "name": "studio-360/03-night.jpg",
+          "size": 678670
+        },
+        {
+          "name": "studio-360/03.jpg",
+          "size": 738215
+        },
+        {
+          "name": "studio-360/04-2k.jpg",
+          "size": 175356
+        },
+        {
+          "name": "studio-360/04-evening-2k.jpg",
+          "size": 180654
+        },
+        {
+          "name": "studio-360/04-evening.jpg",
+          "size": 748951
+        },
+        {
+          "name": "studio-360/04-morning-2k.jpg",
+          "size": 173917
+        },
+        {
+          "name": "studio-360/04-morning.jpg",
+          "size": 736417
+        },
+        {
+          "name": "studio-360/04-night-2k.jpg",
+          "size": 163987
+        },
+        {
+          "name": "studio-360/04-night.jpg",
+          "size": 682423
+        },
+        {
+          "name": "studio-360/04.jpg",
+          "size": 751280
+        },
+        {
+          "name": "studio-360/05-2k.jpg",
+          "size": 119278
+        },
+        {
+          "name": "studio-360/05-evening-2k.jpg",
+          "size": 125502
+        },
+        {
+          "name": "studio-360/05-evening.jpg",
+          "size": 501259
+        },
+        {
+          "name": "studio-360/05-morning-2k.jpg",
+          "size": 120525
+        },
+        {
+          "name": "studio-360/05-morning.jpg",
+          "size": 492902
+        },
+        {
+          "name": "studio-360/05-night-2k.jpg",
+          "size": 118801
+        },
+        {
+          "name": "studio-360/05-night.jpg",
+          "size": 474125
+        },
+        {
+          "name": "studio-360/05.jpg",
+          "size": 483740
+        },
+        {
+          "name": "studio-360/06-2k.jpg",
+          "size": 140115
+        },
+        {
+          "name": "studio-360/06-evening-2k.jpg",
+          "size": 141851
+        },
+        {
+          "name": "studio-360/06-evening.jpg",
+          "size": 579556
+        },
+        {
+          "name": "studio-360/06-morning-2k.jpg",
+          "size": 140942
+        },
+        {
+          "name": "studio-360/06-morning.jpg",
+          "size": 588240
+        },
+        {
+          "name": "studio-360/06-night-2k.jpg",
+          "size": 137076
+        },
+        {
+          "name": "studio-360/06-night.jpg",
+          "size": 555606
+        },
+        {
+          "name": "studio-360/06.jpg",
+          "size": 583137
+        },
+        {
+          "name": "studio-360/07-2k.jpg",
+          "size": 127257
+        },
+        {
+          "name": "studio-360/07-evening-2k.jpg",
+          "size": 130991
+        },
+        {
+          "name": "studio-360/07-evening.jpg",
+          "size": 504501
+        },
+        {
+          "name": "studio-360/07-morning-2k.jpg",
+          "size": 127605
+        },
+        {
+          "name": "studio-360/07-morning.jpg",
+          "size": 506697
+        },
+        {
+          "name": "studio-360/07-night-2k.jpg",
+          "size": 127074
+        },
+        {
+          "name": "studio-360/07-night.jpg",
+          "size": 486936
+        },
+        {
+          "name": "studio-360/07.jpg",
+          "size": 499364
+        },
+        {
+          "name": "studio-360/08-2k.jpg",
+          "size": 78767
+        },
+        {
+          "name": "studio-360/08-evening-2k.jpg",
+          "size": 82892
+        },
+        {
+          "name": "studio-360/08-evening.jpg",
+          "size": 329619
+        },
+        {
+          "name": "studio-360/08-morning-2k.jpg",
+          "size": 80992
+        },
+        {
+          "name": "studio-360/08-morning.jpg",
+          "size": 324489
+        },
+        {
+          "name": "studio-360/08-night-2k.jpg",
+          "size": 82237
+        },
+        {
+          "name": "studio-360/08-night.jpg",
+          "size": 325623
+        },
+        {
+          "name": "studio-360/08.jpg",
+          "size": 314389
         }
       ]
     }

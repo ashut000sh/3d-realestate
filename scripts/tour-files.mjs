@@ -43,6 +43,8 @@ const ARCHIVES = {
   "eco-house-360.tar": [/^eco-house-360\/.*\.jpg$/],
   "sarangkot-cottage.tar": [/^aawas-sarangkot-cottage.*\.glb$/],
   "sarangkot-cottage-360.tar": [/^sarangkot-cottage-360\/.*\.(jpg|webp)$/],
+  "studio-flat.tar": [/^aawas-studio-flat.*\.glb$/],
+  "studio-360.tar": [/^studio-360\/.*\.jpg$/],
 };
 
 const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`;

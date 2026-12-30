@@ -311,22 +311,25 @@ These samples are **not** made by `npm run tours`:
 
 | File | Used by (seed data) | Shows |
 |---|---|---|
-| `aawas-eco-house.glb` (under 25 MB) | Modern eco house in Jhamsikhel | a demo house made in Blender in the scan style: unlit pictures with the light painted in, simple plants, a ragged edge where the scan stops, and clear panes (material `glass`) in windows and railings; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, a guided walk (`Walk_*`) and 36 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `eco-house-360/` |
+| `aawas-eco-house.glb` (under 25 MB) | Contemporary eco residence, Jhamsikhel | a demo house made in Blender in the scan style: unlit pictures with the light painted in, simple plants, a ragged edge where the scan stops, and clear panes (material `glass`) in windows and railings; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_Outside`, `Spawn_Level_1`, `Spawn_Level_2`, a guided walk (`Walk_*`) and 36 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `eco-house-360/` |
 | `aawas-eco-house-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
 | `aawas-eco-house-lit.glb`, `aawas-eco-house-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
-| `aawas-office-building.glb` (under 25 MB) | Office floor in Pulchowk | a five-storey office building made in Blender in the scan style, of which only level 3 has rooms: nodes `Site`, `Level_1` to `Level_5`, `Level_6` (roof), `Level_3` marked as **listed** (see "One floor of a building"), names of the rooms (`Room_*`), a start point in the reception (`Spawn_Level_3`), a guided walk with 6 stops and 24 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `office-360/` |
+| `aawas-office-building.glb` (under 25 MB) | Furnished office floor, Pulchowk | a five-storey office building made in Blender in the scan style, of which only level 3 has rooms: nodes `Site`, `Level_1` to `Level_5`, `Level_6` (roof), `Level_3` marked as **listed** (see "One floor of a building"), names of the rooms (`Room_*`), a start point in the reception (`Spawn_Level_3`), a guided walk with 6 stops and 24 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `office-360/` |
 | `aawas-office-building-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
 | `aawas-office-building-lit.glb`, `aawas-office-building-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
-| `aawas-nepali-house.glb` (under 25 MB) | Carved brick Nepali house in Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3`, a guided walk-through (`Walk_*`, 13 stops), floor maps and a 360° walkthrough with 48 spots (`Pano_*`), photos for four times of day in `nepali-house-360/` |
+| `aawas-nepali-house.glb` (under 25 MB) | Nepali-style brick residence, Bungamati | a second demo house made in Blender in the same scan style: unlit JPEG textures, no glass; nodes `Site`, `Level_1` to `Level_4` (roofs) and Walk start points `Spawn_Outside`, `Spawn_Level_1` to `Spawn_Level_3`, a guided walk-through (`Walk_*`, 13 stops), floor maps and a 360° walkthrough with 48 spots (`Pano_*`), photos for four times of day in `nepali-house-360/` |
 | `aawas-nepali-house-hd.glb` (34 MB) | the same listing, on computers | its full-detail version: fourteen 4096 px textures |
 | `aawas-nepali-house-lit.glb` (5 MB), `aawas-nepali-house-lit-hd.glb` (16 MB, computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
-| `aawas-sarangkot-cottage.glb` (under 25 MB) | Cottage near Sarangkot | a small round cottage of stone made in Blender in the scan style: unlit pictures with the light painted in, clear glasses and jars, leaves as pictures with holes; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_*`, a guided walk with 12 stops (`Walk_*`) and 23 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `sarangkot-cottage-360/` |
+| `aawas-sarangkot-cottage.glb` (under 25 MB) | Stone cottage with Annapurna view, Sarangkot | a small round cottage of stone made in Blender in the scan style: unlit pictures with the light painted in, clear glasses and jars, leaves as pictures with holes; nodes `Site`, `Level_1`, `Level_2`, `Level_3` (shown as **Roof**), Walk start points `Spawn_*`, a guided walk with 12 stops (`Walk_*`) and 23 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `sarangkot-cottage-360/` |
 | `aawas-sarangkot-cottage-hd.glb` | the same listing, on computers | its full-detail version: 4096 px pictures |
 | `aawas-sarangkot-cottage-lit.glb`, `aawas-sarangkot-cottage-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
+| `aawas-studio-flat.glb` (under 25 MB) | Furnished studio apartment, Thamel | a studio flat with a bathroom, made in Blender after photos and a plan of the owner: one node `Level_1`, unlit pictures with the light painted in. Walls and ceilings show only their inner side, and ceilings (materials ending in `__ceiling`) hide while one looks from above. Start point, a guided walk with 6 stops (`Walk_*`) and 8 spots for the 360° walkthrough at four times of day (`Pano_*`), pictures in `studio-360/` |
+| `aawas-studio-flat-hd.glb` (under 100 MB) | the same listing, on computers | its full-detail version: twelve 4096 px pictures |
+| `aawas-studio-flat-lit.glb`, `aawas-studio-flat-lit-hd.glb` (computers) | the same listing, at other times than day | its lit files: plain colours, the light of the sky and of the lamps in separate pictures |
 
 The eco house is made in Blender: it is not a real scan or a real property. Its listing photos
-(`server/db/seed-assets/listings/modern-eco-house-in-jhamsikhel/`) are renders of the model, not photos
+(`server/db/seed-assets/listings/contemporary-eco-residence-jhamsikhel/`) are renders of the model, not photos
 of a real home. Its models and its 360° pictures are not in git (see below).
 
 The carved brick house is also made in Blender, not a real scan or a real property. Its four models, its
@@ -339,17 +342,21 @@ lists what is missing. Which files belong to it stands in `scripts/tour-files.js
 command that publishes them.
 
 The office building is made in Blender too: it is not a real scan or a real property. Its listing photos
-(`server/db/seed-assets/listings/office-floor-in-pulchowk/`), its floor plan and its 360° pictures are
+(`server/db/seed-assets/listings/furnished-office-floor-pulchowk/`), its floor plan and its 360° pictures are
 renders of the model. The models and the 360° pictures are not in git.
 
 The cottage near Sarangkot is made in Blender as well: it is not a real scan or a real property. Its
-listing photos (`server/db/seed-assets/listings/cottage-near-sarangkot/`), its floor plans and its 360°
+listing photos (`server/db/seed-assets/listings/stone-cottage-with-annapurna-view-sarangkot/`), its floor plans and its 360°
 pictures are renders of the model. The mountains, the lake and the far houses are only in the photos and
 in the 360° pictures, not in the 3D model. The models and the 360° pictures are not in git. Some textures
 and objects are from [Poly Haven](https://polyhaven.com) (CC0).
 
+The studio flat in Thamel is made in Blender after photos and a plan of its owner. The photos themselves are
+not in the project, and the two paintings and the small leaf picture are own designs. The models and the 360°
+pictures are not in git. Some textures and objects are from [Poly Haven](https://polyhaven.com) (CC0).
+
 The farm house (`aawas-farm-house.glb`, `-hd`, `-lit` and `-lit-hd`, with `farm-house-360/`) is made
-the same way for the Farm house in Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),
+the same way for the Traditional courtyard farmhouse, Bharatpur: nodes `Site`, `Level_1`, `Level_2` and `Level_3` (roofs),
 44 spots for the 360° walkthrough at four times of day, lamps that light the rooms in the evening and at
 night, and a guided walk with 21 stops. It is not a real scan or a real property, and its files are not in
 git either.
