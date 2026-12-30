@@ -91,13 +91,13 @@ Made for phones as well, and installable like an app
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   web["client<br/>React website<br/>Three.js tours"]
   api["server<br/>Express API<br/>Socket.IO chat"]
   shared["shared<br/>constants, endpoints,<br/>common rules"]
   db[("PostgreSQL")]
   files["Photos and<br/>3D models"]
-  services["Khalti, eSewa,<br/>email, OpenStreetMap"]
+  services["Khalti, eSewa, email,<br/>OpenStreetMap"]
 
   web <-->|"REST and live events"| api
   shared -.- web
