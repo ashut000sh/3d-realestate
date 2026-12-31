@@ -3,7 +3,7 @@
 // Owner:     M3  (see docs/TEAM.md)
 // Wireframe: 4 Home
 // Job:       Property search, the newest homes, those a visitor saw last, a room to look around in, a house that comes apart,
-//            districts, listing a home.
+//            districts.
 //
 // The house is the first screen (Cover.jsx). Every home and every number shown comes from the API.
 import { useEffect, useState } from "react";
@@ -23,7 +23,6 @@ import Cover from "./Cover.jsx";
 import Districts from "./Districts.jsx";
 import HouseApart from "./HouseApart.jsx";
 import LookInside from "./LookInside.jsx";
-import Owners from "./Owners.jsx";
 import RecentHomes from "./RecentHomes.jsx";
 import { SHOWN_HOME } from "./shownHome.js";
 
@@ -129,7 +128,6 @@ export default function Home() {
       <LookInside home={shown} />
       <HouseApart home={shown} />
       <Districts known={districts} />
-      <Owners />
     </main>
   );
 }
