@@ -1,7 +1,9 @@
 // A small 360° view for the home page and the listing cards: one room, up to four times of day, and a
 // sun that can stand anywhere between two of them. Plain WebGL 2 instead of three.js, so that the page
-// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp and
+// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp (-8192 for computers) and
 // client/public/tours/peek/*.webp, a band of a 360° picture (BAND).
+//
+// large: true for pictures of 8192 dots around the room
 //
 //   const view = new RoomPano(canvas, { url: (i) => "/home/look-0.webp", count: 4, yaw: 1.2 });
 //   await view.start(0);  view.setTime(1.4);  view.turn(dx, dy);  view.show(true);  view.destroy();
@@ -12,6 +14,7 @@
 
 const BAND = (110 * Math.PI) / 180; // height of the pictures as an angle, the horizon in the middle
 const MAX_PITCH = (13 * Math.PI) / 180;
+const STRIP = 128; // rows of a large picture that go to the graphics card at a time
 const DRIFT = 0.035; // radians in a second, until somebody takes over
 
 const VERTEX = `#version 300 es
@@ -32,18 +35,26 @@ void main() {
   color = vec4(sqrt(mix(a * a, b * b, part)), 1.0);
 }`;
 
-export const canShowPano = () => {
+// wide: how many dots the picture goes around the room
+export const canShowPano = (wide = 4096) => {
   try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const limit = gl?.getParameter(gl.MAX_TEXTURE_SIZE) ?? 0;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return limit >= wide;
   } catch {
     return false;
   }
 };
 
 export class RoomPano {
-  constructor(canvas, { url, count, yaw = 0, pitch = 0, drift = true, round = false }) {
+  constructor(
+    canvas,
+    { url, large = false, count, yaw = 0, pitch = 0, drift = true, round = false },
+  ) {
     this.canvas = canvas;
     this.url = url;
+    this.large = large;
     this.count = count;
     this.yaw = yaw;
     this.pitch = pitch;
@@ -100,15 +111,14 @@ export class RoomPano {
   // The picture of one time of day. Loaded once; the promise is kept.
   load(i) {
     this.loading[i] ??= (async () => {
-      const image = new Image();
-      image.src = this.url(i);
-      await image.decode();
+      const image = await (this.large ? this.unpack(i) : this.picture(i));
       if (this.gone) return;
       const { gl } = this;
       const texture = gl.createTexture();
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      await this.fill(texture, image);
+      if (this.gone) return;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -120,12 +130,59 @@ export class RoomPano {
     return this.loading[i];
   }
 
+  async picture(i) {
+    const image = new Image();
+    image.src = this.url(i);
+    await image.decode();
+    return image;
+  }
+
+  // A large picture is unpacked once and in the background, not while the page draws
+  async unpack(i) {
+    const answer = await fetch(this.url(i));
+    if (!answer.ok) throw new Error("The picture could not be loaded");
+    return createImageBitmap(await answer.blob());
+  }
+
+  // It goes to the graphics card in strips, one with each drawn picture: at once it would stop the page
+  async fill(texture, image) {
+    const { gl } = this;
+    const bind = () => {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    };
+    if (!this.large) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      return;
+    }
+    const { width, height } = image;
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+    for (let y = 0; y < height; y += STRIP) {
+      const part = await createImageBitmap(image, 0, y, width, Math.min(STRIP, height - y));
+      if (this.gone) return;
+      bind();
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, part);
+      part.close();
+      await new Promise((next) => requestAnimationFrame(next));
+    }
+    image.close();
+    bind();
+  }
+
   // Shows the picture of this time first, then fetches the others
   async start(time) {
     this.time = time;
     await this.load(Math.round(time));
     this.resize();
-    for (let i = 0; i < this.count; i++) this.load(i).catch(() => {});
+    this.loadOthers(Math.round(time)); // in the background
+  }
+
+  // Large ones one after the other, so that turning the room stays smooth meanwhile
+  async loadOthers(first) {
+    for (let i = 1; i < this.count; i++) {
+      const next = this.load((first + i) % this.count).catch(() => {});
+      if (this.large) await next;
+    }
   }
 
   setTime(time) {
