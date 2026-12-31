@@ -104,7 +104,7 @@ export default function HouseApart({ home }) {
     <section
       ref={section}
       aria-labelledby="apart-title"
-      className="mx-2 mt-section overflow-hidden rounded-[2.5rem] bg-void text-white sm:mx-3"
+      className="after-cover overflow-hidden rounded-b-[2.5rem] bg-void text-white"
     >
       <div className="wide relative py-10 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">

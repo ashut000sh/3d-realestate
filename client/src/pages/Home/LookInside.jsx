@@ -35,8 +35,7 @@ export default function LookInside({ home }) {
   const [flat] = useState(() => !canShowPano());
   const [running, setRunning] = useState(() => !calm()); // less motion: the sun waits for the visitor
 
-  // The view starts shortly before it comes into sight. Its upper edge is already in sight below the
-  // first screen: there it stands still, and turns only when a visitor comes down to it
+  // The view starts shortly before it comes into sight, and turns only when a visitor is there
   useEffect(() => {
     if (flat) return undefined;
     const observer = new IntersectionObserver(
@@ -148,7 +147,7 @@ export default function LookInside({ home }) {
     <section
       ref={section}
       aria-labelledby="look-title"
-      className="after-cover overflow-clip rounded-b-[2.5rem] bg-void"
+      className="relative mt-section overflow-clip rounded-[2.5rem]"
     >
       <div className="look-frame relative isolate h-[calc(100svh-var(--spacing-header)-1rem)] min-h-[34rem] overflow-clip bg-void text-white">
         {flat ? (
