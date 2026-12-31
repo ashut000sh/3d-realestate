@@ -1,4 +1,4 @@
-// How each "What's nearby" category looks: label, icon and marker colour.
+// How each "What's nearby" category looks: label and icon.
 // The category keys come from shared/constants.js (NEARBY_CATEGORY).
 import { NEARBY, NEARBY_CATEGORY } from "@realestate/shared";
 
@@ -9,43 +9,37 @@ export const CATEGORIES = [
     label: "Schools",
     one: "School",
     icon: "school",
-    color: "#2c5f8a",
   },
   {
     key: NEARBY_CATEGORY.HEALTH,
-    label: "Hospitals & clinics",
+    label: "Hospitals and clinics",
     one: "Clinic",
     icon: "health",
-    color: "#b4382c",
   },
   {
     key: NEARBY_CATEGORY.PHARMACY,
     label: "Pharmacies",
     one: "Pharmacy",
     icon: "pill",
-    color: "#2f7d55",
   },
   {
     key: NEARBY_CATEGORY.BUS_STOP,
     label: "Bus stops",
     one: "Bus stop",
     icon: "bus",
-    color: "#1d5b4c",
   },
   {
     key: NEARBY_CATEGORY.WORSHIP,
-    label: "Temples & worship",
+    label: "Places of worship",
     one: "Place of worship",
     icon: "temple",
-    color: "#a27d34",
   },
-  { key: NEARBY_CATEGORY.MARKET, label: "Markets", one: "Market", icon: "cart", color: "#b7791f" },
+  { key: NEARBY_CATEGORY.MARKET, label: "Markets", one: "Market", icon: "cart" },
   {
     key: NEARBY_CATEGORY.BANK,
-    label: "Banks & ATMs",
-    one: "Bank / ATM",
+    label: "Banks and ATMs",
+    one: "Bank or ATM",
     icon: "bank",
-    color: "#0e2a23",
   },
 ];
 

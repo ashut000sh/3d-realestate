@@ -2,12 +2,14 @@
 // Read-only, except the "verified seller" badge (setSellerVerified).
 // Admin CHANGES to scan requests go through the scans module.
 import {
+  ADMIN_LISTING_FILTER,
   BOOKING_STATUS,
   DISTRICTS,
   LISTING_STATUS,
   LISTING_TYPE,
   ROLES,
   SCAN_STATUS,
+  STILL_AVAILABLE,
 } from "@realestate/shared";
 import { query } from "../../config/db.js";
 import { httpError } from "../../middleware/errorHandler.js";
@@ -59,6 +61,49 @@ export async function listScanQueue(status) {
       notes: row.notes,
       status: row.status,
       createdAt: row.created_at,
+    })),
+  };
+}
+
+// Which listings each tab of "Listings" shows. (Constants, not user input.)
+const LISTING_FILTERS = {
+  // Hidden because nobody confirmed them, or asked about now
+  [ADMIN_LISTING_FILTER.UNCONFIRMED]: `(l.status = '${LISTING_STATUS.UNCONFIRMED}' OR
+    (l.status = '${LISTING_STATUS.LIVE}' AND NOT l.is_sample AND
+     l.last_confirmed_at <= now() - make_interval(days => ${STILL_AVAILABLE.FIRST_REMINDER_DAYS})))`,
+  [ADMIN_LISTING_FILTER.OFF_MARKET]: `l.status IN ('${LISTING_STATUS.PAUSED}', '${LISTING_STATUS.CLOSED}')`,
+  [ADMIN_LISTING_FILTER.ALL]: "true",
+};
+
+// Listings with their seller and when they were last confirmed, longest ago first.
+// Listings nobody asks about (samples, not published yet) come last, without a date.
+export async function listListings(filter) {
+  const { rows } = await query(
+    `SELECT l.id, l.title, l.type, l.status, l.district, l.is_sample, u.full_name AS seller_full_name,
+            u.email AS seller_email, u.phone AS seller_phone,
+            CASE WHEN l.is_sample OR l.status IN ('${LISTING_STATUS.DRAFT}', '${LISTING_STATUS.AWAITING_SCAN}')
+                 THEN NULL ELSE l.last_confirmed_at END AS confirmed_at,
+            (SELECT max(r.created_at) FROM availability_reminders r
+              WHERE r.listing_id = l.id AND r.confirmed_at = l.last_confirmed_at) AS reminded_at
+       FROM listings l
+       JOIN users u ON u.id = l.seller_id
+      WHERE ${LISTING_FILTERS[filter]}
+      ORDER BY confirmed_at NULLS LAST, l.id DESC
+      LIMIT 200`,
+  );
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      type: row.type,
+      status: row.status,
+      district: row.district,
+      isSample: row.is_sample,
+      sellerFullName: row.seller_full_name,
+      sellerEmail: row.seller_email,
+      sellerPhone: row.seller_phone,
+      lastConfirmedAt: row.confirmed_at,
+      lastReminderAt: row.reminded_at,
     })),
   };
 }
@@ -239,7 +284,7 @@ export async function getInsights() {
 // Every booking on the platform (or one status), newest first, with listing, booker and seller.
 export async function listAllBookings(status) {
   const { rows } = await query(
-    `SELECT b.id, b.listing_id, b.user_id, b.kind,
+    `SELECT b.id, b.listing_id, b.user_id, b.kind, b.viewing_time,
             to_char(b.date, 'YYYY-MM-DD') AS date,
             to_char(b.check_out, 'YYYY-MM-DD') AS check_out,
             b.message, b.status, b.created_at, b.total_price, b.payment_status, b.paid_at,
@@ -261,6 +306,7 @@ export async function listAllBookings(status) {
       userId: row.user_id,
       kind: row.kind,
       date: row.date,
+      viewingTime: row.viewing_time,
       checkOut: row.check_out,
       message: row.message,
       status: row.status,

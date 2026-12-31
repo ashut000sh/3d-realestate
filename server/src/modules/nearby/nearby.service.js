@@ -2,13 +2,21 @@
 // from the free OpenStreetMap Overpass API. Called by the server, never by the browser.
 //
 // Overpass is a shared, free service with strict usage limits, so:
-//   - results are cached in memory per listing for NEARBY.CACHE_HOURS
+//   - results are kept per listing for NEARBY.CACHE_HOURS, also when the server restarts (CACHE_FILE)
+//   - the server asks for new homes in advance (startNearbyWarming), so that no visitor has to wait
 //   - a failed lookup is cached for NEARBY.FAILED_CACHE_MINUTES (no hammering while it's down)
 //   - two visitors opening the same listing at once share one request
-//   - servers are tried one after another (never in parallel) within NEARBY.TIMEOUT_MS total
+//   - servers are tried one after another (never in parallel) within NEARBY.TIMEOUT_MS total, or
+//     patiently (WARM_TIMEOUT_MS each) when nobody is waiting
 // Any failure returns an empty list with a friendly message. This never throws a 500.
-import { NEARBY, NEARBY_CATEGORY } from "@realestate/shared";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { LISTING_STATUS, NEARBY, NEARBY_CATEGORY } from "@realestate/shared";
+import { query } from "../../config/db.js";
 import { env } from "../../config/env.js";
+
+const CACHE_FILE = fileURLToPath(new URL("../../../.cache/nearby.json", import.meta.url));
 
 const DEFAULT_OVERPASS_URLS = [
   "https://overpass-api.de/api/interpreter",
@@ -135,12 +143,13 @@ export function parseOverpass(text) {
 }
 
 // Asks each Overpass server in turn until one answers, all inside one time budget.
-async function fetchOverpass(lat, lng) {
-  const deadline = Date.now() + NEARBY.TIMEOUT_MS;
+async function fetchOverpass(lat, lng, patient) {
+  const each = patient ? NEARBY.WARM_TIMEOUT_MS : NEARBY.SERVER_TIMEOUT_MS;
+  const deadline = Date.now() + (patient ? each * OVERPASS_URLS.length : NEARBY.TIMEOUT_MS);
   const body = new URLSearchParams({ data: buildQuery(lat, lng) });
   let lastError = null;
   for (const url of OVERPASS_URLS) {
-    const remaining = deadline - Date.now();
+    const remaining = Math.min(deadline - Date.now(), each);
     if (remaining <= 200) break;
     try {
       const res = await fetch(url, {
@@ -166,8 +175,61 @@ function remember(key, value, ms) {
   while (cache.size > MAX_CACHE_ENTRIES) cache.delete(cache.keys().next().value);
 }
 
+// The good answers, so that a restart does not ask Overpass for all of them again
+async function saveCache() {
+  const good = [...cache].filter(([, entry]) => entry.value?.message === null);
+  try {
+    await mkdir(path.dirname(CACHE_FILE), { recursive: true });
+    await writeFile(CACHE_FILE, JSON.stringify(good));
+  } catch (err) {
+    console.warn(`[nearby] could not keep the answers: ${err.message}`);
+  }
+}
+
+async function loadCache() {
+  try {
+    for (const [key, entry] of JSON.parse(await readFile(CACHE_FILE, "utf8"))) {
+      if (!cache.has(key)) cache.set(key, entry);
+    }
+  } catch {
+    // no file yet, or an unreadable one: it is written again
+  }
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms).unref());
+
+// Called once by src/index.js: asks for the places near every live home, one home after the other
+// with a pause between them, and looks for new homes from time to time.
+export async function startNearbyWarming() {
+  await loadCache();
+  for (;;) {
+    let failures = 0;
+    try {
+      const { rows } = await query(
+        "SELECT id, lat, lng FROM listings WHERE status = $1 AND lat IS NOT NULL ORDER BY id DESC",
+        [LISTING_STATUS.LIVE],
+      );
+      for (const listing of rows) {
+        if (isFresh(listing)) continue;
+        const { message } = await getNearby(listing, { patient: true });
+        failures = message ? failures + 1 : 0;
+        if (failures === NEARBY.WARM_FAILURES) break;
+        await wait(NEARBY.WARM_PAUSE_MS);
+      }
+    } catch (err) {
+      console.warn(`[nearby] preparing failed: ${err.message}`);
+    }
+    const again = failures ? NEARBY.FAILED_CACHE_MINUTES + 1 : NEARBY.WARM_EVERY_MINUTES;
+    await wait(again * 60_000);
+  }
+}
+
+const keyOf = (id, lat, lng) => `${id}|${Number(lat).toFixed(5)}|${Number(lng).toFixed(5)}`;
+const isFresh = ({ id, lat, lng }) => cache.get(keyOf(id, lat, lng))?.expiresAt > Date.now();
+
 // listing: { id, lat, lng }  ->  { items, message }
-export async function getNearby(listing) {
+// patient: prepared in advance, may take minutes. A visitor gets an answer within NEARBY.TIMEOUT_MS.
+export async function getNearby(listing, { patient = false } = {}) {
   const lat = listing.lat === null || listing.lat === undefined ? NaN : Number(listing.lat);
   const lng = listing.lng === null || listing.lng === undefined ? NaN : Number(listing.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
@@ -175,23 +237,29 @@ export async function getNearby(listing) {
   }
 
   // Key includes the location, so a seller moving the pin gets fresh results
-  const key = `${listing.id}|${lat.toFixed(5)}|${lng.toFixed(5)}`;
+  const key = keyOf(listing.id, lat, lng);
   const hit = cache.get(key);
-  if (hit?.promise) return hit.promise;
   if (hit && hit.expiresAt > Date.now()) return hit.value;
+  // An old answer is better than waiting: it is shown while the new one is on its way
+  const old = hit?.value?.message === null ? hit.value : null;
+  const unavailable = { items: [], message: UNAVAILABLE };
+  if (hit?.promise) {
+    return old ?? Promise.race([hit.promise, wait(NEARBY.TIMEOUT_MS).then(() => unavailable)]);
+  }
 
-  const promise = fetchOverpass(lat, lng)
+  const promise = fetchOverpass(lat, lng, patient)
     .then((elements) => {
       const value = { items: toPlaces(elements, lat, lng), message: null };
       remember(key, value, NEARBY.CACHE_HOURS * 3600 * 1000);
+      saveCache();
       return value;
     })
     .catch((err) => {
       console.warn(`[nearby] listing ${listing.id}: ${err.message}`);
-      const value = { items: [], message: UNAVAILABLE };
+      const value = old ?? unavailable;
       remember(key, value, NEARBY.FAILED_CACHE_MINUTES * 60 * 1000);
       return value;
     });
-  cache.set(key, { promise });
-  return promise;
+  cache.set(key, { promise, value: old ?? undefined, expiresAt: 0 });
+  return old ?? promise;
 }

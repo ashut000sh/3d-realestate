@@ -70,6 +70,17 @@ export async function login(req, res) {
   res.json(await authService.login({ email: email.trim().toLowerCase(), password }));
 }
 
+// POST /api/auth/demo-login   (public, only on a demo server)
+// in:  { role: "buyer" | "seller" }
+// out: 200 { token, user: User } · 404 this server has no demo accounts
+export async function demoLogin(req, res) {
+  const { role } = req.body ?? {};
+  if (role !== ROLES.BUYER && role !== ROLES.SELLER) {
+    throw httpError(400, "Role must be buyer or seller");
+  }
+  res.json(await authService.demoLogin(role));
+}
+
 // GET /api/auth/me   (logged in)
 // in:  -
 // out: 200 { user: User }
@@ -126,7 +137,7 @@ export async function changePassword(req, res) {
 export async function forgotPassword(req, res) {
   const email = readEmail(req.body?.email);
   await authService.forgotPassword({ email });
-  res.json({ message: "If an account uses this email, we sent it a code" });
+  res.json({ message: "If an account exists for this email, we have sent a code" });
 }
 
 // POST /api/auth/reset-password   (public)

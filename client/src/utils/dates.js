@@ -61,6 +61,17 @@ export const shortDate = (iso, withYear = false) =>
     timeZone: "UTC",
   });
 
+// "2026-12-20" -> { weekday: "Sun", day: "20", month: "Dec" }, for a day drawn as a tile
+export function dayParts(iso) {
+  const part = (name, style) =>
+    parse(iso).toLocaleDateString("en-GB", { [name]: style, timeZone: "UTC" });
+  return {
+    weekday: part("weekday", "short"),
+    day: part("day", "numeric"),
+    month: part("month", "short"),
+  };
+}
+
 // "2027-08-10" -> "10 Aug 2027" (no time zone shift: built from the parts)
 export function prettyDay(iso) {
   return parse(iso).toLocaleDateString("en-GB", {
@@ -69,4 +80,34 @@ export function prettyDay(iso) {
     year: "numeric",
     timeZone: "UTC",
   });
+}
+
+// "2026-11-02" -> "2 Nov"
+export const dayMonth = (iso) =>
+  parse(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+// From one day to another, without repeating the month or the year:
+// "1 to 3 Jan 2027", "30 Nov to 2 Dec 2026", "30 Dec 2026 to 2 Jan 2027"
+export function dayRange(from, to) {
+  if (from.slice(0, 4) !== to.slice(0, 4)) return `${prettyDay(from)} to ${prettyDay(to)}`;
+  const sameMonth = from.slice(0, 7) === to.slice(0, 7);
+  return `${sameMonth ? Number(from.slice(8)) : dayMonth(from)} to ${prettyDay(to)}`;
+}
+
+// A moment ("2026-12-21T04:15:00.000Z") in the user's own time zone
+// momentDay -> "21 Dec 2026"      momentTime -> "21 Dec 2026, 10:00"
+export const momentDay = (moment) =>
+  new Date(moment).toLocaleDateString("en-GB", { dateStyle: "medium" });
+export const momentTime = (moment) =>
+  new Date(moment).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+// dayAgo -> "today", "yesterday" or "3 days ago", by the calendar
+export function dayAgo(moment) {
+  const days = nightsBetween(momentInput(moment).slice(0, 10), localToday());
+  return days < 1 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
+}
+// momentInput -> "2026-12-21T10:00", for <input type="datetime-local">
+export function momentInput(moment) {
+  const d = new Date(moment);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
 }

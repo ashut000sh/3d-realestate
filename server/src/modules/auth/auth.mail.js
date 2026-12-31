@@ -30,9 +30,9 @@ function textBody(code, words) {
 
 function htmlBody(code, words) {
   return emailLayout(`          <p style="margin:0 0 16px;font-size:15px">${words.intro}</p>
-          <p style="margin:0 0 16px;font-size:32px;font-weight:bold;letter-spacing:8px;color:#1d5b4c">${code}</p>
-          <p style="margin:0 0 8px;font-size:14px;color:#6c7470">It expires in ${LIMITS.OTP_EXPIRY_MINUTES} minutes.</p>
-          <p style="margin:0;font-size:14px;color:#6c7470">${words.ignore}</p>`);
+          <p style="margin:0 0 16px;font-size:32px;font-weight:bold;letter-spacing:8px;color:#08110f">${code}</p>
+          <p style="margin:0 0 8px;font-size:14px;color:#55615d">It expires in ${LIMITS.OTP_EXPIRY_MINUTES} minutes.</p>
+          <p style="margin:0;font-size:14px;color:#55615d">${words.ignore}</p>`);
 }
 
 // Never throws: if email is down the user can press "Resend".

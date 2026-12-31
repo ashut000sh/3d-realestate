@@ -1,6 +1,6 @@
 // BOOKINGS controllers: read the request, call the service, send the response.
 // No SQL in here. Database work belongs in bookings.service.js.
-import { AVAILABILITY, BOOKING_KIND, BOOKING_STATUS } from "@realestate/shared";
+import { AVAILABILITY, BOOKING_KIND, BOOKING_STATUS, VIEWING_TIME } from "@realestate/shared";
 import { readViewer } from "../../middleware/auth.js";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as bookingsService from "./bookings.service.js";
@@ -9,10 +9,11 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MESSAGE_LENGTH = 1000;
 
 // POST /api/bookings   (logged in)
-// in:  { listingId, kind: "viewing" | "stay", date, checkOut?, message }
+// in:  { listingId, kind: "viewing" | "stay", date, viewingTime, checkOut, message }
+//      viewingTime (VIEWING_TIME) for a viewing, checkOut for a stay
 // out: 201 { booking: Booking }
 export async function create(req, res) {
-  const { listingId, kind, date, checkOut, message } = req.body ?? {};
+  const { listingId, kind, date, viewingTime, checkOut, message } = req.body ?? {};
 
   if (!Object.values(BOOKING_KIND).includes(kind)) {
     throw httpError(400, `kind must be one of: ${Object.values(BOOKING_KIND).join(", ")}`);
@@ -22,6 +23,8 @@ export async function create(req, res) {
   if (kind === BOOKING_KIND.STAY) {
     endDate = readFutureDate(checkOut, "checkOut");
     if (endDate <= startDate) throw httpError(400, "checkOut must be after the check-in date");
+  } else if (!Object.values(VIEWING_TIME).includes(viewingTime)) {
+    throw httpError(400, "Choose the time of day for your viewing");
   }
   if (message !== undefined && message !== null && typeof message !== "string") {
     throw httpError(400, "message must be text");
@@ -34,6 +37,7 @@ export async function create(req, res) {
     listingId: readId(listingId, "listingId"),
     kind,
     date: startDate,
+    viewingTime: kind === BOOKING_KIND.VIEWING ? viewingTime : null,
     checkOut: endDate,
     message: typeof message === "string" && message.trim() ? message.trim() : null,
   });

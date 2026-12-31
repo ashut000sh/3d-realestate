@@ -41,10 +41,12 @@ export function formatPrice(price, type) {
 const absolute = (path) => (/^https?:\/\//.test(path) ? path : `${env.PUBLIC_SERVER_URL}${path}`);
 
 // listing: a LIVE Listing (docs/API.md). view: "listing" | "tour".
+// time: the time of day the tour opens at (TOUR_TIME), or null.
 // shareUrl: this page's own address (og:url, so robots don't wander off to the React app).
-export function renderListingPage(listing, { view, shareUrl, forBot }) {
+export function renderListingPage(listing, { view, time = null, shareUrl, forBot }) {
   const tour = view === "tour" && Boolean(listing.tourUrl);
-  const target = `${env.CLIENT_URL}/listings/${listing.id}${tour ? "/tour" : ""}`;
+  const page = tour ? `/tour${time ? `?time=${time}` : ""}` : "";
+  const target = `${env.CLIENT_URL}/listings/${listing.id}${page}`;
   const price = formatPrice(listing.price, listing.type);
   const title = tour ? `${listing.title} · 3D tour` : listing.title;
   const description = [
@@ -95,13 +97,13 @@ ${meta}
     <link rel="canonical" href="${e(shareUrl)}" />
 ${redirect}
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #faf8f3;
-             font: 16px/1.5 Inter, system-ui, sans-serif; color: #16201d; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f1f4f3;
+             font: 16px/1.5 Inter, system-ui, sans-serif; color: #08110f; }
       main { max-width: 26rem; padding: 2rem; text-align: center; }
-      img { width: 100%; border-radius: 18px; aspect-ratio: 4 / 3; object-fit: cover; }
+      img { width: 100%; border-radius: 20px; aspect-ratio: 4 / 3; object-fit: cover; }
       a { display: inline-block; margin-top: 1rem; padding: .7rem 1.2rem; border-radius: 12px;
-          background: #1d5b4c; color: #fff; text-decoration: none; font-weight: 600; }
-      p { color: #6c7470; margin: .25rem 0; }
+          background: #ffb01f; color: #08110f; text-decoration: none; font-weight: 600; }
+      p { color: #55615d; margin: .25rem 0; }
     </style>
   </head>
   <body>
@@ -125,9 +127,9 @@ export function renderNotFoundPage() {
     <meta name="robots" content="noindex" />
     <title>Home not found · Aawas</title>
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #faf8f3;
-             font: 16px/1.5 Inter, system-ui, sans-serif; color: #16201d; text-align: center; }
-      a { color: #1d5b4c; font-weight: 600; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f1f4f3;
+             font: 16px/1.5 Inter, system-ui, sans-serif; color: #08110f; text-align: center; }
+      a { color: #08110f; font-weight: 600; }
     </style>
   </head>
   <body>

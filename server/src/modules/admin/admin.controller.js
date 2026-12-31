@@ -1,7 +1,7 @@
 // ADMIN controllers: read the request, call the service, send the response.
 // No SQL in here. Database work belongs in admin.service.js.
 // Every route here is admin only (requireRole(ROLES.ADMIN) in admin.routes.js).
-import { BOOKING_STATUS, ROLES, SCAN_STATUS } from "@realestate/shared";
+import { ADMIN_LISTING_FILTER, BOOKING_STATUS, ROLES, SCAN_STATUS } from "@realestate/shared";
 import { httpError } from "../../middleware/errorHandler.js";
 import * as adminService from "./admin.service.js";
 
@@ -57,6 +57,14 @@ export async function bookings(req, res) {
   res.json(
     await adminService.listAllBookings(readFilter(req.query.status, BOOKING_STATUS, "status")),
   );
+}
+
+// GET /api/admin/listings   (admin)
+// in:  query: ?filter=unconfirmed|off_market|all   (default: all)
+// out: 200 { items: AdminListing[] }   longest not confirmed first (max 200)
+export async function listings(req, res) {
+  const filter = readFilter(req.query.filter, ADMIN_LISTING_FILTER, "filter");
+  res.json(await adminService.listListings(filter ?? ADMIN_LISTING_FILTER.ALL));
 }
 
 // Optional filter: missing or "" = no filter, otherwise must be one of the constant's values

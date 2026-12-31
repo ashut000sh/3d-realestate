@@ -53,14 +53,15 @@ The seed prints the test accounts. All of them use the password `Password123!`:
 
 | Email | Role |
 |---|---|
-| admin@test.com | admin |
-| ram.seller@test.com · sita.seller@test.com · hari.seller@test.com | seller |
-| gita.buyer@test.com · bikash.buyer@test.com · anita.buyer@test.com | buyer |
+| admin@aawas.com | admin |
+| ram.seller@aawas.com · sita.seller@aawas.com · hari.seller@aawas.com | seller |
+| gita.buyer@aawas.com · bikash.buyer@aawas.com · anita.buyer@aawas.com | buyer |
 
 Sample 3D tours (so the Tour screen works without a LiDAR scan):
 
 ```bash
 npm run tours                            # writes client/public/tours/*.glb (incl. 2 multi-storey models)
+npm run tours:get                        # downloads the big 3D homes: Bungamati, Bharatpur, Jhamsikhel, the office in Pulchowk, the cottage near Sarangkot, the studio in Thamel (1.5 GB)
 ```
 
 ## 5. Run it
@@ -79,10 +80,23 @@ Only working on screens? `npm run dev:client` is enough, but API calls fail with
 ```bash
 npm run lint
 npm run format:check      # fix with: npm run format
+npm test                  # the shared rules (no database needed)
+npm run test:server       # the API, on its own temporary database (needs PostgreSQL running)
 npm run build
 ```
 
 CI runs the same three on every pull request; a red check can't be merged.
+
+## The photos on the map
+
+The map shows photos from the air by Esri. It works without a key, but Esri gives its free allowance to people with an
+account, so get one before other people use the website:
+
+1. Create a free account at https://location.arcgis.com and make an API key that may read basemaps.
+2. Put it in `client/.env`: `VITE_ESRI_KEY=your-key`, then start the website again (or build it again).
+
+The browser sends this key with every photo, so visitors can see it: allow it only for the address of your website.
+Where the photos do not come, visitors get the drawn map.
 
 ## Every day
 
@@ -94,6 +108,17 @@ git checkout -b feature/your-task
 ```
 
 See `docs/GIT-WORKFLOW.md` for branches and pull requests.
+
+## Let others open your copy
+
+The API can serve the built website too, so one address is enough for a tunnel (Cloudflare Tunnel, ngrok) or a
+server. In `client/.env`: `VITE_API_URL=same`, `VITE_DEMO_LOGIN=yes`, then `npm run build`.
+In the server's settings: `NODE_ENV=production`, a long random `JWT_SECRET`, `SITE_DIR=../client/dist`,
+`HOST=127.0.0.1`, `TRUST_PROXY=loopback`, `HIDE_FROM_SEARCH=yes`, `DEMO_BUYER` and `DEMO_SELLER`, and
+`CLIENT_URL` and `PUBLIC_SERVER_URL` with the public address.
+
+**Never share a database filled by `npm run db:seed` as it is:** the password of its accounts, also the admin's, is in
+this repository. Change the passwords first, and use a copy of the database.
 
 ## Problems
 
@@ -110,5 +135,5 @@ See `docs/GIT-WORKFLOW.md` for branches and pull requests.
 | `Not implemented` from the API | That endpoint's branch isn't merged into your branch yet: `git merge dev` |
 | No OTP email | Normal in development: the code is in the API terminal |
 | `Too many wrong codes` on the OTP screen | Press "Resend" for a new code |
-| 3D tour says it can't load | Run `npm run tours`, or check the tour file exists in `server/uploads/tours/` |
+| 3D tour says it can't load | Run `npm run tours` and `npm run tours:get`, or check the tour file exists in `server/uploads/tours/` |
 | Server won't start: `Set JWT_SECRET...` | You set `NODE_ENV=production`: give `JWT_SECRET` your own value |

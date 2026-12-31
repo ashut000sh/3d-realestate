@@ -16,5 +16,11 @@ router.patch(
   controller.updateStatus,
 );
 router.post(API.SCANS.UPLOAD_TOUR, requireAuth, requireRole(ROLES.ADMIN), controller.uploadTour);
+router.post(
+  API.SCANS.UPLOAD_LIT_TOUR,
+  requireAuth,
+  requireRole(ROLES.ADMIN),
+  controller.uploadLitTour,
+);
 
 export default router;

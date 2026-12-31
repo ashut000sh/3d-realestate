@@ -1,6 +1,7 @@
 // Live chat connection (Socket.IO). One connection for the whole Chat screen.
 //
-//   const { connected, send, joinAll, sendTyping } = useChatSocket({ onMessage, onTyping, onError });
+//   const { connected, send, joinAll, markRead, sendTyping } =
+//     useChatSocket({ onMessage, onTyping, onError });
 //
 // The server only sends messages for conversations we joined, so the screen joins all of
 // the user's conversations (joinAll) to get live updates for every one of them.
@@ -8,8 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { SOCKET_EVENTS } from "@realestate/shared";
 import { tokenStore } from "../../services/api.js";
-
-const SERVER_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+import { API_URL } from "../../utils/apiUrl.js";
 
 export function useChatSocket({ onMessage, onTyping, onError }) {
   const socketRef = useRef(null);
@@ -22,7 +22,7 @@ export function useChatSocket({ onMessage, onTyping, onError }) {
   });
 
   useEffect(() => {
-    const socket = io(SERVER_URL, {
+    const socket = io(API_URL, {
       auth: { token: tokenStore.get() },
       transports: ["websocket"],
     });
@@ -44,6 +44,10 @@ export function useChatSocket({ onMessage, onTyping, onError }) {
     );
   }, []);
 
+  const markRead = useCallback((conversationId) => {
+    socketRef.current?.emit(SOCKET_EVENTS.READ_CONVERSATION, { conversationId });
+  }, []);
+
   const send = useCallback((conversationId, body) => {
     socketRef.current?.emit(SOCKET_EVENTS.SEND_MESSAGE, { conversationId, body });
   }, []);
@@ -52,5 +56,5 @@ export function useChatSocket({ onMessage, onTyping, onError }) {
     socketRef.current?.emit(SOCKET_EVENTS.TYPING, { conversationId });
   }, []);
 
-  return { connected, joinAll, send, sendTyping };
+  return { connected, joinAll, markRead, send, sendTyping };
 }

@@ -7,7 +7,14 @@
 //   readSearchFilters({ minPrice: 5, maxPrice: 1 })
 //     -> { error: "minPrice cannot be more than maxPrice" }
 //   searchFiltersToQuery({ district: "Kaski", type: "sale" })  -> "type=sale&district=Kaski"
-import { DISTRICTS, LISTING_TYPE, SAVED_SEARCHES } from "./constants.js";
+import {
+  DISTRICTS,
+  FACING,
+  LISTING_TYPE,
+  PARKING_FILTER,
+  SAVED_SEARCHES,
+  WATER_SUPPLY,
+} from "./constants.js";
 
 // Also the order they are written in a URL, so the same search always gives the same text
 export const SEARCH_FILTER_KEYS = [
@@ -16,11 +23,23 @@ export const SEARCH_FILTER_KEYS = [
   "district",
   "minPrice",
   "maxPrice",
+  "minBedrooms",
   "minArea",
+  "minRoadWidth", // feet
+  "waterSupply",
+  "facing",
+  "parking",
   "verifiedSeller",
 ];
 
-const LISTING_TYPES = Object.values(LISTING_TYPE);
+// Filters with a fixed list of values
+const CHOICES = {
+  type: Object.values(LISTING_TYPE),
+  district: DISTRICTS,
+  waterSupply: Object.values(WATER_SUPPLY),
+  facing: Object.values(FACING),
+  parking: Object.values(PARKING_FILTER),
+};
 const isEmpty = (value) => value === undefined || value === null || value === "";
 
 // raw: query-string values (strings) or a JSON body (numbers, booleans). Unknown keys are ignored.
@@ -37,21 +56,15 @@ export function readSearchFilters(raw = {}) {
     if (q) filters.q = q;
   }
 
-  if (!isEmpty(raw.type)) {
-    if (!LISTING_TYPES.includes(raw.type)) {
-      return { error: `type must be one of: ${LISTING_TYPES.join(", ")}` };
+  for (const [key, choices] of Object.entries(CHOICES)) {
+    if (isEmpty(raw[key])) continue;
+    if (!choices.includes(raw[key])) {
+      return { error: `${key} must be one of: ${choices.join(", ")}` };
     }
-    filters.type = raw.type;
+    filters[key] = raw[key];
   }
 
-  if (!isEmpty(raw.district)) {
-    if (!DISTRICTS.includes(raw.district)) {
-      return { error: `district must be one of: ${DISTRICTS.join(", ")}` };
-    }
-    filters.district = raw.district;
-  }
-
-  for (const key of ["minPrice", "maxPrice", "minArea"]) {
+  for (const key of ["minPrice", "maxPrice", "minBedrooms", "minArea", "minRoadWidth"]) {
     if (isEmpty(raw[key])) continue;
     const number = Number(raw[key]);
     if (typeof raw[key] === "boolean" || !Number.isFinite(number) || number < 0) {
@@ -65,6 +78,9 @@ export function readSearchFilters(raw = {}) {
     filters.minPrice > filters.maxPrice
   ) {
     return { error: "minPrice cannot be more than maxPrice" };
+  }
+  if (filters.minBedrooms !== undefined && !Number.isInteger(filters.minBedrooms)) {
+    return { error: "minBedrooms must be a whole number" };
   }
 
   // Only "true" is kept: "false" means the same as not filtering

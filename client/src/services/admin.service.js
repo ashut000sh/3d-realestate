@@ -22,7 +22,19 @@ export const uploadTour = (id, file) => {
   );
 };
 
+// The second file of a published tour, for its time of day
+export const uploadLitTour = (id, file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return request("POST", buildPath(API.SCANS.UPLOAD_LIT_TOUR, { id }), { body: form }).then(
+    (d) => d.tourLitUrl,
+  );
+};
+
 export const getInsights = () => request("GET", API.ADMIN.INSIGHTS);
+// filter: one of ADMIN_LISTING_FILTER
+export const getAllListings = (filter) =>
+  request("GET", API.ADMIN.LISTINGS, { query: { filter } }).then((d) => d.items);
 export const getAllBookings = (status) =>
   request("GET", API.ADMIN.BOOKINGS, { query: { status } }).then((d) => d.items);
 

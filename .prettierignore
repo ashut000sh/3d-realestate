@@ -3,3 +3,4 @@ dist
 package-lock.json
 *.md
 client/public/basis
+client/public/draco/

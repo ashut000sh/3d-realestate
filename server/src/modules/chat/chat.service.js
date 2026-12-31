@@ -76,12 +76,15 @@ async function getConversation(conversationId, userId) {
   return toConversation(rows[0]);
 }
 
+// Asking "is it still available?" is just what a home that nobody confirmed needs
+const OPEN_FOR_MESSAGES = [LISTING_STATUS.LIVE, LISTING_STATUS.UNCONFIRMED];
+
 // A buyer opens a chat about a listing. Finds the existing conversation
 // (one per listing per buyer) or creates it.
 export async function startConversation(userId, listingId) {
   const { rows } = await query("SELECT seller_id, status FROM listings WHERE id = $1", [listingId]);
   const listing = rows[0];
-  if (!listing || listing.status !== LISTING_STATUS.LIVE) throw httpError(404, "Listing not found");
+  if (!OPEN_FOR_MESSAGES.includes(listing?.status)) throw httpError(404, "Listing not found");
   if (listing.seller_id === userId)
     throw httpError(400, "You can't chat with yourself about your own listing");
 

@@ -7,7 +7,14 @@ import prettier from "eslint-config-prettier";
 
 export default [
   // client/public/basis: three's texture decoder, copied as it is (see TourViewer.js)
-  { ignores: ["**/dist/**", "**/node_modules/**", "client/public/basis/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/node_modules/**",
+      "client/public/basis/**",
+      "client/public/draco/**",
+    ],
+  },
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],

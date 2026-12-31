@@ -52,12 +52,15 @@ export class Dollhouse {
     const loader = new THREE.TextureLoader();
     this.maps = {};
     for (const [name, tex] of Object.entries(model.textures ?? {})) {
-      const map = loader.load(base + tex.image);
+      const copies = []; // the same picture in other sizes (material()), drawn once it is loaded
+      const map = loader.load(base + tex.image, () => {
+        for (const copy of copies) copy.needsUpdate = true;
+      });
       map.colorSpace = THREE.SRGBColorSpace;
       map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;
       map.anisotropy = 8;
       this.textures.push(map);
-      this.maps[name] = { map, size: tex.size };
+      this.maps[name] = { map, size: tex.size, copies };
     }
 
     // Soft daylight from the front-left, a bright sky
@@ -101,7 +104,10 @@ export class Dollhouse {
       const map = tex.map.clone();
       const [sw, sh] = Array.isArray(tex.size) ? tex.size : [tex.size, tex.size];
       map.repeat.set(repeatW / sw, repeatH / sh);
-      map.needsUpdate = true;
+      if (!tex.map.image) {
+        map.version = 0; // clone() asks for the picture at once: wait until it is there
+        tex.copies.push(map);
+      }
       this.textures.push(map);
       material = new THREE.MeshStandardMaterial({ map, roughness: 0.85 });
     } else {

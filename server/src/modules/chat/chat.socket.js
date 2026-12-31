@@ -50,6 +50,18 @@ export function registerChatSocket(io) {
           return sendError(socket, { status: 400, message: "conversationId is required" });
         await chatService.assertParticipant(conversationId, userId);
         socket.join(room(conversationId));
+      } catch (err) {
+        sendError(socket, err);
+      }
+    });
+
+    // Joining only listens: the page joins every conversation, but the user reads one at a time
+    socket.on(SOCKET_EVENTS.READ_CONVERSATION, async (payload) => {
+      try {
+        const conversationId = readConversationId(payload);
+        if (!conversationId)
+          return sendError(socket, { status: 400, message: "conversationId is required" });
+        await chatService.assertParticipant(conversationId, userId);
         await chatService.markRead(conversationId, userId);
       } catch (err) {
         sendError(socket, err);

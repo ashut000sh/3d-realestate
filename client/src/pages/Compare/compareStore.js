@@ -31,7 +31,7 @@ export function addToCompare(id) {
   if (ids.length >= LIMITS.MAX_COMPARE) {
     return {
       ok: false,
-      error: `You can compare up to ${LIMITS.MAX_COMPARE} properties. Remove one on the Compare page first.`,
+      error: `You can compare up to ${LIMITS.MAX_COMPARE} homes. Please remove one on the Compare page first.`,
     };
   }
   save([...ids, id]);

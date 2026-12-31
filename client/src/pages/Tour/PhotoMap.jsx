@@ -45,26 +45,29 @@ export default function PhotoMap({ tour, base, current, onGo }) {
   return (
     <nav
       aria-label="Floor plan of the walkthrough"
-      className="glass absolute top-36 right-3 z-20 w-36 animate-fade-up rounded-2xl p-2 sm:top-24 sm:right-5 sm:w-44"
+      className="tour-ui tour-panel absolute top-34 right-edge-2 z-20 w-36 animate-fade-in sm:top-22 sm:right-edge-4 sm:w-52"
     >
       <button
         type="button"
         onClick={() => setOpen((now) => !now)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 px-1 text-[11px] font-semibold tracking-wide text-white/70 uppercase hover:text-white"
+        className="flex h-11 w-full items-center justify-between gap-2 px-3 text-sm font-medium"
       >
         {label}
-        <Icon name="chevronRight" className={`h-3.5 w-3.5 transition ${open ? "rotate-90" : ""}`} />
+        <Icon
+          name="chevronDown"
+          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
       {open && (
         <svg
           viewBox={`0 0 ${map.width} ${map.height}`}
-          className="mt-1 max-h-[calc(50vh-9.5rem)] w-full"
+          className="max-h-[calc(50vh-9.5rem)] w-full px-2 pb-2"
           role="group"
           aria-label={`${label}: places in the walkthrough`}
         >
           <image href={base + map.image} x={0} y={0} width={map.width} height={map.height} />
-          {cone && <path d={cone} fill="var(--color-accent)" opacity={0.35} pointerEvents="none" />}
+          {cone && <path d={cone} className="fill-accent" opacity={0.4} pointerEvents="none" />}
           {spots.map((spot) => {
             const on = spot.key === hereKey;
             const name = [...spot.rooms].join(" / ");
@@ -83,28 +86,19 @@ export default function PhotoMap({ tour, base, current, onGo }) {
                   }
                 }}
                 className={
-                  on ? "" : "cursor-pointer outline-none [&:focus-visible>circle]:stroke-white"
+                  on
+                    ? ""
+                    : "cursor-pointer outline-none [&:focus-visible>circle]:stroke-accent [&:focus-visible>circle]:[stroke-width:0.6]"
                 }
               >
                 <title>{name}</title>
                 <circle cx={spot.x} cy={spot.y} r={2.6} fill="transparent" />
-                {on && (
-                  <circle cx={spot.x} cy={spot.y} r={2.4} fill="var(--color-accent)" opacity={0.3}>
-                    <animate
-                      attributeName="r"
-                      values="1.6;3;1.6"
-                      dur="1.8s"
-                      repeatCount="indefinite"
-                    />
-                  </circle>
-                )}
                 <circle
                   cx={spot.x}
                   cy={spot.y}
                   r={on ? 1.35 : 0.95}
-                  fill={on ? "var(--color-accent)" : "rgb(255 255 255 / 0.85)"}
-                  stroke={on ? "white" : "transparent"}
-                  strokeWidth={0.35}
+                  className={on ? "fill-accent stroke-white" : "fill-white"}
+                  strokeWidth={on ? 0.35 : 0}
                 />
               </g>
             );

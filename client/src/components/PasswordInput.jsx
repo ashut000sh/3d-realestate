@@ -30,7 +30,6 @@ export default function PasswordInput({
     <div>
       <Input
         type={visible ? "text" : "password"}
-        icon="lock"
         autoComplete={autoComplete}
         value={value}
         {...props}
@@ -38,10 +37,10 @@ export default function PasswordInput({
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-sand hover:text-ink"
+            className="flex h-12 w-12 items-center justify-center rounded-md text-muted transition-colors hover:text-text"
             aria-label={visible ? "Hide password" : "Show password"}
           >
-            <Icon name={visible ? "eyeOff" : "eye"} className="h-[18px] w-[18px]" />
+            <Icon name={visible ? "eyeOff" : "eye"} className="h-5 w-5" />
           </button>
         }
       />
@@ -51,11 +50,12 @@ export default function PasswordInput({
             {[1, 2, 3, 4].map((step) => (
               <span
                 key={step}
-                className={`h-1.5 flex-1 rounded-full transition ${step <= score ? SCORE_COLOR[score] : "bg-border"}`}
+                className={`h-1 flex-1 rounded-full transition-colors ${step <= score ? SCORE_COLOR[score] : "bg-border"}`}
               />
             ))}
           </div>
-          <span className="w-16 text-right text-xs font-medium text-muted">
+          <span className="w-20 text-right text-sm text-muted">
+            <span className="sr-only">Password strength: </span>
             {SCORE_LABEL[score]}
           </span>
         </div>

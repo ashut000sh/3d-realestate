@@ -9,6 +9,9 @@ const router = Router();
 
 router.get(API.LISTINGS.LIST, controller.list);
 router.get(API.LISTINGS.COMPARE, controller.compare);
+router.get(API.LISTINGS.SUGGEST, controller.suggest);
+router.get(API.LISTINGS.BY_IDS, controller.byIds);
+router.get(API.LISTINGS.SIMILAR, controller.similar);
 // MINE before ONE, so "/mine" is never read as an id
 router.get(API.LISTINGS.MINE, requireAuth, requireRole(ROLES.SELLER), controller.mine);
 router.get(API.LISTINGS.ONE, controller.one);
