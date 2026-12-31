@@ -148,7 +148,9 @@ export class TogetherView {
       return true;
     };
     const hit = viewer.panoTour?.active ? hits[0] : hits.find(({ object }) => shown(object));
-    return hit ? round(hit.point, 0.001) : null;
+    // Into the sky, or out of a window: a few metres away in that direction
+    const away = this.mode === MODE.OUTSIDE ? viewer.controls.getDistance() : 5;
+    return round(hit ? hit.point : viewer.raycaster.ray.at(away, this.goal), 0.001);
   }
 
   // ----- every picture -----
