@@ -1,6 +1,6 @@
 // The house as large as the window, at the time of day it is in Nepal now. The name of the site
-// stands in the sky behind it, in its own lettering (WordMark.jsx), white with a hint of the light. Every picture lies there twice, and the upper one is cut
-// out along the roofs (.cover-cut in styles/index.css, client/public/home/cover-mask-*.webp).
+// stands in the sky behind it, in its own lettering (WordMark.jsx), white with a hint of the light. Every picture lies there twice, and the upper layer is
+// cut out along the roofs (.cover-cut in styles/index.css, client/public/home/cover-mask-*.webp).
 // The pictures and the times: utils/daytime.js.
 // <HouseCover aria-labelledby="home-title">{(sun) => <div>words {sun}</div>}</HouseCover>
 //   sun: the panel in which the visitor moves the sun; word="404": another word in the sky
@@ -12,7 +12,7 @@ import WordMark from "./WordMark.jsx";
 
 const NAMES = DAYTIMES.map((time) => time.name);
 
-function Scene({ name, className = "", cut = false, ...props }) {
+function Scene({ name, className = "", ...props }) {
   return (
     <picture>
       <source
@@ -24,7 +24,7 @@ function Scene({ name, className = "", cut = false, ...props }) {
         {...coverPicture(name, "tall")}
         sizes="100vw"
         alt=""
-        className={`cover-scene ${cut ? "cover-cut" : ""} ${className}`}
+        className={`cover-scene ${className}`}
         {...props}
       />
     </picture>
@@ -84,7 +84,9 @@ export function HouseStill() {
       <div className="cover-name max-lg:hidden">
         <Letters time={name}>{NAME}</Letters>
       </div>
-      <Scene name={name} cut />
+      <div className="cover-cut">
+        <Scene name={name} />
+      </div>
     </div>
   );
 }
@@ -156,9 +158,9 @@ export default function HouseCover({ children, word = NAME, className = "", ...p
           ))}
         </div>
         <div aria-hidden="true" data-time={shown.name} className="cover-mist" />
-        <div className="absolute inset-0 isolate">
+        <div className="cover-cut">
           {wanted.map((name) => (
-            <Scene key={name} name={name} className={layer(name)} cut />
+            <Scene key={name} name={name} className={layer(name)} />
           ))}
         </div>
         <div aria-hidden="true" className="cover-shade" />
