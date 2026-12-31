@@ -34,6 +34,7 @@ Aawas is the final year project of a team of five at Presidential Graduate Schoo
 **For buyers, renters and guests**
 
 - **3D tours:** walk through a home, follow a guided walk-through, look around in 360° pictures, separate the floors and measure distances
+- **Walk through together:** send a link and look at the rooms at the same time as somebody else, each on their own phone or computer
 - **Time of day:** see the same room in the morning, by day, in the evening and at night
 - **Search that understands words:** filters for price, area, road width, water supply, facing and parking, with results as a list or on a 3D map
 - **Local units:** areas in sq ft, m², ropani and aana or bigha and kattha, depending on the district
@@ -83,7 +84,7 @@ Made for phones as well, and installable like an app
 | Website | React 19, Vite, Tailwind CSS 4, React Router |
 | 3D tours | Three.js, glTF models with Draco and KTX2 compression |
 | Maps | MapLibre GL, Leaflet, OpenStreetMap data |
-| API | Node.js, Express 5, Socket.IO for live chat, JSON Web Tokens |
+| API | Node.js, Express 5, Socket.IO for live chat and walks for two, JSON Web Tokens |
 | Database | PostgreSQL 16, plain SQL migrations |
 | Payments for short stays | Khalti and eSewa, connected to their test systems by default |
 | Quality | ESLint, Prettier, the Node.js test runner, GitHub Actions |
