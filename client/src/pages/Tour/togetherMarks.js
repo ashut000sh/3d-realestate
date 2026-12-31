@@ -86,7 +86,7 @@ export class TogetherMarks {
       new THREE.ConeGeometry(0.075, 0.2, 20),
       new THREE.MeshBasicMaterial({ color: SUN, transparent: true, toneMapped: false, fog: false }),
     );
-    arrow.renderOrder = 1011;
+    arrow.renderOrder = 1009; // behind the circle, so that it never covers the letter
     const group = new THREE.Group();
     const faces = [sprite(false, 0.35, 1010), sprite(true, 1, 1012)];
     group.add(...faces, arrow);
