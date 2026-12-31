@@ -588,13 +588,16 @@
     @apply absolute inset-x-0 top-0 -z-10 overflow-hidden;
     height: max(100%, 40rem);
     container-type: size;
+    --at: 50% 100%; /* which part of the pictures is seen, the same for their outline */
   }
   .cover-scene {
     @apply absolute inset-0 h-full w-full object-cover;
-    --at: 50% 100%;
     object-position: var(--at);
   }
+  /* Around all the pictures of the upper layer, not around each one: otherwise the old picture shines
+     through at the edges of the leaves when the time of day changes */
   .cover-cut {
+    @apply absolute inset-0 isolate;
     mask: url("/home/cover-mask-wide.webp") var(--at) / cover no-repeat;
   }
   /* Under the words on the first photo of a home */
@@ -764,7 +767,7 @@
       var(--high) - 100cqh
     );
   }
-  .cover-soft .cover-scene {
+  .cover-soft .cover-stage {
     --at: 50% calc(100% + var(--down));
   }
   .cover-soft .cover-name {
@@ -791,9 +794,6 @@
     .cover-stage {
       height: min(150vw, 82svh);
     }
-    .cover-scene {
-      --at: 50% 100%;
-    }
     .cover-cut {
       mask-image: url("/home/cover-mask-tall.webp");
     }
@@ -807,9 +807,7 @@
     }
     .cover-still {
       height: 100%;
-      .cover-scene {
-        --at: 50% 58%;
-      }
+      --at: 50% 58%;
       .cover-name {
         top: -4cqh;
       }
@@ -850,9 +848,9 @@
   .cover:has([role="combobox"]:focus) .cover-words {
     animation: none;
   }
-  /* What follows the first screen: a white sheet over its lower edge */
+  /* What follows the first screen lies over its lower edge, with round corners */
   .after-cover {
-    @apply relative z-10 -mt-10 rounded-t-[2.5rem] bg-surface pt-16 lg:pt-20;
+    @apply relative z-10 -mt-10 rounded-t-[2.5rem];
   }
   /* The live room: comes as a card, fills the screen when it arrives */
   .look-frame {

@@ -2,7 +2,7 @@
 // URL:       ROUTES.HOME  ("/home")
 // Owner:     M3  (see docs/TEAM.md)
 // Wireframe: 4 Home
-// Job:       Property search, the newest homes, those a visitor saw last, a room to look around in, a house that comes apart,
+// Job:       Property search, a house that comes apart, a room to look around in, the newest homes, those a visitor saw last,
 //            districts.
 //
 // The house is the first screen (Cover.jsx). Every home and every number shown comes from the API.
@@ -99,7 +99,9 @@ export default function Home() {
   return (
     <main className="inside pb-3">
       <Cover homes={all?.total} districts={districts} />
-      <section className="after-cover" aria-labelledby="latest-title">
+      <HouseApart home={shown} />
+      <LookInside home={shown} />
+      <section className="mt-section" aria-labelledby="latest-title">
         <div className="wide">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <div>
@@ -125,8 +127,6 @@ export default function Home() {
       </section>
 
       <RecentHomes />
-      <LookInside home={shown} />
-      <HouseApart home={shown} />
       <Districts known={districts} />
     </main>
   );
