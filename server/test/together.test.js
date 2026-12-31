@@ -85,10 +85,7 @@ test("a third person, a wrong code, an unknown home and an empty name are refuse
     (await ask(third, EVENTS.JOIN, { code: "aaaaaaaaaaaa", name: "Hari" })).error,
     /ended/,
   );
-  assert.match(
-    (await ask(third, EVENTS.START, { listingId: 8, name: "Hari" })).error,
-    /not found/,
-  );
+  assert.match((await ask(third, EVENTS.START, { listingId: 8, name: "Hari" })).error, /not found/);
   assert.match((await ask(third, EVENTS.START, { listingId: 7, name: "  " })).error, /name/);
 });
 

@@ -2,6 +2,7 @@
 // only that page can give WhatsApp, Viber, Messenger and Facebook a preview with the listing's
 // photo, title and price. It then sends people on to the listing (or its 3D tour).
 import { SHARE, TOUR_TIME, buildPath } from "@realestate/shared";
+import { ROUTES, buildRoute } from "../constants/routes.js";
 import { API_URL } from "./apiUrl.js";
 import { formatPrice } from "./formatPrice.js";
 
@@ -22,6 +23,11 @@ export function shareText(listing) {
     listing.tourUrl || listing.hasTour ? "Walk through it in 3D" : "See it on Aawas",
   ].join(" · ");
 }
+
+// The invitation to a 3D tour of two people (pages/Tour/Together.jsx). Not a /share/ link: the code in it
+// is only for the person it is sent to
+export const togetherLink = (listingId, code) =>
+  `${window.location.origin}${buildRoute(ROUTES.TOUR, { id: listingId })}?together=${code}`;
 
 // The exact place of a home in Google Maps. It opens on every phone and computer, also for people who
 // have never seen Aawas, and shows the way there

@@ -52,6 +52,7 @@ import { FarView, findFarView } from "./farView.js";
 import { FrameRate } from "./frameRate.js";
 import { ListedFloor } from "./listedFloor.js";
 import { makeShadowGround } from "./shadowGround.js";
+import { TogetherView } from "./togetherView.js";
 import { findLevels } from "./tourLevels.js";
 import { TourLight } from "./tourLight.js";
 import { WalkController } from "./walkMode.js";
@@ -212,6 +213,7 @@ export class TourViewer {
     this.panoTour = null;
     this.farView = null; // the landscape around the plot, if the model brings one (farView.js)
     this.orbitBeforeWalk = null; // { position, target } to restore on the way out
+    this.together = new TogetherView(this); // the other person of "Walk together" (togetherView.js)
     this.lastFrame = performance.now();
 
     this.handleResize = this.handleResize.bind(this);
@@ -1414,6 +1416,7 @@ export class TourViewer {
     }
     this.light.step(dt);
     this.farView?.step(dt, this.camera, Boolean(this.walk?.walking));
+    this.together.update(dt);
     this.renderer.render(this.scene, this.camera);
 
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -1466,6 +1469,7 @@ export class TourViewer {
     this.panoramas = null;
     this.panoTour?.dispose();
     this.panoTour = null;
+    this.together.dispose();
     this.farView?.dispose();
     this.farView = null;
     this.ktx2Loader?.dispose(); // stops its decoder workers

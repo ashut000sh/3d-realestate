@@ -89,7 +89,13 @@ export function registerTogetherSocket(
       here.people.set(socket.id, name);
       socket.join(code);
       others().emit(EVENTS.PEOPLE, { people: list(here) });
-      return { code, listingId: here.listingId, you: socket.id, people: list(here), time: here.time };
+      return {
+        code,
+        listingId: here.listingId,
+        you: socket.id,
+        people: list(here),
+        time: here.time,
+      };
     }
 
     function leave() {
