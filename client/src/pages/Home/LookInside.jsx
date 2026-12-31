@@ -21,6 +21,9 @@ const NIGHT = DAYTIMES.length - 1;
 const START = { yaw: 0.68, pitch: 0.02 };
 const TURN = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] };
 const picture = (i) => `/home/look-${i}.webp`;
+const SHARP = 6144; // dots around the room for the screen of a computer, the others have 4096
+const sharpPicture = (i) => `/home/look-${i}-${SHARP}.webp`;
+const canBeSharp = () => window.matchMedia("(min-width: 64rem)").matches && canShowPano(SHARP);
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // home: the listing the room belongs to, once it is loaded
@@ -42,7 +45,7 @@ export default function LookInside({ home }) {
       ([entry]) => {
         if (entry.isIntersecting && !view.current) {
           const pano = new RoomPano(canvas.current, {
-            url: picture,
+            url: canBeSharp() ? sharpPicture : picture,
             count: DAYTIMES.length,
             drift: !calm(),
             round: true,

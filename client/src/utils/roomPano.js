@@ -1,6 +1,6 @@
 // A small 360° view for the home page and the listing cards: one room, up to four times of day, and a
 // sun that can stand anywhere between two of them. Plain WebGL 2 instead of three.js, so that the page
-// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp and
+// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp (-6144 for computers) and
 // client/public/tours/peek/*.webp, a band of a 360° picture (BAND).
 //
 //   const view = new RoomPano(canvas, { url: (i) => "/home/look-0.webp", count: 4, yaw: 1.2 });
@@ -32,9 +32,13 @@ void main() {
   color = vec4(sqrt(mix(a * a, b * b, part)), 1.0);
 }`;
 
-export const canShowPano = () => {
+// wide: how many dots the picture goes around the room
+export const canShowPano = (wide = 4096) => {
   try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const limit = gl?.getParameter(gl.MAX_TEXTURE_SIZE) ?? 0;
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return limit >= wide;
   } catch {
     return false;
   }
