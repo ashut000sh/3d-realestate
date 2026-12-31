@@ -19,6 +19,7 @@ import { getListing, updateListing } from "../../services/listings.service.js";
 import { recordView } from "../../services/stats.service.js";
 import { mediaUrl } from "../../utils/mediaUrl.js";
 import { sampleTourExtras } from "../../utils/sampleTours.js";
+import { togetherLink } from "../../utils/shareLink.js";
 import HouseDirection from "./HouseDirection.jsx";
 import Joystick from "./Joystick.jsx";
 import ListedLabel from "./ListedLabel.jsx";
@@ -26,6 +27,7 @@ import MeasurePanel from "./MeasurePanel.jsx";
 import PanoMap from "./PanoMap.jsx";
 import PhotoTourScreen from "./PhotoTourScreen.jsx";
 import TimeOfDay from "./TimeOfDay.jsx";
+import Together from "./Together.jsx";
 import TourHeader from "./TourHeader.jsx";
 import TourHelp from "./TourHelp.jsx";
 import { TourLoading, TourProblem } from "./TourScreens.jsx";
@@ -35,6 +37,7 @@ import { TourViewer } from "./TourViewer.js";
 import { isPhotoTour } from "./photoTour.js";
 import { timeFromParam } from "./timeOfDay.js";
 import { useQuiet } from "./useQuiet.js";
+import { useTogether } from "./useTogether.js";
 
 // Uploaded tours live on the API server (/uploads/tours/...). Anything else that starts
 // with "/" (like the seed data's /test-tour.glb) is a file in client/public on this site.
@@ -59,7 +62,6 @@ export default function Tour() {
   const [measurements, setMeasurements] = useState([]);
   const [waitingSecondPoint, setWaitingSecondPoint] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
-  const [showHelp, setShowHelp] = useState(true); // closes with the first drag (TourHelp.jsx)
   const [fullScreen, setFullScreen] = useState(false);
   // Floors view: levels found in the model ([] or 1 level = no Floors button)
   const [levels, setLevels] = useState([]);
@@ -91,6 +93,20 @@ export default function Tour() {
   const toast = useToast();
   const north = listing?.northOffsetDegrees ?? null;
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  // "Walk together": two people in this tour at the same time (?together=code is an invitation)
+  const inviteCode = params.get("together");
+  const [showHelp, setShowHelp] = useState(!inviteCode); // closes with the first drag (TourHelp.jsx)
+  const [showTogether, setShowTogether] = useState(Boolean(inviteCode));
+  const [following, setFollowing] = useState(false);
+  const [pointing, setPointing] = useState(false);
+  const together = useTogether({
+    onPose: (pose) => viewerRef.current?.together.setPose(pose),
+    onPoint: (place) => viewerRef.current?.together.showPoint(place),
+    onTime: (next) => next !== time && showTimeOfDay(next),
+  });
+  const { sendPose, sendPoint } = together;
+  const walkingTogether = together.status === "on" || together.status === "lost";
+  const partner = together.people.find((person) => person.id !== together.you)?.name ?? null;
 
   // Count this tour open (the server counts each person once a day, and never the owner)
   useEffect(() => {
@@ -145,6 +161,12 @@ export default function Tour() {
       onWalkRoute: setRouteStops,
       onPanoTour: setPano,
       onLight: setLight,
+      onPose: sendPose,
+      onFollow: setFollowing,
+      onPoint: (place) => {
+        setPointing(false);
+        if (place) sendPoint(place);
+      },
     });
     // Some sample tours also come in a full-detail version, loaded on computers only
     viewer.load({
@@ -158,14 +180,38 @@ export default function Tour() {
       viewer.destroy();
       viewerRef.current = null;
     };
-  }, [tourUrl, tourLitUrl]);
+  }, [tourUrl, tourLitUrl, sendPose, sendPoint]);
 
   // After the effect above, so that they reach a viewer that has just been made
   const degrees = turning?.degrees ?? north;
   useEffect(() => viewerRef.current?.setNorth(degrees), [degrees, tourUrl, tourLitUrl]);
   useEffect(() => viewerRef.current?.setTime(time), [time, tourUrl, tourLitUrl]);
 
+  useEffect(() => {
+    viewerRef.current?.together.setLive(walkingTogether);
+  }, [walkingTogether, tourUrl, tourLitUrl]);
+  useEffect(() => viewerRef.current?.together.setPartner(partner), [partner, tourUrl, tourLitUrl]);
+
+  // Two people who walk together see the same time of day
   function changeTime(next) {
+    showTimeOfDay(next);
+    if (walkingTogether) together.sendTime(next);
+  }
+
+  function leaveTogether() {
+    together.leave();
+    setShowTogether(false);
+    setPointing(false);
+    setParams(
+      (now) => {
+        now.delete("together");
+        return now;
+      },
+      { replace: true },
+    );
+  }
+
+  function showTimeOfDay(next) {
     setParams(
       (now) => {
         if (next === TOUR_TIME.DAY) now.delete("time");
@@ -408,9 +454,10 @@ export default function Tour() {
   ].filter(Boolean);
   // The browser of an iPhone can't do this
   const canFullScreen = document.fullscreenEnabled;
-  // Measure, Rotate, Reset, Full screen and the ones above. Across a phone fit eight, so the least
-  // needed ones are left out there: first Help, then Rotate.
-  const tools = 3 + keys.length + (canFullScreen ? 1 : 0) + (listed ? 1 : 0);
+  // Together, Measure, Rotate, Reset, Full screen and the ones above. Across a phone fit eight, so the least
+  // needed ones are left out there: first Help, then Rotate, then Full screen. A
+  // building has "Building" instead of Reset there.
+  const tools = 4 + keys.length + (canFullScreen ? 1 : 0) + (listed ? 1 : 0);
 
   return (
     // tour-dark: dark glass over the model, the same as on the photo tours (index.css)
@@ -556,7 +603,29 @@ export default function Tour() {
         <Joystick onMove={(x, y) => viewerRef.current?.walk?.setMoveInput(x, y)} />
       )}
 
-      {ready && showHelp && !inside && (
+      {ready && !turning && (showTogether || walkingTogether) && (
+        <Together
+          together={together}
+          inviteCode={inviteCode}
+          link={togetherLink(id, together.code)}
+          title={listing.title}
+          name={user?.name?.split(" ")[0] ?? ""}
+          following={following}
+          pointing={pointing}
+          low={inside}
+          onStart={(name) => together.start(Number(id), name, time)}
+          onJoin={(name) => together.join(inviteCode, name)}
+          onLeave={leaveTogether}
+          onFollow={(on) => viewerRef.current?.together.setFollowing(on)}
+          onPoint={(on) => {
+            setPointing(on);
+            viewerRef.current?.together.setPointing(on);
+          }}
+          onClose={() => setShowTogether(false)}
+        />
+      )}
+
+      {ready && showHelp && !inside && !showTogether && (
         <TourHelp touch={touchScreen} keys={keys} onClose={() => setShowHelp(false)} />
       )}
 
@@ -714,6 +783,19 @@ export default function Tour() {
                 name="Time of day"
               />
             )}
+            <Tool
+              icon="users"
+              label="Invite"
+              before="Together"
+              active={showTogether || walkingTogether}
+              onClick={() => {
+                if (walkingTogether) return; // it ends with "End" in the panel
+                setShowHelp(false);
+                setShowTogether((now) => !now);
+              }}
+              title="Walk through with somebody else"
+              name="Walk through together"
+            />
           </ToolGroup>
           <ToolGroup label="Tools">
             {/* From the outside only */}
@@ -748,6 +830,7 @@ export default function Tour() {
               label="Reset"
               onClick={reset}
               title="Back to the first view, by day"
+              className={listed ? "max-sm:hidden" : ""}
               name={inside ? "Leave and reset the view" : "Reset the view"}
             />
             {canFullScreen && (
@@ -758,6 +841,7 @@ export default function Tour() {
                 more=" screen"
                 active={fullScreen}
                 onClick={toggleFullscreen}
+                className={tools > 9 ? "max-sm:hidden" : ""}
                 name="Full screen"
               />
             )}

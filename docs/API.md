@@ -490,6 +490,23 @@ Connect to the same server URL. Event names are in `shared/socket-events.js`.
 | `SOCKET_EVENTS.TYPING` | both | `{ conversationId, userId }` |
 | `SOCKET_EVENTS.ERROR` | server → client | `{ error }` |
 
+## Walk through together (Socket.IO)
+
+Two people in the same 3D tour at the same time. Connect to the namespace `TOGETHER_NAMESPACE`
+(`/together`). No login: the code in the link is the key. Nothing is saved, a walk lives in the memory
+of the server until both have left, at most two hours. Events and limits: `shared/socket-events.js`.
+
+| Event | Direction | Payload |
+| --- | --- | --- |
+| `TOGETHER_EVENTS.START` | client → server | `{ listingId, name, time }` → `{ code, listingId, you, people, time }` or `{ error }` |
+| `TOGETHER_EVENTS.JOIN` | client → server | `{ code, name }` → the same answer |
+| `TOGETHER_EVENTS.PEOPLE` | server → client | `{ people: [{ id, name }] }` |
+| `TOGETHER_EVENTS.POSE` | both | `{ p, d, mode, spot }`: where one stands and looks, about 8 times a second |
+| `TOGETHER_EVENTS.TIME` | both | `{ time }`: the time of day, the same for both |
+| `TOGETHER_EVENTS.POINT` | both | `{ p }`: a place one shows the other |
+| `TOGETHER_EVENTS.MESSAGE` | both | `{ text }` → `{ from, name, text }` |
+| `TOGETHER_EVENTS.LEAVE` | client → server | |
+
 ---
 
 ## Changelog
@@ -521,3 +538,4 @@ Add a line whenever this contract changes, so the other side knows to update.
 | 2026-12-25 | app, photos, recent | `photoUrls` on `ListingSummary`, new `API.LISTINGS.BY_IDS` |
 | 2026-12-26 | overview and amenities | `landAreaSqft`, `furnishing` and `amenities` on `Listing` and in `API.LISTINGS.CREATE` / `UPDATE`, all optional. Migration `016` |
 | 2026-12-25 | share link | New `API.AUTH.DEMO_LOGIN`. All `API.AUTH` calls that take a password or a code, or send one, answer `429` with `Retry-After` after too many tries (`auth.limits.js`) |
+| 2026-12-31 | walk together | New Socket.IO namespace `TOGETHER_NAMESPACE` with `TOGETHER_EVENTS`: two people in one 3D tour, no login, nothing saved |

@@ -6,6 +6,7 @@
 // <ShareButton ... variant="words" />  without an edge, for the listing page's row
 // <ShareButton ... variant="tour" />   at the top of a tour (on phones only the icon shows)
 // <ShareButton ... variant="plain" label="Share location" />  a button with other words, beside a heading
+// <ShareButton ... variant="invite" />  a link for one person only (Together.jsx): no Facebook
 // `url` should be a /share/... link so the chat app shows a preview (utils/shareLink.js).
 import { useCallback, useEffect, useId, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss.js";
@@ -38,8 +39,16 @@ async function copyText(value) {
 const VARIANTS = {
   labelled: buttonClass({ variant: "secondary", className: "w-full" }),
   plain: buttonClass({ variant: "secondary" }),
+  invite: buttonClass({ variant: "sun", className: "w-full" }),
   words: buttonClass({ variant: "ghost", size: "sm", className: "px-3" }),
   tour: "tour-panel inline-flex h-13 items-center justify-center gap-2 px-5 font-semibold max-sm:w-13 max-sm:px-0 sm:h-14",
+};
+
+// "words": the button reaches 12 px past the page's edge, its menu does not
+const MENU_SIDE = {
+  words: "right-3",
+  plain: "right-0 max-sm:right-auto max-sm:left-0",
+  invite: "left-0",
 };
 
 const ROW =
@@ -97,11 +106,11 @@ export default function ShareButton({
   const targets = [
     { label: "WhatsApp", href: `https://wa.me/?text=${encoded}` },
     { label: "Viber", href: `viber://forward?text=${encoded}` },
-    {
+    variant !== "invite" && {
       label: "Facebook",
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <div ref={boxRef} className={`relative ${className}`}>
@@ -121,8 +130,7 @@ export default function ShareButton({
       {open && (
         <div
           id={panelId}
-          // "words": the button reaches 12 px past the page's edge, its menu does not
-          className={`${variant === "words" ? "right-3" : variant === "plain" ? "right-0 max-sm:right-auto max-sm:left-0" : "right-0"} absolute z-40 mt-2 w-64 origin-top-right animate-drop rounded-card bg-surface p-2 text-text shadow-lift ring-1 ring-ink/5`}
+          className={`${MENU_SIDE[variant] ?? "right-0"} absolute z-40 mt-2 w-64 origin-top-right animate-drop rounded-card bg-surface p-2 text-text shadow-lift ring-1 ring-ink/5`}
         >
           <button type="button" onClick={handleCopy} className={ROW}>
             <Icon name="copy" className="h-5 w-5 text-muted" /> Copy link
