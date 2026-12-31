@@ -1,6 +1,6 @@
 // A small 360° view for the home page and the listing cards: one room, up to four times of day, and a
 // sun that can stand anywhere between two of them. Plain WebGL 2 instead of three.js, so that the page
-// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp (-6144 for computers) and
+// does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp (-8192 for computers) and
 // client/public/tours/peek/*.webp, a band of a 360° picture (BAND).
 //
 //   const view = new RoomPano(canvas, { url: (i) => "/home/look-0.webp", count: 4, yaw: 1.2 });
@@ -12,6 +12,7 @@
 
 const BAND = (110 * Math.PI) / 180; // height of the pictures as an angle, the horizon in the middle
 const MAX_PITCH = (13 * Math.PI) / 180;
+const STRIP = 256; // rows of a large picture that go to the graphics card at a time
 const DRIFT = 0.035; // radians in a second, until somebody takes over
 
 const VERTEX = `#version 300 es
@@ -112,7 +113,8 @@ export class RoomPano {
       const texture = gl.createTexture();
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      await this.fill(texture, image);
+      if (this.gone) return;
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -122,6 +124,31 @@ export class RoomPano {
       else this.draw(); // standing still, but not empty
     })();
     return this.loading[i];
+  }
+
+  // A large picture goes to the graphics card in strips, one with each drawn picture: at once it would
+  // stop the page for a moment
+  async fill(texture, image) {
+    const { gl } = this;
+    const { naturalWidth: width, naturalHeight: height } = image;
+    const bind = () => {
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    };
+    if (width <= 4096) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      return;
+    }
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+    for (let y = 0; y < height; y += STRIP) {
+      const part = await createImageBitmap(image, 0, y, width, Math.min(STRIP, height - y));
+      if (this.gone) return;
+      bind();
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, part);
+      part.close();
+      await new Promise((next) => setTimeout(next, 16));
+    }
+    bind();
   }
 
   // Shows the picture of this time first, then fetches the others

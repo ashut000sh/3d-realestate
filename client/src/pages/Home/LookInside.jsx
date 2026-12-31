@@ -21,7 +21,7 @@ const NIGHT = DAYTIMES.length - 1;
 const START = { yaw: 0.68, pitch: 0.02 };
 const TURN = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] };
 const picture = (i) => `/home/look-${i}.webp`;
-const SHARP = 6144; // dots around the room for the screen of a computer, the others have 4096
+const SHARP = 8192; // dots around the room on the screen of a computer, sharp enough for 4K; the others have 4096
 const sharpPicture = (i) => `/home/look-${i}-${SHARP}.webp`;
 const canBeSharp = () => window.matchMedia("(min-width: 64rem)").matches && canShowPano(SHARP);
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
