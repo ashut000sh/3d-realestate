@@ -62,7 +62,6 @@ export default function Tour() {
   const [measurements, setMeasurements] = useState([]);
   const [waitingSecondPoint, setWaitingSecondPoint] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
-  const [showHelp, setShowHelp] = useState(true); // closes with the first drag (TourHelp.jsx)
   const [fullScreen, setFullScreen] = useState(false);
   // Floors view: levels found in the model ([] or 1 level = no Floors button)
   const [levels, setLevels] = useState([]);
@@ -96,6 +95,7 @@ export default function Tour() {
   const touchScreen = window.matchMedia?.("(pointer: coarse)").matches ?? false;
   // "Walk together": two people in this tour at the same time (?together=code is an invitation)
   const inviteCode = params.get("together");
+  const [showHelp, setShowHelp] = useState(!inviteCode); // closes with the first drag (TourHelp.jsx)
   const [showTogether, setShowTogether] = useState(Boolean(inviteCode));
   const [following, setFollowing] = useState(false);
   const [pointing, setPointing] = useState(false);
@@ -187,10 +187,9 @@ export default function Tour() {
   useEffect(() => viewerRef.current?.setNorth(degrees), [degrees, tourUrl, tourLitUrl]);
   useEffect(() => viewerRef.current?.setTime(time), [time, tourUrl, tourLitUrl]);
 
-  useEffect(
-    () => viewerRef.current?.together.setLive(walkingTogether),
-    [walkingTogether, tourUrl, tourLitUrl],
-  );
+  useEffect(() => {
+    viewerRef.current?.together.setLive(walkingTogether);
+  }, [walkingTogether, tourUrl, tourLitUrl]);
   useEffect(() => viewerRef.current?.together.setPartner(partner), [partner, tourUrl, tourLitUrl]);
 
   // Two people who walk together see the same time of day
@@ -456,7 +455,8 @@ export default function Tour() {
   // The browser of an iPhone can't do this
   const canFullScreen = document.fullscreenEnabled;
   // Together, Measure, Rotate, Reset, Full screen and the ones above. Across a phone fit eight, so the least
-  // needed ones are left out there: first Help, then Rotate, then Full screen.
+  // needed ones are left out there: first Help, then Rotate, then Full screen. A
+  // building has "Building" instead of Reset there.
   const tools = 4 + keys.length + (canFullScreen ? 1 : 0) + (listed ? 1 : 0);
 
   return (
@@ -625,7 +625,7 @@ export default function Tour() {
         />
       )}
 
-      {ready && showHelp && !inside && !showTogether && !walkingTogether && (
+      {ready && showHelp && !inside && !showTogether && (
         <TourHelp touch={touchScreen} keys={keys} onClose={() => setShowHelp(false)} />
       )}
 
@@ -785,9 +785,14 @@ export default function Tour() {
             )}
             <Tool
               icon="users"
-              label="Together"
+              label="Invite"
+              before="Together"
               active={showTogether || walkingTogether}
-              onClick={() => !walkingTogether && setShowTogether((now) => !now)}
+              onClick={() => {
+                if (walkingTogether) return; // it ends with "End" in the panel
+                setShowHelp(false);
+                setShowTogether((now) => !now);
+              }}
               title="Walk through with somebody else"
               name="Walk through together"
             />
@@ -825,6 +830,7 @@ export default function Tour() {
               label="Reset"
               onClick={reset}
               title="Back to the first view, by day"
+              className={listed ? "max-sm:hidden" : ""}
               name={inside ? "Leave and reset the view" : "Reset the view"}
             />
             {canFullScreen && (

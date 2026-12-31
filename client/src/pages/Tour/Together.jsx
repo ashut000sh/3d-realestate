@@ -27,9 +27,12 @@ export default function Together({
 }) {
   const { status, you, people, messages, error } = together;
   const [name, setName] = useState(firstName);
-  const [small, setSmall] = useState(false);
   const partner = people.find((person) => person.id !== you);
   const on = status === "on" || status === "lost";
+  // On a phone the room is more important than the messages: small as soon as both are there
+  const [chosen, setChosen] = useState(null);
+  const small = chosen ?? (Boolean(partner) && window.matchMedia("(max-width: 40rem)").matches);
+  const newest = messages.at(-1);
 
   function submit(event) {
     event.preventDefault();
@@ -66,7 +69,7 @@ export default function Together({
           <PanelButton
             icon={small ? "chevronDown" : "minus"}
             label={small ? "Open the panel" : "Make the panel small"}
-            onClick={() => setSmall(!small)}
+            onClick={() => setChosen(!small)}
           />
         ) : (
           <PanelButton icon="x" label="Close" onClick={onClose} />
@@ -113,6 +116,7 @@ export default function Together({
               text={`Walk through this home with me: ${title}`}
               title="Walk through together"
               label="Send the link"
+              variant="invite"
             />
             <Button variant="ghost" onClick={onLeave}>
               End
@@ -130,6 +134,11 @@ export default function Together({
             {pointing ? "Choose a place" : "Show a place"}
           </Choice>
         </div>
+      )}
+      {on && partner && small && newest && newest.from !== you && (
+        <p role="status" className="truncate px-5 pb-3 text-sm">
+          <span className="font-semibold text-brass">{newest.name}</span> {newest.text}
+        </p>
       )}
       {on && partner && !small && (
         <Messages messages={messages} you={you} onSend={together.sendMessage} onLeave={onLeave} />
@@ -169,8 +178,11 @@ function Choice({ icon, pressed, onClick, children }) {
 
 function Messages({ messages, you, onSend, onLeave }) {
   const [text, setText] = useState("");
-  const end = useRef(null);
-  useEffect(() => end.current?.scrollIntoView({ block: "nearest" }), [messages.length]);
+  const list = useRef(null);
+  // The newest message is always in sight
+  useEffect(() => {
+    list.current.scrollTop = list.current.scrollHeight;
+  }, [messages.length]);
 
   function send(event) {
     event.preventDefault();
@@ -182,6 +194,7 @@ function Messages({ messages, you, onSend, onLeave }) {
   return (
     <>
       <div
+        ref={list}
         role="log"
         aria-label="Messages"
         className="min-h-0 flex-1 overflow-y-auto border-t border-border px-5"
@@ -197,7 +210,6 @@ function Messages({ messages, you, onSend, onLeave }) {
             {message.text}
           </p>
         ))}
-        <span ref={end} />
       </div>
       <form onSubmit={send} className="flex items-center gap-1 border-t border-border p-2 pl-3">
         <input
