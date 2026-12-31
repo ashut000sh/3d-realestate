@@ -3,7 +3,7 @@
 // at that part, to look at it in peace: the whole film takes only four seconds. The play button goes on.
 // It is a film and not a live model, so it runs smoothly on every phone. Whoever asked for less
 // motion sees the first picture, and the film only after a press.
-// The films: client/public/home/film/, made with nepali-house/scripts/home_floors.py, film_frames.mjs, film_write.py.
+// The films: client/public/home/film/, made from the lifelike model with nepali-house/scripts/film_real.sh, film_join.mjs, film_write.py.
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/Button.jsx";
 import Icon from "../../components/Icon.jsx";
