@@ -291,6 +291,7 @@ export default function Listing() {
           <NearbySection
             key={`map-${listing.id}`}
             listingId={listing.id}
+            title={listing.title}
             lat={listing.lat}
             lng={listing.lng}
             district={listing.district}

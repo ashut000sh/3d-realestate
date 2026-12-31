@@ -3,15 +3,17 @@
 // grouped by category with distance and walking time. Data: GET /api/listings/:id/nearby (OpenStreetMap).
 // Pick a place (in the list, on a marker, or anywhere on the map) to see the real walking
 // route drawn on the map: GET /api/listings/:id/route.
-// <NearbySection listingId={7} lat={27.71} lng={85.32} district="Kathmandu" />
+// <NearbySection listingId={7} title="Family house" lat={27.71} lng={85.32} district="Kathmandu" />
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { NEARBY } from "@realestate/shared";
 import Icon from "../../components/Icon.jsx";
 import Input from "../../components/Input.jsx";
 import { Skeleton } from "../../components/Loader.jsx";
 import Notice from "../../components/Notice.jsx";
+import ShareButton from "../../components/ShareButton.jsx";
 import { useNearScreen } from "../../hooks/useNearScreen.js";
 import { getNearbyPlaces, getWalkingRoute } from "../../services/listings.service.js";
+import { mapLink } from "../../utils/shareLink.js";
 import RouteCard from "./RouteCard.jsx";
 import { CATEGORIES, formatDistance, walkTime } from "./nearbyCategories.js";
 
@@ -24,7 +26,7 @@ const MAP_PLACE = <Skeleton className="h-[26rem] rounded-hero lg:h-[40rem]" />;
 const SHOWN_PER_GROUP = 3; // the rest behind "Show all"
 const NO_ROUTE = { status: "idle", target: null, data: null, error: "" };
 
-export default function NearbySection({ listingId, lat, lng, district }) {
+export default function NearbySection({ listingId, title, lat, lng, district }) {
   // loadedId = which listing the data belongs to; different from listingId = loading
   const [loaded, setLoaded] = useState({ loadedId: null, items: [], message: null, error: "" });
   const [hidden, setHidden] = useState(() => new Set()); // categories switched off
@@ -105,13 +107,24 @@ export default function NearbySection({ listingId, lat, lng, district }) {
 
   return (
     <section aria-labelledby="map-title">
-      <h2 id="map-title" className="page-title-sm">
-        Location
-      </h2>
-      <p className="mt-2 max-w-2xl text-muted">
-        {district}, with places within {NEARBY.RADIUS_METERS / 1000} km. Choose a place in the list,
-        or any point on the map, to see the walking route.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div>
+          <h2 id="map-title" className="page-title-sm">
+            Location
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted">
+            {district}, with places within {NEARBY.RADIUS_METERS / 1000} km. Choose a place in the
+            list, or any point on the map, to see the walking route.
+          </p>
+        </div>
+        <ShareButton
+          url={mapLink({ lat, lng })}
+          text={`Location of ${title}`}
+          title={title}
+          label="Share location"
+          variant="plain"
+        />
+      </div>
 
       {/* Show or hide each kind of place on the map */}
       {loading && (
@@ -235,19 +248,6 @@ export default function NearbySection({ listingId, lat, lng, district }) {
           </div>
         </div>
       </div>
-      <p className="mt-4 text-sm text-muted">
-        Places and routes from{" "}
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link"
-        >
-          OpenStreetMap
-        </a>
-        . Times in the list are measured in a straight line, at {NEARBY.WALK_METERS_PER_MINUTE} m a
-        minute.
-      </p>
     </section>
   );
 }

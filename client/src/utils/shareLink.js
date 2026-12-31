@@ -22,3 +22,8 @@ export function shareText(listing) {
     listing.tourUrl || listing.hasTour ? "Walk through it in 3D" : "See it on Aawas",
   ].join(" · ");
 }
+
+// The exact place of a home in Google Maps. It opens on every phone and computer, also for people who
+// have never seen Aawas, and shows the way there
+export const mapLink = ({ lat, lng }) =>
+  `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;

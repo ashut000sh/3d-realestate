@@ -189,6 +189,7 @@ and **Book a viewing**. You see:
   this home to Kamalpokhari Bus Stop"**. Tap another place to switch, or **Clear** to remove it.
   Use the **Find a place nearby** box to search the list by name. If the route service is busy,
   the card says **approx.** and shows a straight line instead.
+  **Share location** sends the exact place as a Google Maps link.
 - who listed it
 - buttons to **Open 3D tour**, **Book a viewing** (or **Book a stay**), **Message the seller**,
   **Save**, **Share** and **Add to compare**
