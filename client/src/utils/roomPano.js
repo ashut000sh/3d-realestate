@@ -3,6 +3,8 @@
 // does not have to load the tour's code. The pictures: client/public/home/look-<time>.webp (-8192 for computers) and
 // client/public/tours/peek/*.webp, a band of a 360° picture (BAND).
 //
+// large: true for pictures of 8192 dots around the room
+//
 //   const view = new RoomPano(canvas, { url: (i) => "/home/look-0.webp", count: 4, yaw: 1.2 });
 //   await view.start(0);  view.setTime(1.4);  view.turn(dx, dy);  view.show(true);  view.destroy();
 //   view.lookTo(yaw, pitch);   glides there and stops (a card that follows the mouse)
@@ -12,7 +14,7 @@
 
 const BAND = (110 * Math.PI) / 180; // height of the pictures as an angle, the horizon in the middle
 const MAX_PITCH = (13 * Math.PI) / 180;
-const STRIP = 256; // rows of a large picture that go to the graphics card at a time
+const STRIP = 128; // rows of a large picture that go to the graphics card at a time
 const DRIFT = 0.035; // radians in a second, until somebody takes over
 
 const VERTEX = `#version 300 es
@@ -46,9 +48,13 @@ export const canShowPano = (wide = 4096) => {
 };
 
 export class RoomPano {
-  constructor(canvas, { url, count, yaw = 0, pitch = 0, drift = true, round = false }) {
+  constructor(
+    canvas,
+    { url, large = false, count, yaw = 0, pitch = 0, drift = true, round = false },
+  ) {
     this.canvas = canvas;
     this.url = url;
+    this.large = large;
     this.count = count;
     this.yaw = yaw;
     this.pitch = pitch;
@@ -105,9 +111,7 @@ export class RoomPano {
   // The picture of one time of day. Loaded once; the promise is kept.
   load(i) {
     this.loading[i] ??= (async () => {
-      const image = new Image();
-      image.src = this.url(i);
-      await image.decode();
+      const image = await (this.large ? this.unpack(i) : this.picture(i));
       if (this.gone) return;
       const { gl } = this;
       const texture = gl.createTexture();
@@ -126,19 +130,32 @@ export class RoomPano {
     return this.loading[i];
   }
 
-  // A large picture goes to the graphics card in strips, one with each drawn picture: at once it would
-  // stop the page for a moment
+  async picture(i) {
+    const image = new Image();
+    image.src = this.url(i);
+    await image.decode();
+    return image;
+  }
+
+  // A large picture is unpacked once and in the background, not while the page draws
+  async unpack(i) {
+    const answer = await fetch(this.url(i));
+    if (!answer.ok) throw new Error("The picture could not be loaded");
+    return createImageBitmap(await answer.blob());
+  }
+
+  // It goes to the graphics card in strips, one with each drawn picture: at once it would stop the page
   async fill(texture, image) {
     const { gl } = this;
-    const { naturalWidth: width, naturalHeight: height } = image;
     const bind = () => {
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, texture);
     };
-    if (width <= 4096) {
+    if (!this.large) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
       return;
     }
+    const { width, height } = image;
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
     for (let y = 0; y < height; y += STRIP) {
       const part = await createImageBitmap(image, 0, y, width, Math.min(STRIP, height - y));
@@ -146,8 +163,9 @@ export class RoomPano {
       bind();
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, part);
       part.close();
-      await new Promise((next) => setTimeout(next, 16));
+      await new Promise((next) => requestAnimationFrame(next));
     }
+    image.close();
     bind();
   }
 
@@ -156,7 +174,15 @@ export class RoomPano {
     this.time = time;
     await this.load(Math.round(time));
     this.resize();
-    for (let i = 0; i < this.count; i++) this.load(i).catch(() => {});
+    this.loadOthers(Math.round(time)); // in the background
+  }
+
+  // Large ones one after the other, so that turning the room stays smooth meanwhile
+  async loadOthers(first) {
+    for (let i = 1; i < this.count; i++) {
+      const next = this.load((first + i) % this.count).catch(() => {});
+      if (this.large) await next;
+    }
   }
 
   setTime(time) {

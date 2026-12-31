@@ -41,17 +41,22 @@ export default function LookInside({ home }) {
   // The view starts shortly before it comes into sight, and turns only when a visitor is there
   useEffect(() => {
     if (flat) return undefined;
+    let inSight = false; // the browser may tell this before the view is there
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (news) => {
+        const entry = news.at(-1); // after a quick scroll there are several, only the last one is true
         if (entry.isIntersecting && !view.current) {
+          const large = canBeSharp();
           const pano = new RoomPano(canvas.current, {
-            url: canBeSharp() ? sharpPicture : picture,
+            url: large ? sharpPicture : picture,
+            large,
             count: DAYTIMES.length,
             drift: !calm(),
             round: true,
             ...START,
           });
           view.current = pano;
+          pano.show(inSight);
           pano.start(0).then(
             () => setReady(true),
             () => {},
@@ -61,7 +66,10 @@ export default function LookInside({ home }) {
       { rootMargin: "60% 0px" },
     );
     const turning = new IntersectionObserver(
-      ([entry]) => view.current?.show(entry.intersectionRatio > 0.1),
+      (news) => {
+        inSight = news.at(-1).intersectionRatio > 0.1;
+        view.current?.show(inSight);
+      },
       { threshold: [0, 0.1, 0.2] },
     );
     observer.observe(section.current);
@@ -99,7 +107,8 @@ export default function LookInside({ home }) {
       frame = requestAnimationFrame(tick);
     };
     const observer = new IntersectionObserver(
-      ([entry]) => {
+      (news) => {
+        const entry = news.at(-1); // after a quick scroll there are several, only the last one is true
         cancelAnimationFrame(frame);
         before = 0;
         if (entry.isIntersecting) frame = requestAnimationFrame(tick);
