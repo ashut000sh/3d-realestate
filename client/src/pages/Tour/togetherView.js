@@ -57,7 +57,6 @@ export class TogetherView {
     this.sent = "";
     if (live) return;
     this.setPartner(null);
-    this.setPointing(false);
   }
 
   setPartner(name) {
@@ -68,6 +67,7 @@ export class TogetherView {
     this.pose = null;
     this.marks.setPartner(null);
     this.setFollowing(false);
+    if (this.pointing) this.finishPoint(null);
   }
 
   setPose(pose) {

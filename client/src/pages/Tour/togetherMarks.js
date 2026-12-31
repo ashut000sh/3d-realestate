@@ -84,7 +84,13 @@ export class TogetherMarks {
     };
     const arrow = new THREE.Mesh(
       new THREE.ConeGeometry(0.075, 0.2, 20),
-      new THREE.MeshBasicMaterial({ color: SUN, transparent: true, toneMapped: false, fog: false }),
+      new THREE.MeshBasicMaterial({
+        color: SUN,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+        fog: false,
+      }),
     );
     arrow.renderOrder = 1009; // behind the circle, so that it never covers the letter
     const group = new THREE.Group();
