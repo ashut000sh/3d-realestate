@@ -193,10 +193,3 @@ it, and the automatic checks (ESLint, Prettier and the build) have to pass. The 
 | Purshottam Yadav | Backend: scans, bookings, chat and admin, database |
 
 [docs/TEAM.md](docs/TEAM.md) lists who owns which screens and modules.
-
-## Homes and credits
-
-The homes in this repository were modelled in Blender for this project. They are not scans of real properties.
-Many of their materials, plants and objects come from [Poly Haven](https://polyhaven.com) (CC0). Maps and nearby
-places use data from [OpenStreetMap](https://www.openstreetmap.org/copyright). All sources of the photos are in
-[docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md).
