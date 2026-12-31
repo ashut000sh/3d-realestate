@@ -1,10 +1,11 @@
-// Share a listing or its 3D tour.
+// Share a listing, its 3D tour or its place on the map.
 // Phones: the system share sheet (navigator.share), which lists WhatsApp, Viber, Messenger...
 // Elsewhere: a small menu with WhatsApp, Viber, Facebook and "Copy link".
 //
 // <ShareButton url={shareLink(id)} text={shareText(listing)} title={listing.title} />
 // <ShareButton ... variant="words" />  without an edge, for the listing page's row
 // <ShareButton ... variant="tour" />   at the top of a tour (on phones only the icon shows)
+// <ShareButton ... variant="plain" label="Share location" />  a button with other words, beside a heading
 // `url` should be a /share/... link so the chat app shows a preview (utils/shareLink.js).
 import { useCallback, useEffect, useId, useState } from "react";
 import { useDismiss } from "../hooks/useDismiss.js";
@@ -36,6 +37,7 @@ async function copyText(value) {
 
 const VARIANTS = {
   labelled: buttonClass({ variant: "secondary", className: "w-full" }),
+  plain: buttonClass({ variant: "secondary" }),
   words: buttonClass({ variant: "ghost", size: "sm", className: "px-3" }),
   tour: "tour-panel inline-flex h-13 items-center justify-center gap-2 px-5 font-semibold max-sm:w-13 max-sm:px-0 sm:h-14",
 };
@@ -43,7 +45,14 @@ const VARIANTS = {
 const ROW =
   "flex h-11 w-full items-center gap-3 rounded-md px-3 font-medium transition-colors hover:bg-subtle";
 
-export default function ShareButton({ url, text, title, variant = "labelled", className = "" }) {
+export default function ShareButton({
+  url,
+  text,
+  title,
+  label = "Share",
+  variant = "labelled",
+  className = "",
+}) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -105,7 +114,7 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
       >
         <Icon name={copied ? "check" : "share"} />
         <span className={variant === "tour" || variant === "words" ? "max-sm:sr-only" : ""}>
-          {copied ? "Copied" : "Share"}
+          {copied ? "Copied" : label}
         </span>
       </button>
 
@@ -113,7 +122,7 @@ export default function ShareButton({ url, text, title, variant = "labelled", cl
         <div
           id={panelId}
           // "words": the button reaches 12 px past the page's edge, its menu does not
-          className={`${variant === "words" ? "right-3" : "right-0"} absolute z-40 mt-2 w-64 origin-top-right animate-drop rounded-card bg-surface p-2 text-text shadow-lift ring-1 ring-ink/5`}
+          className={`${variant === "words" ? "right-3" : variant === "plain" ? "right-0 max-sm:right-auto max-sm:left-0" : "right-0"} absolute z-40 mt-2 w-64 origin-top-right animate-drop rounded-card bg-surface p-2 text-text shadow-lift ring-1 ring-ink/5`}
         >
           <button type="button" onClick={handleCopy} className={ROW}>
             <Icon name="copy" className="h-5 w-5 text-muted" /> Copy link
