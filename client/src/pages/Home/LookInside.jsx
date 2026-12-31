@@ -35,7 +35,7 @@ export default function LookInside({ home }) {
   const [flat] = useState(() => !canShowPano());
   const [running, setRunning] = useState(() => !calm()); // less motion: the sun waits for the visitor
 
-  // The view starts shortly before it comes into sight, and rests while it is out of sight
+  // The view starts shortly before it comes into sight, and turns only when a visitor is there
   useEffect(() => {
     if (flat) return undefined;
     const observer = new IntersectionObserver(
@@ -49,19 +49,23 @@ export default function LookInside({ home }) {
             ...START,
           });
           view.current = pano;
-          pano.show(true);
           pano.start(0).then(
             () => setReady(true),
             () => {},
           );
         }
-        view.current?.show(entry.isIntersecting);
       },
       { rootMargin: "60% 0px" },
     );
+    const turning = new IntersectionObserver(
+      ([entry]) => view.current?.show(entry.intersectionRatio > 0.1),
+      { threshold: [0, 0.1, 0.2] },
+    );
     observer.observe(section.current);
+    turning.observe(section.current);
     return () => {
       observer.disconnect();
+      turning.disconnect();
       view.current?.destroy();
       view.current = null;
     };
