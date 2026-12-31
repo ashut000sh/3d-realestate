@@ -848,9 +848,9 @@
   .cover:has([role="combobox"]:focus) .cover-words {
     animation: none;
   }
-  /* What follows the first screen: a white sheet over its lower edge */
+  /* What follows the first screen lies over its lower edge, with round corners */
   .after-cover {
-    @apply relative z-10 -mt-10 rounded-t-[2.5rem] bg-surface pt-16 lg:pt-20;
+    @apply relative z-10 -mt-10 rounded-t-[2.5rem];
   }
   /* The live room: comes as a card, fills the screen when it arrives */
   .look-frame {

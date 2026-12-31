@@ -35,7 +35,8 @@ export default function LookInside({ home }) {
   const [flat] = useState(() => !canShowPano());
   const [running, setRunning] = useState(() => !calm()); // less motion: the sun waits for the visitor
 
-  // The view starts shortly before it comes into sight, and rests while it is out of sight
+  // The view starts shortly before it comes into sight. Its upper edge is already in sight below the
+  // first screen: there it stands still, and turns only when a visitor comes down to it
   useEffect(() => {
     if (flat) return undefined;
     const observer = new IntersectionObserver(
@@ -49,19 +50,23 @@ export default function LookInside({ home }) {
             ...START,
           });
           view.current = pano;
-          pano.show(true);
           pano.start(0).then(
             () => setReady(true),
             () => {},
           );
         }
-        view.current?.show(entry.isIntersecting);
       },
       { rootMargin: "60% 0px" },
     );
+    const turning = new IntersectionObserver(
+      ([entry]) => view.current?.show(entry.intersectionRatio > 0.1),
+      { threshold: [0, 0.1, 0.2] },
+    );
     observer.observe(section.current);
+    turning.observe(section.current);
     return () => {
       observer.disconnect();
+      turning.disconnect();
       view.current?.destroy();
       view.current = null;
     };
@@ -143,7 +148,7 @@ export default function LookInside({ home }) {
     <section
       ref={section}
       aria-labelledby="look-title"
-      className="relative mt-section overflow-clip rounded-[2.5rem]"
+      className="after-cover overflow-clip rounded-b-[2.5rem]"
     >
       <div className="look-frame relative isolate h-[calc(100svh-var(--spacing-header)-1rem)] min-h-[34rem] overflow-clip bg-void text-white">
         {flat ? (

@@ -114,7 +114,8 @@ export class RoomPano {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       this.textures[i] = texture;
-      this.changed();
+      if (this.visible) this.changed();
+      else this.draw(); // standing still, but not empty
     })();
     return this.loading[i];
   }
