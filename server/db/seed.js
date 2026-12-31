@@ -257,9 +257,9 @@ const LISTINGS = [
     district: "Chitwan",
     title: "Traditional courtyard farmhouse, Bharatpur",
     address: "Sharadanagar, Bharatpur-19",
-    // An open field, with the village lane on its east side
-    lat: 27.64663,
-    lng: 84.32228,
+    // Between the fields, on the east side of the village lane
+    lat: 27.64692,
+    lng: 84.32268,
     price: 18500000,
     bedrooms: 4,
     bathrooms: 3,
@@ -282,9 +282,9 @@ const LISTINGS = [
     district: "Lalitpur",
     title: "Contemporary eco residence, Jhamsikhel",
     address: "Jhamsikhel, Lalitpur-3",
-    // A free plot with trees, with the road on its south side
-    lat: 27.67797,
-    lng: 85.30767,
+    // On the main road, a short walk from Arun Thapa Chowk
+    lat: 27.67994,
+    lng: 85.30634,
     price: 79500000,
     bedrooms: 4,
     bathrooms: 3,
@@ -311,9 +311,9 @@ const LISTINGS = [
     district: "Lalitpur",
     title: "Nepali-style brick residence, Bungamati",
     address: "Bungamati, Lalitpur-22",
-    // An empty walled plot, with the road on its south side
-    lat: 27.62713,
-    lng: 85.30743,
+    // Just south of the lane, between gardens
+    lat: 27.6251,
+    lng: 85.3069,
     price: 78000000,
     bedrooms: 4,
     bathrooms: 4,

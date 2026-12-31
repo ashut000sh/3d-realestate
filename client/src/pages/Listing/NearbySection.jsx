@@ -235,19 +235,6 @@ export default function NearbySection({ listingId, lat, lng, district }) {
           </div>
         </div>
       </div>
-      <p className="mt-4 text-sm text-muted">
-        Places and routes from{" "}
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link"
-        >
-          OpenStreetMap
-        </a>
-        . Times in the list are measured in a straight line, at {NEARBY.WALK_METERS_PER_MINUTE} m a
-        minute.
-      </p>
     </section>
   );
 }
